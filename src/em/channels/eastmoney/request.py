@@ -237,10 +237,13 @@ class DatacenterRequest(Generic[T]):
     filter: str = ""
     sort_columns: tuple[str, ...] = ()
     sort_types: tuple[int, ...] = ()
+    key_columns: tuple[str, ...] = ()
+    result_fields: tuple[str, ...] = ()
     latest_of: str = ""
     distinct: bool = False
     page: int = 1
     page_size: int = config.DATACENTER_PAGE_SIZE
+    quote_columns: str = ""
     host: str = config.DATACENTER_HOST
 
     def url(self) -> str:
@@ -260,6 +263,8 @@ class DatacenterRequest(Generic[T]):
             params["sortTypes"] = ",".join(str(t) for t in self.sort_types)
         if self.filter:
             params["filter"] = self.filter
+        if self.quote_columns:
+            params["quoteColumns"] = self.quote_columns
         return params
 
     def with_page(self, page: int) -> "DatacenterRequest[T]":
@@ -286,6 +291,54 @@ class DatacenterRequest(Generic[T]):
             columns=unique_columns(self.columns, (self.latest_of,)),
             latest_of="",
         )
+
+
+@dataclass(frozen=True)
+class NoticeRequest:
+    """东方财富公告 API 请求句柄，分页与响应映射由渠道来源负责。"""
+
+    code: str | None = None
+    notice_type: str = "全部"
+    start_date: str | None = None
+    end_date: str | None = None
+    page: int = 1
+    page_size: int = 100
+    host: str = "https://np-anotice-stock.eastmoney.com"
+    path: str = "/api/security/ann"
+
+    def url(self) -> str:
+        return f"{self.host}{self.path}"
+
+    def params(self) -> dict[str, Any]:
+        types = {
+            "全部": "0",
+            "财务报告": "1",
+            "融资公告": "2",
+            "风险提示": "3",
+            "信息变更": "4",
+            "重大事项": "5",
+            "资产重组": "6",
+            "持股变动": "7",
+        }
+        params: dict[str, Any] = {
+            "sr": "-1",
+            "page_size": str(self.page_size),
+            "page_index": str(self.page),
+            "ann_type": "A",
+            "client_source": "web",
+            "f_node": types[self.notice_type],
+            "s_node": "0",
+        }
+        if self.code:
+            params["stock_list"] = self.code
+        if self.start_date:
+            params["begin_time"] = self.start_date
+        if self.end_date:
+            params["end_time"] = self.end_date
+        return params
+
+    def with_page(self, page: int) -> "NoticeRequest":
+        return replace(self, page=page)
 
 
 def unique_columns(*groups: Iterable[str]) -> tuple[str, ...]:

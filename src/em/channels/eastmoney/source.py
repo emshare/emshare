@@ -36,6 +36,7 @@ from em.channels.eastmoney.request import (
     FundFlowRequest,
     KlineRequest,
     LimitPoolRequest,
+    NoticeRequest,
     StockChangesRequest,
     StockGetRequest,
     TrendsRequest,
@@ -56,6 +57,7 @@ from em.domain.models import (
     StockBidAsk,
     StockChangesPage,
     StockInfo,
+    StockNotice,
     TrendSeries,
 )
 
@@ -115,6 +117,11 @@ def _is_valid_datacenter(text: str) -> bool:
     9201 查无数据与 9501 / 200 查询写错若按失败处理，会把好 IP 拉黑并换 IP 重试到耗尽。
     """
     return is_answer(parse_jsonp(text))
+
+
+def _is_valid_notice(text: str) -> bool:
+    data = parse_jsonp(text)
+    return isinstance(data, dict) and isinstance(data.get("data"), dict) and data.get("success") == 1
 
 
 class EastMoneySource:
@@ -193,3 +200,44 @@ class EastMoneySource:
                 f"code={data.get('code')} {str(data.get('message') or '')[:120]}"
             )
         return to_report_chunk(data, request.mapper)
+
+    def fetch_notice_page(self, request: NoticeRequest) -> tuple[int, tuple[StockNotice, ...]]:
+        """取公告接口一页，返回上游总条数和逐条映射结果。"""
+        text = self._client.get_text(
+            request.url(), request.params(), config.HEADERS, _is_valid_notice
+        )
+        payload = parse_jsonp(text)
+        if not isinstance(payload, dict):
+            raise ValueError("公告接口返回内容不是 JSON 对象")
+        data = payload.get("data") or {}
+        total = int(data.get("total_hits") or 0)
+        records: list[StockNotice] = []
+        for item in data.get("list") or []:
+            columns = item.get("columns") or []
+            codes = item.get("codes") or []
+            selected_code: dict[str, Any] | None = None
+            if len(codes) == 1:
+                selected_code = codes[0]
+            else:
+                selected_code = next(
+                    (code for code in codes if str(code.get("ann_type") or "").startswith("A")),
+                    None,
+                )
+            if not columns or selected_code is None:
+                continue
+            code = str(selected_code.get("stock_code") or "")
+            art_code = str(item.get("art_code") or "")
+            if not code or not art_code:
+                continue
+            column = columns[0]
+            records.append(
+                StockNotice(
+                    code=code,
+                    name=selected_code.get("short_name"),
+                    title=str(item.get("title") or ""),
+                    notice_type=column.get("column_name"),
+                    notice_date=str(item.get("notice_date") or "")[:10] or None,
+                    url=f"https://data.eastmoney.com/notices/detail/{code}/{art_code}.html",
+                )
+            )
+        return total, tuple(records)

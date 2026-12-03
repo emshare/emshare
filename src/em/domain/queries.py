@@ -396,3 +396,71 @@ class CashFlowStatementQuery:
 
     report_date: str | None = None
     scope: str = "all"
+
+
+@dataclass(frozen=True)
+class ShareholderQuery:
+    """股东持股与股东户数查询（数据中心）。
+
+    ``dataset``：``count`` 股东户数 / ``holdings`` 十大股东明细 / ``free_holdings`` 十大流通股东明细 /
+    ``holder_change`` 股东变动明细 / ``holder_statistics`` 股东统计 / ``holder_analysis`` 持股分析 /
+    ``holder_teamwork`` 股东协同。报告期为 ``YYYYMMDD``；持股报表一般使用季末，户数支持其他统计日。
+    留空时 ``count`` 取各股最新数据，其他有报告期的报表不限制期间；``holder_teamwork`` 不使用报告期。
+    ``code`` 仅用于 ``count`` / ``holdings`` / ``free_holdings`` / ``holder_analysis``。
+    """
+
+    dataset: str = "holdings"
+    report_date: str | None = None
+    code: str | None = None
+    holder_type: str = "个人"
+    change_type: str = "新进"
+
+
+@dataclass(frozen=True)
+class PledgeQuery:
+    """股权质押数据查询。
+
+    ``dataset``：``profile`` 市场概况 / ``ratio`` 公司质押比例 / ``details`` 质押明细 /
+    ``industry`` 行业统计 / ``institutions`` 机构分布。``institution_type`` 为 ``bank`` / ``securities``。
+    ``date`` 为 ``ratio`` 的交易日 YYYYMMDD，留空不限制日期；``code`` 用于 ``ratio`` / ``details``。
+    比例统一为 %；机构风险比例从上游 0～1 比例乘 100，股数和金额保留各报表上游单位，见接口字段表。
+    """
+
+    dataset: str = "ratio"
+    date: str | None = None
+    code: str | None = None
+    institution_type: str = "securities"
+
+
+@dataclass(frozen=True)
+class StockConnectQuery:
+    """沪深港通资金流与持股查询（数据中心）。
+
+    ``dataset``：``flow_history`` 历史资金流 / ``flow_summary`` 当日资金流快照 /
+    ``daily_holdings`` 每日个股持股 / ``institution_statistics`` 每日机构统计 /
+    ``individual_history`` 个股持股历史 / ``individual_detail`` 个股持股明细。
+    ``market``：``north`` / ``south`` / ``sh`` / ``sz``，分别表示北向、南向、沪股通、深股通。
+    ``flow_history`` 另支持 ``hk_sh`` / ``hk_sz``（港股通沪 / 港股通深）。
+    日期 YYYYMMDD：两端留空不限制日期，只给起始取到北京时间今天，只给结束取当天。
+    ``flow_summary`` 始终返回全市场当日快照，忽略 market、code 和日期范围。
+    北向每日持股仅有历史披露数据，当前不再更新。
+    """
+
+    dataset: str = "flow_history"
+    market: str = "north"
+    code: str | None = None
+    start_date: str | None = None
+    end_date: str | None = None
+
+
+@dataclass(frozen=True)
+class StockNoticeQuery:
+    """A 股公告查询。``code`` 留空查市场公告；日期均为 ``YYYYMMDD``。
+
+    两端留空不限制日期；只给起始取到北京时间今天，只给结束取当天；范围包含起止日期。
+    """
+
+    code: str | None = None
+    notice_type: str = "全部"
+    start_date: str | None = None
+    end_date: str | None = None

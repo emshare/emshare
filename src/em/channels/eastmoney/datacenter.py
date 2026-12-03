@@ -13,6 +13,7 @@ from typing import Any, Generic, TypeVar
 
 from em.channels.eastmoney import config
 from em.channels.eastmoney.request import DatacenterRequest, unique_columns
+from em.domain.models import DataRecord
 from em.domain.units import YUAN_PER_WAN, YUAN_PER_YI, as_float
 
 T = TypeVar("T")
@@ -52,6 +53,26 @@ def pct_of_ratio(value: Any) -> float | None:
     """比例 → %（``0.0215`` → ``2.15``）：数据中心有的列给比例、有的给 %，统一成本工程的 % 口径。"""
     f = as_float(value)
     return None if f is None else round(f * 100, 10)
+
+
+def pct_from_hundred(value: Any) -> float | None:
+    """上游将百分数放大 100 倍时，除以 100 还原为普通百分比。"""
+    f = as_float(value)
+    return None if f is None else round(f / 100, 10)
+
+
+def hsgt_amount(value: Any) -> float | None:
+    """沪深港通历史资金流的上游金额（百万元）转为 AkShare 的亿元口径。"""
+    f = as_float(value)
+    return None if f is None else round(f / 100, 10)
+
+
+def hsgt_accumulated(value: Any, *, domestic: bool = False) -> float | None:
+    """沪深港通累计净买额转为亿元/万亿元口径。"""
+    f = as_float(value)
+    if f is None:
+        return None
+    return round(f / 100 if domestic else f / 1_000_000, 10)
 
 
 def from_wan(value: Any) -> float | None:
@@ -178,6 +199,52 @@ class ReportSpec(Generic[T]):
         )
 
 
+def record_request(
+    report: str,
+    columns: tuple[Column, ...],
+    *,
+    derived_columns: tuple[Column, ...] = (),
+    required_columns: tuple[str, ...] = (),
+    filter: str = "",
+    sort: tuple[tuple[str, int], ...] = (),
+    key_columns: tuple[str, ...] = (),
+    page_size: int = config.DATACENTER_PAGE_SIZE,
+    quote_columns: str = "",
+) -> DatacenterRequest[DataRecord]:
+    """构造有序记录请求；``required_columns`` 补充派生计算依赖、不公开输出的上游列。"""
+
+    def map_row(row: dict[str, Any]) -> DataRecord:
+        values: list[Any] = []
+        for column in (*columns, *derived_columns):
+            if isinstance(column.source, tuple):
+                values.append(column.convert(tuple(row.get(source) for source in column.source)))
+            else:
+                values.append(column.convert(row.get(column.source)))
+        # ``derived_columns`` are real output fields too.  They are kept
+        # separate from ``columns`` only because their values are supplied by
+        # ``quoteColumns`` rather than by the report's base column list.
+        output_columns = (*columns, *derived_columns)
+        return DataRecord(tuple(column.field for column in output_columns), tuple(values))
+
+    return DatacenterRequest(
+        report=report,
+        columns=unique_columns(
+            *(column.sources() for column in columns),
+            required_columns,
+            key_columns,
+            filter_columns(filter),
+        ),
+        mapper=map_row,
+        filter=filter,
+        sort_columns=tuple(column for column, _ in sort),
+        sort_types=tuple(direction for _, direction in sort),
+        key_columns=key_columns,
+        result_fields=tuple(column.field for column in (*columns, *derived_columns)),
+        page_size=page_size,
+        quote_columns=quote_columns,
+    )
+
+
 # ---------------------------------------------------------------- 查询条件
 
 _YMD_RE = re.compile(r"^\d{8}$")
@@ -202,7 +269,7 @@ def date_span(
 ) -> tuple[str, str] | None:
     """日期区间 ``YYYYMMDD`` → ``(YYYY-MM-DD, YYYY-MM-DD)``。
 
-    都留空返回 None（调用方改取最近一个有数据的交易日）；只给 ``start`` 时取到北京时间今天；
+    都留空返回 None（调用方决定取全部历史或最近一天）；只给 ``start`` 时取到北京时间今天；
     只给 ``end`` 时只取那一天。
     """
     if not start and not end:

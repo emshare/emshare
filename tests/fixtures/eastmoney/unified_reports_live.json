@@ -1,0 +1,1616 @@
+{
+  "_meta": {
+    "description": "2026-12-03 经项目 HttpClient 直连捕获的公开真实响应；保留小页原文与请求参数，无代理或环境配置。",
+    "datacenter_page_size": 2,
+    "notice_page_size": 10,
+    "sources": [
+      {
+        "url": "https://data.eastmoney.com/gpzy/marketProfile.aspx",
+        "sha256": "7550a2972dcb811b4f4d70f5676e9b738294b5be45de3140f7d76fc44dd66e89"
+      },
+      {
+        "url": "https://data.eastmoney.com/newstatic/js/gpzy/scgk.js",
+        "sha256": "d0d518ec11e88f0d82a6c3a3ae236ee465bd35660bbe3910e174257b5dbc9ce8"
+      },
+      {
+        "url": "https://data.eastmoney.com/gpzy/distributeStatistics.aspx",
+        "sha256": "6d2ffcc9b2a6e73ec12abd8f36df881a7562a3bcdd956edfdc80a114a12ccf80"
+      },
+      {
+        "url": "https://data.eastmoney.com/newstatic/js/gpzy/fbtj.js",
+        "sha256": "33a4566d06b13801bc01cb716ddf04716a5730bf6d1ce5fd405efe6aab7a5e99"
+      },
+      {
+        "url": "https://data.eastmoney.com/newstatic/js/gpzy/hysj.js",
+        "sha256": "f18a47541788fb8c736ad45150e77ed8be68ee99a56e3a91e60c5f7197100004"
+      },
+      {
+        "url": "https://data.eastmoney.com/hsgtcg/StockStatistics.aspx",
+        "sha256": "eb2e15990b8aaea2748c04da45a647269b40c7328d44ea3ce378f79c7a91fbbc"
+      },
+      {
+        "url": "https://data.eastmoney.com/newstatic/js/hsgtcg/mrggtj.js",
+        "sha256": "67ed07b60fd71353839290d0d0d92a37752d155226fe7c8028bc6c6ef65fca98"
+      }
+    ]
+  },
+  "cases": {
+    "pledge_bank": {
+      "captured_at": "2026-12-03T10:44:13.045656+00:00",
+      "status": "nonempty",
+      "calls": [
+        {
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+          "params": {
+            "reportName": "RPT_GDZY_ZYJG_SUM",
+            "columns": "SECURITY_NAME_ABBR,ORG_NUM,PLEDGE_DEAL_NUM,PLEDGE_NUM,WARNING_STATE_1_RATE,WARNING_STATE_2_RATE,WARNING_STATE_3_RATE,PFORG_TYPE",
+            "pageNumber": "1",
+            "pageSize": "2",
+            "source": "WEB",
+            "client": "WEB",
+            "sortColumns": "ORG_NUM",
+            "sortTypes": "-1",
+            "filter": "(PFORG_TYPE=\"银行Ⅱ\")"
+          },
+          "payload": {
+            "version": "c7b23c7b86261290e8e425a01cb5b7fb",
+            "result": {
+              "pages": 21,
+              "data": [
+                {
+                  "SECURITY_NAME_ABBR": "浦发银行",
+                  "ORG_NUM": 200,
+                  "PLEDGE_DEAL_NUM": 368,
+                  "PLEDGE_NUM": 958776.8317,
+                  "WARNING_STATE_1_RATE": 0.650273224044,
+                  "WARNING_STATE_2_RATE": 0.060109289617,
+                  "WARNING_STATE_3_RATE": 0.289617486339,
+                  "PFORG_TYPE": "银行Ⅱ"
+                },
+                {
+                  "SECURITY_NAME_ABBR": "工商银行",
+                  "ORG_NUM": 196,
+                  "PLEDGE_DEAL_NUM": 327,
+                  "PLEDGE_NUM": 1005125.9733,
+                  "WARNING_STATE_1_RATE": 0.716088328076,
+                  "WARNING_STATE_2_RATE": 0.082018927445,
+                  "WARNING_STATE_3_RATE": 0.201892744479,
+                  "PFORG_TYPE": "银行Ⅱ"
+                }
+              ],
+              "count": 42
+            },
+            "success": true,
+            "message": "ok",
+            "code": 0
+          }
+        }
+      ]
+    },
+    "pledge_securities": {
+      "captured_at": "2026-12-03T10:44:13.106848+00:00",
+      "status": "nonempty",
+      "calls": [
+        {
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+          "params": {
+            "reportName": "RPT_GDZY_ZYJG_SUM",
+            "columns": "SECURITY_NAME_ABBR,ORG_NUM,PLEDGE_DEAL_NUM,PLEDGE_NUM,WARNING_STATE_1_RATE,WARNING_STATE_2_RATE,WARNING_STATE_3_RATE,PFORG_TYPE",
+            "pageNumber": "1",
+            "pageSize": "2",
+            "source": "WEB",
+            "client": "WEB",
+            "sortColumns": "ORG_NUM",
+            "sortTypes": "-1",
+            "filter": "(PFORG_TYPE=\"证券Ⅱ\")"
+          },
+          "payload": {
+            "version": "904b151eb8abb65767bf35f2710036f3",
+            "result": {
+              "pages": 20,
+              "data": [
+                {
+                  "SECURITY_NAME_ABBR": "国泰海通",
+                  "ORG_NUM": 285,
+                  "PLEDGE_DEAL_NUM": 810,
+                  "PLEDGE_NUM": 991043.8167,
+                  "WARNING_STATE_1_RATE": 0.737037037037,
+                  "WARNING_STATE_2_RATE": 0.044444444444,
+                  "WARNING_STATE_3_RATE": 0.218518518519,
+                  "PFORG_TYPE": "证券Ⅱ"
+                },
+                {
+                  "SECURITY_NAME_ABBR": "中信证券",
+                  "ORG_NUM": 284,
+                  "PLEDGE_DEAL_NUM": 748,
+                  "PLEDGE_NUM": 1793587.8173,
+                  "WARNING_STATE_1_RATE": 0.669786096257,
+                  "WARNING_STATE_2_RATE": 0.053475935829,
+                  "WARNING_STATE_3_RATE": 0.276737967914,
+                  "PFORG_TYPE": "证券Ⅱ"
+                }
+              ],
+              "count": 39
+            },
+            "success": true,
+            "message": "ok",
+            "code": 0
+          }
+        }
+      ]
+    },
+    "flow_summary": {
+      "captured_at": "2026-12-03T10:44:13.183644+00:00",
+      "status": "nonempty",
+      "calls": [
+        {
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+          "params": {
+            "reportName": "RPT_MUTUAL_QUOTA",
+            "columns": "TRADE_DATE,MUTUAL_TYPE_NAME,BOARD_TYPE,FUNDS_DIRECTION,INDEX_NAME,MUTUAL_TYPE,BOARD_CODE,INDEX_CODE",
+            "pageNumber": "1",
+            "pageSize": "2000",
+            "source": "WEB",
+            "client": "WEB",
+            "sortColumns": "MUTUAL_TYPE",
+            "sortTypes": "1",
+            "quoteColumns": "status~07~BOARD_CODE,dayNetAmtIn~07~BOARD_CODE,dayAmtRemain~07~BOARD_CODE,dayAmtThreshold~07~BOARD_CODE,f104~07~BOARD_CODE,f105~07~BOARD_CODE,f106~07~BOARD_CODE,f3~03~INDEX_CODE~INDEX_f3,netBuyAmt~07~BOARD_CODE"
+          },
+          "payload": {
+            "version": "0f854bfe922b039bb20e59c940275a99",
+            "result": {
+              "pages": 1,
+              "data": [
+                {
+                  "TRADE_DATE": "2026-12-03 00:00:00",
+                  "MUTUAL_TYPE_NAME": "沪股通",
+                  "BOARD_TYPE": "沪港通",
+                  "FUNDS_DIRECTION": "北向",
+                  "INDEX_NAME": "上证指数",
+                  "MUTUAL_TYPE": "001",
+                  "BOARD_CODE": "BK0707",
+                  "INDEX_CODE": "000001",
+                  "status": 3,
+                  "dayNetAmtIn": 0.0,
+                  "dayAmtRemain": 0.0,
+                  "dayAmtThreshold": 5200000.0,
+                  "f104": 1033,
+                  "f105": 556,
+                  "f106": 63,
+                  "INDEX_f3": -0.1,
+                  "netBuyAmt": 0.0
+                },
+                {
+                  "TRADE_DATE": "2026-12-03 00:00:00",
+                  "MUTUAL_TYPE_NAME": "港股通(沪)",
+                  "BOARD_TYPE": "沪港通",
+                  "FUNDS_DIRECTION": "南向",
+                  "INDEX_NAME": "恒生指数",
+                  "MUTUAL_TYPE": "002",
+                  "BOARD_CODE": "HK32",
+                  "INDEX_CODE": "HSI",
+                  "status": 3,
+                  "dayNetAmtIn": 4200000.0,
+                  "dayAmtRemain": 0.0,
+                  "dayAmtThreshold": 4200000.0,
+                  "f104": 253,
+                  "f105": 374,
+                  "f106": 41,
+                  "INDEX_f3": -0.56,
+                  "netBuyAmt": 93963.91
+                },
+                {
+                  "TRADE_DATE": "2026-12-03 00:00:00",
+                  "MUTUAL_TYPE_NAME": "深股通",
+                  "BOARD_TYPE": "深港通",
+                  "FUNDS_DIRECTION": "北向",
+                  "INDEX_NAME": "深证成指",
+                  "MUTUAL_TYPE": "003",
+                  "BOARD_CODE": "BK0804",
+                  "INDEX_CODE": "399001",
+                  "status": 3,
+                  "dayNetAmtIn": 0.0,
+                  "dayAmtRemain": 0.0,
+                  "dayAmtThreshold": 5200000.0,
+                  "f104": 1073,
+                  "f105": 757,
+                  "f106": 66,
+                  "INDEX_f3": -0.25,
+                  "netBuyAmt": 0.0
+                },
+                {
+                  "TRADE_DATE": "2026-12-03 00:00:00",
+                  "MUTUAL_TYPE_NAME": "港股通(深)",
+                  "BOARD_TYPE": "深港通",
+                  "FUNDS_DIRECTION": "南向",
+                  "INDEX_NAME": "恒生指数",
+                  "MUTUAL_TYPE": "004",
+                  "BOARD_CODE": "HK31",
+                  "INDEX_CODE": "HSI",
+                  "status": 3,
+                  "dayNetAmtIn": 4200000.0,
+                  "dayAmtRemain": 0.0,
+                  "dayAmtThreshold": 4200000.0,
+                  "f104": 253,
+                  "f105": 374,
+                  "f106": 41,
+                  "INDEX_f3": -0.56,
+                  "netBuyAmt": 27234.81
+                }
+              ],
+              "count": 4
+            },
+            "success": true,
+            "message": "ok",
+            "code": 0
+          }
+        }
+      ]
+    },
+    "pledge_profile": {
+      "captured_at": "2026-12-03T10:46:13.726009+00:00",
+      "status": "nonempty",
+      "calls": [
+        {
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+          "params": {
+            "reportName": "RPT_CSDC_STATISTICS",
+            "columns": "TRADE_DATE,PM_RATIO,PLEDGE_CO_NUM,DAILY_STATISTICS,TOTAL_PLEDGED_SHARES,PLEDGE_MARKET_VALUE,CSI_300_INDEX,CSI_300_CHG",
+            "pageNumber": "1",
+            "pageSize": "2",
+            "source": "WEB",
+            "client": "WEB",
+            "sortColumns": "TRADE_DATE",
+            "sortTypes": "-1"
+          },
+          "payload": {
+            "version": "3ad5f79e6ce400d2039b8f9bcfd5b276",
+            "result": {
+              "pages": 325,
+              "data": [
+                {
+                  "TRADE_DATE": "2026-11-27 00:00:00",
+                  "PM_RATIO": 262.95444887579,
+                  "PLEDGE_CO_NUM": 2266,
+                  "DAILY_STATISTICS": 14453,
+                  "TOTAL_PLEDGED_SHARES": 27815119.65,
+                  "PLEDGE_MARKET_VALUE": 225622098.8676,
+                  "CSI_300_INDEX": 4063.064,
+                  "CSI_300_CHG": 2.7436
+                },
+                {
+                  "TRADE_DATE": "2026-11-20 00:00:00",
+                  "PM_RATIO": 258.533525441379,
+                  "PLEDGE_CO_NUM": 2265,
+                  "DAILY_STATISTICS": 14218,
+                  "TOTAL_PLEDGED_SHARES": 27702274.94,
+                  "PLEDGE_MARKET_VALUE": 216257709.4252,
+                  "CSI_300_INDEX": 3954.565,
+                  "CSI_300_CHG": -1.5369
+                }
+              ],
+              "count": 650
+            },
+            "success": true,
+            "message": "ok",
+            "code": 0
+          }
+        }
+      ]
+    },
+    "pledge_industry": {
+      "captured_at": "2026-12-03T10:46:13.812418+00:00",
+      "status": "nonempty",
+      "calls": [
+        {
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+          "params": {
+            "reportName": "RPT_CSDC_INDUSTRY_STATISTICS",
+            "columns": "INDUSTRY_CODE,INDUSTRY,TRADE_DATE,AVERAGE_PLEDGE_RATIO,ORG_NUM,PLEDGE_TOTAL_NUM,TOTAL_PLEDGE_SHARES,PLEDGE_TOTAL_MARKETCAP",
+            "pageNumber": "1",
+            "pageSize": "2",
+            "source": "WEB",
+            "client": "WEB",
+            "sortColumns": "AVERAGE_PLEDGE_RATIO",
+            "sortTypes": "-1"
+          },
+          "payload": {
+            "version": "8d41c89f0443b6e164d4b0cdf7296378",
+            "result": {
+              "pages": 64,
+              "data": [
+                {
+                  "INDUSTRY_CODE": "1249",
+                  "INDUSTRY": "焦炭Ⅱ",
+                  "TRADE_DATE": "2026-06-12 00:00:00",
+                  "AVERAGE_PLEDGE_RATIO": 26.844,
+                  "ORG_NUM": 5,
+                  "PLEDGE_TOTAL_NUM": 81,
+                  "TOTAL_PLEDGE_SHARES": 304735.73,
+                  "PLEDGE_TOTAL_MARKETCAP": 1128558.0188
+                },
+                {
+                  "INDUSTRY_CODE": "420",
+                  "INDUSTRY": "航空机场",
+                  "TRADE_DATE": "2026-10-16 00:00:00",
+                  "AVERAGE_PLEDGE_RATIO": 20.886,
+                  "ORG_NUM": 5,
+                  "PLEDGE_TOTAL_NUM": 120,
+                  "TOTAL_PLEDGE_SHARES": 1534676.53,
+                  "PLEDGE_TOTAL_MARKETCAP": 3163985.2311
+                }
+              ],
+              "count": 128
+            },
+            "success": true,
+            "message": "ok",
+            "code": 0
+          }
+        }
+      ]
+    },
+    "pledge_ratio": {
+      "captured_at": "2026-12-03T10:46:13.905818+00:00",
+      "status": "nonempty",
+      "calls": [
+        {
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+          "params": {
+            "reportName": "RPT_CSDC_LIST",
+            "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_DATE,INDUSTRY,PLEDGE_RATIO,REPURCHASE_BALANCE,PLEDGE_MARKET_CAP,PLEDGE_DEAL_NUM,REPURCHASE_UNLIMITED_BALANCE,REPURCHASE_LIMITED_BALANCE,Y1_CLOSE_ADJCHRATE,INDUSTRY_CODE",
+            "pageNumber": "1",
+            "pageSize": "2",
+            "source": "WEB",
+            "client": "WEB",
+            "sortColumns": "PLEDGE_RATIO",
+            "sortTypes": "-1",
+            "filter": "(TRADE_DATE='2026-11-27')(SECURITY_CODE=\"600370\")"
+          },
+          "payload": {
+            "version": "0df99c09e6be745b073b3d1ffba396c2",
+            "result": {
+              "pages": 1,
+              "data": [
+                {
+                  "SECURITY_CODE": "600370",
+                  "SECURITY_NAME_ABBR": "*ST三房",
+                  "TRADE_DATE": "2026-11-27 00:00:00",
+                  "INDUSTRY": "化学纤维",
+                  "PLEDGE_RATIO": 78.74,
+                  "REPURCHASE_BALANCE": 316745.56,
+                  "PLEDGE_MARKET_CAP": 427606.506,
+                  "PLEDGE_DEAL_NUM": 34,
+                  "REPURCHASE_UNLIMITED_BALANCE": 316745.56,
+                  "REPURCHASE_LIMITED_BALANCE": 0,
+                  "Y1_CLOSE_ADJCHRATE": -42.79661017,
+                  "INDUSTRY_CODE": "471"
+                }
+              ],
+              "count": 1
+            },
+            "success": true,
+            "message": "ok",
+            "code": 0
+          }
+        }
+      ]
+    },
+    "pledge_details": {
+      "captured_at": "2026-12-03T10:46:14.072639+00:00",
+      "status": "nonempty",
+      "calls": [
+        {
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+          "params": {
+            "reportName": "RPTA_APP_ACCUMDETAILS",
+            "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,HOLDER_NAME,PF_NUM,PF_HOLD_RATIO,PF_TSR,PF_ORG,CLOSE_PRICE,CLOSE_FORWARD_ADJPRICE,OPENLINE,PF_START_DATE,ACTUAL_UNFREEZE_DATE,UNFREEZE_STATE,NOTICE_DATE",
+            "pageNumber": "1",
+            "pageSize": "2",
+            "source": "WEB",
+            "client": "WEB",
+            "sortColumns": "NOTICE_DATE",
+            "sortTypes": "-1",
+            "filter": "(SECURITY_CODE=\"600370\")"
+          },
+          "payload": {
+            "version": "fffa49440cbae25d7370b2bdcc8a23ce",
+            "result": {
+              "pages": 37,
+              "data": [
+                {
+                  "SECURITY_CODE": "600370",
+                  "SECURITY_NAME_ABBR": "*ST三房",
+                  "HOLDER_NAME": "三房巷集团有限公司",
+                  "PF_NUM": 500000000,
+                  "PF_HOLD_RATIO": 16.85,
+                  "PF_TSR": 12.83,
+                  "PF_ORG": "江阴市东吴建设投资有限公司",
+                  "CLOSE_PRICE": 1.53,
+                  "CLOSE_FORWARD_ADJPRICE": 2.75,
+                  "OPENLINE": 1.54,
+                  "PF_START_DATE": "2026-01-22 00:00:00",
+                  "ACTUAL_UNFREEZE_DATE": "2026-02-06 00:00:00",
+                  "UNFREEZE_STATE": "已解押",
+                  "NOTICE_DATE": "2026-02-10 00:00:00"
+                },
+                {
+                  "SECURITY_CODE": "600370",
+                  "SECURITY_NAME_ABBR": "*ST三房",
+                  "HOLDER_NAME": "三房巷集团有限公司",
+                  "PF_NUM": 1018211131,
+                  "PF_HOLD_RATIO": 34.31,
+                  "PF_TSR": 26.13,
+                  "PF_ORG": "江阴市东吴建设投资有限公司",
+                  "CLOSE_PRICE": 1.53,
+                  "CLOSE_FORWARD_ADJPRICE": 2.56,
+                  "OPENLINE": 1.4336,
+                  "PF_START_DATE": "2026-02-06 00:00:00",
+                  "ACTUAL_UNFREEZE_DATE": null,
+                  "UNFREEZE_STATE": "未解押",
+                  "NOTICE_DATE": "2026-02-10 00:00:00"
+                }
+              ],
+              "count": 73
+            },
+            "success": true,
+            "message": "ok",
+            "code": 0
+          }
+        }
+      ]
+    },
+    "daily_south": {
+      "captured_at": "2026-12-03T10:46:14.232057+00:00",
+      "status": "nonempty",
+      "calls": [
+        {
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+          "params": {
+            "reportName": "RPT_MUTUAL_STOCK_HOLDRANKS",
+            "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME,CLOSE_PRICE,CHANGE_RATE,HOLD_SHARES,HOLD_MARKET_CAP,HOLD_SHARES_RATIO,HOLD_MARKETCAP_CHG1,HOLD_MARKETCAP_CHG5,HOLD_MARKETCAP_CHG10,MUTUAL_TYPE,INTERVAL_TYPE,RN",
+            "pageNumber": "1",
+            "pageSize": "2",
+            "source": "WEB",
+            "client": "WEB",
+            "sortColumns": "TRADE_DATE,SECURITY_CODE",
+            "sortTypes": "-1,1",
+            "filter": "(INTERVAL_TYPE=\"1\")(RN=1)(TRADE_DATE>='2026-11-12')(TRADE_DATE<='2026-11-12')"
+          },
+          "payload": {
+            "version": "fa1e5033021b44ea442fa3ff1bf7e130",
+            "result": {
+              "pages": 334,
+              "data": [
+                {
+                  "TRADE_DATE": "2026-11-12 00:00:00",
+                  "SECURITY_CODE": "00001",
+                  "SECURITY_NAME": "长和",
+                  "CLOSE_PRICE": 69.35,
+                  "CHANGE_RATE": -3.8141,
+                  "HOLD_SHARES": 64216571,
+                  "HOLD_MARKET_CAP": 4453419198.85,
+                  "HOLD_SHARES_RATIO": 1.66,
+                  "HOLD_MARKETCAP_CHG1": -199018670.25,
+                  "HOLD_MARKETCAP_CHG5": -149050859.9,
+                  "HOLD_MARKETCAP_CHG10": 263272826.9,
+                  "MUTUAL_TYPE": "002",
+                  "INTERVAL_TYPE": "1",
+                  "RN": 1
+                },
+                {
+                  "TRADE_DATE": "2026-11-12 00:00:00",
+                  "SECURITY_CODE": "00002",
+                  "SECURITY_NAME": "中电控股",
+                  "CLOSE_PRICE": 80.85,
+                  "CHANGE_RATE": -0.7975,
+                  "HOLD_SHARES": 54041178,
+                  "HOLD_MARKET_CAP": 4369229241.3,
+                  "HOLD_SHARES_RATIO": 2.12,
+                  "HOLD_MARKETCAP_CHG1": -38020015.7,
+                  "HOLD_MARKETCAP_CHG5": 56375001.3,
+                  "HOLD_MARKETCAP_CHG10": 377554766.7,
+                  "MUTUAL_TYPE": "002",
+                  "INTERVAL_TYPE": "1",
+                  "RN": 1
+                }
+              ],
+              "count": 667
+            },
+            "success": true,
+            "message": "ok",
+            "code": 0
+          }
+        }
+      ]
+    },
+    "individual_hk": {
+      "captured_at": "2026-12-03T10:46:14.349399+00:00",
+      "status": "nonempty",
+      "calls": [
+        {
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+          "params": {
+            "reportName": "RPT_MUTUAL_STOCK_HOLDRANKS",
+            "columns": "TRADE_DATE,CLOSE_PRICE,CHANGE_RATE,HOLD_SHARES,HOLD_MARKET_CAP,HOLD_SHARES_RATIO,HOLD_MARKETCAP_CHG1,HOLD_MARKETCAP_CHG5,HOLD_MARKETCAP_CHG10,SECURITY_CODE,MUTUAL_TYPE,SECUCODE",
+            "pageNumber": "1",
+            "pageSize": "2",
+            "source": "WEB",
+            "client": "WEB",
+            "sortColumns": "TRADE_DATE",
+            "sortTypes": "-1",
+            "filter": "(SECUCODE=\"00700.HK\")(MUTUAL_TYPE=\"002\")(TRADE_DATE>='2026-11-12')(TRADE_DATE<='2026-11-12')"
+          },
+          "payload": {
+            "version": "7f7bd6cb321e41107acbe93a9a5cdfa8",
+            "result": {
+              "pages": 1,
+              "data": [
+                {
+                  "TRADE_DATE": "2026-11-12 00:00:00",
+                  "CLOSE_PRICE": 398.8,
+                  "CHANGE_RATE": -2.6367,
+                  "HOLD_SHARES": 1087407551,
+                  "HOLD_MARKET_CAP": 433658131338.8,
+                  "HOLD_SHARES_RATIO": 11.95,
+                  "HOLD_MARKETCAP_CHG1": -12345411086.8,
+                  "HOLD_MARKETCAP_CHG5": -37029398253.2,
+                  "HOLD_MARKETCAP_CHG10": 20655591978.8,
+                  "SECURITY_CODE": "00700",
+                  "MUTUAL_TYPE": "002",
+                  "SECUCODE": "00700.HK"
+                }
+              ],
+              "count": 1
+            },
+            "success": true,
+            "message": "ok",
+            "code": 0
+          }
+        }
+      ]
+    },
+    "flow_history": {
+      "captured_at": "2026-12-03T10:51:57.436490+00:00",
+      "status": "nonempty",
+      "calls": [
+        {
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+          "params": {
+            "reportName": "RPT_MUTUAL_DEAL_HISTORY",
+            "columns": "TRADE_DATE,MUTUAL_TYPE,NET_DEAL_AMT,FUND_INFLOW,QUOTA_BALANCE,ACCUM_DEAL_AMT,BUY_AMT,SELL_AMT,LEAD_STOCKS_CODE,LEAD_STOCKS_NAME,LS_CHANGE_RATE,INDEX_CLOSE_PRICE,INDEX_CHANGE_RATE,HOLD_MARKET_CAP",
+            "pageNumber": "1",
+            "pageSize": "2",
+            "source": "WEB",
+            "client": "WEB",
+            "sortColumns": "TRADE_DATE",
+            "sortTypes": "-1",
+            "filter": "(MUTUAL_TYPE=\"005\")(TRADE_DATE>='2024-08-01')(TRADE_DATE<='2024-08-02')"
+          },
+          "payload": {
+            "version": "5ec1dd03d4643c4178d11ea000a3a069",
+            "result": {
+              "pages": 1,
+              "data": [
+                {
+                  "TRADE_DATE": "2024-08-02 00:00:00",
+                  "MUTUAL_TYPE": "005",
+                  "NET_DEAL_AMT": -3229.73,
+                  "FUND_INFLOW": -1637.83,
+                  "QUOTA_BALANCE": 105637.83,
+                  "ACCUM_DEAL_AMT": 1781318.4,
+                  "BUY_AMT": 50876.17,
+                  "SELL_AMT": 54105.9,
+                  "LEAD_STOCKS_CODE": "002219.SZ",
+                  "LEAD_STOCKS_NAME": "新里程",
+                  "LS_CHANGE_RATE": 9.94,
+                  "INDEX_CLOSE_PRICE": 2905.34,
+                  "INDEX_CHANGE_RATE": -0.92,
+                  "HOLD_MARKET_CAP": 1954423268751.44
+                },
+                {
+                  "TRADE_DATE": "2024-08-01 00:00:00",
+                  "MUTUAL_TYPE": "005",
+                  "NET_DEAL_AMT": -5701.34,
+                  "FUND_INFLOW": -4386.86,
+                  "QUOTA_BALANCE": 108386.86,
+                  "ACCUM_DEAL_AMT": 1784548.13,
+                  "BUY_AMT": 54865.26,
+                  "SELL_AMT": 60566.6,
+                  "LEAD_STOCKS_CODE": "600501.SH",
+                  "LEAD_STOCKS_NAME": "航天晨光",
+                  "LS_CHANGE_RATE": 10.02,
+                  "INDEX_CLOSE_PRICE": 2932.39,
+                  "INDEX_CHANGE_RATE": -0.22,
+                  "HOLD_MARKET_CAP": 1978671095437.61
+                }
+              ],
+              "count": 2
+            },
+            "success": true,
+            "message": "ok",
+            "code": 0
+          }
+        }
+      ]
+    },
+    "flow_history_schema": {
+      "captured_at": "2026-12-03T10:51:57.605158+00:00",
+      "status": "nonempty",
+      "calls": [
+        {
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+          "params": {
+            "reportName": "RPT_MUTUAL_DEAL_HISTORY",
+            "columns": "ALL",
+            "pageNumber": "1",
+            "pageSize": "2",
+            "source": "WEB",
+            "client": "WEB",
+            "sortColumns": "TRADE_DATE",
+            "sortTypes": "-1",
+            "filter": "(MUTUAL_TYPE=\"005\")(TRADE_DATE>='2024-08-01')(TRADE_DATE<='2024-08-02')"
+          },
+          "payload": {
+            "version": "78f513e7fb0919abb30d9a0e95dd925d",
+            "result": {
+              "pages": 1,
+              "data": [
+                {
+                  "MUTUAL_TYPE": "005",
+                  "TRADE_DATE": "2024-08-02 00:00:00",
+                  "FUND_INFLOW": -1637.83,
+                  "NET_DEAL_AMT": -3229.73,
+                  "QUOTA_BALANCE": 105637.83,
+                  "ACCUM_DEAL_AMT": 1781318.4,
+                  "BUY_AMT": 50876.17,
+                  "SELL_AMT": 54105.9,
+                  "LEAD_STOCKS_CODE": "002219.SZ",
+                  "LEAD_STOCKS_NAME": "新里程",
+                  "LS_CHANGE_RATE": 9.94,
+                  "INDEX_CLOSE_PRICE": 2905.34,
+                  "INDEX_CHANGE_RATE": -0.92,
+                  "HOLD_MARKET_CAP": 1954423268751.44,
+                  "DEAL_AMT": 104982.07,
+                  "QUOTA_BALANCE_TEXT": "105637.83",
+                  "DEAL_NUM": 7149478
+                },
+                {
+                  "MUTUAL_TYPE": "005",
+                  "TRADE_DATE": "2024-08-01 00:00:00",
+                  "FUND_INFLOW": -4386.86,
+                  "NET_DEAL_AMT": -5701.34,
+                  "QUOTA_BALANCE": 108386.86,
+                  "ACCUM_DEAL_AMT": 1784548.13,
+                  "BUY_AMT": 54865.26,
+                  "SELL_AMT": 60566.6,
+                  "LEAD_STOCKS_CODE": "600501.SH",
+                  "LEAD_STOCKS_NAME": "航天晨光",
+                  "LS_CHANGE_RATE": 10.02,
+                  "INDEX_CLOSE_PRICE": 2932.39,
+                  "INDEX_CHANGE_RATE": -0.22,
+                  "HOLD_MARKET_CAP": 1978671095437.61,
+                  "DEAL_AMT": 115431.86,
+                  "QUOTA_BALANCE_TEXT": "108386.86",
+                  "DEAL_NUM": 7725851
+                }
+              ],
+              "count": 2
+            },
+            "success": true,
+            "message": "ok",
+            "code": 0
+          }
+        }
+      ]
+    },
+    "daily_sh": {
+      "captured_at": "2026-12-03T10:44:12.169629+00:00",
+      "status": "error",
+      "calls": [
+        {
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+          "params": {
+            "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+            "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME,CLOSE_PRICE,CHANGE_RATE,HOLD_SHARES,HOLD_MARKET_CAP,HOLD_SHARES_RATIO,HOLD_MARKETCAP_CHG1,HOLD_MARKETCAP_CHG5,HOLD_MARKETCAP_CHG10,MUTUAL_TYPE,INTERVAL_TYPE",
+            "pageNumber": "1",
+            "pageSize": "2",
+            "source": "WEB",
+            "client": "WEB",
+            "sortColumns": "TRADE_DATE,SECURITY_CODE",
+            "sortTypes": "-1,1",
+            "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"001\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+          },
+          "payload": {
+            "version": null,
+            "result": null,
+            "success": false,
+            "message": "服务器繁忙",
+            "code": 9701
+          }
+        }
+      ]
+    },
+    "daily_sz": {
+      "captured_at": "2026-12-03T10:44:12.766256+00:00",
+      "status": "error",
+      "calls": [
+        {
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+          "params": {
+            "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+            "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME,CLOSE_PRICE,CHANGE_RATE,HOLD_SHARES,HOLD_MARKET_CAP,HOLD_SHARES_RATIO,HOLD_MARKETCAP_CHG1,HOLD_MARKETCAP_CHG5,HOLD_MARKETCAP_CHG10,MUTUAL_TYPE,INTERVAL_TYPE",
+            "pageNumber": "1",
+            "pageSize": "2",
+            "source": "WEB",
+            "client": "WEB",
+            "sortColumns": "TRADE_DATE,SECURITY_CODE",
+            "sortTypes": "-1,1",
+            "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"003\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+          },
+          "payload": {
+            "version": null,
+            "result": null,
+            "success": false,
+            "message": "服务器繁忙",
+            "code": 9701
+          }
+        }
+      ]
+    },
+    "daily_sh_schema": {
+      "captured_at": "2026-12-03T10:46:13.111703+00:00",
+      "status": "error",
+      "calls": [
+        {
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+          "params": {
+            "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+            "columns": "ALL",
+            "pageNumber": "1",
+            "pageSize": "2",
+            "source": "WEB",
+            "client": "WEB",
+            "sortColumns": "TRADE_DATE,SECURITY_CODE",
+            "sortTypes": "-1,1",
+            "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"001\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+          },
+          "payload": {
+            "version": null,
+            "result": null,
+            "success": false,
+            "message": "服务器繁忙",
+            "code": 9701
+          }
+        }
+      ]
+    },
+    "daily_sz_schema": {
+      "captured_at": "2026-12-03T10:46:13.471467+00:00",
+      "status": "error",
+      "calls": [
+        {
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+          "params": {
+            "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+            "columns": "ALL",
+            "pageNumber": "1",
+            "pageSize": "2",
+            "source": "WEB",
+            "client": "WEB",
+            "sortColumns": "TRADE_DATE,SECURITY_CODE",
+            "sortTypes": "-1,1",
+            "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"003\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+          },
+          "payload": {
+            "version": null,
+            "result": null,
+            "success": false,
+            "message": "服务器繁忙",
+            "code": 9701
+          }
+        }
+      ]
+    },
+    "notice_all": {
+      "captured_at": "2026-12-03T10:57:57.793518+00:00",
+      "status": "nonempty",
+      "calls": [
+        {
+          "url": "https://np-anotice-stock.eastmoney.com/api/security/ann",
+          "params": {
+            "sr": "-1",
+            "page_size": "10",
+            "page_index": "1",
+            "ann_type": "A",
+            "client_source": "web",
+            "f_node": "1",
+            "s_node": "0",
+            "begin_time": "2026-12-02",
+            "end_time": "2026-12-02"
+          },
+          "payload": {
+            "data": {
+              "list": [
+                {
+                  "art_code": "AN202612011832267877",
+                  "codes": [
+                    {
+                      "ann_type": "A,CYB",
+                      "inner_code": "36055161545338",
+                      "market_code": "0",
+                      "short_name": "金龙鱼",
+                      "stock_code": "300999"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001005",
+                      "column_name": "分配方案实施"
+                    }
+                  ],
+                  "display_time": "2026-12-01 21:05:19:367",
+                  "eiTime": "2026-12-01 21:06:16:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "333",
+                  "title": "金龙鱼:2026年中期权益分派实施公告",
+                  "title_ch": "金龙鱼:2026年中期权益分派实施公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612011832265694",
+                  "codes": [
+                    {
+                      "ann_type": "A,SHA",
+                      "inner_code": "40944689588523",
+                      "market_code": "1",
+                      "short_name": "华电新能",
+                      "stock_code": "600930"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001001",
+                      "column_name": "分配预案"
+                    }
+                  ],
+                  "display_time": "2026-12-01 19:38:24:461",
+                  "eiTime": "2026-12-01 19:39:23:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "31",
+                  "title": "华电新能:华电新能源集团股份有限公司关于2026年度特别分红方案的公告",
+                  "title_ch": "华电新能:华电新能源集团股份有限公司关于2026年度特别分红方案的公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612011832264129",
+                  "codes": [
+                    {
+                      "ann_type": "A,CYB",
+                      "inner_code": "37908114982362",
+                      "market_code": "0",
+                      "short_name": "一博科技",
+                      "stock_code": "301366"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001005",
+                      "column_name": "分配方案实施"
+                    }
+                  ],
+                  "display_time": "2026-12-01 18:51:08:322",
+                  "eiTime": "2026-12-01 18:52:04:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "333",
+                  "title": "一博科技:2026年前三季度权益分派实施公告",
+                  "title_ch": "一博科技:2026年前三季度权益分派实施公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612011832263807",
+                  "codes": [
+                    {
+                      "ann_type": "A,SZA",
+                      "inner_code": "39583682025110",
+                      "market_code": "0",
+                      "short_name": "建投能源",
+                      "stock_code": "000600"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001005",
+                      "column_name": "分配方案实施"
+                    }
+                  ],
+                  "display_time": "2026-12-01 18:45:09:304",
+                  "eiTime": "2026-12-01 18:46:15:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "331",
+                  "title": "建投能源:2026年前三季度分红派息实施公告",
+                  "title_ch": "建投能源:2026年前三季度分红派息实施公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612011832263727",
+                  "codes": [
+                    {
+                      "ann_type": "A,CYB",
+                      "inner_code": "42634380741574",
+                      "market_code": "0",
+                      "short_name": "苏交数智",
+                      "stock_code": "301339"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001005",
+                      "column_name": "分配方案实施"
+                    }
+                  ],
+                  "display_time": "2026-12-01 18:43:20:758",
+                  "eiTime": "2026-12-01 18:44:21:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "333",
+                  "title": "苏交数智:2026年中期权益分派实施公告",
+                  "title_ch": "苏交数智:2026年中期权益分派实施公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612011832263603",
+                  "codes": [
+                    {
+                      "ann_type": "A,SZA",
+                      "inner_code": "43717601365702",
+                      "market_code": "0",
+                      "short_name": "纳尔股份",
+                      "stock_code": "002825"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001005",
+                      "column_name": "分配方案实施"
+                    }
+                  ],
+                  "display_time": "2026-12-01 18:37:16:838",
+                  "eiTime": "2026-12-01 18:38:14:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "331",
+                  "title": "纳尔股份:2026年前三季度分红派息实施公告",
+                  "title_ch": "纳尔股份:2026年前三季度分红派息实施公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612011832263349",
+                  "codes": [
+                    {
+                      "ann_type": "A,SZA",
+                      "inner_code": "47351474185930",
+                      "market_code": "0",
+                      "short_name": "科士达",
+                      "stock_code": "002518"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001004",
+                      "column_name": "分配方案决议公告"
+                    },
+                    {
+                      "column_code": "001002003003",
+                      "column_name": "股东大会决议公告"
+                    }
+                  ],
+                  "display_time": "2026-12-01 18:35:11:564",
+                  "eiTime": "2026-12-01 18:36:21:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "331",
+                  "title": "科士达:2026年第一次临时股东会决议公告",
+                  "title_ch": "科士达:2026年第一次临时股东会决议公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612011832263292",
+                  "codes": [
+                    {
+                      "ann_type": "A,SZA",
+                      "inner_code": "16070494812054",
+                      "market_code": "0",
+                      "short_name": "张家港行",
+                      "stock_code": "002839"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001005",
+                      "column_name": "分配方案实施"
+                    }
+                  ],
+                  "display_time": "2026-12-01 18:33:15:847",
+                  "eiTime": "2026-12-01 18:34:12:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "331",
+                  "title": "张家港行:江苏张家港农村商业银行股份有限公司2026年中期分红派息实施公告",
+                  "title_ch": "张家港行:江苏张家港农村商业银行股份有限公司2026年中期分红派息实施公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612011832263274",
+                  "codes": [
+                    {
+                      "ann_type": "A,SZA",
+                      "inner_code": "35923753853366",
+                      "market_code": "0",
+                      "short_name": "国海证券",
+                      "stock_code": "000750"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001005",
+                      "column_name": "分配方案实施"
+                    }
+                  ],
+                  "display_time": "2026-12-01 18:33:15:790",
+                  "eiTime": "2026-12-01 18:34:12:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "331",
+                  "title": "国海证券:国海证券股份有限公司2026年中期权益分派实施公告",
+                  "title_ch": "国海证券:国海证券股份有限公司2026年中期权益分派实施公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612011832263129",
+                  "codes": [
+                    {
+                      "ann_type": "A,KCB,SHA",
+                      "inner_code": "49708068236331",
+                      "market_code": "1",
+                      "short_name": "圣诺生物",
+                      "stock_code": "688117"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001002",
+                      "column_name": "分配方案调整"
+                    }
+                  ],
+                  "display_time": "2026-12-01 18:29:17:316",
+                  "eiTime": "2026-12-01 18:34:28:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "313",
+                  "title": "圣诺生物:关于调整2026年中期利润分配现金分红总额的公告",
+                  "title_ch": "圣诺生物:关于调整2026年中期利润分配现金分红总额的公告",
+                  "title_en": ""
+                }
+              ],
+              "page_index": 1,
+              "page_size": 10,
+              "total_hits": 24
+            },
+            "error": "",
+            "success": 1
+          }
+        },
+        {
+          "url": "https://np-anotice-stock.eastmoney.com/api/security/ann",
+          "params": {
+            "sr": "-1",
+            "page_size": "10",
+            "page_index": "2",
+            "ann_type": "A",
+            "client_source": "web",
+            "f_node": "1",
+            "s_node": "0",
+            "begin_time": "2026-12-02",
+            "end_time": "2026-12-02"
+          },
+          "payload": {
+            "data": {
+              "list": [
+                {
+                  "art_code": "AN202612011832262844",
+                  "codes": [
+                    {
+                      "ann_type": "A,SZA",
+                      "inner_code": "29324475925622",
+                      "market_code": "0",
+                      "short_name": "海安集团",
+                      "stock_code": "001233"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001001",
+                      "column_name": "分配预案"
+                    }
+                  ],
+                  "display_time": "2026-12-01 18:19:07:242",
+                  "eiTime": "2026-12-01 18:20:11:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "331",
+                  "title": "海安集团:关于2026年前三季度利润分配预案的公告",
+                  "title_ch": "海安集团:关于2026年前三季度利润分配预案的公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612011832262854",
+                  "codes": [
+                    {
+                      "ann_type": "A,SZA",
+                      "inner_code": "29324475925622",
+                      "market_code": "0",
+                      "short_name": "海安集团",
+                      "stock_code": "001233"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001001",
+                      "column_name": "分配预案"
+                    },
+                    {
+                      "column_code": "001002009",
+                      "column_name": "董事会决议公告"
+                    }
+                  ],
+                  "display_time": "2026-12-01 18:19:07:238",
+                  "eiTime": "2026-12-01 18:20:11:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "331",
+                  "title": "海安集团:第二届董事会第二十四次会议决议公告",
+                  "title_ch": "海安集团:第二届董事会第二十四次会议决议公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612011832262642",
+                  "codes": [
+                    {
+                      "ann_type": "A,SHA",
+                      "inner_code": "13355478952229",
+                      "market_code": "1",
+                      "short_name": "中信建投",
+                      "stock_code": "601066"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001004",
+                      "column_name": "分配方案决议公告"
+                    },
+                    {
+                      "column_code": "001002003003",
+                      "column_name": "股东大会决议公告"
+                    },
+                    {
+                      "column_code": "001002005002",
+                      "column_name": "高管人员任职变动"
+                    }
+                  ],
+                  "display_time": "2026-12-01 18:15:36:893",
+                  "eiTime": "2026-12-01 18:15:14:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "31",
+                  "title": "中信建投:2026年第二次临时股东会决议公告",
+                  "title_ch": "中信建投:2026年第二次临时股东会决议公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612011832262630",
+                  "codes": [
+                    {
+                      "ann_type": "A,SZA",
+                      "inner_code": "41235933386710",
+                      "market_code": "0",
+                      "short_name": "哈尔斯",
+                      "stock_code": "002615"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001001",
+                      "column_name": "分配预案"
+                    }
+                  ],
+                  "display_time": "2026-12-01 18:13:06:335",
+                  "eiTime": "2026-12-01 18:14:05:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "331",
+                  "title": "哈尔斯:关于2026年前三季度利润分配预案的公告",
+                  "title_ch": "哈尔斯:关于2026年前三季度利润分配预案的公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612011832262586",
+                  "codes": [
+                    {
+                      "ann_type": "A,SZA",
+                      "inner_code": "41235933386710",
+                      "market_code": "0",
+                      "short_name": "哈尔斯",
+                      "stock_code": "002615"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001001",
+                      "column_name": "分配预案"
+                    },
+                    {
+                      "column_code": "001002009",
+                      "column_name": "董事会决议公告"
+                    }
+                  ],
+                  "display_time": "2026-12-01 18:11:08:260",
+                  "eiTime": "2026-12-01 18:12:13:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "331",
+                  "title": "哈尔斯:第七届董事会第三次会议决议公告",
+                  "title_ch": "哈尔斯:第七届董事会第三次会议决议公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612011832261418",
+                  "codes": [
+                    {
+                      "ann_type": "A,SZA",
+                      "inner_code": "32301231785754",
+                      "market_code": "0",
+                      "short_name": "青岛食品",
+                      "stock_code": "001219"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001005",
+                      "column_name": "分配方案实施"
+                    }
+                  ],
+                  "display_time": "2026-12-01 17:58:08:285",
+                  "eiTime": "2026-12-01 17:59:12:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "331",
+                  "title": "青岛食品:2026年半年度权益分派实施公告",
+                  "title_ch": "青岛食品:2026年半年度权益分派实施公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612011832261072",
+                  "codes": [
+                    {
+                      "ann_type": "A,SHA",
+                      "inner_code": "40341613256059",
+                      "market_code": "1",
+                      "short_name": "安徽建工",
+                      "stock_code": "600502"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001005",
+                      "column_name": "分配方案实施"
+                    }
+                  ],
+                  "display_time": "2026-12-01 17:50:30:711",
+                  "eiTime": "2026-12-01 17:51:25:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "31",
+                  "title": "安徽建工:安徽建工2026年前三季度权益分派实施公告",
+                  "title_ch": "安徽建工:安徽建工2026年前三季度权益分派实施公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612011832260514",
+                  "codes": [
+                    {
+                      "ann_type": "A,SHA",
+                      "inner_code": "36367427651013",
+                      "market_code": "1",
+                      "short_name": "紫金龙净",
+                      "stock_code": "600388"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001005",
+                      "column_name": "分配方案实施"
+                    }
+                  ],
+                  "display_time": "2026-12-01 17:36:53:203",
+                  "eiTime": "2026-12-01 17:37:57:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "31",
+                  "title": "紫金龙净:2026年前三季度权益分派实施公告",
+                  "title_ch": "紫金龙净:2026年前三季度权益分派实施公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612011832259847",
+                  "codes": [
+                    {
+                      "ann_type": "A,CYB",
+                      "inner_code": "28606385212614",
+                      "market_code": "0",
+                      "short_name": "新产业",
+                      "stock_code": "300832"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001005",
+                      "column_name": "分配方案实施"
+                    }
+                  ],
+                  "display_time": "2026-12-01 17:24:10:727",
+                  "eiTime": "2026-12-01 17:25:11:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "333",
+                  "title": "新产业:2026年前三季度权益分派实施公告",
+                  "title_ch": "新产业:2026年前三季度权益分派实施公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612011832259510",
+                  "codes": [
+                    {
+                      "ann_type": "A,SHA",
+                      "inner_code": "26520202874059",
+                      "market_code": "1",
+                      "short_name": "淮北矿业",
+                      "stock_code": "600985"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001005",
+                      "column_name": "分配方案实施"
+                    }
+                  ],
+                  "display_time": "2026-12-01 17:19:02:274",
+                  "eiTime": "2026-12-01 17:20:05:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "31",
+                  "title": "淮北矿业:淮北矿业控股股份有限公司2026年前三季度权益分派实施公告",
+                  "title_ch": "淮北矿业:淮北矿业控股股份有限公司2026年前三季度权益分派实施公告",
+                  "title_en": ""
+                }
+              ],
+              "page_index": 2,
+              "page_size": 10,
+              "total_hits": 24
+            },
+            "error": "",
+            "success": 1
+          }
+        },
+        {
+          "url": "https://np-anotice-stock.eastmoney.com/api/security/ann",
+          "params": {
+            "sr": "-1",
+            "page_size": "10",
+            "page_index": "3",
+            "ann_type": "A",
+            "client_source": "web",
+            "f_node": "1",
+            "s_node": "0",
+            "begin_time": "2026-12-02",
+            "end_time": "2026-12-02"
+          },
+          "payload": {
+            "data": {
+              "list": [
+                {
+                  "art_code": "AN202612011832258307",
+                  "codes": [
+                    {
+                      "ann_type": "A,CYB",
+                      "inner_code": "46738640721898",
+                      "market_code": "0",
+                      "short_name": "汇川技术",
+                      "stock_code": "300124"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001005",
+                      "column_name": "分配方案实施"
+                    }
+                  ],
+                  "display_time": "2026-12-01 16:55:09:403",
+                  "eiTime": "2026-12-01 16:56:11:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "333",
+                  "title": "汇川技术:2026年中期权益分派实施公告",
+                  "title_ch": "汇川技术:2026年中期权益分派实施公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612011832257757",
+                  "codes": [
+                    {
+                      "ann_type": "A,SHA",
+                      "inner_code": "35517514121957",
+                      "market_code": "1",
+                      "short_name": "新华保险",
+                      "stock_code": "601336"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001005",
+                      "column_name": "分配方案实施"
+                    }
+                  ],
+                  "display_time": "2026-12-01 16:48:21:877",
+                  "eiTime": "2026-12-01 16:47:56:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 12:00:00",
+                  "source_type": "31",
+                  "title": "新华保险:新华保险2026年半年度权益分派实施公告",
+                  "title_ch": "新华保险:新华保险2026年半年度权益分派实施公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612011832265987",
+                  "codes": [
+                    {
+                      "ann_type": "A,SHA",
+                      "inner_code": "40944689588523",
+                      "market_code": "1",
+                      "short_name": "华电新能",
+                      "stock_code": "600930"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001001",
+                      "column_name": "分配预案"
+                    },
+                    {
+                      "column_code": "001002009",
+                      "column_name": "董事会决议公告"
+                    }
+                  ],
+                  "display_time": "2026-12-01 19:54:12:336",
+                  "eiTime": "2026-12-01 19:55:05:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 11:59:54",
+                  "source_type": "31",
+                  "title": "华电新能:华电新能源集团股份有限公司第二届董事会第二十一次会议决议公告",
+                  "title_ch": "华电新能:华电新能源集团股份有限公司第二届董事会第二十一次会议决议公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612011832261030",
+                  "codes": [
+                    {
+                      "ann_type": "A,SZA",
+                      "inner_code": "30596834359050",
+                      "market_code": "0",
+                      "short_name": "强邦新材",
+                      "stock_code": "001279"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002002001005",
+                      "column_name": "分配方案实施"
+                    }
+                  ],
+                  "display_time": "2026-12-01 17:49:07:354",
+                  "eiTime": "2026-12-01 17:50:13:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-02 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-02 11:59:37",
+                  "source_type": "331",
+                  "title": "强邦新材:2026年前三季度分红派息实施公告",
+                  "title_ch": "强邦新材:2026年前三季度分红派息实施公告",
+                  "title_en": ""
+                }
+              ],
+              "page_index": 3,
+              "page_size": 10,
+              "total_hits": 24
+            },
+            "error": "",
+            "success": 1
+          }
+        }
+      ]
+    }
+  }
+}

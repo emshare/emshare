@@ -13,10 +13,10 @@ from typing import TypeVar
 from em.application import registry
 from em.application.pagination import PageRetryGuard
 from em.channels.eastmoney.datacenter import ReportChunk
-from em.channels.eastmoney.request import DatacenterRequest
+from em.channels.eastmoney.request import DatacenterRequest, NoticeRequest
 from em.core.errors import ChannelError
 from em.core.transport import HttpClient
-from em.domain.models import ReportPage
+from em.domain.models import DataRecord, DataRecordPage, ReportPage, StockNotice
 
 T = TypeVar("T")
 
@@ -134,3 +134,21 @@ def _merge(chunks: list[ReportChunk[T]], distinct: bool) -> ReportPage[T]:
                 seen.add(key)
             items.append(item)
     return ReportPage(total=chunks[0].total, items=tuple(items))
+
+
+def fetch_data_records(client: HttpClient, request: DatacenterRequest[DataRecord]) -> DataRecordPage:
+    """取完一张宽字段数据中心报表并保留领域字段名。"""
+    page = fetch_report(client, request)
+    return DataRecordPage(fields=request.result_fields, total=page.total, items=page.items)
+
+
+def fetch_notices(client: HttpClient, request: NoticeRequest) -> ReportPage[StockNotice]:
+    """按公告 API 的 total_hits 翻完全部页。"""
+    source = registry.EastMoneySource(client)
+    total, first = source.fetch_notice_page(request)
+    pages = -(-total // request.page_size)
+    records = list(first)
+    for page_number in range(2, pages + 1):
+        _, items = source.fetch_notice_page(request.with_page(page_number))
+        records.extend(items)
+    return ReportPage(total=total, items=tuple(records))

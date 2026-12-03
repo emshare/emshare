@@ -1,0 +1,46 @@
+# A 股公告统一查询接口
+
+> 渠道：[eastmoney](../eastmoney.md) ｜ 源码：`src/em/channels/eastmoney/ashare_notices/stock_notice/stock_notice_em.py`
+
+## 接口名称
+
+`stock_notices_em` / `df_stock_notices_em`
+
+查询沪深京 A 股公告索引。`code` 留空查询市场公告；日期为 `YYYYMMDD`，支持公告类型 `全部`、`财务报告`、`融资公告`、`风险提示`、`信息变更`、`重大事项`、`资产重组`、`持股变动`。接口返回公告标题、类型、日期、证券代码、简称和详情 URL，自动按 `total_hits` 翻页。
+
+## 参数、日期与分页
+
+`code`、`start_date`、`end_date` 默认 `None`，`notice_type` 默认“全部”。日期必须为有效日历日期 `YYYYMMDD`，范围包含起止两天；两端留空不加日期过滤，取上游可用范围；只给起始取到北京时间今天；只给结束只取当天，与沪深港通历史查询一致。格式错误、日期不存在、起始晚于结束均抛 `ValueError`。
+
+返回 `ReportPage[StockNotice]`，`total` 保留上游 `total_hits`，`items` 为解析后的公告元组，按上游顺序合并。每页 100 条，首页只取一次，再取第 2 页至末页。零条结果不继续翻页，恰好 100 条不额外请求第 2 页。
+
+每条公告采用第一个分类；单证券公告使用该证券，多证券公告采用第一个 A 股证券。缺少分类、可选证券、证券代码或公告编码的记录跳过，故 `len(items)` 可以小于 `total`。
+
+## 字段映射与 DataFrame
+
+所有输出均为文本，日期为 `YYYY-MM-DD`，没有金额或比例列。DataFrame 使用下表中文列名与顺序，`columns={"title": "标题"}` 可单独改名，其他列保留默认中文名；空结果仍保留六列。
+
+### notices
+
+| 领域字段 | 上游列 | 类型 / DataFrame 列 |
+| --- | --- | --- |
+| `code` | `codes[].stock_code` | str / 代码 |
+| `name` | `codes[].short_name` | str 或 None / 名称 |
+| `title` | `title` | str / 公告标题 |
+| `notice_type` | `columns[0].column_name` | str 或 None / 公告类型 |
+| `notice_date` | `notice_date` | str 或 None / 公告日期 |
+| `url` | `art_code` | str / 网址，由证券代码与公告编码构造详情地址 |
+
+## 示例
+
+```python
+from em import df_stock_notices_em, stock_notices_em
+from em.domain.queries import StockNoticeQuery
+
+page = stock_notices_em(StockNoticeQuery(
+    code="600519", start_date="20260101", end_date="20261231"
+))
+for notice in page.items[:3]:
+    print(notice.notice_date, notice.title, notice.url)
+df = df_stock_notices_em(StockNoticeQuery(notice_type="财务报告"))
+```

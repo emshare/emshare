@@ -308,6 +308,42 @@
 - 源码：`src/em/channels/eastmoney/ashare_financial_statements/cash_flow_statement/cash_flow_statement_em.py`
 
 
+### `股东统一查询`
+
+接口：`shareholder_data_em` / `df_shareholder_data_em`
+
+描述：以 `ShareholderQuery.dataset` 查询股东户数、十大股东、流通股东及股东变动、分析、统计、协同；返回带稳定字段顺序的 `DataRecordPage`，DataFrame 默认使用英文领域字段。
+
+- 详情：[shareholder_data_em.md](./ashare_shareholders/shareholder_data_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_shareholders/shareholder_data/shareholder_data_em.py`
+
+### `股权质押统一查询`
+
+接口：`pledge_data_em` / `df_pledge_data_em`
+
+描述：市场概况、公司质押比例、明细、行业和机构分布；比例返回 %，股数和金额的各报表口径见字段表。返回 `DataRecordPage`，DataFrame 默认使用英文领域字段。
+
+- 详情：[pledge_data_em.md](./ashare_pledge/pledge_data_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_pledge/pledge_data/pledge_data_em.py`
+
+### `沪深港通统一查询`
+
+接口：`stock_connect_em` / `df_stock_connect_em`
+
+描述：历史资金流、当日快照、每日持股、机构统计和个股持股；历史查询日期留空取上游可用范围，只给结束日期取当天。返回 `DataRecordPage`，DataFrame 默认使用英文领域字段。
+
+- 详情：[stock_connect_em.md](./stock_connect/stock_connect_em.md)
+- 源码：`src/em/channels/eastmoney/stock_connect/stock_connect_em.py`
+
+### `A 股公告统一查询`
+
+接口：`stock_notices_em` / `df_stock_notices_em`
+
+描述：按证券、类型和日期范围查询沪深京公告；按每页 100 条自动翻页，返回 `ReportPage[StockNotice]` 和六列中文 DataFrame。日期留空不限制范围，只给结束日期取当天。
+
+- 详情：[stock_notices_em.md](./ashare_notices/stock_notices_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_notices/stock_notice/stock_notice_em.py`
+
 ### `通用转换`
 接口：`to_dataframe`
 描述：任意 `QuotePage` → `DataFrame`，默认中文列名，可传 `columns` 覆盖。

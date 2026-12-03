@@ -62,6 +62,12 @@ em/                                          # 东方财富行情抓取
 │   │   │   ├── balance_sheet/               # 资产负债表（balance_sheet_em.py）
 │   │   │   ├── income_statement/            # 利润表（income_statement_em.py）
 │   │   │   └── cash_flow_statement/         # 现金流量表（cash_flow_statement_em.py）
+│   │   ├── ashare_shareholders/             # 股东统一查询
+│   │   │   └── shareholder_data/            # 股东数据（shareholder_data_em.py）
+│   │   ├── ashare_pledge/                   # 股权质押统一查询
+│   │   │   └── pledge_data/                 # 质押数据（pledge_data_em.py）
+│   │   ├── ashare_notices/                  # A 股公告统一查询
+│   │   │   └── stock_notice/                # 公告数据（stock_notice_em.py）
 │   │   ├── ashare_indices/                  # 沪深京指数
 │   │   │   └── index_list/                  # 指数列表（index_list_em.py）
 │   │   ├── hk_market/                       # 港股市场
@@ -76,9 +82,10 @@ em/                                          # 东方财富行情抓取
 │   │   ├── option_market/.gitkeep           # 期权市场（占位）
 │   │   ├── futures_market/.gitkeep          # 期货市场（占位）
 │   │   ├── special_quotes/.gitkeep          # 特色行情（占位）
-│   │   ├── stock_connect/.gitkeep           # 沪深港通（占位）
+│   │   ├── stock_connect/                   # 沪深港通统一查询
+│   │   │   └── stock_connect_em.py          # 沪深港通（stock_connect_em.py）
 │   │   ├── config.py                        # 域名 / 请求头 / 字段集 / 周期与复权映射
-│   │   ├── request.py                       # ClistRequest / KlineRequest / TrendsRequest / FundFlowRequest / LimitPoolRequest / StockGetRequest / StockChangesRequest / BoardChangesRequest / DatacenterRequest
+│   │   ├── request.py                       # ClistRequest / KlineRequest / TrendsRequest / FundFlowRequest / LimitPoolRequest / StockGetRequest / StockChangesRequest / BoardChangesRequest / DatacenterRequest / NoticeRequest
 │   │   ├── datacenter.py                    # 数据中心报表公共部分：列映射 / 单位换算 / 过滤条件 / 单页解析
 │   │   ├── mapping.py                       # JSONP 解析 + f* -> 领域模型
 │   │   ├── source.py                        # 取数来源
@@ -141,5 +148,5 @@ em/                                          # 东方财富行情抓取
 └── .env                                     # 环境变量（不入库，含代理 API 凭证；模板在 src/em/env.example）
 ```
 
-> - 除 `ashare_boards/`、`ashare_stocks/`、`ashare_billboard/`、`ashare_block_trade/`、`ashare_earnings/`、`ashare_financial_statements/`、`ashare_indices/`、`hk_market/`、`fund_market/` 外，其余市场目录暂为空占位，待对应功能实现后填充。
+> - `us_market/`、`bond_market/`、`global_indices/`、`forex_market/`、`gold_market/`、`option_market/`、`futures_market/`、`special_quotes/` 仍为空占位；其余已登记目录均有对应实现与接口文档。
 > - `.env`、`uv.lock`、`123.txt` 不纳入接口文档视野，仅在此标注存在。

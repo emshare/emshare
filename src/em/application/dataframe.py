@@ -30,6 +30,7 @@ from em.domain.models import (
     BoardFundFlowSeries,
     BoardListPage,
     CashFlowStatement,
+    DataRecordPage,
     EarningsExpress,
     EarningsForecast,
     EarningsReport,
@@ -46,6 +47,7 @@ from em.domain.models import (
     StockBidAsk,
     StockChangesPage,
     StockInfo,
+    StockNotice,
     TrendSeries,
 )
 
@@ -1436,3 +1438,40 @@ def to_cash_flow_statement_dataframe(
     """把现金流量表转为 ``DataFrame``（中文列名）。"""
     naming = columns or CASH_FLOW_STATEMENT_COLUMNS_ZH
     return _records_frame(page.items, naming, tuple(CASH_FLOW_STATEMENT_COLUMNS_ZH))
+
+
+def to_data_record_dataframe(
+    page: DataRecordPage,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """把字段随查询类型变化的记录页转为 DataFrame。"""
+    try:
+        import pandas as pd
+    except ImportError as exc:  # pragma: no cover - 环境依赖
+        raise ImportError("pandas 未安装：pip install emshare[pandas] 或 pip install pandas") from exc
+    naming = columns or {}
+    output_columns = [naming.get(field, field) for field in page.fields]
+    rows = [
+        {naming.get(field, field): value for field, value in record.as_dict().items()}
+        for record in page.items
+    ]
+    return pd.DataFrame(rows, columns=output_columns)  # type: ignore[no-any-return]
+
+
+def to_stock_notices_dataframe(
+    page: ReportPage[StockNotice],
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """把公告页转为 AkShare 风格的中文列。"""
+    try:
+        import pandas as pd
+    except ImportError as exc:  # pragma: no cover - 环境依赖
+        raise ImportError("pandas 未安装：pip install emshare[pandas] 或 pip install pandas") from exc
+    fields = ("code", "name", "title", "notice_type", "notice_date", "url")
+    default_names = {
+        "code": "代码", "name": "名称", "title": "公告标题",
+        "notice_type": "公告类型", "notice_date": "公告日期", "url": "网址",
+    }
+    naming = {**default_names, **(columns or {})}
+    rows = [{naming[field]: getattr(item, field) for field in fields} for item in page.items]
+    return pd.DataFrame(rows, columns=[naming[field] for field in fields])  # type: ignore[no-any-return]

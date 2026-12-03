@@ -817,6 +817,22 @@ _CASH_FLOW_STATEMENT_FIELDS = (
     ("claims_cash_paid_share", "float | None", "%", "支付原保险合同赔付款项的现金的净现金流占比"),
 )
 
+# 宽字段报表的输出字段由 ``dataset`` 决定；目录把页结构和动态记录明确标出，
+# 具体字段映射见各接口文档。
+_DATA_RECORD_PAGE_FIELDS = (
+    ("fields", "tuple[str, ...]", "—", "当前 dataset 的领域字段顺序"),
+    ("total", "int", "—", "上游记录总数"),
+    ("items", "tuple[DataRecord, ...]", "—", "按 fields 对齐的动态记录"),
+)
+_NOTICE_PAGE_FIELDS = (
+    ("code", "str", "—", "证券代码"),
+    ("name", "str | None", "—", "证券简称"),
+    ("title", "str", "—", "公告标题"),
+    ("notice_type", "str | None", "—", "公告类型"),
+    ("notice_date", "str | None", "—", "公告日期 YYYY-MM-DD"),
+    ("url", "str", "—", "公告详情地址"),
+)
+
 
 @dataclass(frozen=True)
 class Param:
@@ -857,6 +873,13 @@ _DATE_RANGE_PARAMS = (
         "起始日期 YYYYMMDD；起止都留空取最近一个有数据的交易日，只给起始取到今天",
     ),
     Param("end_date", "str | None", False, "None", "结束日期 YYYYMMDD；只给结束日期时只取那一天"),
+)
+_ALL_HISTORY_DATE_RANGE_PARAMS = (
+    Param(
+        "start_date", "str | None", False, "None",
+        "起始日期 YYYYMMDD；两端留空不限制日期，只给起始取到北京时间今天",
+    ),
+    Param("end_date", "str | None", False, "None", "结束日期 YYYYMMDD；只给结束日期时只取那一天，范围包含两端"),
 )
 _PERIOD_PARAMS = (
     Param(
@@ -1806,6 +1829,87 @@ _INTERFACES: tuple[Interface, ...] = (
             "    print(r.code, r.name, r.net_cash_flow, r.operating_net, r.investing_net, r.financing_net)"
         ),
         dataframe_variant="df_cash_flow_statement_em",
+    ),
+    Interface(
+        name="shareholder_data_em",
+        category="shareholder",
+        desc="股东户数、十大股东/流通股东及股东变动、分析、统计、协同数据；由 dataset 选择报表",
+        documented=True,
+        inputs=(
+            Param("dataset", "str", False, '"holdings"', "count / holdings / free_holdings / holder_change / holder_analysis / holder_statistics / holder_teamwork"),
+            Param("report_date", "str | None", False, "None", "报告期 YYYYMMDD，持股报表一般使用季末；留空时 count 取各股最新，其他报表不限制期间；holder_teamwork 不使用"),
+            Param("code", "str | None", False, "None", "股票代码；支持 holdings、free_holdings、holder_analysis、count"),
+            Param("holder_type", "str", False, '"个人"', "股东类型过滤"),
+            Param("change_type", "str", False, '"新进"', "持股变动过滤：新进 / 增加 / 不变 / 减少"),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import shareholder_data_em\n"
+            "from em.domain.queries import ShareholderQuery\n\n"
+            'page = shareholder_data_em(ShareholderQuery(dataset="count", report_date="20260930"))\n'
+            "print(page.fields, page.total)\n"
+            "for row in page.items[:3]:\n    print(row.as_dict())"
+        ),
+        dataframe_variant="df_shareholder_data_em",
+    ),
+    Interface(
+        name="pledge_data_em",
+        category="pledge",
+        desc="股权质押市场概况、上市公司质押比例、明细、行业和机构分布；由 dataset 选择报表",
+        documented=True,
+        inputs=(
+            Param("dataset", "str", False, '"ratio"', "profile / ratio / details / industry / institutions"),
+            Param("date", "str | None", False, "None", "ratio 的交易日 YYYYMMDD；留空不限制日期"),
+            Param("code", "str | None", False, "None", "股票代码，details / ratio 可用"),
+            Param("institution_type", "str", False, '"securities"', "institutions 的机构类型：bank / securities"),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import pledge_data_em\n"
+            "from em.domain.queries import PledgeQuery\n\n"
+            'page = pledge_data_em(PledgeQuery(dataset="ratio", date="20261127"))\n'
+            "print(page.fields, page.total)"
+        ),
+        dataframe_variant="df_pledge_data_em",
+    ),
+    Interface(
+        name="stock_connect_em",
+        category="stock_connect",
+        desc="沪深港通历史资金流、每日个股持股、机构统计与个股持股明细；由 dataset 和 market 选择口径",
+        documented=True,
+        inputs=(
+            Param("dataset", "str", False, '"flow_history"', "flow_history / flow_summary / daily_holdings / institution_statistics / individual_history / individual_detail；flow_summary 为全市场当日快照，不按 market、code、日期范围过滤"),
+            Param("market", "str", False, '"north"', "north / south / sh / sz；flow_history 另支持 hk_sh / hk_sz；individual_history 按代码区分 A 股和港股"),
+            Param("code", "str | None", False, "None", "股票代码；individual_history / individual_detail 必填"),
+            *_ALL_HISTORY_DATE_RANGE_PARAMS,
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_connect_em\n"
+            "from em.domain.queries import StockConnectQuery\n\n"
+            'page = stock_connect_em(StockConnectQuery(dataset="flow_history", market="north"))\n'
+            "print(page.fields, page.total)"
+        ),
+        dataframe_variant="df_stock_connect_em",
+    ),
+    Interface(
+        name="stock_notices_em",
+        category="notice",
+        desc="沪深京 A 股公告索引，可按公告类型、代码和日期范围过滤并返回详情链接",
+        documented=True,
+        inputs=(
+            Param("code", "str | None", False, "None", "股票代码；留空查询市场公告"),
+            Param("notice_type", "str", False, '"全部"', "全部 / 财务报告 / 融资公告 / 风险提示 / 信息变更 / 重大事项 / 资产重组 / 持股变动"),
+            *_ALL_HISTORY_DATE_RANGE_PARAMS,
+        ),
+        outputs=tuple(Field(*f) for f in _NOTICE_PAGE_FIELDS),
+        example=(
+            "from em import stock_notices_em\n"
+            "from em.domain.queries import StockNoticeQuery\n\n"
+            'page = stock_notices_em(StockNoticeQuery(code="600519", start_date="20260101"))\n'
+            "for notice in page.items[:3]:\n    print(notice.notice_date, notice.title, notice.url)"
+        ),
+        dataframe_variant="df_stock_notices_em",
     ),
 )
 

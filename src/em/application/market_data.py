@@ -37,6 +37,7 @@ from em.application.dataframe import (
     to_board_fund_flow_dataframe,
     to_board_list_dataframe,
     to_cash_flow_statement_dataframe,
+    to_data_record_dataframe,
     to_dataframe,
     to_earnings_express_dataframe,
     to_earnings_forecast_dataframe,
@@ -52,11 +53,12 @@ from em.application.dataframe import (
     to_stock_bid_ask_dataframe,
     to_stock_changes_dataframe,
     to_stock_info_dataframe,
+    to_stock_notices_dataframe,
     to_trend_dataframe,
 )
 from em.application.ledger import record as record_ledger
 from em.application.pagination import PageRetryGuard
-from em.application.reports import fetch_report
+from em.application.reports import fetch_data_records, fetch_notices, fetch_report
 from em.channels.eastmoney import config as em_config
 from em.channels.eastmoney.network import disconnect_may_be_limited
 from em.core import budget as budget_module
@@ -93,6 +95,7 @@ from em.domain.models import (
     BoardFundFlowSeries,
     BoardListPage,
     CashFlowStatement,
+    DataRecordPage,
     EarningsExpress,
     EarningsForecast,
     EarningsReport,
@@ -110,6 +113,7 @@ from em.domain.models import (
     StockBidAsk,
     StockChangesPage,
     StockInfo,
+    StockNotice,
     TrendSeries,
 )
 from em.domain.queries import (
@@ -148,9 +152,13 @@ from em.domain.queries import (
     KlineQuery,
     LimitPoolQuery,
     MarketQuery,
+    PledgeQuery,
+    ShareholderQuery,
     StockBidAskQuery,
     StockChangesQuery,
+    StockConnectQuery,
     StockInfoQuery,
+    StockNoticeQuery,
     TrendQuery,
 )
 
@@ -1332,3 +1340,79 @@ def df_cash_flow_statement_em(
 ) -> pd.DataFrame:
     """``cash_flow_statement_em`` 的 DataFrame 版（中文列名）。"""
     return to_cash_flow_statement_dataframe(cash_flow_statement_em(query, settings), columns)
+
+
+def shareholder_data_em(
+    query: ShareholderQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询股东户数、十大股东与流通股东、股东变动/统计/分析/协同数据。"""
+    query = query or ShareholderQuery()
+    return fetch_data_records(
+        _build_client(settings or Settings.from_env()), registry.shareholder_request(query)
+    )
+
+
+def df_shareholder_data_em(
+    query: ShareholderQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``shareholder_data_em`` 的 DataFrame 版。"""
+    return to_data_record_dataframe(shareholder_data_em(query, settings), columns)
+
+
+def pledge_data_em(
+    query: PledgeQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询股权质押市场概况、公司比例、质押明细、行业和机构分布。"""
+    query = query or PledgeQuery()
+    return fetch_data_records(
+        _build_client(settings or Settings.from_env()), registry.pledge_request(query)
+    )
+
+
+def df_pledge_data_em(
+    query: PledgeQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``pledge_data_em`` 的 DataFrame 版。"""
+    return to_data_record_dataframe(pledge_data_em(query, settings), columns)
+
+
+def stock_connect_em(
+    query: StockConnectQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询沪深港通历史资金流、每日持股、机构统计与个股持股。"""
+    query = query or StockConnectQuery()
+    return fetch_data_records(
+        _build_client(settings or Settings.from_env()), registry.stock_connect_request(query)
+    )
+
+
+def df_stock_connect_em(
+    query: StockConnectQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_connect_em`` 的 DataFrame 版。"""
+    return to_data_record_dataframe(stock_connect_em(query, settings), columns)
+
+
+def stock_notices_em(
+    query: StockNoticeQuery | None = None, settings: Settings | None = None
+) -> ReportPage[StockNotice]:
+    """查询沪深京市场公告或指定 A 股的公告，自动翻完全部页。"""
+    query = query or StockNoticeQuery()
+    return fetch_notices(
+        _build_client(settings or Settings.from_env()), registry.stock_notice_request(query)
+    )
+
+
+def df_stock_notices_em(
+    query: StockNoticeQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_notices_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    return to_stock_notices_dataframe(stock_notices_em(query, settings), columns)

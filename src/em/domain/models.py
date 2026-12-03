@@ -1,7 +1,7 @@
 """领域模型：与渠道无关的行情对象。缺字段一律 None，绝不臆造。"""
 
 from dataclasses import dataclass
-from typing import Generic, TypeVar
+from typing import Any, Generic, TypeVar
 
 from em.domain.units import Hkd, Lot, Pct, Point, Shares, Yuan
 
@@ -449,6 +449,42 @@ class ReportPage(Generic[T]):
 
     total: int
     items: tuple[T, ...]
+
+
+@dataclass(frozen=True)
+class DataRecord:
+    """字段因查询类型变化的数据中心记录。
+
+    ``fields`` 是稳定的领域字段名顺序，``values`` 与之逐项对应；通过 ``as_dict`` 可取得本行。
+    用于股东、质押与沪深港通中字段表差异较大的报告族。
+    """
+
+    fields: tuple[str, ...]
+    values: tuple[Any, ...]
+
+    def as_dict(self) -> dict[str, Any]:
+        return dict(zip(self.fields, self.values, strict=True))
+
+
+@dataclass(frozen=True)
+class DataRecordPage:
+    """字段随查询类别变化的完整数据中心结果页。"""
+
+    fields: tuple[str, ...]
+    total: int
+    items: tuple[DataRecord, ...]
+
+
+@dataclass(frozen=True)
+class StockNotice:
+    """一条沪深京 A 股公告。"""
+
+    code: str
+    name: str | None
+    title: str
+    notice_type: str | None
+    notice_date: str | None
+    url: str
 
 
 @dataclass(frozen=True)

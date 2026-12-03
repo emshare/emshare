@@ -87,6 +87,11 @@ from em.channels.eastmoney.ashare_financial_statements.income_statement.income_s
     income_statement_request,
 )
 from em.channels.eastmoney.ashare_indices.index_list.index_list_em import index_list_request
+from em.channels.eastmoney.ashare_notices.stock_notice.stock_notice_em import stock_notice_request
+from em.channels.eastmoney.ashare_pledge.pledge_data.pledge_data_em import pledge_request
+from em.channels.eastmoney.ashare_shareholders.shareholder_data.shareholder_data_em import (
+    shareholder_request,
+)
 from em.channels.eastmoney.ashare_stocks.stock_bid_ask.stock_bid_ask_em import (
     stock_bid_ask_request,
 )
@@ -104,6 +109,7 @@ from em.channels.eastmoney.ashare_stocks.stock_trends.stock_trends_em import tre
 from em.channels.eastmoney.fund_market.fund_list.fund_list_em import fund_list_request
 from em.channels.eastmoney.hk_market.hk_stock_list.hk_stock_list_em import hk_stock_list_request
 from em.channels.eastmoney.source import EastMoneySource
+from em.channels.eastmoney.stock_connect.stock_connect_em import stock_connect_request
 
 __all__ = [
     "EastMoneySource",
@@ -141,10 +147,14 @@ __all__ = [
     "income_statement_request",
     "index_list_request",
     "kline_request",
+    "pledge_request",
+    "shareholder_request",
     "stock_bid_ask_request",
     "stock_changes_request",
+    "stock_connect_request",
     "stock_info_request",
     "stock_limit_pool_request",
     "stock_list_request",
+    "stock_notice_request",
     "trends_request",
 ]

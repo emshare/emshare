@@ -5,7 +5,8 @@
 ``*_em`` 返回领域模型（``QuotePage`` / ``KlineSeries`` / ``TrendSeries`` / ``FundFlowSeries`` 等，
 ``board_kline_em`` 与 ``stock_kline_em`` 共用 ``KlineSeries``，``index_list_em`` 返回 ``IndexListPage``，``hk_stock_list_em`` 返回 ``HkStockListPage``，``fund_list_em`` 返回 ``FundListPage``，``stock_limit_pool_em`` 返回 ``LimitPoolPage``，``stock_info_em`` / ``stock_bid_ask_em`` 返回
 ``StockInfo`` / ``StockBidAsk``，``stock_changes_em`` / ``board_changes_em`` 返回 ``StockChangesPage`` / ``BoardChangesPage``，
-数据中心报表（龙虎榜、大宗交易、业绩与财报等）返回 ``ReportPage``，已翻完全部页），
+数据中心报表（龙虎榜、大宗交易、业绩与财报等）返回 ``ReportPage``，
+股东、质押、沪深港通返回动态字段 ``DataRecordPage``，公告返回 ``ReportPage[StockNotice]``，均已翻完全部页），
 ``df_*_em`` 返回 pandas DataFrame（需 pandas）。
 ``search`` / ``interface_info`` / ``list_categories`` 提供离线接口检索（对齐 akshare）。
 ``resolve_code`` / ``resolve_board`` 提供中文名→代码解析（东财搜索接口，单请求）；
@@ -54,6 +55,7 @@ from em.application.dataframe import (
     to_board_fund_flow_dataframe,
     to_board_list_dataframe,
     to_cash_flow_statement_dataframe,
+    to_data_record_dataframe,
     to_dataframe,
     to_earnings_express_dataframe,
     to_earnings_forecast_dataframe,
@@ -69,6 +71,7 @@ from em.application.dataframe import (
     to_stock_bid_ask_dataframe,
     to_stock_changes_dataframe,
     to_stock_info_dataframe,
+    to_stock_notices_dataframe,
     to_trend_dataframe,
 )
 from em.application.market_data import (
@@ -126,14 +129,18 @@ from em.application.market_data import (
     df_hk_stock_list_em,
     df_income_statement_em,
     df_index_list_em,
+    df_pledge_data_em,
+    df_shareholder_data_em,
     df_stock_bid_ask_em,
     df_stock_changes_em,
+    df_stock_connect_em,
     df_stock_fund_flow_em,
     df_stock_info_em,
     df_stock_kline_em,
     df_stock_limit_pool_em,
     df_stock_list_all_em,
     df_stock_list_em,
+    df_stock_notices_em,
     df_stock_trends_em,
     earnings_express_em,
     earnings_forecast_em,
@@ -143,14 +150,18 @@ from em.application.market_data import (
     hk_stock_list_em,
     income_statement_em,
     index_list_em,
+    pledge_data_em,
+    shareholder_data_em,
     stock_bid_ask_em,
     stock_changes_em,
+    stock_connect_em,
     stock_fund_flow_em,
     stock_info_em,
     stock_kline_em,
     stock_limit_pool_em,
     stock_list_all_em,
     stock_list_em,
+    stock_notices_em,
     stock_trends_em,
 )
 from em.application.resolve import (
@@ -230,14 +241,18 @@ __all__ = [
     "df_hk_stock_list_em",
     "df_income_statement_em",
     "df_index_list_em",
+    "df_pledge_data_em",
+    "df_shareholder_data_em",
     "df_stock_bid_ask_em",
     "df_stock_changes_em",
+    "df_stock_connect_em",
     "df_stock_fund_flow_em",
     "df_stock_info_em",
     "df_stock_kline_em",
     "df_stock_limit_pool_em",
     "df_stock_list_all_em",
     "df_stock_list_em",
+    "df_stock_notices_em",
     "df_stock_trends_em",
     "earnings_express_em",
     "earnings_forecast_em",
@@ -252,13 +267,16 @@ __all__ = [
     "kline_by_name",
     "list_categories",
     "list_categories_df",
+    "pledge_data_em",
     "reset_resolve_cache",
     "resolve_board",
     "resolve_code",
     "search",
     "search_df",
+    "shareholder_data_em",
     "stock_bid_ask_em",
     "stock_changes_em",
+    "stock_connect_em",
     "stock_fund_flow_by_name",
     "stock_fund_flow_em",
     "stock_info_em",
@@ -266,6 +284,7 @@ __all__ = [
     "stock_limit_pool_em",
     "stock_list_all_em",
     "stock_list_em",
+    "stock_notices_em",
     "stock_trends_em",
     "to_balance_sheet_dataframe",
     "to_billboard_branch_active_dataframe",
@@ -288,6 +307,7 @@ __all__ = [
     "to_board_fund_flow_dataframe",
     "to_board_list_dataframe",
     "to_cash_flow_statement_dataframe",
+    "to_data_record_dataframe",
     "to_dataframe",
     "to_earnings_express_dataframe",
     "to_earnings_forecast_dataframe",
@@ -303,6 +323,7 @@ __all__ = [
     "to_stock_bid_ask_dataframe",
     "to_stock_changes_dataframe",
     "to_stock_info_dataframe",
+    "to_stock_notices_dataframe",
     "to_trend_dataframe",
     "trends_by_name",
 ]

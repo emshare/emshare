@@ -81,6 +81,21 @@ def test_interface_info_returns_full_record() -> None:
     assert "board_constituent_em(" in info["example"]
 
 
+@pytest.mark.parametrize("name", ["stock_connect_em", "stock_notices_em"])
+def test_unified_catalog_date_defaults_match_requests(name: str) -> None:
+    inputs = {param["name"]: param for param in interface_info(name)["inputs"]}
+    assert "不限制日期" in inputs["start_date"]["desc"]
+    assert "北京时间今天" in inputs["start_date"]["desc"]
+    assert "只取那一天" in inputs["end_date"]["desc"]
+
+
+def test_connect_catalog_includes_summary_and_hong_kong_routes() -> None:
+    inputs = {param["name"]: param for param in interface_info("stock_connect_em")["inputs"]}
+    assert "flow_summary" in inputs["dataset"]["desc"]
+    assert "当日快照" in inputs["dataset"]["desc"]
+    assert "hk_sh" in inputs["market"]["desc"] and "hk_sz" in inputs["market"]["desc"]
+
+
 def test_interface_info_unknown_raises_with_hint() -> None:
     with pytest.raises(InterfaceNotFoundError) as exc:
         interface_info("fetch_nope")
@@ -162,8 +177,12 @@ def test_list_categories() -> None:
         {"类目": "index", "接口数": 1},
         {"类目": "kline", "接口数": 2},
         {"类目": "market", "接口数": 1},
+        {"类目": "notice", "接口数": 1},
+        {"类目": "pledge", "接口数": 1},
         {"类目": "pool", "接口数": 1},
+        {"类目": "shareholder", "接口数": 1},
         {"类目": "stock", "接口数": 2},
+        {"类目": "stock_connect", "接口数": 1},
         {"类目": "trends", "接口数": 1},
     ]
 
@@ -589,7 +608,7 @@ def test_list_categories_df_returns_dataframe() -> None:
     df = list_categories_df()
     assert isinstance(df, pd.DataFrame)
     assert list(df.columns) == ["类目", "接口数"]
-    assert len(df) == 15
+    assert len(df) == 19
 
 
 def test_interface_info_df_returns_param_and_field_tables() -> None:

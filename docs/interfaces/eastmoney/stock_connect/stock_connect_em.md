@@ -1,0 +1,178 @@
+# 沪深港通统一查询接口
+
+> 渠道：[eastmoney](../eastmoney.md) ｜ 源码：`src/em/channels/eastmoney/stock_connect/stock_connect_em.py`
+
+## 接口名称
+
+`stock_connect_em` / `df_stock_connect_em`
+
+接口以 `dataset` 覆盖沪深港通资金流、持股排行和机构明细，日期范围和分页由统一数据中心入口处理。返回 `DataRecordPage`，字段由 `page.fields` 给出。
+
+| dataset | 数据集 | market |
+| --- | --- | --- |
+| `flow_history` | 沪深港通历史资金流 | `north` / `south` / `sh` / `sz` / `hk_sh` / `hk_sz` |
+| `flow_summary` | 当日资金流向汇总 | 全市场汇总 |
+| `daily_holdings` | 每日个股持股 | `north` / `south` / `sh` / `sz` |
+| `institution_statistics` | 每日机构统计 | `north` / `south` / `sh` / `sz` |
+| `individual_history` | 指定个股持股历史 | `code` 必填，A 股或港股代码 |
+| `individual_detail` | 指定个股机构持股明细 | `code` 必填 |
+
+## 参数与日期规则
+
+默认 `dataset="flow_history"`、`market="north"`，其余参数为 `None`。`code` 只用于两个个股 dataset；`individual_history` 按代码长度区分 A 股（6 位）与港股（5 位），不依赖 `market`。`individual_detail` 使用 A 股代码。
+
+`start_date`、`end_date` 使用有效日历日期 `YYYYMMDD`，范围包含两端：
+
+- 两端留空：不限制日期，翻完上游可用范围。
+- 只给起始：取到北京时间今天。
+- 只给结束：仅取结束日期当天。
+- 日期格式、日历日期或范围倒置在本地抛 `ValueError`。
+
+`flow_summary` 返回全市场当日快照，不按 `market`、`code`、日期范围过滤（日期参数仍会校验）。其余 dataset 使用上述日期规则。每日持股的 `sh` / `sz` 对应 `MUTUAL_TYPE="001"` / `"003"`；机构统计对应 `MARKET_TYPE="001"` / `"003"`。北向每日持股为历史披露数据，上游停止更新时不会补造新日期。
+
+## 返回与 DataFrame
+
+`DataRecordPage.fields` 为下表字段顺序，`total` 为上游总数，`items` 是全部分页结果，保留上游排序。汇总每页 2000 条，每日持股每页 1000 条，其他每页 500 条。空结果仍保留 `fields`。DataFrame 默认使用同序英文领域字段，`columns={"code": "代码"}` 可改名，空结果保留列。
+
+数值为 `float | None`，文本和日期为 `str | None`；`code` 缺失时为空串。日期输出 `YYYY-MM-DD`。百分比按上游百分数返回；金额、股数保持上游数值，不做货币兑换。不同报表的金额缩放不同，不能直接相加。2026-12-03 已按官网页面、格式化脚本及南向真实样本核对单位，见 [在线验收记录](../unified_reports_livecheck.md)。
+
+## 字段映射
+
+### flow_history
+
+报表：`RPT_MUTUAL_DEAL_HISTORY`。金额列保持上游百万元口径，未转换为 AkShare 的亿元或万亿元。本表不提供 `BOARD_TYPE`、`MUTUAL_TYPE_NAME`、`FUNDS_DIRECTION`、`INDEX_NAME`，这些字段仅在 `flow_summary` 输出；请求本表的不存在字段会被上游以 `9501` 拒绝。
+
+| 领域字段 | 上游列 | 单位 / 含义 |
+| --- | --- | --- |
+| `trade_date` | `TRADE_DATE` | 交易日 |
+| `mutual_type` | `MUTUAL_TYPE` | 通道编码 |
+| `net_buy` | `NET_DEAL_AMT` | 百万元 |
+| `fund_inflow` | `FUND_INFLOW` | 百万元 |
+| `quota_balance` | `QUOTA_BALANCE` | 百万元 |
+| `accumulated_net_buy` | `ACCUM_DEAL_AMT` | 百万元 |
+| `buy_amount` | `BUY_AMT` | 百万元 |
+| `sell_amount` | `SELL_AMT` | 百万元 |
+| `leader_code` | `LEAD_STOCKS_CODE` | 领涨股代码 |
+| `leader_name` | `LEAD_STOCKS_NAME` | 领涨股名称 |
+| `leader_change_pct` | `LS_CHANGE_RATE` | % |
+| `index_close` | `INDEX_CLOSE_PRICE` | 点 |
+| `index_change_pct` | `INDEX_CHANGE_RATE` | % |
+| `holding_market_value` | `HOLD_MARKET_CAP` | 元 |
+
+### flow_summary
+
+报表：`RPT_MUTUAL_QUOTA`。后九列来自 `quoteColumns`；基础请求同时携带派生计算依赖 `BOARD_CODE`、`INDEX_CODE` 及排序列 `MUTUAL_TYPE`，这些辅助列不公开输出。金额保留上游万元口径。
+
+| 领域字段 | 上游列 | 单位 / 含义 |
+| --- | --- | --- |
+| `trade_date` | `TRADE_DATE` | 交易日 |
+| `type_name` | `MUTUAL_TYPE_NAME` | 通道名称 |
+| `board_type` | `BOARD_TYPE` | 板块类型 |
+| `fund_direction` | `FUNDS_DIRECTION` | 资金方向 |
+| `index_name` | `INDEX_NAME` | 相关指数名称 |
+| `status` | `status` | 交易状态，3 为收盘 |
+| `net_buy` | `netBuyAmt` | 万元 |
+| `fund_inflow` | `dayNetAmtIn` | 万元 |
+| `quota_balance` | `dayAmtRemain` | 万元 |
+| `quota_threshold` | `dayAmtThreshold` | 万元 |
+| `up_count` | `f104` | 上涨只数 |
+| `down_count` | `f105` | 下跌只数 |
+| `flat_count` | `f106` | 持平只数 |
+| `index_change_pct` | `INDEX_f3` | %，由指数行情 f3 派生 |
+
+### daily_holdings
+
+报表：南向 `RPT_MUTUAL_STOCK_HOLDRANKS`，其余 `RPT_MUTUAL_STOCK_NORTHSTA`。北向原始持股数量 / 市值为万股 / 万元，官网显示时乘 10000；南向原始数量 / 市值为股 / 港元，不放大。市值变化列直接返回元 / 港元。
+
+2026-12-03 沪股通、深股通历史持股请求及 `columns=ALL` 对照均返回 `9701 服务器繁忙`，该报表本次在线验收未通过；单位的北向分支依据官网脚本核对，南向另有真实响应验证。此类上游错误不会被当作空结果。
+
+| 领域字段 | 上游列 | 单位 / 含义 |
+| --- | --- | --- |
+| `trade_date` | `TRADE_DATE` | 持股日 |
+| `code` | `SECURITY_CODE` | 股票代码 |
+| `name` | `SECURITY_NAME` | 股票简称 |
+| `close` | `CLOSE_PRICE` | 元 / 港元 |
+| `change_pct` | `CHANGE_RATE` | % |
+| `shares` | `HOLD_SHARES` | 北向万股 / 南向股 |
+| `market_value` | `HOLD_MARKET_CAP` | 北向万元 / 南向港元 |
+| `shares_pct` | `HOLD_SHARES_RATIO` | % |
+| `market_value_change_1d` | `HOLD_MARKETCAP_CHG1` | 北向元 / 南向港元，1 日变化 |
+| `market_value_change_5d` | `HOLD_MARKETCAP_CHG5` | 北向元 / 南向港元，5 日变化 |
+| `market_value_change_10d` | `HOLD_MARKETCAP_CHG10` | 北向元 / 南向港元，10 日变化 |
+
+### institution_statistics
+
+报表：`PRT_MUTUAL_ORG_STA`。请求 `columns=ALL`，仅输出以下稳定领域字段。金额为北向元 / 南向港元。
+
+| 领域字段 | 上游列 | 单位 / 含义 |
+| --- | --- | --- |
+| `trade_date` | `HOLD_DATE` | 持股日 |
+| `institution` | `ORG_NAME` | 机构名称 |
+| `stock_count` | `HOLD_STOCK_NUM` | 只 |
+| `market_value` | `HOLD_MARKET_CAP` | 元 / 港元 |
+| `market_value_change_1d` | `HOLD_MARKET_CAPONE` | 元 / 港元，1 日变化 |
+| `market_value_change_5d` | `HOLD_MARKET_CAPFIVE` | 元 / 港元，5 日变化 |
+| `market_value_change_10d` | `HOLD_MARKET_CAPTEN` | 元 / 港元，10 日变化 |
+
+### individual_history
+
+A 股报表：`RPT_MUTUAL_HOLDSTOCKNDATE_STA`。
+
+| 领域字段 | 上游列 | 单位 / 含义 |
+| --- | --- | --- |
+| `trade_date` | `TRADE_DATE` | 持股日 |
+| `code` | `SECURITY_CODE` | 股票代码 |
+| `close` | `CLOSE_PRICE` | 元 |
+| `change_pct` | `CHANGE_RATE` | % |
+| `shares` | `HOLD_SHARES` | 股 |
+| `market_value` | `HOLD_MARKET_CAP` | 元 |
+| `shares_pct` | `HOLD_SHARES_RATIO` | % |
+| `shares_change` | `ADD_SHARES_REPAIR` | 股 |
+| `shares_change_amount` | `PREDICT_AMC` | 元 |
+| `market_value_change` | `HMC_CHANGE` | 元 |
+
+### individual_history_hk
+
+`dataset="individual_history"` 且 `code` 为港股代码时的字段；报表 `RPT_MUTUAL_STOCK_HOLDRANKS`，固定 `MUTUAL_TYPE="002"`，不聚合两条港股通通道。
+
+| 领域字段 | 上游列 | 单位 / 含义 |
+| --- | --- | --- |
+| `trade_date` | `TRADE_DATE` | 持股日 |
+| `close` | `CLOSE_PRICE` | 港元 |
+| `change_pct` | `CHANGE_RATE` | % |
+| `shares` | `HOLD_SHARES` | 股 |
+| `market_value` | `HOLD_MARKET_CAP` | 港元 |
+| `shares_pct` | `HOLD_SHARES_RATIO` | % |
+| `market_value_change_1d` | `HOLD_MARKETCAP_CHG1` | 港元，1 日变化 |
+| `market_value_change_5d` | `HOLD_MARKETCAP_CHG5` | 港元，5 日变化 |
+| `market_value_change_10d` | `HOLD_MARKETCAP_CHG10` | 港元，10 日变化 |
+
+### individual_detail
+
+报表：`RPT_MUTUAL_HOLD_DET`；请求 `columns=ALL`，仅输出以下字段。
+
+| 领域字段 | 上游列 | 单位 / 含义 |
+| --- | --- | --- |
+| `trade_date` | `HOLD_DATE` | 持股日 |
+| `close` | `CLOSE_PRICE` | 元 |
+| `change_pct` | `CHANGE_RATE` | % |
+| `institution` | `ORG_NAME` | 机构名称 |
+| `shares` | `HOLD_NUM` | 股 |
+| `market_value` | `HOLD_MARKET_CAP` | 元 |
+| `shares_pct` | `HOLD_SHARES_RATIO` | % |
+| `market_value_change_1d` | `HOLD_MARKET_CAPONE` | 元，1 日变化 |
+| `market_value_change_5d` | `HOLD_MARKET_CAPFIVE` | 元，5 日变化 |
+| `market_value_change_10d` | `HOLD_MARKET_CAPTEN` | 元，10 日变化 |
+
+## 示例
+
+```python
+from em import df_stock_connect_em, stock_connect_em
+from em.domain.queries import StockConnectQuery
+
+page = stock_connect_em(StockConnectQuery(dataset="flow_history", market="north"))
+print(page.fields, page.total)
+df = df_stock_connect_em(StockConnectQuery(
+    dataset="individual_history", code="002008", start_date="20240101", end_date="20241231"
+))
+```

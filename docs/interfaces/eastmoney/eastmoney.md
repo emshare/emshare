@@ -1,6 +1,6 @@
 # eastmoney 渠道接口
 
-本页描述 `em` 包对外公共面的三十九个取数接口：板块成分股资金流、板块列表、沪深京 A 股全市场列表、指数列表、港股列表、场内基金列表、历史 K 线、分时行情、个股历史资金流、板块（行业 / 概念 / 地域）历史资金流、板块历史 K 线、涨跌停股池、个股基本信息、五档盘口、盘口异动、板块异动、龙虎榜详情，以及龙虎榜的另外 9 张报表（个股上榜统计、机构买卖每日统计、机构席位追踪、每日活跃营业部、营业部排行、营业部统计、营业部详情、个股上榜日期、个股龙虎榜详情），和大宗交易的 6 张报表（市场统计、每日明细、每日统计、活跃 A 股统计、活跃营业部统计、营业部排行），以及业绩与财报的 7 张报表（业绩报告、业绩快报、业绩预告、预约披露时间、资产负债表、利润表、现金流量表）。列表类六者走东方财富 `clist` 接口，历史类五者走 `kline` / `trends2` / `fflow` 接口（个股与板块 K 线共用 `kline/get`，个股与板块资金流共用 `fflow/daykline`），涨跌停股池、盘口异动与板块异动走 `push2ex` 主机，个股信息与五档盘口走 `stock/get`，龙虎榜、大宗交易、业绩与财报等报表走数据中心 `datacenter-web`（自动翻页），均经动态代理自动换 IP 重试，返回领域模型（`QuotePage` / `BoardListPage` / `IndexListPage` / `HkStockListPage` / `FundListPage` / `LimitPoolPage` / `StockInfo` / `StockBidAsk` / `StockChangesPage` / `BoardChangesPage` / `ReportPage` / `KlineSeries` / `TrendSeries` / `FundFlowSeries` / `BoardFundFlowSeries`）；另提供 `df_*_em` 便捷函数直接返回 pandas DataFrame（akshare 风格中文列名）。
+本页描述 `em` 包对外公共面的取数接口：行情、K 线、资金流、涨跌停股池、盘口、龙虎榜、大宗交易、业绩与财报，以及股东、股权质押、沪深港通和 A 股公告四个统一查询入口。前三者通过 `dataset` 选择报表，返回 `DataRecordPage`，DataFrame 默认使用英文领域字段；公告通过证券、类型和日期查询，返回 `ReportPage[StockNotice]`，DataFrame 使用中文列。四者均自动翻页，经统一网络策略、代理和重试处理。
 
 公共面统一从 `em` 顶层导出：
 
@@ -45,6 +45,10 @@ from em import (
     balance_sheet_em,
     income_statement_em,
     cash_flow_statement_em,
+    shareholder_data_em,
+    pledge_data_em,
+    stock_connect_em,
+    stock_notices_em,
     df_board_constituent_em,
     df_stock_list_em,
     df_stock_kline_em,
@@ -84,6 +88,10 @@ from em import (
     df_balance_sheet_em,
     df_income_statement_em,
     df_cash_flow_statement_em,
+    df_shareholder_data_em,
+    df_pledge_data_em,
+    df_stock_connect_em,
+    df_stock_notices_em,
     to_dataframe,
     to_kline_dataframe,
     to_trend_dataframe,
@@ -121,6 +129,8 @@ from em import (
     to_balance_sheet_dataframe,
     to_income_statement_dataframe,
     to_cash_flow_statement_dataframe,
+    to_data_record_dataframe,
+    to_stock_notices_dataframe,
     search,
     search_df,
     interface_info,
@@ -175,6 +185,10 @@ from em import (
 | 资产负债表 | [balance_sheet_em.md](./ashare_financial_statements/balance_sheet_em.md) | `channels/eastmoney/ashare_financial_statements/balance_sheet/balance_sheet_em.py` | `balance_sheet_em` / `df_balance_sheet_em` |
 | 利润表 | [income_statement_em.md](./ashare_financial_statements/income_statement_em.md) | `channels/eastmoney/ashare_financial_statements/income_statement/income_statement_em.py` | `income_statement_em` / `df_income_statement_em` |
 | 现金流量表 | [cash_flow_statement_em.md](./ashare_financial_statements/cash_flow_statement_em.md) | `channels/eastmoney/ashare_financial_statements/cash_flow_statement/cash_flow_statement_em.py` | `cash_flow_statement_em` / `df_cash_flow_statement_em` |
+| 股东统一查询 | [shareholder_data_em.md](./ashare_shareholders/shareholder_data_em.md) | `channels/eastmoney/ashare_shareholders/shareholder_data/shareholder_data_em.py` | `shareholder_data_em` / `df_shareholder_data_em` |
+| 股权质押统一查询 | [pledge_data_em.md](./ashare_pledge/pledge_data_em.md) | `channels/eastmoney/ashare_pledge/pledge_data/pledge_data_em.py` | `pledge_data_em` / `df_pledge_data_em` |
+| 沪深港通统一查询 | [stock_connect_em.md](./stock_connect/stock_connect_em.md) | `channels/eastmoney/stock_connect/stock_connect_em.py` | `stock_connect_em` / `df_stock_connect_em` |
+| A 股公告 | [stock_notices_em.md](./ashare_notices/stock_notices_em.md) | `channels/eastmoney/ashare_notices/stock_notice/stock_notice_em.py` | `stock_notices_em` / `df_stock_notices_em` |
 
 ## 接口检索
 

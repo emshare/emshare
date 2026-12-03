@@ -1,0 +1,435 @@
+"""四个统一报表入口的请求、映射和 DataFrame 行为锁（离线）。"""
+
+import json
+from collections.abc import Callable
+from datetime import datetime, timezone
+from typing import Any
+
+import pytest
+
+import em
+from em.application import market_data
+from em.application.dataframe import to_data_record_dataframe, to_stock_notices_dataframe
+from em.channels.eastmoney import datacenter
+from em.channels.eastmoney.ashare_notices.stock_notice.stock_notice_em import stock_notice_request
+from em.channels.eastmoney.ashare_pledge.pledge_data.pledge_data_em import pledge_request
+from em.channels.eastmoney.ashare_shareholders.shareholder_data.shareholder_data_em import (
+    shareholder_request,
+)
+from em.channels.eastmoney.source import EastMoneySource, _is_valid_notice
+from em.channels.eastmoney.stock_connect.stock_connect_em import stock_connect_request
+from em.core.settings import Settings
+from em.domain.models import DataRecord, DataRecordPage, ReportPage
+from em.domain.queries import PledgeQuery, ShareholderQuery, StockConnectQuery, StockNoticeQuery
+
+
+def test_record_request_preserves_derived_fields() -> None:
+    request = stock_connect_request(StockConnectQuery(dataset="flow_summary"))
+    params = request.params()
+    assert {"MUTUAL_TYPE", "BOARD_CODE", "INDEX_CODE"} <= set(params["columns"].split(","))
+    assert "netBuyAmt" not in params["columns"].split(",")
+    assert "netBuyAmt~07~BOARD_CODE" in params["quoteColumns"]
+    assert "f3~03~INDEX_CODE~INDEX_f3" in params["quoteColumns"]
+    row = {
+        "TRADE_DATE": "2026-12-03T00:00:00.000",
+        "MUTUAL_TYPE_NAME": "沪港通",
+        "BOARD_TYPE": "沪股通",
+        "FUNDS_DIRECTION": "北向",
+        "INDEX_NAME": "上证指数",
+        "status": 1,
+        "netBuyAmt": 12.5,
+        "dayNetAmtIn": 20,
+        "dayAmtRemain": 30,
+        "dayAmtThreshold": 40,
+        "f104": 10,
+        "f105": 2,
+        "f106": 1,
+        "INDEX_f3": 0.5,
+    }
+    item = request.mapper(row)
+    assert item.fields == request.result_fields
+    assert item.as_dict()["net_buy"] == pytest.approx(12.5)
+    assert len(item.values) == len(request.result_fields)
+
+
+def test_shareholder_datasets_use_their_actual_report_columns() -> None:
+    change = shareholder_request(ShareholderQuery(dataset="holder_change", report_date="20260930"))
+    assert change.report == "RPT_HOLDERS_BASIC_INFO"
+    assert {"HOLDER_NUM", "HOLDADD_NUM", "HOLDDOWN_NUM", "SEAB_JOIN"} <= set(change.columns)
+    assert "SECURITY_CODE" not in change.key_columns
+
+    teamwork = shareholder_request(ShareholderQuery(dataset="holder_teamwork", holder_type="全部"))
+    assert teamwork.report == "RPT_TENHOLDERS_COOPHOLDERS"
+    assert {"COOPERAT_HOLDER_NAME", "COOPERAT_HOLDER_TYPE", "COOPERAT_NUM"} <= set(teamwork.columns)
+    assert teamwork.filter == ""
+
+
+@pytest.mark.parametrize("kind, upstream", [("bank", "银行Ⅱ"), ("securities", "证券Ⅱ")])
+def test_pledge_institution_filter_matches_upstream(kind: str, upstream: str) -> None:
+    # 2026-12-03 的成功实测请求使用带罗马数字后缀的机构分类。
+    request = pledge_request(PledgeQuery(dataset="institutions", institution_type=kind))
+    assert request.filter == f'(PFORG_TYPE="{upstream}")'
+    assert request.params()["filter"] == request.filter
+
+
+def test_stock_connect_history_honors_date_range() -> None:
+    request = stock_connect_request(
+        StockConnectQuery(
+            dataset="flow_history", market="north", start_date="20260101", end_date="20260131"
+        )
+    )
+    assert '(MUTUAL_TYPE="005")' in request.filter
+    assert "TRADE_DATE>='2026-01-01'" in request.filter
+    assert "TRADE_DATE<='2026-01-31'" in request.filter
+
+
+def test_notice_request_validates_and_maps_payload() -> None:
+    request = stock_notice_request(
+        StockNoticeQuery(code="600519", notice_type="财务报告", start_date="20260101")
+    )
+    assert request.params()["stock_list"] == "600519"
+    assert request.params()["f_node"] == "1"
+    payload = {
+        "success": 1,
+        "data": {
+            "total_hits": 1,
+            "list": [
+                {
+                    "art_code": "AN202601010001",
+                    "title": "测试公告",
+                    "notice_date": "2026-01-01T00:00:00.000",
+                    "columns": [{"column_name": "财务报告"}],
+                    "codes": [{"ann_type": "A", "stock_code": "600519", "short_name": "贵州茅台"}],
+                }
+            ],
+        },
+    }
+
+    class Client:
+        def get_text(self, *_args: object, **_kwargs: object) -> str:
+            return json.dumps(payload, ensure_ascii=False)
+
+    assert _is_valid_notice(json.dumps(payload))
+    page_total, items = EastMoneySource(Client()).fetch_notice_page(request)
+    assert page_total == 1 and len(items) == 1
+    assert items[0].url.endswith("/600519/AN202601010001.html")
+    assert items[0].notice_date == "2026-01-01"
+
+
+def test_dynamic_dataframe_columns() -> None:
+    page = DataRecordPage(
+        fields=("code", "value"),
+        total=1,
+        items=(DataRecord(("code", "value"), ("600519", 1.5)),),
+    )
+    frame = to_data_record_dataframe(page, {"code": "代码"})
+    assert list(frame.columns) == ["代码", "value"]
+    assert frame.iloc[0]["代码"] == "600519"
+
+
+@pytest.mark.parametrize("market, upstream", [("sh", "001"), ("sz", "003")])
+def test_daily_holdings_uses_padded_market_codes(market: str, upstream: str) -> None:
+    request = stock_connect_request(
+        StockConnectQuery(dataset="daily_holdings", market=market, end_date="20240816")
+    )
+    assert f'(MUTUAL_TYPE="{upstream}")' in request.params()["filter"]
+    assert "TRADE_DATE>='2024-08-16'" in request.filter
+    assert "TRADE_DATE<='2024-08-16'" in request.filter
+
+
+def test_pledge_institution_ratios_are_percentages() -> None:
+    request = pledge_request(PledgeQuery(dataset="institutions", institution_type="bank"))
+    # 比例样本取自银行分布实测，三个值相加为 1；领域结果应相加为 100%。
+    row = request.mapper(
+        {
+            "WARNING_STATE_1_RATE": 0.650273224,
+            "WARNING_STATE_2_RATE": 0.0601092896,
+            "WARNING_STATE_3_RATE": 0.2896174863,
+        }
+    ).as_dict()
+    assert row["below_warning_ratio"] == pytest.approx(65.0273224)
+    assert row["warning_ratio"] == pytest.approx(6.01092896)
+    assert row["closeout_ratio"] == pytest.approx(28.96174863)
+    assert sum(
+        row[field] for field in ("below_warning_ratio", "warning_ratio", "closeout_ratio")
+    ) == pytest.approx(100)
+    missing = request.mapper({"WARNING_STATE_1_RATE": "-", "WARNING_STATE_2_RATE": None}).as_dict()
+    assert all(
+        missing[field] is None
+        for field in ("below_warning_ratio", "warning_ratio", "closeout_ratio")
+    )
+
+
+@pytest.mark.parametrize(
+    "dataset, source, value, field, expected",
+    [
+        ("profile", "PM_RATIO", 673.19480677, "pledge_ratio", 6.7319480677),
+        ("ratio", "PLEDGE_RATIO", 78.74, "pledge_ratio", 78.74),
+        ("details", "PF_HOLD_RATIO", 10.02, "holder_pledge_ratio", 10.02),
+        ("industry", "AVERAGE_PLEDGE_RATIO", 26.844, "average_pledge_ratio", 26.844),
+    ],
+)
+def test_pledge_percentage_scales_by_dataset(
+    dataset: str,
+    source: str,
+    value: float,
+    field: str,
+    expected: float,
+) -> None:
+    request = pledge_request(PledgeQuery(dataset=dataset))
+    assert request.mapper({source: value}).as_dict()[field] == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("date", ["20260230", "20261301", "2026-01-01", "bad"])
+def test_pledge_rejects_invalid_calendar_dates(date: str) -> None:
+    with pytest.raises(ValueError):
+        pledge_request(PledgeQuery(date=date))
+
+
+@pytest.mark.parametrize(
+    "start, end, expected",
+    [
+        (None, None, None),
+        ("20240101", None, ("2024-01-01", "2024-08-17")),
+        (None, "20240816", ("2024-08-16", "2024-08-16")),
+        ("20240812", "20240816", ("2024-08-12", "2024-08-16")),
+    ],
+)
+def test_notice_and_connect_share_date_rules(
+    monkeypatch: pytest.MonkeyPatch,
+    start: str | None,
+    end: str | None,
+    expected: tuple[str, str] | None,
+) -> None:
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz: Any = None) -> datetime:
+            # UTC 仍为 16 日；北京时间已到 17 日。
+            return datetime(2024, 8, 16, 17, tzinfo=timezone.utc).astimezone(tz)
+
+    monkeypatch.setattr(datacenter, "datetime", Clock)
+    notice = stock_notice_request(StockNoticeQuery(start_date=start, end_date=end)).params()
+    connect = stock_connect_request(StockConnectQuery(start_date=start, end_date=end))
+    if expected is None:
+        assert "begin_time" not in notice and "end_time" not in notice
+        assert "TRADE_DATE>=" not in connect.filter and connect.latest_of == ""
+    else:
+        assert (notice["begin_time"], notice["end_time"]) == expected
+        assert f"TRADE_DATE>='{expected[0]}'" in connect.filter
+        assert f"TRADE_DATE<='{expected[1]}'" in connect.filter
+
+
+@pytest.mark.parametrize(
+    "start, end",
+    [("20260230", None), (None, "20261301"), ("20240817", "20240816")],
+)
+def test_notice_rejects_invalid_date_ranges(start: str | None, end: str | None) -> None:
+    with pytest.raises(ValueError):
+        stock_notice_request(StockNoticeQuery(start_date=start, end_date=end))
+
+
+class OfflineClient:
+    """经过真实 request.params、来源解析、应用翻页和 DataFrame 的离线传输替身。"""
+
+    def __init__(self, respond: Callable[[dict[str, Any]], dict[str, Any]]) -> None:
+        self.respond = respond
+        self.calls: list[dict[str, Any]] = []
+
+    def get_text(
+        self,
+        _url: str,
+        params: dict[str, Any],
+        _headers: dict[str, str],
+        validator: Callable[[str], bool],
+        *,
+        read_timeout: float | None = None,
+    ) -> str:
+        self.calls.append(params)
+        payload = json.dumps(self.respond(params), ensure_ascii=False)
+        assert validator(payload)
+        return payload
+
+    def available_proxies(self, _url: str) -> int:
+        return 0
+
+
+def test_flow_summary_public_dataframe_keeps_derived_fields(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def respond(params: dict[str, Any]) -> dict[str, Any]:
+        assert {"BOARD_CODE", "INDEX_CODE", "MUTUAL_TYPE"} <= set(params["columns"].split(","))
+        assert params["reportName"] == "RPT_MUTUAL_QUOTA"
+        assert params["pageSize"] == "2000"
+        assert "netBuyAmt~07~BOARD_CODE" in params["quoteColumns"]
+        return {
+            "code": 0,
+            "result": {
+                "count": 1,
+                "pages": 1,
+                "data": [
+                    {
+                        "TRADE_DATE": "2026-12-03 00:00:00",
+                        "MUTUAL_TYPE_NAME": "沪港通",
+                        "BOARD_CODE": "HSGT",
+                        "INDEX_CODE": "000001",
+                        "MUTUAL_TYPE": "001",
+                        "netBuyAmt": 12500,
+                        "INDEX_f3": -0.03,
+                        "f104": 1184,
+                    }
+                ],
+            },
+        }
+
+    client = OfflineClient(respond)
+    monkeypatch.setattr(market_data, "_build_client", lambda _settings: client)
+    frame = em.df_stock_connect_em(StockConnectQuery(dataset="flow_summary"), Settings())
+    assert frame.iloc[0]["net_buy"] == 12500
+    assert frame.iloc[0]["index_change_pct"] == -0.03
+    assert frame.iloc[0]["up_count"] == 1184
+    assert "BOARD_CODE" not in frame.columns
+    assert len(client.calls) == 1
+
+
+@pytest.mark.parametrize("kind, upstream", [("bank", "银行Ⅱ"), ("securities", "证券Ⅱ")])
+def test_public_pledge_passes_correct_filter_and_percentage(
+    monkeypatch: pytest.MonkeyPatch,
+    kind: str,
+    upstream: str,
+) -> None:
+    def respond(params: dict[str, Any]) -> dict[str, Any]:
+        assert params["reportName"] == "RPT_GDZY_ZYJG_SUM"
+        assert params["filter"] == f'(PFORG_TYPE="{upstream}")'
+        assert "PFORG_TYPE" in params["columns"].split(",")
+        return {
+            "code": 0,
+            "result": {
+                "count": 1,
+                "pages": 1,
+                "data": [
+                    {
+                        "SECURITY_NAME_ABBR": "测试机构",
+                        "WARNING_STATE_1_RATE": 0.65,
+                        "WARNING_STATE_2_RATE": 0.1,
+                        "WARNING_STATE_3_RATE": 0.25,
+                    }
+                ],
+            },
+        }
+
+    client = OfflineClient(respond)
+    monkeypatch.setattr(market_data, "_build_client", lambda _settings: client)
+    frame = em.df_pledge_data_em(
+        PledgeQuery(dataset="institutions", institution_type=kind),
+        Settings(),
+    )
+    assert frame.iloc[0]["institution"] == "测试机构"
+    assert list(frame.iloc[0][["below_warning_ratio", "warning_ratio", "closeout_ratio"]]) == [
+        65,
+        10,
+        25,
+    ]
+
+
+def test_public_shareholder_dataframe_merges_pages_with_schema(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def respond(params: dict[str, Any]) -> dict[str, Any]:
+        assert params["reportName"] == "RPT_HOLDERNUM_DET"
+        assert params["filter"] == "(END_DATE='2026-09-30')"
+        assert params["pageSize"] == "500"
+        page_number = int(params["pageNumber"])
+        return {
+            "code": 0,
+            "result": {
+                "count": 501,
+                "pages": 2,
+                "data": [
+                    {
+                        "SECURITY_CODE": f"{i:06d}",
+                        "HOLDER_NUM": 100 + i,
+                        "END_DATE": "2026-09-30 00:00:00",
+                    }
+                    for i in range((page_number - 1) * 500, min(page_number * 500, 501))
+                ],
+            },
+        }
+
+    client = OfflineClient(respond)
+    monkeypatch.setattr(market_data, "_build_client", lambda _settings: client)
+    frame = em.df_shareholder_data_em(
+        ShareholderQuery(dataset="count", report_date="20260930"),
+        Settings(),
+        {"code": "代码"},
+    )
+    assert len(frame) == 501
+    assert list(frame.columns)[:3] == ["代码", "name", "report_date"]
+    assert frame.iloc[0]["代码"] == "000000"
+    assert frame.iloc[-1]["代码"] == "000500"
+    assert frame.iloc[-1]["holder_count"] == 600
+    assert frame.iloc[-1]["report_date"] == "2026-09-30"
+    assert [call["pageNumber"] for call in client.calls] == ["1", "2"]
+
+
+def _notice(number: int) -> dict[str, Any]:
+    return {
+        "art_code": f"AN{number:08d}",
+        "title": f"公告 {number}",
+        "notice_date": "2026-01-01 00:00:00",
+        "columns": [{"column_name": "财务报告"}],
+        "codes": [{"ann_type": "A", "stock_code": "600519", "short_name": "贵州茅台"}],
+    }
+
+
+@pytest.mark.parametrize(
+    "total, expected_pages", [(0, [1]), (100, [1]), (101, [1, 2]), (201, [1, 2, 3])]
+)
+def test_public_notice_pagination_and_dataframe(
+    monkeypatch: pytest.MonkeyPatch,
+    total: int,
+    expected_pages: list[int],
+) -> None:
+    def respond(params: dict[str, Any]) -> dict[str, Any]:
+        page = int(params["page_index"])
+        assert params["page_size"] == "100"
+        assert params["stock_list"] == "600519" and params["f_node"] == "1"
+        assert params["begin_time"] == params["end_time"] == "2026-01-01"
+        return {
+            "success": 1,
+            "data": {
+                "total_hits": total,
+                "list": [_notice(i) for i in range((page - 1) * 100, min(page * 100, total))],
+            },
+        }
+
+    client = OfflineClient(respond)
+    monkeypatch.setattr(market_data, "_build_client", lambda _settings: client)
+    query = StockNoticeQuery(code="600519", notice_type="财务报告", end_date="20260101")
+    page = em.stock_notices_em(query, Settings())
+    assert page.total == len(page.items) == total
+    assert [int(call["page_index"]) for call in client.calls] == expected_pages
+    assert [notice.title for notice in page.items] == [f"公告 {i}" for i in range(total)]
+    frame = to_stock_notices_dataframe(page)
+    assert list(frame.columns) == ["代码", "名称", "公告标题", "公告类型", "公告日期", "网址"]
+    assert len(frame) == total
+    client.calls.clear()
+    renamed = em.df_stock_notices_em(query, Settings(), {"title": "标题"})
+    assert list(renamed.columns) == ["代码", "名称", "标题", "公告类型", "公告日期", "网址"]
+    assert [int(call["page_index"]) for call in client.calls] == expected_pages
+    if total:
+        assert renamed.iloc[-1]["标题"] == f"公告 {total - 1}"
+        assert renamed.iloc[0]["公告日期"] == "2026-01-01"
+        assert renamed.iloc[0]["网址"].endswith("/600519/AN00000000.html")
+    else:
+        assert frame.empty and renamed.empty
+
+
+def test_empty_notice_dataframe_keeps_schema() -> None:
+    assert list(to_stock_notices_dataframe(ReportPage(total=0, items=())).columns) == [
+        "代码",
+        "名称",
+        "公告标题",
+        "公告类型",
+        "公告日期",
+        "网址",
+    ]

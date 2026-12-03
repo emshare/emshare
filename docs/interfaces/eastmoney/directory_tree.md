@@ -48,6 +48,12 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 │   ├── balance_sheet/          # 资产负债表    │   ├── balance_sheet_em.md
 │   ├── income_statement/       # 利润表        │   ├── income_statement_em.md
 │   └── cash_flow_statement/    # 现金流量表    │   └── cash_flow_statement_em.md
+├── ashare_shareholders/         # 股东数据      ├── ashare_shareholders/
+│   └── shareholder_data/        # 统一查询      │   └── shareholder_data_em.md
+├── ashare_pledge/               # 股权质押      ├── ashare_pledge/
+│   └── pledge_data/             # 统一查询      │   └── pledge_data_em.md
+├── ashare_notices/              # A 股公告      ├── ashare_notices/
+│   └── stock_notice/            # 统一查询      │   └── stock_notices_em.md
 ├── ashare_indices/              # 沪深京指数    ├── ashare_indices/
 │   └── index_list/             # 指数列表      │   └── index_list_em.md
 ├── hk_market/                  # 港股市场      ├── hk_market/
@@ -62,7 +68,8 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 ├── option_market/.gitkeep      # 期权市场      ├── option_market/.gitkeep
 ├── futures_market/.gitkeep     # 期货市场      ├── futures_market/.gitkeep
 ├── special_quotes/.gitkeep     # 特色行情      ├── special_quotes/.gitkeep
-├── stock_connect/.gitkeep      # 沪深港通      ├── stock_connect/.gitkeep
+├── stock_connect/              # 沪深港通      ├── stock_connect/
+│   └── stock_connect_em.py     # 统一查询      │   └── stock_connect_em.md
 ├── config.py                   # 渠道配置      ├── overview.md          # 接口预览
 ├── request.py                  # 请求句柄      ├── directory_tree.md   # 目录结构(本页)
 ├── datacenter.py               # 数据中心报表公共部分（列映射 / 换算 / 过滤条件）
@@ -71,4 +78,4 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 └── __init__.py
 ```
 
-> 除 `ashare_boards/`、`ashare_stocks/`、`ashare_billboard/`、`ashare_block_trade/`、`ashare_earnings/`、`ashare_financial_statements/`、`ashare_indices/`、`hk_market/`、`fund_market/` 外，其余市场目录暂为空占位，待对应功能实现后填充。
+> `us_market/`、`bond_market/`、`global_indices/`、`forex_market/`、`gold_market/`、`option_market/`、`futures_market/`、`special_quotes/` 仍为空占位；其余已登记目录均有对应实现与接口文档。
