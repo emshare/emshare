@@ -1,7 +1,7 @@
 """禁止已跟踪文件出现特定上游品牌名。
 
-研究资料只留本地（见 .gitignore），仓库内不允许再出现品牌名。
-.commit-msg 由 CI 的 commit message 检查覆盖。
+研究资料只留本地（见 .gitignore），仓库内文件名与内容都不允许再出现品牌名。
+提交信息由 CI 的 commit message 检查覆盖。
 """
 
 from __future__ import annotations
@@ -25,7 +25,10 @@ def _tracked_files() -> list[Path]:
 def _violations() -> list[str]:
     violations: list[str] = []
     for path in _tracked_files():
-        if path.relative_to(_REPO_ROOT).as_posix() in _EXEMPT:
+        relative = path.relative_to(_REPO_ROOT).as_posix()
+        if _BRAND in relative.lower():
+            violations.append(f"{relative}: 文件名")
+        if relative in _EXEMPT:
             continue
         try:
             lines = path.read_text(encoding="utf-8").splitlines()
@@ -33,7 +36,7 @@ def _violations() -> list[str]:
             continue
         for number, line in enumerate(lines, 1):
             if _BRAND in line.lower():
-                violations.append(f"{path.relative_to(_REPO_ROOT)}:{number}")
+                violations.append(f"{relative}:{number}")
     return violations
 
 
