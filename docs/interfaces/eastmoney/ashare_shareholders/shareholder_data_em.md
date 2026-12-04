@@ -12,19 +12,19 @@
 
 | dataset | 数据集 | 主要条件 |
 | --- | --- | --- |
-| `count` | 股东户数 | `report_date` 可选，留空取最新；可传 `code` |
-| `holdings` | 十大股东持股明细 | `report_date`、`code`、`holder_type`、`change_type` |
-| `free_holdings` | 十大流通股东明细 | `report_date`、`code` |
-| `holder_change` | 股东持股变动统计 | `report_date` |
-| `holder_analysis` | 股东持股分析 | `report_date`、`code` |
-| `holder_statistics` | 股东持股统计 | `report_date` |
+| `count` | 股东户数 | `report_date` 可选，留空取各股最新；可传 `code` |
+| `holdings` | 十大股东持股明细 | `report_date`（留空取最新报告期）、`code`、`holder_type`、`change_type` |
+| `free_holdings` | 十大流通股东明细 | `report_date`（留空取最新报告期）、`code` |
+| `holder_change` | 股东持股变动统计 | `report_date`（留空取最新报告期） |
+| `holder_analysis` | 股东持股分析 | `report_date`（留空取最新报告期）、`code` |
+| `holder_statistics` | 股东持股统计 | `report_date`（留空取最新报告期） |
 | `holder_teamwork` | 股东协同 | `holder_type`（传“全部”可取消过滤） |
 
 ## 参数与日期规则
 
 `dataset` 默认 `holdings`；`report_date`、`code` 默认 `None`；`holder_type` 默认“个人”，`change_type` 默认“新进”。后两项仅过滤 `holdings`，其中 `holder_type` 还用于 `holder_teamwork`。
 
-日期为 `YYYYMMDD`，校验实际日历日期。持股报表一般传季末，`count` 可传其他统计日。`count` 留空报告期时使用 `RPT_HOLDERNUMLATEST` 取各股最新记录，指定日期时使用 `RPT_HOLDERNUM_DET`；其他有报告期的 dataset 留空表示不限制期间，`holder_teamwork` 不使用报告期。`code` 仅作用于上表列明的数据集。
+日期为 `YYYYMMDD`，校验实际日历日期。持股报表一般传季末，`count` 可传其他统计日。`count` 留空报告期时使用 `RPT_HOLDERNUMLATEST` 取各股最新记录，指定日期时使用 `RPT_HOLDERNUM_DET`；其他有报告期的 dataset 留空时先取该报表最新的 `END_DATE`，只返回最新报告期，`holder_teamwork` 不使用报告期、没有股票或报告期过滤，可能返回大量记录，按需使用。`code` 仅作用于上表列明的数据集。
 
 ## 返回与 DataFrame
 
@@ -115,6 +115,8 @@ DataFrame 默认使用下表英文领域字段，顺序与 `fields` 一致；`co
 ### holder_analysis
 
 报表：`RPT_CUSTOM_DMSK_HOLDERS_JOIN_HOLDER_SHAREANALYSIS`。
+
+最后三列为计算字段，使用 `columns=基础列;D10_ADJCHRATE,D30_ADJCHRATE,D60_ADJCHRATE` 请求；不能直接混入分号前的基础列，否则上游返回 `9501`。
 
 | 领域字段 | 上游列 | 单位 / 含义 |
 | --- | --- | --- |

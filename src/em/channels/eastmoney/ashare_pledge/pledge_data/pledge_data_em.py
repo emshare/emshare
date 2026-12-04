@@ -82,7 +82,7 @@ _INSTITUTION_FIELDS = (
 
 
 def pledge_request(query: PledgeQuery) -> DatacenterRequest[DataRecord]:
-    """构造股权质押查询；各数据集使用稳定字段映射与数据中心自动分页。"""
+    """构造股权质押查询；未给日期时取最近交易日/公告日，各数据集使用稳定字段映射与数据中心自动分页。"""
     dataset = query.dataset
     code = safe_value(query.code, "code") if query.code else ""
     if dataset == "profile":
@@ -103,6 +103,7 @@ def pledge_request(query: PledgeQuery) -> DatacenterRequest[DataRecord]:
             _RATIO_FIELDS,
             filter="".join(filters),
             sort=(("PLEDGE_RATIO", -1),),
+            latest_of="" if query.date else "TRADE_DATE",
         )
     if dataset == "details":
         filters = [f'(SECURITY_CODE="{code}")'] if code else []
@@ -111,7 +112,8 @@ def pledge_request(query: PledgeQuery) -> DatacenterRequest[DataRecord]:
             _DETAIL_FIELDS,
             filter="".join(filters),
             sort=(("NOTICE_DATE", -1),),
-            key_columns=("SECURITY_CODE", "HOLDER_NAME", "NOTICE_DATE"),
+            # 未指定代码时只取最近公告日，避免默认拉取十余万条明细。
+            latest_of="" if code else "NOTICE_DATE",
         )
     if dataset == "industry":
         return record_request(

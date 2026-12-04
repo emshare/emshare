@@ -64,6 +64,57 @@ def test_shareholder_datasets_use_their_actual_report_columns() -> None:
     assert teamwork.filter == ""
 
 
+def test_shareholder_analysis_requests_computed_columns_after_semicolon() -> None:
+    request = shareholder_request(
+        ShareholderQuery(dataset="holder_analysis", report_date="20260930")
+    )
+    columns = request.params()["columns"]
+    base, computed = columns.split(";")
+    assert computed == "D10_ADJCHRATE,D30_ADJCHRATE,D60_ADJCHRATE"
+    assert "D10_ADJCHRATE" not in base.split(",")
+    assert {"SECURITY_CODE", "END_DATE", "HOLDER_TYPE_ORG"} <= set(base.split(","))
+    assert request.result_fields[-3:] == (
+        "change_after_10d",
+        "change_after_30d",
+        "change_after_60d",
+    )
+    assert request.with_page(2).params()["columns"] == columns
+
+
+@pytest.mark.parametrize(
+    "dataset",
+    ["holdings", "free_holdings", "holder_change", "holder_analysis", "holder_statistics"],
+)
+def test_shareholder_blank_report_date_uses_latest_period(dataset: str) -> None:
+    request = shareholder_request(ShareholderQuery(dataset=dataset))
+    assert request.latest_of == "END_DATE"
+
+
+def test_shareholder_count_and_teamwork_do_not_use_latest_lookup() -> None:
+    assert shareholder_request(ShareholderQuery(dataset="count")).latest_of == ""
+    assert shareholder_request(ShareholderQuery(dataset="holder_teamwork")).latest_of == ""
+
+
+def test_pledge_blank_date_uses_latest_available_day() -> None:
+    assert pledge_request(PledgeQuery(dataset="ratio")).latest_of == "TRADE_DATE"
+    assert pledge_request(PledgeQuery(dataset="ratio", date="20261127")).latest_of == ""
+    assert pledge_request(PledgeQuery(dataset="details")).latest_of == "NOTICE_DATE"
+    assert pledge_request(PledgeQuery(dataset="details", code="600370")).latest_of == ""
+
+
+@pytest.mark.parametrize(
+    "dataset, code", [("individual_history", "600519.SH"), ("individual_detail", "00700")]
+)
+def test_stock_connect_rejects_invalid_code_for_dataset(dataset: str, code: str) -> None:
+    with pytest.raises(ValueError):
+        stock_connect_request(StockConnectQuery(dataset=dataset, code=code))
+
+
+def test_notice_rejects_non_a_share_code() -> None:
+    with pytest.raises(ValueError):
+        stock_notice_request(StockNoticeQuery(code="00700"))
+
+
 @pytest.mark.parametrize("kind, upstream", [("bank", "银行Ⅱ"), ("securities", "证券Ⅱ")])
 def test_pledge_institution_filter_matches_upstream(kind: str, upstream: str) -> None:
     # 2026-12-03 的成功实测请求使用带罗马数字后缀的机构分类。
@@ -371,6 +422,53 @@ def test_public_shareholder_dataframe_merges_pages_with_schema(
     assert [call["pageNumber"] for call in client.calls] == ["1", "2"]
 
 
+def test_public_shareholder_blank_period_uses_latest_lookup(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def respond(params: dict[str, Any]) -> dict[str, Any]:
+        if params["pageSize"] == "1":
+            assert params["columns"] == "END_DATE"
+            return {
+                "code": 0,
+                "result": {
+                    "count": 1,
+                    "pages": 1,
+                    "data": [{"END_DATE": "2026-09-30 00:00:00"}],
+                },
+            }
+        assert "(END_DATE='2026-09-30')" in params["filter"]
+        return {
+            "code": 0,
+            "result": {
+                "count": 1,
+                "pages": 1,
+                "data": [
+                    {
+                        "SECURITY_CODE": "600519",
+                        "SECURITY_NAME_ABBR": "贵州茅台",
+                        "HOLDER_NAME": "测试股东",
+                        "HOLDER_NEWTYPE": "个人",
+                        "RANK": 1,
+                        "END_DATE": "2026-09-30 00:00:00",
+                        "HOLD_NUM": 100,
+                        "HOLD_NUM_CHANGE": 10,
+                        "HOLD_RATIO_CHANGE": 1.0,
+                        "HOLDNUM_CHANGE_NAME": "新进",
+                        "HOLDER_MARKET_CAP": 1000,
+                        "NOTICE_DATE": "2026-10-01 00:00:00",
+                    }
+                ],
+            },
+        }
+
+    client = OfflineClient(respond)
+    monkeypatch.setattr(market_data, "_build_client", lambda _settings: client)
+    page = em.shareholder_data_em(ShareholderQuery(), Settings())
+    assert page.total == len(page.items) == 1
+    assert page.items[0].as_dict()["code"] == "600519"
+    assert len(client.calls) == 2
+
+
 def _notice(number: int) -> dict[str, Any]:
     return {
         "art_code": f"AN{number:08d}",
@@ -433,3 +531,32 @@ def test_empty_notice_dataframe_keeps_schema() -> None:
         "公告日期",
         "网址",
     ]
+
+
+def test_notice_blank_dates_use_latest_day(monkeypatch: pytest.MonkeyPatch) -> None:
+    def item(number: int, date: str) -> dict[str, Any]:
+        return {
+            "art_code": f"AN{number:08d}",
+            "title": f"公告 {number}",
+            "notice_date": f"{date} 00:00:00",
+            "columns": [{"column_name": "财务报告"}],
+            "codes": [{"ann_type": "A", "stock_code": "600519", "short_name": "贵州茅台"}],
+        }
+
+    def respond(params: dict[str, Any]) -> dict[str, Any]:
+        if "begin_time" not in params:
+            return {
+                "success": 1,
+                "data": {
+                    "total_hits": 3,
+                    "list": [item(1, "2026-01-02"), item(2, "2026-01-01")],
+                },
+            }
+        assert params["begin_time"] == params["end_time"] == "2026-01-02"
+        return {"success": 1, "data": {"total_hits": 1, "list": [item(1, "2026-01-02")]}}
+
+    client = OfflineClient(respond)
+    monkeypatch.setattr(market_data, "_build_client", lambda _settings: client)
+    page = em.stock_notices_em(StockNoticeQuery(), Settings())
+    assert page.total == len(page.items) == 1
+    assert [call.get("begin_time") for call in client.calls] == [None, "2026-01-02"]

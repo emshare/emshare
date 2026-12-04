@@ -118,7 +118,7 @@ _TEAM_FIELDS = (
 
 
 def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord]:
-    """按股东数据族选择报表；只请求本查询所需字段，完整翻页由应用层处理。"""
+    """按股东数据族选择报表；有报告期的报表未给日期时取最新报告期，完整翻页由应用层处理。"""
     report_date = query.report_date
     if report_date:
         span = date_span(report_date, report_date)
@@ -129,9 +129,10 @@ def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord
     code = safe_value(query.code, "code") if query.code else ""
     filters: list[str] = []
     fields: tuple[Column, ...]
+    computed_fields: tuple[Column, ...] = ()
     report: str
-    key_columns: tuple[str, ...] = ()
     sort: tuple[tuple[str, int], ...] = ()
+    latest_of = ""
     dataset = query.dataset
 
     if dataset == "count":
@@ -142,7 +143,6 @@ def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord
             filters.append(f"(END_DATE='{dashed}')")
         if code:
             filters.append(f'(SECURITY_CODE="{code}")')
-        quote_columns = "f2,f3" if not dashed else ""
     elif dataset == "holdings":
         report, fields = "RPT_DMSK_HOLDERS", _HOLDING_FIELDS
         filters.extend(
@@ -156,8 +156,7 @@ def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord
         if code:
             filters.append(f'(SECURITY_CODE="{code}")')
         sort = (("NOTICE_DATE", -1), ("SECURITY_CODE", 1), ("RANK", 1))
-        key_columns = ("SECURITY_CODE", "HOLDER_NAME", "END_DATE")
-        quote_columns = ""
+        latest_of = "END_DATE" if not dashed else ""
     elif dataset == "free_holdings":
         report, fields = "RPT_F10_EH_FREEHOLDERS", _FREE_HOLDING_FIELDS
         if dashed:
@@ -165,52 +164,47 @@ def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord
         if code:
             filters.append(f'(SECURITY_CODE="{code}")')
         sort = (("UPDATE_DATE", -1), ("SECURITY_CODE", 1), ("HOLDER_RANK", 1))
-        key_columns = ("SECURITY_CODE", "HOLDER_NAME", "END_DATE")
-        quote_columns = ""
+        latest_of = "END_DATE" if not dashed else ""
     elif dataset == "holder_change":
         report, fields = "RPT_HOLDERS_BASIC_INFO", _CHANGE_FIELDS
         if dashed:
             filters.append(f"(END_DATE='{dashed}')")
         sort = (("HOLDER_NUM", -1), ("HOLDER_NAME", 1))
-        key_columns = ("HOLDER_NAME", "END_DATE")
-        quote_columns = ""
+        latest_of = "END_DATE" if not dashed else ""
     elif dataset == "holder_analysis":
         report, fields = (
             "RPT_CUSTOM_DMSK_HOLDERS_JOIN_HOLDER_SHAREANALYSIS",
-            _ANALYSIS_FIELDS,
+            _ANALYSIS_FIELDS[:-3],
         )
+        computed_fields = _ANALYSIS_FIELDS[-3:]
         if dashed:
             filters.append(f"(END_DATE='{dashed}')")
         if code:
             filters.append(f'(SECURITY_CODE="{code}")')
         sort = (("NOTICE_DATE", -1), ("SECURITY_CODE", 1), ("RANK", 1))
-        key_columns = ("SECURITY_CODE", "HOLDER_NAME", "END_DATE")
-        quote_columns = ""
+        latest_of = "END_DATE" if not dashed else ""
     elif dataset == "holder_statistics":
         report, fields = "RPT_COOPHOLDERS_ANALYSIS", _STAT_FIELDS
         filters.append('(HOLDNUM_CHANGE_TYPE="001")')
         if dashed:
             filters.append(f"(END_DATE='{dashed}')")
         sort = (("STATISTICS_TIMES", -1), ("COOPERATION_HOLDER_MARK", -1))
-        key_columns = ("HOLDER_NAME", "HOLDER_TYPE", "END_DATE")
-        quote_columns = ""
+        latest_of = "END_DATE" if not dashed else ""
     elif dataset == "holder_teamwork":
         report, fields = "RPT_TENHOLDERS_COOPHOLDERS", _TEAM_FIELDS
         if query.holder_type and query.holder_type != "全部":
             filters.append(f'(HOLDER_TYPE="{safe_value(query.holder_type, "holder_type")}")')
         sort = (("COOPERAT_NUM", -1), ("HOLDER_NAME", 1), ("COOPERAT_HOLDER_NAME", 1))
-        key_columns = ("HOLDER_NAME", "COOPERAT_HOLDER_NAME")
-        quote_columns = ""
     else:
         raise ValueError(f"未知股东数据类型：{dataset}")
 
     return record_request(
         report,
         fields,
+        computed_columns=computed_fields,
         filter="".join(filters),
         sort=sort,
-        quote_columns=quote_columns,
-        key_columns=key_columns,
+        latest_of=latest_of,
     )
 
 

@@ -19,7 +19,7 @@
 
 ## 参数与日期规则
 
-默认 `dataset="flow_history"`、`market="north"`，其余参数为 `None`。`code` 只用于两个个股 dataset；`individual_history` 按代码长度区分 A 股（6 位）与港股（5 位），不依赖 `market`。`individual_detail` 使用 A 股代码。
+默认 `dataset="flow_history"`、`market="north"`，其余参数为 `None`。`code` 只用于两个个股 dataset；`individual_history` 要求 5 位港股或 6 位 A 股纯数字代码，按长度区分，不依赖 `market`。`individual_detail` 只接受 6 位 A 股代码。
 
 `start_date`、`end_date` 使用有效日历日期 `YYYYMMDD`，范围包含两端：
 
@@ -28,7 +28,7 @@
 - 只给结束：仅取结束日期当天。
 - 日期格式、日历日期或范围倒置在本地抛 `ValueError`。
 
-`flow_summary` 返回全市场当日快照，不按 `market`、`code`、日期范围过滤（日期参数仍会校验）。其余 dataset 使用上述日期规则。每日持股的 `sh` / `sz` 对应 `MUTUAL_TYPE="001"` / `"003"`；机构统计对应 `MARKET_TYPE="001"` / `"003"`。北向每日持股为历史披露数据，上游停止更新时不会补造新日期。
+`flow_summary` 返回全市场当日快照，不按 `market`、`code`、日期范围过滤（日期参数仍会校验）。其余 dataset 使用上述日期规则。每日持股的 `sh` / `sz` 对应 `MUTUAL_TYPE="001"` / `"003"`；机构统计对应 `MARKET_TYPE="001"` / `"003"`。北向每日持股当前上游返回 9701，接口不会把该错误当作空结果；上游恢复后仍按历史披露数据返回。
 
 ## 返回与 DataFrame
 
@@ -84,7 +84,7 @@
 
 报表：南向 `RPT_MUTUAL_STOCK_HOLDRANKS`，其余 `RPT_MUTUAL_STOCK_NORTHSTA`。北向原始持股数量 / 市值为万股 / 万元，官网显示时乘 10000；南向原始数量 / 市值为股 / 港元，不放大。市值变化列直接返回元 / 港元。
 
-2026-12-03 沪股通、深股通历史持股请求及 `columns=ALL` 对照均返回 `9701 服务器繁忙`，该报表本次在线验收未通过；单位的北向分支依据官网脚本核对，南向另有真实响应验证。此类上游错误不会被当作空结果。
+2026-12-03 北向、沪股通、深股通历史持股请求及 `columns=ALL` 对照均返回 `9701 服务器繁忙`。已用三个实际可用代理出口验证，同出口正常报表前后成功，但本表仍为 9701；本轮在线不可用，原因尚不能仅凭错误码确定。详见 [全面验证与代理对照](../unified_reports_comprehensive.md)。单位的北向分支依据官网脚本核对，南向另有真实响应验证。此类上游错误不会被当作空结果。
 
 | 领域字段 | 上游列 | 单位 / 含义 |
 | --- | --- | --- |
@@ -108,7 +108,7 @@
 | --- | --- | --- |
 | `trade_date` | `HOLD_DATE` | 持股日 |
 | `institution` | `ORG_NAME` | 机构名称 |
-| `stock_count` | `HOLD_STOCK_NUM` | 只 |
+| `stock_count` | `HOLD_NUM` | 只 |
 | `market_value` | `HOLD_MARKET_CAP` | 元 / 港元 |
 | `market_value_change_1d` | `HOLD_MARKET_CAPONE` | 元 / 港元，1 日变化 |
 | `market_value_change_5d` | `HOLD_MARKET_CAPFIVE` | 元 / 港元，5 日变化 |
@@ -172,7 +172,9 @@ from em.domain.queries import StockConnectQuery
 
 page = stock_connect_em(StockConnectQuery(dataset="flow_history", market="north"))
 print(page.fields, page.total)
-df = df_stock_connect_em(StockConnectQuery(
-    dataset="individual_history", code="002008", start_date="20240101", end_date="20241231"
-))
+df = df_stock_connect_em(
+    StockConnectQuery(
+        dataset="individual_history", code="002008", start_date="20240101", end_date="20241231"
+    )
+)
 ```

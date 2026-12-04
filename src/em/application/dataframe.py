@@ -1448,7 +1448,9 @@ def to_data_record_dataframe(
     try:
         import pandas as pd
     except ImportError as exc:  # pragma: no cover - 环境依赖
-        raise ImportError("pandas 未安装：pip install emshare[pandas] 或 pip install pandas") from exc
+        raise ImportError(
+            "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
+        ) from exc
     naming = columns or {}
     output_columns = [naming.get(field, field) for field in page.fields]
     rows = [
@@ -1466,11 +1468,17 @@ def to_stock_notices_dataframe(
     try:
         import pandas as pd
     except ImportError as exc:  # pragma: no cover - 环境依赖
-        raise ImportError("pandas 未安装：pip install emshare[pandas] 或 pip install pandas") from exc
+        raise ImportError(
+            "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
+        ) from exc
     fields = ("code", "name", "title", "notice_type", "notice_date", "url")
     default_names = {
-        "code": "代码", "name": "名称", "title": "公告标题",
-        "notice_type": "公告类型", "notice_date": "公告日期", "url": "网址",
+        "code": "代码",
+        "name": "名称",
+        "title": "公告标题",
+        "notice_type": "公告类型",
+        "notice_date": "公告日期",
+        "url": "网址",
     }
     naming = {**default_names, **(columns or {})}
     rows = [{naming[field]: getattr(item, field) for field in fields} for item in page.items]

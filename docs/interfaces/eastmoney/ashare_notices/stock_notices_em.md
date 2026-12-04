@@ -10,9 +10,9 @@
 
 ## 参数、日期与分页
 
-`code`、`start_date`、`end_date` 默认 `None`，`notice_type` 默认“全部”。日期必须为有效日历日期 `YYYYMMDD`，范围包含起止两天；两端留空不加日期过滤，取上游可用范围；只给起始取到北京时间今天；只给结束只取当天，与沪深港通历史查询一致。格式错误、日期不存在、起始晚于结束均抛 `ValueError`。
+`code`、`start_date`、`end_date` 默认 `None`，`notice_type` 默认“全部”。`code` 必须是 6 位 A 股代码。日期必须为有效日历日期 `YYYYMMDD`，范围包含起止两天；两端留空时先取一页确定最近公告日，再只取该日；只给起始取到北京时间今天；只给结束只取当天。格式错误、日期不存在、起始晚于结束均抛 `ValueError`。
 
-返回 `ReportPage[StockNotice]`，`total` 保留上游 `total_hits`，`items` 为解析后的公告元组，按上游顺序合并。每页 100 条，首页只取一次，再取第 2 页至末页。零条结果不继续翻页，恰好 100 条不额外请求第 2 页。
+返回 `ReportPage[StockNotice]`，`total` 保留本次日期范围内上游 `total_hits`，`items` 为解析后的公告元组，按上游顺序合并。每页 100 条；有明确日期时首页只取一次，再取第 2 页至末页；日期都留空时先多取一次用于确定最近公告日。零条结果不继续翻页，恰好 100 条不额外请求第 2 页。
 
 每条公告采用第一个分类；单证券公告使用该证券，多证券公告采用第一个 A 股证券。缺少分类、可选证券、证券代码或公告编码的记录跳过，故 `len(items)` 可以小于 `total`。
 
@@ -37,9 +37,7 @@
 from em import df_stock_notices_em, stock_notices_em
 from em.domain.queries import StockNoticeQuery
 
-page = stock_notices_em(StockNoticeQuery(
-    code="600519", start_date="20260101", end_date="20261231"
-))
+page = stock_notices_em(StockNoticeQuery(code="600519", start_date="20260101", end_date="20261231"))
 for notice in page.items[:3]:
     print(notice.notice_date, notice.title, notice.url)
 df = df_stock_notices_em(StockNoticeQuery(notice_type="财务报告"))

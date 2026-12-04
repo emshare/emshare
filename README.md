@@ -10,7 +10,7 @@
 [![Forks](https://img.shields.io/github/forks/emshare/emshare)](https://github.com/emshare/emshare/network/members)
 [![Issues](https://img.shields.io/github/issues/emshare/emshare)](https://github.com/emshare/emshare/issues)
 
-行情数据的 Python 接口：A 股 / 港股 / 指数 / 场内基金的行情列表、K 线、分时、资金流、板块、涨跌停股池、盘口异动、龙虎榜、大宗交易、业绩与财务报表。
+行情数据的 Python 接口：A 股 / 港股 / 指数 / 场内基金的行情列表、K 线、分时、资金流、板块、涨跌停股池、盘口异动、龙虎榜、大宗交易、业绩与财务报表，以及股东、股权质押、沪深港通和 A 股公告查询。
 
 - 返回带类型标注的数据对象；装上 pandas 后，每个接口都有返回 `DataFrame`（中文列名）的 `df_` 版本
 - 核心功能依赖 `requests` 和 `urllib3`
@@ -65,8 +65,9 @@ kline_by_name("贵州茅台")  # 不知道代码时按名称取 K 线
 | 龙虎榜 | `billboard_detail_em` 等 10 个 |
 | 大宗交易 | `block_trade_detail_em` 等 6 个 |
 | 业绩与财报 | `earnings_report_em` / `earnings_express_em` / `earnings_forecast_em` / `earnings_schedule_em`、`balance_sheet_em` / `income_statement_em` / `cash_flow_statement_em` |
+| 数据中心统一查询 | `shareholder_data_em` 股东、`pledge_data_em` 股权质押、`stock_connect_em` 沪深港通、`stock_notices_em` A 股公告 |
 
-共 40 个接口，各有对应的 `df_` 版本。不必记名字，包内自带离线检索：
+共 43 个接口，各有对应的 `df_` 版本。不必记名字，包内自带离线检索：
 
 ```python
 import em

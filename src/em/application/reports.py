@@ -8,6 +8,7 @@ from __future__ import annotations
 import logging
 import time
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from typing import TypeVar
 
 from em.application import registry
@@ -136,19 +137,50 @@ def _merge(chunks: list[ReportChunk[T]], distinct: bool) -> ReportPage[T]:
     return ReportPage(total=chunks[0].total, items=tuple(items))
 
 
-def fetch_data_records(client: HttpClient, request: DatacenterRequest[DataRecord]) -> DataRecordPage:
+def fetch_data_records(
+    client: HttpClient, request: DatacenterRequest[DataRecord]
+) -> DataRecordPage:
     """取完一张宽字段数据中心报表并保留领域字段名。"""
     page = fetch_report(client, request)
     return DataRecordPage(fields=request.result_fields, total=page.total, items=page.items)
 
 
+def _fetch_notice_page(
+    source: registry.EastMoneySource,
+    request: NoticeRequest,
+    retry_guard: PageRetryGuard,
+) -> tuple[int, tuple[StockNotice, ...]]:
+    """取公告单页；传输层耗尽后页级再兜底一次，与数据中心报表分页策略一致。"""
+    for attempt in range(1, _PAGE_ATTEMPTS + 1):
+        try:
+            with retry_guard.attempt():
+                return source.fetch_notice_page(request)
+        except ChannelError as exc:
+            if not exc.retryable or attempt == _PAGE_ATTEMPTS:
+                raise
+            log.info(
+                "公告第 %d 页失败，%.1fs 后重取",
+                request.page,
+                _PAGE_RETRY_BACKOFF_SEC,
+            )
+            time.sleep(_PAGE_RETRY_BACKOFF_SEC)
+    raise AssertionError("unreachable")  # pragma: no cover
+
+
 def fetch_notices(client: HttpClient, request: NoticeRequest) -> ReportPage[StockNotice]:
-    """按公告 API 的 total_hits 翻完全部页。"""
+    """按公告 API 的 total_hits 翻页；日期都留空时只取最近一天。"""
     source = registry.EastMoneySource(client)
-    total, first = source.fetch_notice_page(request)
+    retry_guard = PageRetryGuard()
+    if not request.start_date and not request.end_date:
+        _, first = _fetch_notice_page(source, replace(request, page=1), retry_guard)
+        latest = next((item.notice_date for item in first if item.notice_date), None)
+        if latest is None:
+            return ReportPage(total=0, items=())
+        request = replace(request, start_date=latest, end_date=latest, page=1)
+    total, first = _fetch_notice_page(source, request, retry_guard)
     pages = -(-total // request.page_size)
     records = list(first)
     for page_number in range(2, pages + 1):
-        _, items = source.fetch_notice_page(request.with_page(page_number))
+        _, items = _fetch_notice_page(source, request.with_page(page_number), retry_guard)
         records.extend(items)
     return ReportPage(total=total, items=tuple(records))

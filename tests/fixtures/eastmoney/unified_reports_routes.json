@@ -1,0 +1,1510 @@
+{
+  "_meta": {
+    "date": "2026-12-03",
+    "description": "9701 的直连日期/字段对照及三个实际代理出口对照；IP 使用 SHA-256 截断标识，不含代理地址或凭证。"
+  },
+  "direct": {
+    "utc": "2026-12-03T11:49:58.891354+00:00",
+    "results": [
+      {
+        "name": "north_2024-08-16",
+        "code": 9701,
+        "message": "服务器繁忙",
+        "count": null,
+        "calls": [
+          {
+            "utc": "2026-12-03T11:49:59.000521+00:00",
+            "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+            "params": {
+              "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+              "columns": "ALL",
+              "pageNumber": "1",
+              "pageSize": "2",
+              "source": "WEB",
+              "client": "WEB",
+              "sortColumns": "TRADE_DATE,SECURITY_CODE",
+              "sortTypes": "-1,1",
+              "filter": "(INTERVAL_TYPE=\"1\")(TRADE_DATE='2024-08-16')"
+            },
+            "route": {
+              "kind": "direct",
+              "host": "datacenter-web.eastmoney.com"
+            },
+            "payload": {
+              "version": null,
+              "result": null,
+              "success": false,
+              "message": "服务器繁忙",
+              "code": 9701
+            }
+          }
+        ]
+      },
+      {
+        "name": "sh_2024-08-16",
+        "code": 9701,
+        "message": "服务器繁忙",
+        "count": null,
+        "calls": [
+          {
+            "utc": "2026-12-03T11:49:59.061205+00:00",
+            "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+            "params": {
+              "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+              "columns": "ALL",
+              "pageNumber": "1",
+              "pageSize": "2",
+              "source": "WEB",
+              "client": "WEB",
+              "sortColumns": "TRADE_DATE,SECURITY_CODE",
+              "sortTypes": "-1,1",
+              "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"001\")(TRADE_DATE='2024-08-16')"
+            },
+            "route": {
+              "kind": "direct",
+              "host": "datacenter-web.eastmoney.com"
+            },
+            "payload": {
+              "version": null,
+              "result": null,
+              "success": false,
+              "message": "服务器繁忙",
+              "code": 9701
+            }
+          }
+        ]
+      },
+      {
+        "name": "sz_2024-08-16",
+        "code": 9701,
+        "message": "服务器繁忙",
+        "count": null,
+        "calls": [
+          {
+            "utc": "2026-12-03T11:49:59.129205+00:00",
+            "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+            "params": {
+              "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+              "columns": "ALL",
+              "pageNumber": "1",
+              "pageSize": "2",
+              "source": "WEB",
+              "client": "WEB",
+              "sortColumns": "TRADE_DATE,SECURITY_CODE",
+              "sortTypes": "-1,1",
+              "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"003\")(TRADE_DATE='2024-08-16')"
+            },
+            "route": {
+              "kind": "direct",
+              "host": "datacenter-web.eastmoney.com"
+            },
+            "payload": {
+              "version": null,
+              "result": null,
+              "success": false,
+              "message": "服务器繁忙",
+              "code": 9701
+            }
+          }
+        ]
+      },
+      {
+        "name": "north_2024-06-28",
+        "code": 9701,
+        "message": "服务器繁忙",
+        "count": null,
+        "calls": [
+          {
+            "utc": "2026-12-03T11:49:59.184451+00:00",
+            "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+            "params": {
+              "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+              "columns": "ALL",
+              "pageNumber": "1",
+              "pageSize": "2",
+              "source": "WEB",
+              "client": "WEB",
+              "sortColumns": "TRADE_DATE,SECURITY_CODE",
+              "sortTypes": "-1,1",
+              "filter": "(INTERVAL_TYPE=\"1\")(TRADE_DATE='2024-06-28')"
+            },
+            "route": {
+              "kind": "direct",
+              "host": "datacenter-web.eastmoney.com"
+            },
+            "payload": {
+              "version": null,
+              "result": null,
+              "success": false,
+              "message": "服务器繁忙",
+              "code": 9701
+            }
+          }
+        ]
+      },
+      {
+        "name": "sh_2024-06-28",
+        "code": 9701,
+        "message": "服务器繁忙",
+        "count": null,
+        "calls": [
+          {
+            "utc": "2026-12-03T11:49:59.246781+00:00",
+            "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+            "params": {
+              "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+              "columns": "ALL",
+              "pageNumber": "1",
+              "pageSize": "2",
+              "source": "WEB",
+              "client": "WEB",
+              "sortColumns": "TRADE_DATE,SECURITY_CODE",
+              "sortTypes": "-1,1",
+              "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"001\")(TRADE_DATE='2024-06-28')"
+            },
+            "route": {
+              "kind": "direct",
+              "host": "datacenter-web.eastmoney.com"
+            },
+            "payload": {
+              "version": null,
+              "result": null,
+              "success": false,
+              "message": "服务器繁忙",
+              "code": 9701
+            }
+          }
+        ]
+      },
+      {
+        "name": "sz_2024-06-28",
+        "code": 9701,
+        "message": "服务器繁忙",
+        "count": null,
+        "calls": [
+          {
+            "utc": "2026-12-03T11:49:59.311665+00:00",
+            "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+            "params": {
+              "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+              "columns": "ALL",
+              "pageNumber": "1",
+              "pageSize": "2",
+              "source": "WEB",
+              "client": "WEB",
+              "sortColumns": "TRADE_DATE,SECURITY_CODE",
+              "sortTypes": "-1,1",
+              "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"003\")(TRADE_DATE='2024-06-28')"
+            },
+            "route": {
+              "kind": "direct",
+              "host": "datacenter-web.eastmoney.com"
+            },
+            "payload": {
+              "version": null,
+              "result": null,
+              "success": false,
+              "message": "服务器繁忙",
+              "code": 9701
+            }
+          }
+        ]
+      },
+      {
+        "name": "north_2024-01-10",
+        "code": 9701,
+        "message": "服务器繁忙",
+        "count": null,
+        "calls": [
+          {
+            "utc": "2026-12-03T11:49:59.362415+00:00",
+            "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+            "params": {
+              "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+              "columns": "ALL",
+              "pageNumber": "1",
+              "pageSize": "2",
+              "source": "WEB",
+              "client": "WEB",
+              "sortColumns": "TRADE_DATE,SECURITY_CODE",
+              "sortTypes": "-1,1",
+              "filter": "(INTERVAL_TYPE=\"1\")(TRADE_DATE='2024-01-10')"
+            },
+            "route": {
+              "kind": "direct",
+              "host": "datacenter-web.eastmoney.com"
+            },
+            "payload": {
+              "version": null,
+              "result": null,
+              "success": false,
+              "message": "服务器繁忙",
+              "code": 9701
+            }
+          }
+        ]
+      },
+      {
+        "name": "sh_2024-01-10",
+        "code": 9701,
+        "message": "服务器繁忙",
+        "count": null,
+        "calls": [
+          {
+            "utc": "2026-12-03T11:49:59.415432+00:00",
+            "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+            "params": {
+              "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+              "columns": "ALL",
+              "pageNumber": "1",
+              "pageSize": "2",
+              "source": "WEB",
+              "client": "WEB",
+              "sortColumns": "TRADE_DATE,SECURITY_CODE",
+              "sortTypes": "-1,1",
+              "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"001\")(TRADE_DATE='2024-01-10')"
+            },
+            "route": {
+              "kind": "direct",
+              "host": "datacenter-web.eastmoney.com"
+            },
+            "payload": {
+              "version": null,
+              "result": null,
+              "success": false,
+              "message": "服务器繁忙",
+              "code": 9701
+            }
+          }
+        ]
+      },
+      {
+        "name": "sz_2024-01-10",
+        "code": 9701,
+        "message": "服务器繁忙",
+        "count": null,
+        "calls": [
+          {
+            "utc": "2026-12-03T11:49:59.480770+00:00",
+            "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+            "params": {
+              "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+              "columns": "ALL",
+              "pageNumber": "1",
+              "pageSize": "2",
+              "source": "WEB",
+              "client": "WEB",
+              "sortColumns": "TRADE_DATE,SECURITY_CODE",
+              "sortTypes": "-1,1",
+              "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"003\")(TRADE_DATE='2024-01-10')"
+            },
+            "route": {
+              "kind": "direct",
+              "host": "datacenter-web.eastmoney.com"
+            },
+            "payload": {
+              "version": null,
+              "result": null,
+              "success": false,
+              "message": "服务器繁忙",
+              "code": 9701
+            }
+          }
+        ]
+      },
+      {
+        "name": "minimal",
+        "code": 9701,
+        "message": "服务器繁忙",
+        "count": null,
+        "calls": [
+          {
+            "utc": "2026-12-03T11:49:59.536138+00:00",
+            "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+            "params": {
+              "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+              "columns": "TRADE_DATE,SECURITY_CODE",
+              "pageNumber": "1",
+              "pageSize": "2",
+              "source": "WEB",
+              "client": "WEB",
+              "sortColumns": "TRADE_DATE,SECURITY_CODE",
+              "sortTypes": "-1,1"
+            },
+            "route": {
+              "kind": "direct",
+              "host": "datacenter-web.eastmoney.com"
+            },
+            "payload": {
+              "version": null,
+              "result": null,
+              "success": false,
+              "message": "服务器繁忙",
+              "code": 9701
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "proxy_rounds": [
+    {
+      "utc": "2026-12-03T12:02:13.610092+00:00",
+      "round": 4,
+      "mode": "forced_proxy",
+      "prefilter": false,
+      "results": [
+        {
+          "name": "control_before",
+          "code": 0,
+          "message": "ok",
+          "total": 1,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:02:14.696132+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_CSDC_LIST",
+                "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_DATE,INDUSTRY,PLEDGE_RATIO,REPURCHASE_BALANCE,PLEDGE_MARKET_CAP,PLEDGE_DEAL_NUM,REPURCHASE_UNLIMITED_BALANCE,REPURCHASE_LIMITED_BALANCE,Y1_CLOSE_ADJCHRATE,INDUSTRY_CODE",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "PLEDGE_RATIO",
+                "sortTypes": "-1",
+                "filter": "(TRADE_DATE='2026-11-27')(SECURITY_CODE=\"600370\")"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "3793edcde043"
+              },
+              "payload": {
+                "version": "0df99c09e6be745b073b3d1ffba396c2",
+                "result": {
+                  "pages": 1,
+                  "data": [
+                    {
+                      "SECURITY_CODE": "600370",
+                      "SECURITY_NAME_ABBR": "*ST三房",
+                      "TRADE_DATE": "2026-11-27 00:00:00",
+                      "INDUSTRY": "化学纤维",
+                      "PLEDGE_RATIO": 78.74,
+                      "REPURCHASE_BALANCE": 316745.56,
+                      "PLEDGE_MARKET_CAP": 427606.506,
+                      "PLEDGE_DEAL_NUM": 34,
+                      "REPURCHASE_UNLIMITED_BALANCE": 316745.56,
+                      "REPURCHASE_LIMITED_BALANCE": 0,
+                      "Y1_CLOSE_ADJCHRATE": -42.79661017,
+                      "INDUSTRY_CODE": "471"
+                    }
+                  ],
+                  "count": 1
+                },
+                "success": true,
+                "message": "ok",
+                "code": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "north",
+          "code": 9701,
+          "message": "服务器繁忙",
+          "total": null,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:02:14.892275+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+                "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME,CLOSE_PRICE,CHANGE_RATE,HOLD_SHARES,HOLD_MARKET_CAP,HOLD_SHARES_RATIO,HOLD_MARKETCAP_CHG1,HOLD_MARKETCAP_CHG5,HOLD_MARKETCAP_CHG10,MUTUAL_TYPE,INTERVAL_TYPE",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "TRADE_DATE,SECURITY_CODE",
+                "sortTypes": "-1,1",
+                "filter": "(INTERVAL_TYPE=\"1\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "3793edcde043"
+              },
+              "payload": {
+                "version": null,
+                "result": null,
+                "success": false,
+                "message": "服务器繁忙",
+                "code": 9701
+              }
+            }
+          ]
+        },
+        {
+          "name": "north_all",
+          "code": 9701,
+          "message": "服务器繁忙",
+          "total": null,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:02:15.044903+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+                "columns": "ALL",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "TRADE_DATE,SECURITY_CODE",
+                "sortTypes": "-1,1",
+                "filter": "(INTERVAL_TYPE=\"1\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "3793edcde043"
+              },
+              "payload": {
+                "version": null,
+                "result": null,
+                "success": false,
+                "message": "服务器繁忙",
+                "code": 9701
+              }
+            }
+          ]
+        },
+        {
+          "name": "sh",
+          "code": 9701,
+          "message": "服务器繁忙",
+          "total": null,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:02:15.269523+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+                "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME,CLOSE_PRICE,CHANGE_RATE,HOLD_SHARES,HOLD_MARKET_CAP,HOLD_SHARES_RATIO,HOLD_MARKETCAP_CHG1,HOLD_MARKETCAP_CHG5,HOLD_MARKETCAP_CHG10,MUTUAL_TYPE,INTERVAL_TYPE",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "TRADE_DATE,SECURITY_CODE",
+                "sortTypes": "-1,1",
+                "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"001\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "3793edcde043"
+              },
+              "payload": {
+                "version": null,
+                "result": null,
+                "success": false,
+                "message": "服务器繁忙",
+                "code": 9701
+              }
+            }
+          ]
+        },
+        {
+          "name": "sh_all",
+          "code": 9701,
+          "message": "服务器繁忙",
+          "total": null,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:02:15.476714+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+                "columns": "ALL",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "TRADE_DATE,SECURITY_CODE",
+                "sortTypes": "-1,1",
+                "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"001\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "3793edcde043"
+              },
+              "payload": {
+                "version": null,
+                "result": null,
+                "success": false,
+                "message": "服务器繁忙",
+                "code": 9701
+              }
+            }
+          ]
+        },
+        {
+          "name": "sz",
+          "code": 9701,
+          "message": "服务器繁忙",
+          "total": null,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:02:15.665127+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+                "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME,CLOSE_PRICE,CHANGE_RATE,HOLD_SHARES,HOLD_MARKET_CAP,HOLD_SHARES_RATIO,HOLD_MARKETCAP_CHG1,HOLD_MARKETCAP_CHG5,HOLD_MARKETCAP_CHG10,MUTUAL_TYPE,INTERVAL_TYPE",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "TRADE_DATE,SECURITY_CODE",
+                "sortTypes": "-1,1",
+                "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"003\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "3793edcde043"
+              },
+              "payload": {
+                "version": null,
+                "result": null,
+                "success": false,
+                "message": "服务器繁忙",
+                "code": 9701
+              }
+            }
+          ]
+        },
+        {
+          "name": "sz_all",
+          "code": 9701,
+          "message": "服务器繁忙",
+          "total": null,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:02:15.835527+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+                "columns": "ALL",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "TRADE_DATE,SECURITY_CODE",
+                "sortTypes": "-1,1",
+                "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"003\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "3793edcde043"
+              },
+              "payload": {
+                "version": null,
+                "result": null,
+                "success": false,
+                "message": "服务器繁忙",
+                "code": 9701
+              }
+            }
+          ]
+        },
+        {
+          "name": "control_after",
+          "code": 0,
+          "message": "ok",
+          "total": 1,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:02:15.981827+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_CSDC_LIST",
+                "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_DATE,INDUSTRY,PLEDGE_RATIO,REPURCHASE_BALANCE,PLEDGE_MARKET_CAP,PLEDGE_DEAL_NUM,REPURCHASE_UNLIMITED_BALANCE,REPURCHASE_LIMITED_BALANCE,Y1_CLOSE_ADJCHRATE,INDUSTRY_CODE",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "PLEDGE_RATIO",
+                "sortTypes": "-1",
+                "filter": "(TRADE_DATE='2026-11-27')(SECURITY_CODE=\"600370\")"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "3793edcde043"
+              },
+              "payload": {
+                "version": "0df99c09e6be745b073b3d1ffba396c2",
+                "result": {
+                  "pages": 1,
+                  "data": [
+                    {
+                      "SECURITY_CODE": "600370",
+                      "SECURITY_NAME_ABBR": "*ST三房",
+                      "TRADE_DATE": "2026-11-27 00:00:00",
+                      "INDUSTRY": "化学纤维",
+                      "PLEDGE_RATIO": 78.74,
+                      "REPURCHASE_BALANCE": 316745.56,
+                      "PLEDGE_MARKET_CAP": 427606.506,
+                      "PLEDGE_DEAL_NUM": 34,
+                      "REPURCHASE_UNLIMITED_BALANCE": 316745.56,
+                      "REPURCHASE_LIMITED_BALANCE": 0,
+                      "Y1_CLOSE_ADJCHRATE": -42.79661017,
+                      "INDUSTRY_CODE": "471"
+                    }
+                  ],
+                  "count": 1
+                },
+                "success": true,
+                "message": "ok",
+                "code": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "utc": "2026-12-03T12:03:56.700943+00:00",
+      "round": 5,
+      "mode": "forced_proxy",
+      "prefilter": false,
+      "results": [
+        {
+          "name": "control_before",
+          "code": 0,
+          "message": "ok",
+          "total": 1,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:03:57.218621+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_CSDC_LIST",
+                "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_DATE,INDUSTRY,PLEDGE_RATIO,REPURCHASE_BALANCE,PLEDGE_MARKET_CAP,PLEDGE_DEAL_NUM,REPURCHASE_UNLIMITED_BALANCE,REPURCHASE_LIMITED_BALANCE,Y1_CLOSE_ADJCHRATE,INDUSTRY_CODE",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "PLEDGE_RATIO",
+                "sortTypes": "-1",
+                "filter": "(TRADE_DATE='2026-11-27')(SECURITY_CODE=\"600370\")"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "9d0b596736be"
+              },
+              "payload": {
+                "version": "0df99c09e6be745b073b3d1ffba396c2",
+                "result": {
+                  "pages": 1,
+                  "data": [
+                    {
+                      "SECURITY_CODE": "600370",
+                      "SECURITY_NAME_ABBR": "*ST三房",
+                      "TRADE_DATE": "2026-11-27 00:00:00",
+                      "INDUSTRY": "化学纤维",
+                      "PLEDGE_RATIO": 78.74,
+                      "REPURCHASE_BALANCE": 316745.56,
+                      "PLEDGE_MARKET_CAP": 427606.506,
+                      "PLEDGE_DEAL_NUM": 34,
+                      "REPURCHASE_UNLIMITED_BALANCE": 316745.56,
+                      "REPURCHASE_LIMITED_BALANCE": 0,
+                      "Y1_CLOSE_ADJCHRATE": -42.79661017,
+                      "INDUSTRY_CODE": "471"
+                    }
+                  ],
+                  "count": 1
+                },
+                "success": true,
+                "message": "ok",
+                "code": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "north",
+          "code": 9701,
+          "message": "服务器繁忙",
+          "total": null,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:03:57.299375+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+                "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME,CLOSE_PRICE,CHANGE_RATE,HOLD_SHARES,HOLD_MARKET_CAP,HOLD_SHARES_RATIO,HOLD_MARKETCAP_CHG1,HOLD_MARKETCAP_CHG5,HOLD_MARKETCAP_CHG10,MUTUAL_TYPE,INTERVAL_TYPE",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "TRADE_DATE,SECURITY_CODE",
+                "sortTypes": "-1,1",
+                "filter": "(INTERVAL_TYPE=\"1\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "9d0b596736be"
+              },
+              "payload": {
+                "version": null,
+                "result": null,
+                "success": false,
+                "message": "服务器繁忙",
+                "code": 9701
+              }
+            }
+          ]
+        },
+        {
+          "name": "north_all",
+          "code": 9701,
+          "message": "服务器繁忙",
+          "total": null,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:03:57.374384+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+                "columns": "ALL",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "TRADE_DATE,SECURITY_CODE",
+                "sortTypes": "-1,1",
+                "filter": "(INTERVAL_TYPE=\"1\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "9d0b596736be"
+              },
+              "payload": {
+                "version": null,
+                "result": null,
+                "success": false,
+                "message": "服务器繁忙",
+                "code": 9701
+              }
+            }
+          ]
+        },
+        {
+          "name": "sh",
+          "code": 9701,
+          "message": "服务器繁忙",
+          "total": null,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:03:57.458853+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+                "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME,CLOSE_PRICE,CHANGE_RATE,HOLD_SHARES,HOLD_MARKET_CAP,HOLD_SHARES_RATIO,HOLD_MARKETCAP_CHG1,HOLD_MARKETCAP_CHG5,HOLD_MARKETCAP_CHG10,MUTUAL_TYPE,INTERVAL_TYPE",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "TRADE_DATE,SECURITY_CODE",
+                "sortTypes": "-1,1",
+                "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"001\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "9d0b596736be"
+              },
+              "payload": {
+                "version": null,
+                "result": null,
+                "success": false,
+                "message": "服务器繁忙",
+                "code": 9701
+              }
+            }
+          ]
+        },
+        {
+          "name": "sh_all",
+          "code": 9701,
+          "message": "服务器繁忙",
+          "total": null,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:03:57.534138+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+                "columns": "ALL",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "TRADE_DATE,SECURITY_CODE",
+                "sortTypes": "-1,1",
+                "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"001\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "9d0b596736be"
+              },
+              "payload": {
+                "version": null,
+                "result": null,
+                "success": false,
+                "message": "服务器繁忙",
+                "code": 9701
+              }
+            }
+          ]
+        },
+        {
+          "name": "sz",
+          "code": 9701,
+          "message": "服务器繁忙",
+          "total": null,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:03:57.647216+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+                "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME,CLOSE_PRICE,CHANGE_RATE,HOLD_SHARES,HOLD_MARKET_CAP,HOLD_SHARES_RATIO,HOLD_MARKETCAP_CHG1,HOLD_MARKETCAP_CHG5,HOLD_MARKETCAP_CHG10,MUTUAL_TYPE,INTERVAL_TYPE",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "TRADE_DATE,SECURITY_CODE",
+                "sortTypes": "-1,1",
+                "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"003\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "9d0b596736be"
+              },
+              "payload": {
+                "version": null,
+                "result": null,
+                "success": false,
+                "message": "服务器繁忙",
+                "code": 9701
+              }
+            }
+          ]
+        },
+        {
+          "name": "sz_all",
+          "code": 9701,
+          "message": "服务器繁忙",
+          "total": null,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:03:57.722582+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+                "columns": "ALL",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "TRADE_DATE,SECURITY_CODE",
+                "sortTypes": "-1,1",
+                "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"003\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "9d0b596736be"
+              },
+              "payload": {
+                "version": null,
+                "result": null,
+                "success": false,
+                "message": "服务器繁忙",
+                "code": 9701
+              }
+            }
+          ]
+        },
+        {
+          "name": "control_after",
+          "code": 0,
+          "message": "ok",
+          "total": 1,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:03:57.827618+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_CSDC_LIST",
+                "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_DATE,INDUSTRY,PLEDGE_RATIO,REPURCHASE_BALANCE,PLEDGE_MARKET_CAP,PLEDGE_DEAL_NUM,REPURCHASE_UNLIMITED_BALANCE,REPURCHASE_LIMITED_BALANCE,Y1_CLOSE_ADJCHRATE,INDUSTRY_CODE",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "PLEDGE_RATIO",
+                "sortTypes": "-1",
+                "filter": "(TRADE_DATE='2026-11-27')(SECURITY_CODE=\"600370\")"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "9d0b596736be"
+              },
+              "payload": {
+                "version": "0df99c09e6be745b073b3d1ffba396c2",
+                "result": {
+                  "pages": 1,
+                  "data": [
+                    {
+                      "SECURITY_CODE": "600370",
+                      "SECURITY_NAME_ABBR": "*ST三房",
+                      "TRADE_DATE": "2026-11-27 00:00:00",
+                      "INDUSTRY": "化学纤维",
+                      "PLEDGE_RATIO": 78.74,
+                      "REPURCHASE_BALANCE": 316745.56,
+                      "PLEDGE_MARKET_CAP": 427606.506,
+                      "PLEDGE_DEAL_NUM": 34,
+                      "REPURCHASE_UNLIMITED_BALANCE": 316745.56,
+                      "REPURCHASE_LIMITED_BALANCE": 0,
+                      "Y1_CLOSE_ADJCHRATE": -42.79661017,
+                      "INDUSTRY_CODE": "471"
+                    }
+                  ],
+                  "count": 1
+                },
+                "success": true,
+                "message": "ok",
+                "code": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "utc": "2026-12-03T12:03:52.703774+00:00",
+      "round": 6,
+      "mode": "forced_proxy",
+      "prefilter": false,
+      "results": [
+        {
+          "name": "control_before",
+          "code": 0,
+          "message": "ok",
+          "total": 1,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:03:54.040944+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_CSDC_LIST",
+                "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_DATE,INDUSTRY,PLEDGE_RATIO,REPURCHASE_BALANCE,PLEDGE_MARKET_CAP,PLEDGE_DEAL_NUM,REPURCHASE_UNLIMITED_BALANCE,REPURCHASE_LIMITED_BALANCE,Y1_CLOSE_ADJCHRATE,INDUSTRY_CODE",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "PLEDGE_RATIO",
+                "sortTypes": "-1",
+                "filter": "(TRADE_DATE='2026-11-27')(SECURITY_CODE=\"600370\")"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "9f2bd31b47af"
+              },
+              "payload": {
+                "version": "0df99c09e6be745b073b3d1ffba396c2",
+                "result": {
+                  "pages": 1,
+                  "data": [
+                    {
+                      "SECURITY_CODE": "600370",
+                      "SECURITY_NAME_ABBR": "*ST三房",
+                      "TRADE_DATE": "2026-11-27 00:00:00",
+                      "INDUSTRY": "化学纤维",
+                      "PLEDGE_RATIO": 78.74,
+                      "REPURCHASE_BALANCE": 316745.56,
+                      "PLEDGE_MARKET_CAP": 427606.506,
+                      "PLEDGE_DEAL_NUM": 34,
+                      "REPURCHASE_UNLIMITED_BALANCE": 316745.56,
+                      "REPURCHASE_LIMITED_BALANCE": 0,
+                      "Y1_CLOSE_ADJCHRATE": -42.79661017,
+                      "INDUSTRY_CODE": "471"
+                    }
+                  ],
+                  "count": 1
+                },
+                "success": true,
+                "message": "ok",
+                "code": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "north",
+          "code": 9701,
+          "message": "服务器繁忙",
+          "total": null,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:03:54.537198+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+                "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME,CLOSE_PRICE,CHANGE_RATE,HOLD_SHARES,HOLD_MARKET_CAP,HOLD_SHARES_RATIO,HOLD_MARKETCAP_CHG1,HOLD_MARKETCAP_CHG5,HOLD_MARKETCAP_CHG10,MUTUAL_TYPE,INTERVAL_TYPE",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "TRADE_DATE,SECURITY_CODE",
+                "sortTypes": "-1,1",
+                "filter": "(INTERVAL_TYPE=\"1\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "9f2bd31b47af"
+              },
+              "payload": {
+                "version": null,
+                "result": null,
+                "success": false,
+                "message": "服务器繁忙",
+                "code": 9701
+              }
+            }
+          ]
+        },
+        {
+          "name": "north_all",
+          "code": 9701,
+          "message": "服务器繁忙",
+          "total": null,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:03:55.116560+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+                "columns": "ALL",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "TRADE_DATE,SECURITY_CODE",
+                "sortTypes": "-1,1",
+                "filter": "(INTERVAL_TYPE=\"1\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "9f2bd31b47af"
+              },
+              "payload": {
+                "version": null,
+                "result": null,
+                "success": false,
+                "message": "服务器繁忙",
+                "code": 9701
+              }
+            }
+          ]
+        },
+        {
+          "name": "sh",
+          "code": 9701,
+          "message": "服务器繁忙",
+          "total": null,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:03:55.550235+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+                "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME,CLOSE_PRICE,CHANGE_RATE,HOLD_SHARES,HOLD_MARKET_CAP,HOLD_SHARES_RATIO,HOLD_MARKETCAP_CHG1,HOLD_MARKETCAP_CHG5,HOLD_MARKETCAP_CHG10,MUTUAL_TYPE,INTERVAL_TYPE",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "TRADE_DATE,SECURITY_CODE",
+                "sortTypes": "-1,1",
+                "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"001\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "9f2bd31b47af"
+              },
+              "payload": {
+                "version": null,
+                "result": null,
+                "success": false,
+                "message": "服务器繁忙",
+                "code": 9701
+              }
+            }
+          ]
+        },
+        {
+          "name": "sh_all",
+          "code": 9701,
+          "message": "服务器繁忙",
+          "total": null,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:03:56.338737+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+                "columns": "ALL",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "TRADE_DATE,SECURITY_CODE",
+                "sortTypes": "-1,1",
+                "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"001\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "9f2bd31b47af"
+              },
+              "payload": {
+                "version": null,
+                "result": null,
+                "success": false,
+                "message": "服务器繁忙",
+                "code": 9701
+              }
+            }
+          ]
+        },
+        {
+          "name": "sz",
+          "code": 9701,
+          "message": "服务器繁忙",
+          "total": null,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:03:56.847920+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+                "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME,CLOSE_PRICE,CHANGE_RATE,HOLD_SHARES,HOLD_MARKET_CAP,HOLD_SHARES_RATIO,HOLD_MARKETCAP_CHG1,HOLD_MARKETCAP_CHG5,HOLD_MARKETCAP_CHG10,MUTUAL_TYPE,INTERVAL_TYPE",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "TRADE_DATE,SECURITY_CODE",
+                "sortTypes": "-1,1",
+                "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"003\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "9f2bd31b47af"
+              },
+              "payload": {
+                "version": null,
+                "result": null,
+                "success": false,
+                "message": "服务器繁忙",
+                "code": 9701
+              }
+            }
+          ]
+        },
+        {
+          "name": "sz_all",
+          "code": 9701,
+          "message": "服务器繁忙",
+          "total": null,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:03:57.430876+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
+                "columns": "ALL",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "TRADE_DATE,SECURITY_CODE",
+                "sortTypes": "-1,1",
+                "filter": "(INTERVAL_TYPE=\"1\")(MUTUAL_TYPE=\"003\")(TRADE_DATE>='2024-08-16')(TRADE_DATE<='2024-08-16')"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "9f2bd31b47af"
+              },
+              "payload": {
+                "version": null,
+                "result": null,
+                "success": false,
+                "message": "服务器繁忙",
+                "code": 9701
+              }
+            }
+          ]
+        },
+        {
+          "name": "control_after",
+          "code": 0,
+          "message": "ok",
+          "total": 1,
+          "status": "response",
+          "proxy_attempts": 1,
+          "direct_attempts": 0,
+          "calls": [
+            {
+              "utc": "2026-12-03T12:03:58.183362+00:00",
+              "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+              "params": {
+                "reportName": "RPT_CSDC_LIST",
+                "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_DATE,INDUSTRY,PLEDGE_RATIO,REPURCHASE_BALANCE,PLEDGE_MARKET_CAP,PLEDGE_DEAL_NUM,REPURCHASE_UNLIMITED_BALANCE,REPURCHASE_LIMITED_BALANCE,Y1_CLOSE_ADJCHRATE,INDUSTRY_CODE",
+                "pageNumber": "1",
+                "pageSize": "2",
+                "source": "WEB",
+                "client": "WEB",
+                "sortColumns": "PLEDGE_RATIO",
+                "sortTypes": "-1",
+                "filter": "(TRADE_DATE='2026-11-27')(SECURITY_CODE=\"600370\")"
+              },
+              "route": {
+                "kind": "proxy",
+                "host": "datacenter-web.eastmoney.com",
+                "ip_id": "9f2bd31b47af"
+              },
+              "payload": {
+                "version": "0df99c09e6be745b073b3d1ffba396c2",
+                "result": {
+                  "pages": 1,
+                  "data": [
+                    {
+                      "SECURITY_CODE": "600370",
+                      "SECURITY_NAME_ABBR": "*ST三房",
+                      "TRADE_DATE": "2026-11-27 00:00:00",
+                      "INDUSTRY": "化学纤维",
+                      "PLEDGE_RATIO": 78.74,
+                      "REPURCHASE_BALANCE": 316745.56,
+                      "PLEDGE_MARKET_CAP": 427606.506,
+                      "PLEDGE_DEAL_NUM": 34,
+                      "REPURCHASE_UNLIMITED_BALANCE": 316745.56,
+                      "REPURCHASE_LIMITED_BALANCE": 0,
+                      "Y1_CLOSE_ADJCHRATE": -42.79661017,
+                      "INDUSTRY_CODE": "471"
+                    }
+                  ],
+                  "count": 1
+                },
+                "success": true,
+                "message": "ok",
+                "code": 0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "public_entries": {
+    "utc": "2026-12-03T11:52:13.352808+00:00",
+    "results": [
+      {
+        "name": "shareholder",
+        "query": {
+          "dataset": "count",
+          "report_date": "20260930",
+          "code": "600519",
+          "holder_type": "个人",
+          "change_type": "新进"
+        },
+        "status": "passed",
+        "total": 1,
+        "rows": 1,
+        "dataframe_rows": 1,
+        "columns": [
+          "code",
+          "name",
+          "report_date",
+          "previous_report_date",
+          "notice_date",
+          "holder_count",
+          "previous_holder_count",
+          "holder_count_change",
+          "holder_count_change_pct",
+          "interval_change_pct",
+          "average_market_value",
+          "average_shares",
+          "total_market_value",
+          "total_shares"
+        ]
+      },
+      {
+        "name": "pledge",
+        "query": {
+          "dataset": "ratio",
+          "date": "20261127",
+          "code": "600370",
+          "institution_type": "securities"
+        },
+        "status": "passed",
+        "total": 1,
+        "rows": 1,
+        "dataframe_rows": 1,
+        "columns": [
+          "code",
+          "name",
+          "trade_date",
+          "industry",
+          "pledge_ratio",
+          "pledged_shares",
+          "pledged_market_value",
+          "deal_count",
+          "unrestricted_pledged_shares",
+          "restricted_pledged_shares",
+          "one_year_change_pct",
+          "industry_code"
+        ]
+      },
+      {
+        "name": "connect",
+        "query": {
+          "dataset": "individual_history",
+          "market": "north",
+          "code": "00700",
+          "start_date": "20261111",
+          "end_date": "20261112"
+        },
+        "status": "passed",
+        "total": 2,
+        "rows": 2,
+        "dataframe_rows": 2,
+        "columns": [
+          "trade_date",
+          "close",
+          "change_pct",
+          "shares",
+          "market_value",
+          "shares_pct",
+          "market_value_change_1d",
+          "market_value_change_5d",
+          "market_value_change_10d"
+        ]
+      },
+      {
+        "name": "notice",
+        "query": {
+          "code": "600519",
+          "notice_type": "财务报告",
+          "start_date": "20260101",
+          "end_date": "20261202"
+        },
+        "status": "passed",
+        "total": 13,
+        "rows": 13,
+        "dataframe_rows": 13,
+        "columns": [
+          "代码",
+          "名称",
+          "公告标题",
+          "公告类型",
+          "公告日期",
+          "网址"
+        ]
+      }
+    ]
+  }
+}

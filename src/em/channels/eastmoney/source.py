@@ -121,7 +121,9 @@ def _is_valid_datacenter(text: str) -> bool:
 
 def _is_valid_notice(text: str) -> bool:
     data = parse_jsonp(text)
-    return isinstance(data, dict) and isinstance(data.get("data"), dict) and data.get("success") == 1
+    return (
+        isinstance(data, dict) and isinstance(data.get("data"), dict) and data.get("success") == 1
+    )
 
 
 class EastMoneySource:
@@ -237,7 +239,7 @@ class EastMoneySource:
                     title=str(item.get("title") or ""),
                     notice_type=column.get("column_name"),
                     notice_date=str(item.get("notice_date") or "")[:10] or None,
-                    url=f"https://data.eastmoney.com/notices/detail/{code}/{art_code}.html",
+                    url=config.NOTICE_DETAIL_URL.format(code=code, art_code=art_code),
                 )
             )
         return total, tuple(records)

@@ -61,20 +61,6 @@ def pct_from_hundred(value: Any) -> float | None:
     return None if f is None else round(f / 100, 10)
 
 
-def hsgt_amount(value: Any) -> float | None:
-    """沪深港通历史资金流的上游金额（百万元）转为 AkShare 的亿元口径。"""
-    f = as_float(value)
-    return None if f is None else round(f / 100, 10)
-
-
-def hsgt_accumulated(value: Any, *, domestic: bool = False) -> float | None:
-    """沪深港通累计净买额转为亿元/万亿元口径。"""
-    f = as_float(value)
-    if f is None:
-        return None
-    return round(f / 100 if domestic else f / 1_000_000, 10)
-
-
 def from_wan(value: Any) -> float | None:
     """万元 / 万股 → 元 / 股。"""
     f = as_float(value)
@@ -204,26 +190,29 @@ def record_request(
     columns: tuple[Column, ...],
     *,
     derived_columns: tuple[Column, ...] = (),
+    computed_columns: tuple[Column, ...] = (),
     required_columns: tuple[str, ...] = (),
     filter: str = "",
     sort: tuple[tuple[str, int], ...] = (),
-    key_columns: tuple[str, ...] = (),
     page_size: int = config.DATACENTER_PAGE_SIZE,
     quote_columns: str = "",
+    latest_of: str = "",
 ) -> DatacenterRequest[DataRecord]:
-    """构造有序记录请求；``required_columns`` 补充派生计算依赖、不公开输出的上游列。"""
+    """构造有序记录请求。
+
+    ``computed_columns`` 使用上游分号后的计算列语法；``derived_columns`` 由 quoteColumns 提供。
+    ``required_columns`` 补充计算依赖、不公开输出的上游列；``latest_of`` 指定日期留空时先取该列最新值。
+    """
+
+    output_columns = (*columns, *computed_columns, *derived_columns)
 
     def map_row(row: dict[str, Any]) -> DataRecord:
         values: list[Any] = []
-        for column in (*columns, *derived_columns):
+        for column in output_columns:
             if isinstance(column.source, tuple):
                 values.append(column.convert(tuple(row.get(source) for source in column.source)))
             else:
                 values.append(column.convert(row.get(column.source)))
-        # ``derived_columns`` are real output fields too.  They are kept
-        # separate from ``columns`` only because their values are supplied by
-        # ``quoteColumns`` rather than by the report's base column list.
-        output_columns = (*columns, *derived_columns)
         return DataRecord(tuple(column.field for column in output_columns), tuple(values))
 
     return DatacenterRequest(
@@ -231,17 +220,17 @@ def record_request(
         columns=unique_columns(
             *(column.sources() for column in columns),
             required_columns,
-            key_columns,
             filter_columns(filter),
         ),
         mapper=map_row,
         filter=filter,
         sort_columns=tuple(column for column, _ in sort),
         sort_types=tuple(direction for _, direction in sort),
-        key_columns=key_columns,
-        result_fields=tuple(column.field for column in (*columns, *derived_columns)),
+        result_fields=tuple(column.field for column in output_columns),
         page_size=page_size,
         quote_columns=quote_columns,
+        computed_columns=unique_columns(*(column.sources() for column in computed_columns)),
+        latest_of=latest_of,
     )
 
 

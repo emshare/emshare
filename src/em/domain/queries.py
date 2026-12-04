@@ -405,7 +405,7 @@ class ShareholderQuery:
     ``dataset``：``count`` 股东户数 / ``holdings`` 十大股东明细 / ``free_holdings`` 十大流通股东明细 /
     ``holder_change`` 股东变动明细 / ``holder_statistics`` 股东统计 / ``holder_analysis`` 持股分析 /
     ``holder_teamwork`` 股东协同。报告期为 ``YYYYMMDD``；持股报表一般使用季末，户数支持其他统计日。
-    留空时 ``count`` 取各股最新数据，其他有报告期的报表不限制期间；``holder_teamwork`` 不使用报告期。
+    留空时 ``count`` 取各股最新数据，其他有报告期的报表取最新报告期；``holder_teamwork`` 不使用报告期、没有股票过滤，可能返回大量记录。
     ``code`` 仅用于 ``count`` / ``holdings`` / ``free_holdings`` / ``holder_analysis``。
     """
 
@@ -422,7 +422,8 @@ class PledgeQuery:
 
     ``dataset``：``profile`` 市场概况 / ``ratio`` 公司质押比例 / ``details`` 质押明细 /
     ``industry`` 行业统计 / ``institutions`` 机构分布。``institution_type`` 为 ``bank`` / ``securities``。
-    ``date`` 为 ``ratio`` 的交易日 YYYYMMDD，留空不限制日期；``code`` 用于 ``ratio`` / ``details``。
+    ``date`` 为 ``ratio`` 的交易日 YYYYMMDD，留空取最近交易日；``code`` 用于 ``ratio`` / ``details``，
+    ``details`` 未给 ``code`` 时取最近公告日。
     比例统一为 %；机构风险比例从上游 0～1 比例乘 100，股数和金额保留各报表上游单位，见接口字段表。
     """
 
@@ -443,7 +444,7 @@ class StockConnectQuery:
     ``flow_history`` 另支持 ``hk_sh`` / ``hk_sz``（港股通沪 / 港股通深）。
     日期 YYYYMMDD：两端留空不限制日期，只给起始取到北京时间今天，只给结束取当天。
     ``flow_summary`` 始终返回全市场当日快照，忽略 market、code 和日期范围。
-    北向每日持股仅有历史披露数据，当前不再更新。
+    北向每日持股当前上游返回 9701，接口不会把该错误当作空结果。
     """
 
     dataset: str = "flow_history"
@@ -457,7 +458,7 @@ class StockConnectQuery:
 class StockNoticeQuery:
     """A 股公告查询。``code`` 留空查市场公告；日期均为 ``YYYYMMDD``。
 
-    两端留空不限制日期；只给起始取到北京时间今天，只给结束取当天；范围包含起止日期。
+    两端留空取最近一天；只给起始取到北京时间今天，只给结束取当天；范围包含起止日期。
     """
 
     code: str | None = None

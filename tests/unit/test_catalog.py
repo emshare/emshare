@@ -81,10 +81,16 @@ def test_interface_info_returns_full_record() -> None:
     assert "board_constituent_em(" in info["example"]
 
 
-@pytest.mark.parametrize("name", ["stock_connect_em", "stock_notices_em"])
-def test_unified_catalog_date_defaults_match_requests(name: str) -> None:
-    inputs = {param["name"]: param for param in interface_info(name)["inputs"]}
+def test_connect_catalog_date_defaults_match_requests() -> None:
+    inputs = {param["name"]: param for param in interface_info("stock_connect_em")["inputs"]}
     assert "不限制日期" in inputs["start_date"]["desc"]
+    assert "北京时间今天" in inputs["start_date"]["desc"]
+    assert "只取那一天" in inputs["end_date"]["desc"]
+
+
+def test_notice_catalog_date_defaults_match_requests() -> None:
+    inputs = {param["name"]: param for param in interface_info("stock_notices_em")["inputs"]}
+    assert "最近一天" in inputs["start_date"]["desc"]
     assert "北京时间今天" in inputs["start_date"]["desc"]
     assert "只取那一天" in inputs["end_date"]["desc"]
 

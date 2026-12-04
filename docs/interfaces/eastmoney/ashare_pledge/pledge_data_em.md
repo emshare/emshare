@@ -11,14 +11,14 @@
 | dataset | 数据集 | 可用条件 |
 | --- | --- | --- |
 | `profile` | 质押市场概况 | 无额外条件，取全部可用历史 |
-| `ratio` | 上市公司质押比例 | `date`、`code` |
-| `details` | 重要股东质押明细 | `code` 可选 |
+| `ratio` | 上市公司质押比例 | `date`（留空取最近交易日）、`code` |
+| `details` | 重要股东质押明细 | `code` 可选；未给时取最近公告日 |
 | `industry` | 行业质押统计 | 无额外条件 |
 | `institutions` | 质押机构分布 | `institution_type=bank` 或 `securities` |
 
 ## 参数、日期与结果
 
-`dataset` 默认 `ratio`，`date`、`code` 默认 `None`，`institution_type` 默认 `securities`。`date` 仅过滤 `ratio`，必须为有效日历日期 `YYYYMMDD`，留空不限制日期；`code` 仅用于 `ratio` / `details`。机构类型映射为上游 `PFORG_TYPE="银行Ⅱ"` / `"证券Ⅱ"`。
+`dataset` 默认 `ratio`，`date`、`code` 默认 `None`，`institution_type` 默认 `securities`。`date` 仅过滤 `ratio`，必须为有效日历日期 `YYYYMMDD`，留空取最近交易日；`code` 仅用于 `ratio` / `details`，`details` 未给 `code` 时取最近公告日，给定 `code` 时取该股全部历史。机构类型映射为上游 `PFORG_TYPE="银行Ⅱ"` / `"证券Ⅱ"`。
 
 `DataRecordPage` 包含 `fields`（下表字段顺序）、`total`（上游总数）和 `items`（全部分页结果，保留上游排序）。默认每页 500 条。查无数据时返回空 `items` 并保留 `fields`。DataFrame 默认使用同序英文领域字段，可通过 `columns={"code": "代码"}` 改名；空结果也保留列。
 

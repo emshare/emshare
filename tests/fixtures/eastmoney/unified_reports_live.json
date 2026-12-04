@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "description": "2026-12-03 经项目 HttpClient 直连捕获的公开真实响应；保留小页原文与请求参数，无代理或环境配置。",
+    "description": "2026-12-03 经项目 HttpClient 直连捕获的公开真实响应；保留小页原文与请求参数，无代理或环境配置。 2026-12-04 清理冗余 key 列后，部分请求参数按当前构建器重建；payload 仍为原始真实响应。",
     "datacenter_page_size": 2,
     "notice_page_size": 10,
     "sources": [
@@ -467,7 +467,7 @@
           "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
           "params": {
             "reportName": "RPT_MUTUAL_STOCK_HOLDRANKS",
-            "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME,CLOSE_PRICE,CHANGE_RATE,HOLD_SHARES,HOLD_MARKET_CAP,HOLD_SHARES_RATIO,HOLD_MARKETCAP_CHG1,HOLD_MARKETCAP_CHG5,HOLD_MARKETCAP_CHG10,MUTUAL_TYPE,INTERVAL_TYPE,RN",
+            "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME,CLOSE_PRICE,CHANGE_RATE,HOLD_SHARES,HOLD_MARKET_CAP,HOLD_SHARES_RATIO,HOLD_MARKETCAP_CHG1,HOLD_MARKETCAP_CHG5,HOLD_MARKETCAP_CHG10,INTERVAL_TYPE,RN",
             "pageNumber": "1",
             "pageSize": "2",
             "source": "WEB",
@@ -531,7 +531,7 @@
           "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
           "params": {
             "reportName": "RPT_MUTUAL_STOCK_HOLDRANKS",
-            "columns": "TRADE_DATE,CLOSE_PRICE,CHANGE_RATE,HOLD_SHARES,HOLD_MARKET_CAP,HOLD_SHARES_RATIO,HOLD_MARKETCAP_CHG1,HOLD_MARKETCAP_CHG5,HOLD_MARKETCAP_CHG10,SECURITY_CODE,MUTUAL_TYPE,SECUCODE",
+            "columns": "TRADE_DATE,CLOSE_PRICE,CHANGE_RATE,HOLD_SHARES,HOLD_MARKET_CAP,HOLD_SHARES_RATIO,HOLD_MARKETCAP_CHG1,HOLD_MARKETCAP_CHG5,HOLD_MARKETCAP_CHG10,SECUCODE,MUTUAL_TYPE",
             "pageNumber": "1",
             "pageSize": "2",
             "source": "WEB",
@@ -711,7 +711,7 @@
           "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
           "params": {
             "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
-            "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME,CLOSE_PRICE,CHANGE_RATE,HOLD_SHARES,HOLD_MARKET_CAP,HOLD_SHARES_RATIO,HOLD_MARKETCAP_CHG1,HOLD_MARKETCAP_CHG5,HOLD_MARKETCAP_CHG10,MUTUAL_TYPE,INTERVAL_TYPE",
+            "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME,CLOSE_PRICE,CHANGE_RATE,HOLD_SHARES,HOLD_MARKET_CAP,HOLD_SHARES_RATIO,HOLD_MARKETCAP_CHG1,HOLD_MARKETCAP_CHG5,HOLD_MARKETCAP_CHG10,INTERVAL_TYPE,MUTUAL_TYPE",
             "pageNumber": "1",
             "pageSize": "2",
             "source": "WEB",
@@ -738,7 +738,7 @@
           "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
           "params": {
             "reportName": "RPT_MUTUAL_STOCK_NORTHSTA",
-            "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME,CLOSE_PRICE,CHANGE_RATE,HOLD_SHARES,HOLD_MARKET_CAP,HOLD_SHARES_RATIO,HOLD_MARKETCAP_CHG1,HOLD_MARKETCAP_CHG5,HOLD_MARKETCAP_CHG10,MUTUAL_TYPE,INTERVAL_TYPE",
+            "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME,CLOSE_PRICE,CHANGE_RATE,HOLD_SHARES,HOLD_MARKET_CAP,HOLD_SHARES_RATIO,HOLD_MARKETCAP_CHG1,HOLD_MARKETCAP_CHG5,HOLD_MARKETCAP_CHG10,INTERVAL_TYPE,MUTUAL_TYPE",
             "pageNumber": "1",
             "pageSize": "2",
             "source": "WEB",

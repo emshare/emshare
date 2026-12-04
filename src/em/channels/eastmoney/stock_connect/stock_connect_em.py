@@ -68,7 +68,7 @@ _HOLDING_FIELDS = (
 _INSTITUTION_FIELDS = (
     Column("trade_date", "HOLD_DATE", day),
     Column("institution", "ORG_NAME", text),
-    Column("stock_count", "HOLD_STOCK_NUM", number),
+    Column("stock_count", "HOLD_NUM", number),
     Column("market_value", "HOLD_MARKET_CAP", number),
     Column("market_value_change_1d", "HOLD_MARKET_CAPONE", number),
     Column("market_value_change_5d", "HOLD_MARKET_CAPFIVE", number),
@@ -134,7 +134,6 @@ def stock_connect_request(query: StockConnectQuery) -> DatacenterRequest[DataRec
             _FLOW_FIELDS,
             filter="".join(filters),
             sort=(("TRADE_DATE", -1),),
-            key_columns=("MUTUAL_TYPE", "TRADE_DATE"),
         )
 
     if dataset == "flow_summary":
@@ -170,7 +169,6 @@ def stock_connect_request(query: StockConnectQuery) -> DatacenterRequest[DataRec
             _HOLDING_FIELDS,
             filter="".join(filters),
             sort=(("TRADE_DATE", -1), ("SECURITY_CODE", 1)),
-            key_columns=("TRADE_DATE", "SECURITY_CODE", "MUTUAL_TYPE"),
             page_size=1000,
         )
 
@@ -186,7 +184,6 @@ def stock_connect_request(query: StockConnectQuery) -> DatacenterRequest[DataRec
             _INSTITUTION_FIELDS,
             filter="".join(filters),
             sort=(("HOLD_DATE", -1),),
-            key_columns=("HOLD_DATE", "ORG_NAME", "MARKET_TYPE"),
         )
         # 上游机构统计字段表有版本差异；columns=ALL 保留向前兼容，映射仍只暴露稳定字段。
         return replace(request, columns=("ALL",))
@@ -194,7 +191,9 @@ def stock_connect_request(query: StockConnectQuery) -> DatacenterRequest[DataRec
     if dataset == "individual_history":
         if not code:
             raise ValueError("individual_history 必须提供 code")
-        hong_kong = len(code) != 6
+        if not code.isdigit() or len(code) not in {5, 6}:
+            raise ValueError("individual_history 的 code 必须是 6 位 A 股或 5 位港股代码")
+        hong_kong = len(code) == 5
         report = "RPT_MUTUAL_STOCK_HOLDRANKS" if hong_kong else "RPT_MUTUAL_HOLDSTOCKNDATE_STA"
         security_filter = f'(SECUCODE="{code}.HK")' if hong_kong else f'(SECURITY_CODE="{code}")'
         filters = [security_filter]
@@ -209,12 +208,13 @@ def stock_connect_request(query: StockConnectQuery) -> DatacenterRequest[DataRec
             _INDIVIDUAL_HK_FIELDS if hong_kong else _INDIVIDUAL_A_FIELDS,
             filter="".join(filters),
             sort=(("TRADE_DATE", -1),),
-            key_columns=("TRADE_DATE", "SECURITY_CODE", "MUTUAL_TYPE"),
         )
 
     if dataset == "individual_detail":
         if not code:
             raise ValueError("individual_detail 必须提供 code")
+        if not code.isdigit() or len(code) != 6:
+            raise ValueError("individual_detail 的 code 必须是 6 位 A 股代码")
         filters = [f'(SECURITY_CODE="{code}")']
         if span:
             filters.append(between("HOLD_DATE", *span))
@@ -223,7 +223,6 @@ def stock_connect_request(query: StockConnectQuery) -> DatacenterRequest[DataRec
             _INDIVIDUAL_DETAIL_FIELDS,
             filter="".join(filters),
             sort=(("HOLD_DATE", -1),),
-            key_columns=("HOLD_DATE", "SECURITY_CODE", "ORG_CODE", "MARKET_CODE"),
         )
         return replace(request, columns=("ALL",))
 

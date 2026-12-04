@@ -339,7 +339,7 @@
 
 接口：`stock_notices_em` / `df_stock_notices_em`
 
-描述：按证券、类型和日期范围查询沪深京公告；按每页 100 条自动翻页，返回 `ReportPage[StockNotice]` 和六列中文 DataFrame。日期留空不限制范围，只给结束日期取当天。
+描述：按证券、类型和日期范围查询沪深京公告；按每页 100 条自动翻页，返回 `ReportPage[StockNotice]` 和六列中文 DataFrame。日期留空取最近一天，只给结束日期取当天。
 
 - 详情：[stock_notices_em.md](./ashare_notices/stock_notices_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_notices/stock_notice/stock_notice_em.py`

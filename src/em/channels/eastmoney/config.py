@@ -149,6 +149,22 @@ CHANGE_TYPE_CODES = {
     "new_low_60d": 8214,  # 60日新低
     "big_drop_60d": 8216,  # 60日大幅下跌
 }
+# 公告接口（np-anotice-stock）与公告详情页
+NOTICE_HOST = "https://np-anotice-stock.eastmoney.com"
+NOTICE_PATH = "/api/security/ann"
+NOTICE_DETAIL_URL = "https://data.eastmoney.com/notices/detail/{code}/{art_code}.html"
+# 公告类型 -> 上游 f_node
+NOTICE_TYPE_CODES = {
+    "全部": "0",
+    "财务报告": "1",
+    "融资公告": "2",
+    "风险提示": "3",
+    "信息变更": "4",
+    "重大事项": "5",
+    "资产重组": "6",
+    "持股变动": "7",
+}
+
 # 数据中心（datacenter-web）报表接口：龙虎榜 / 大宗交易 / 业绩与财报等，按 reportName 区分报表
 DATACENTER_HOST = "https://datacenter-web.eastmoney.com"
 DATACENTER_PATH = "/api/data/v1/get"

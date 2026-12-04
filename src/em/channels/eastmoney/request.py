@@ -245,6 +245,7 @@ class DatacenterRequest(Generic[T]):
     page_size: int = config.DATACENTER_PAGE_SIZE
     quote_columns: str = ""
     host: str = config.DATACENTER_HOST
+    computed_columns: tuple[str, ...] = ()
 
     def url(self) -> str:
         return f"{self.host}{config.DATACENTER_PATH}"
@@ -258,6 +259,8 @@ class DatacenterRequest(Generic[T]):
             "source": "WEB",
             "client": "WEB",
         }
+        if self.computed_columns:
+            params["columns"] += ";" + ",".join(self.computed_columns)
         if self.sort_columns:
             params["sortColumns"] = ",".join(self.sort_columns)
             params["sortTypes"] = ",".join(str(t) for t in self.sort_types)
@@ -303,30 +306,20 @@ class NoticeRequest:
     end_date: str | None = None
     page: int = 1
     page_size: int = 100
-    host: str = "https://np-anotice-stock.eastmoney.com"
-    path: str = "/api/security/ann"
+    host: str = config.NOTICE_HOST
+    path: str = config.NOTICE_PATH
 
     def url(self) -> str:
         return f"{self.host}{self.path}"
 
     def params(self) -> dict[str, Any]:
-        types = {
-            "全部": "0",
-            "财务报告": "1",
-            "融资公告": "2",
-            "风险提示": "3",
-            "信息变更": "4",
-            "重大事项": "5",
-            "资产重组": "6",
-            "持股变动": "7",
-        }
         params: dict[str, Any] = {
             "sr": "-1",
             "page_size": str(self.page_size),
             "page_index": str(self.page),
             "ann_type": "A",
             "client_source": "web",
-            "f_node": types[self.notice_type],
+            "f_node": config.NOTICE_TYPE_CODES[self.notice_type],
             "s_node": "0",
         }
         if self.code:
