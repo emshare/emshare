@@ -76,9 +76,9 @@ for d in page.items[:5]:
 ## 数据示例（领域模型）
 
 ```
-5
-BlockTradeMarketDaily(trade_date='2026-11-13', sh_index=3634.353, sh_index_change_pct=-0.587459015799, amount=489806500.0, premium_amount=0.0, premium_ratio=0.0, discount_amount=110190300.0, discount_ratio=22.496700227539)
+total: 2
 BlockTradeMarketDaily(trade_date='2026-11-12', sh_index=3655.8295, sh_index_change_pct=-0.674156698933, amount=843182600.0, premium_amount=86593100.0, premium_ratio=10.269792094856, discount_amount=201519700.0, discount_ratio=23.899888351586)
+BlockTradeMarketDaily(trade_date='2026-11-11', sh_index=3680.6428, sh_index_change_pct=0.461806137936, amount=2072442200.0, premium_amount=591500300.0, premium_ratio=28.541220594717, discount_amount=832705900.0, discount_ratio=40.179933606834)
 ```
 
 ## 接口示例（`DataFrame`，akshare 风格中文列名）
@@ -93,8 +93,7 @@ df = df_block_trade_market_daily_em(BlockTradeMarketDailyQuery("20261109", "2026
 ## 数据示例（`DataFrame`）
 
 ```
-     交易日期   上证指数  上证指数涨跌幅  大宗交易成交总额  溢价成交总额  溢价成交总额占比  折价成交总额  折价成交总额占比
-0  2026-11-13  3634.3530       -0.587459      4.898065e+08           0.0          0.000000   110190300.0         22.496700
-1  2026-11-12  3655.8295       -0.674157      8.431826e+08    86593100.0         10.269792   201519700.0         23.899888
-2  2026-11-11  3680.6428        0.461806      2.072442e+09   591500300.0         28.541221   832705900.0         40.179934
+         交易日期       上证指数   上证指数涨跌幅      大宗交易成交总额       溢价成交总额   溢价成交总额占比       折价成交总额   折价成交总额占比
+0  2026-11-12  3655.8295 -0.674157  8.431826e+08   86593100.0  10.269792  201519700.0  23.899888
+1  2026-11-11  3680.6428  0.461806  2.072442e+09  591500300.0  28.541221  832705900.0  40.179934
 ```

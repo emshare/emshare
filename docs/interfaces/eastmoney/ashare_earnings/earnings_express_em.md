@@ -85,9 +85,8 @@ for r in page.items[:5]:
 ## 数据示例（领域模型）
 
 ```
-1188
-EarningsExpress(code='603092', name='德力佳', market='sh', report_date='2025-12-31', eps=None, revenue=None, revenue_prev_year=3715339824.37, revenue_yoy=None, revenue_qoq=None, net_profit=None, net_profit_prev_year=533785548.78, net_profit_yoy=None, net_profit_qoq=None, bps=13.79, roe=None, industry='风电设备', notice_date='2026-04-23', update_date='2026-10-21')
-EarningsExpress(code='300107', name='建新股份', market='sz', report_date='2025-12-31', eps=None, revenue=None, revenue_prev_year=605376475.82, revenue_yoy=None, revenue_qoq=None, net_profit=None, net_profit_prev_year=19365723.28, net_profit_yoy=None, net_profit_qoq=None, bps=2.61, roe=None, industry='化学制品', notice_date='2026-10-21', update_date='2026-10-21')
+total: 1
+EarningsExpress(code='688981', name='中芯国际', market='sh', report_date='2025-12-31', eps=None, revenue=67323200000.0, revenue_prev_year=57795600000.0, revenue_yoy=16.484991937103, revenue_qoq=3.789786105844, net_profit=5040700000.0, net_profit_prev_year=3698700000.0, net_profit_yoy=36.283018357801, net_profit_qoq=-19.4157018992, bps=18.86, roe=None, industry='半导体', notice_date='2026-02-11', update_date='2026-02-11')
 ```
 
 ## 接口示例（`DataFrame`，akshare 风格中文列名）
@@ -102,10 +101,8 @@ df = df_earnings_express_em(EarningsExpressQuery("20251231"))
 ## 数据示例（`DataFrame`）
 
 ```
-  股票代码  股票简称 市场      报告期  每股收益  营业收入-营业收入  营业收入-去年同期  营业收入-同比增长  营业收入-季度环比增长  净利润-净利润  净利润-去年同期  净利润-同比增长  净利润-季度环比增长
-0   603092    德力佳   sh  2025-12-31       NaN                NaN       3.715340e+09                NaN                    NaN            NaN     5.337855e+08              NaN                  NaN
-1   300107  建新股份   sz  2025-12-31       NaN                NaN       6.053765e+08                NaN                    NaN            NaN     1.936572e+07              NaN                  NaN
-2   000028  国药一致   sz  2025-12-31       NaN                NaN       7.437849e+10                NaN                    NaN            NaN     6.424934e+08              NaN                  NaN
+     股票代码  股票简称  市场         报告期  每股收益     营业收入-营业收入     营业收入-去年同期  营业收入-同比增长  营业收入-季度环比增长       净利润-净利润      净利润-去年同期   净利润-同比增长  净利润-季度环比增长  每股净资产 净资产收益率 所处行业        公告日期      最新公告日期
+0  688981  中芯国际  sh  2025-12-31  None  6.732320e+10  5.779560e+10  16.484992     3.789786  5.040700e+09  3.698700e+09  36.283018  -19.415702  18.86   None  半导体  2026-02-11  2026-02-11
 ```
 
 示例只列出前 13 列，实际返回上面的全部列。

@@ -72,9 +72,9 @@ for b in page.items[:5]:
 ## 数据示例（领域模型）
 
 ```
-996
-BillboardBranchStats(branch_code='10634757', branch_name='深股通专用', billboard_turnover=76666378770.17, billboard_times=417, buy=38994793875.67, buy_times=416, sell=37671584894.5, sell_times=416)
-BillboardBranchStats(branch_code='10434470', branch_name='沪股通专用', billboard_turnover=52018030396.22, billboard_times=533, buy=27111406398.01, buy_times=263, sell=24906623998.21, sell_times=270)
+total: 1001
+BillboardBranchStats(branch_code='10634757', branch_name='深股通专用', billboard_turnover=77633117523.64, billboard_times=426, buy=39537762336.88, buy_times=425, sell=38095355186.76, sell_times=425)
+BillboardBranchStats(branch_code='10434470', branch_name='沪股通专用', billboard_turnover=52270989817.81, billboard_times=534, buy=27260753649.88, buy_times=264, sell=25010236167.93, sell_times=270)
 ```
 
 ## 接口示例（`DataFrame`，akshare 风格中文列名）
@@ -89,8 +89,7 @@ df = df_billboard_branch_stats_em(BillboardBranchStatsQuery(period="1mo"))
 ## 数据示例（`DataFrame`）
 
 ```
-                 营业部名称  龙虎榜成交金额  上榜次数        买入额  买入次数        卖出额  卖出次数 营业部代码
-0                深股通专用    7.666638e+10       417  3.899479e+10       416  3.767158e+10       416   10634757
-1                沪股通专用    5.201803e+10       533  2.711141e+10       263  2.490662e+10       270   10434470
-2  国泰海通证券股份有限公司    2.391701e+10       785  1.280110e+10       389  1.111591e+10       396   10004865
+   营业部名称       龙虎榜成交金额  上榜次数           买入额  买入次数           卖出额  卖出次数     营业部代码
+0  深股通专用  7.763312e+10   426  3.953776e+10   425  3.809536e+10   425  10634757
+1  沪股通专用  5.227099e+10   534  2.726075e+10   264  2.501024e+10   270  10434470
 ```

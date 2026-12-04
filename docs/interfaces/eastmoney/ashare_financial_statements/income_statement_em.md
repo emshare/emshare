@@ -111,9 +111,8 @@ for r in page.items[:5]:
 ## 数据示例（领域模型）
 
 ```
-5582
-IncomeStatement(code='688662', name='富信科技', market='sh', industry='其他电子Ⅱ', report_date='2026-09-30', notice_date='2026-11-14', net_profit=48402201.93, net_profit_yoy=50.04, deducted_net_profit=48014337.73, deducted_net_profit_yoy=58.286678382667, revenue=505380545.2, revenue_yoy=20.6198218507, operating_expense=346761836.24, operating_expense_yoy=12.1531596273, operating_cost=346761836.24, selling_expense=15177186.54, admin_expense=35020864.31, finance_expense=5944777.16, taxes_and_surcharges=3699005.6, total_operating_cost=429980438.1, total_operating_cost_yoy=12.5300015607, operating_profit=71021271.48, operating_profit_yoy=97.722044736626, total_profit=70297330.18, income_tax=15609654.69, operating_income=None, net_interest_income=None, net_interest_income_yoy=None, net_fee_income=None, net_fee_income_yoy=None, business_admin_expense=None, earned_premiums=None, earned_premiums_yoy=None, investment_income=None, surrenders=None, claims_expense=None)
-IncomeStatement(code='688981', name='中芯国际', market='sh', industry='半导体', report_date='2026-09-30', notice_date='2026-11-13', net_profit=7314195000.0, net_profit_yoy=91.6, deducted_net_profit=5632734000.0, deducted_net_profit_yoy=77.30446089879, revenue=60618050000.0, revenue_yoy=22.4349437904, operating_expense=45106180000.0, operating_expense_yoy=18.5501115861, operating_cost=45106180000.0, selling_expense=227505000.0, admin_expense=2196815000.0, finance_expense=16060000.0, taxes_and_surcharges=311840000.0, total_operating_cost=52335439000.0, total_operating_cost_yoy=18.2089280725, operating_profit=11658076000.0, operating_profit_yoy=88.344556170191, total_profit=11673466000.0, income_tax=878031000.0, operating_income=None, net_interest_income=None, net_interest_income_yoy=None, net_fee_income=None, net_fee_income_yoy=None, business_admin_expense=None, earned_premiums=None, earned_premiums_yoy=None, investment_income=None, surrenders=None, claims_expense=None)
+total: 1
+IncomeStatement(code='600519', name='贵州茅台', market='sh', industry='白酒Ⅱ', report_date='2026-09-30', notice_date='2026-10-31', net_profit=64467425981.95, net_profit_yoy=-0.25, deducted_net_profit=64324824599.18, deducted_net_profit_yoy=-0.55007489361, revenue=133283652508.95, revenue_yoy=1.8179466483, operating_expense=13645718932.9, operating_expense_yoy=22.0113823863, operating_cost=13645718932.9, selling_expense=4830628836.78, admin_expense=5322622377.82, finance_expense=-366975810.84, taxes_and_surcharges=20776015728.76, total_operating_cost=44486918820.21, total_operating_cost_yoy=7.3884840081, operating_profit=88979846257.79, operating_profit_yoy=-0.569728515847, total_profit=89017661971.63, income_tax=22300518753.59, operating_income=None, net_interest_income=2181868749.25, net_interest_income_yoy=None, net_fee_income=-216201.81, net_fee_income_yoy=None, business_admin_expense=None, earned_premiums=None, earned_premiums_yoy=None, investment_income=None, surrenders=None, claims_expense=None)
 ```
 
 ## 接口示例（`DataFrame`，akshare 风格中文列名）
@@ -128,10 +127,8 @@ df = df_income_statement_em(IncomeStatementQuery("20260930"))
 ## 数据示例（`DataFrame`）
 
 ```
-  股票代码  股票简称 市场    所处行业      报告期    公告日期        净利润  净利润同比    扣非净利润  扣非净利润同比    营业总收入  营业总收入同比  营业总支出-营业支出
-0   688662  富信科技   sh   其他电子Ⅱ  2026-09-30  2026-11-14  4.840220e+07       50.04  4.801434e+07       58.286678  5.053805e+08       20.619822         3.467618e+08
-1   688981  中芯国际   sh      半导体  2026-09-30  2026-11-13  7.314195e+09       91.60  5.632734e+09       77.304461  6.061805e+10       22.434944         4.510618e+10
-2   688845  傲拓科技   sh  自动化设备  2026-09-30  2026-11-13  8.048932e+07       20.68  7.680105e+07       21.496892  2.420366e+08       20.554640         6.610809e+07
+     股票代码  股票简称  市场 所处行业         报告期        公告日期           净利润  净利润同比         扣非净利润   扣非净利润同比         营业总收入   营业总收入同比    营业总支出-营业支出  营业总支出-营业支出同比    营业总支出-营业成本    营业总支出-销售费用    营业总支出-管理费用    营业总支出-财务费用   营业总支出-税金及附加   营业总支出-营业总支出  营业总支出-营业总支出同比          营业利润    营业利润同比          利润总额           所得税 金融-营业收入      金融-利息净收入 金融-利息净收入同比  金融-手续费及佣金净收入 金融-手续费及佣金净收入同比 银行-业务及管理费 保险-已赚保费 保险-已赚保费同比 保险-投资收益 保险-退保金 保险-赔付支出
+0  600519  贵州茅台  sh  白酒Ⅱ  2026-09-30  2026-10-31  6.446743e+10  -0.25  6.432482e+10 -0.550075  1.332837e+11  1.817947  1.364572e+10     22.011382  1.364572e+10  4.830629e+09  5.322622e+09 -3.669758e+08  2.077602e+10  4.448692e+10       7.388484  8.897985e+10 -0.569729  8.901766e+10  2.230052e+10    None  2.181869e+09       None    -216201.81           None      None    None      None    None   None    None
 ```
 
 示例只列出前 13 列，实际返回上面的全部列。

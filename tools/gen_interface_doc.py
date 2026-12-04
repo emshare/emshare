@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import importlib
 import json
 import re
 import sys
@@ -34,6 +35,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from em.application import dataframe as dataframe_module
 from em.application.catalog import interface_info
 from em.application.dataframe import (
     to_board_fund_flow_dataframe,
@@ -56,6 +58,7 @@ from em.channels.eastmoney.ashare_pledge.pledge_data.pledge_data_em import pledg
 from em.channels.eastmoney.ashare_shareholders.shareholder_data.shareholder_data_em import (
     shareholder_request,
 )
+from em.channels.eastmoney.datacenter import to_report_chunk
 from em.channels.eastmoney.mapping import (
     to_board_fund_flow_series,
     to_board_list_page,
@@ -286,6 +289,144 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
     "fund_list_em": ("fund_list", "clist_fund.json", "", 3),
     "board_constituent_em": ("quote_page", "clist_board.json", "f62", 2),
     "stock_list_em": ("quote_page", "clist_board.json", "", 2),
+    "billboard_detail_em": (
+        "report",
+        "datacenter_billboard.json",
+        "BILLBOARD_DETAIL|detail_page",
+        2,
+    ),
+    "billboard_stock_stats_em": (
+        "report",
+        "datacenter_billboard_reports.json",
+        "BILLBOARD_STOCK_STATS|stock_stats",
+        2,
+    ),
+    "billboard_institution_em": (
+        "report",
+        "datacenter_billboard_reports.json",
+        "BILLBOARD_INSTITUTION|institution_two_reasons",
+        2,
+    ),
+    "billboard_institution_stats_em": (
+        "report",
+        "datacenter_billboard_reports.json",
+        "BILLBOARD_INSTITUTION_STATS|institution_stats",
+        2,
+    ),
+    "billboard_branch_active_em": (
+        "report",
+        "datacenter_billboard_reports.json",
+        "BILLBOARD_BRANCH_ACTIVE|branch_active_same_code",
+        2,
+    ),
+    "billboard_branch_rank_em": (
+        "report",
+        "datacenter_billboard_reports.json",
+        "BILLBOARD_BRANCH_RANK|branch_rank",
+        2,
+    ),
+    "billboard_branch_stats_em": (
+        "report",
+        "datacenter_billboard_reports.json",
+        "BILLBOARD_BRANCH_STATS|branch_stats",
+        2,
+    ),
+    "billboard_branch_trades_em": (
+        "report",
+        "datacenter_billboard_reports.json",
+        "BILLBOARD_BRANCH_TRADES|branch_trades",
+        1,
+    ),
+    "billboard_stock_dates_em": (
+        "report",
+        "datacenter_billboard_reports.json",
+        "BILLBOARD_STOCK_DATES|stock_dates",
+        2,
+    ),
+    "billboard_stock_em": (
+        "report",
+        "datacenter_billboard_reports.json",
+        "BILLBOARD_STOCK_SIDES/buy|stock_buy_two_reasons",
+        2,
+    ),
+    "block_trade_market_daily_em": (
+        "report",
+        "datacenter_block_trade.json",
+        "BLOCK_TRADE_MARKET_DAILY|market_daily",
+        2,
+    ),
+    "block_trade_detail_em": (
+        "report",
+        "datacenter_block_trade.json",
+        "BLOCK_TRADE_DETAIL|detail",
+        2,
+    ),
+    "block_trade_stock_daily_em": (
+        "report",
+        "datacenter_block_trade.json",
+        "BLOCK_TRADE_STOCK_DAILY|stock_daily",
+        2,
+    ),
+    "block_trade_stock_stats_em": (
+        "report",
+        "datacenter_block_trade.json",
+        "BLOCK_TRADE_STOCK_STATS|stock_stats",
+        2,
+    ),
+    "block_trade_branch_active_em": (
+        "report",
+        "datacenter_block_trade.json",
+        "BLOCK_TRADE_BRANCH_ACTIVE|branch_active",
+        2,
+    ),
+    "block_trade_branch_rank_em": (
+        "report",
+        "datacenter_block_trade.json",
+        "BLOCK_TRADE_BRANCH_RANK|branch_rank",
+        2,
+    ),
+    "earnings_report_em": (
+        "report",
+        "datacenter_financials.json",
+        "EARNINGS_REPORT|report",
+        2,
+    ),
+    "earnings_express_em": (
+        "report",
+        "datacenter_financials.json",
+        "EARNINGS_EXPRESS|express",
+        1,
+    ),
+    "earnings_forecast_em": (
+        "report",
+        "datacenter_financials.json",
+        "EARNINGS_FORECAST|forecast",
+        2,
+    ),
+    "earnings_schedule_em": (
+        "report",
+        "datacenter_financials.json",
+        "EARNINGS_SCHEDULE|schedule",
+        2,
+    ),
+    "balance_sheet_em": (
+        "report",
+        "datacenter_financials.json",
+        "BALANCE_SHEET|balance",
+        1,
+    ),
+    "cash_flow_statement_em": (
+        "report",
+        "datacenter_financials.json",
+        "CASH_FLOW_STATEMENT|cash_flow",
+        1,
+    ),
+    "income_statement_em": (
+        "report",
+        "datacenter_financials.json",
+        "INCOME_STATEMENT|income",
+        1,
+    ),
 }
 
 
@@ -713,7 +854,7 @@ def _page_sample(page: Any, rows: int, to_frame: Any) -> tuple[list[str], list[s
     domain = [f"total: {page.total}"]
     domain.extend(repr(item) for item in page.items[:rows])
     frame_text = (
-        to_frame(page).head(rows).reset_index(drop=True).to_string(max_cols=None, line_width=400)
+        to_frame(page).head(rows).reset_index(drop=True).to_string(max_cols=None, line_width=None)
     )
     return domain, frame_text.split("\n")
 
@@ -733,8 +874,20 @@ def _series_sample(
     domain.extend(repr(item) for item in shown)
     frame = to_frame(series)
     frame = frame.tail(rows) if tail else frame.head(rows)
-    frame_text = frame.reset_index(drop=True).to_string(max_cols=None, line_width=400)
+    frame_text = frame.reset_index(drop=True).to_string(max_cols=None, line_width=None)
     return domain, frame_text.split("\n")
+
+
+def _report_module(name: str) -> Any:
+    path = _DOC_REGISTRY[name][0].removesuffix(".py").replace("/", ".")
+    return importlib.import_module(path.removeprefix("src."))
+
+
+def _report_spec(module: Any, ref: str) -> Any:
+    if "/" in ref:
+        attr, side = ref.split("/", 1)
+        return getattr(module, attr)[side]
+    return getattr(module, ref)
 
 
 def _generate_sample(name: str) -> tuple[list[str], list[str]]:
@@ -784,6 +937,14 @@ def _generate_sample(name: str) -> tuple[list[str], list[str]]:
             f"code={series.code} name={series.name}",
             tail=True,
         )
+
+    if kind == "report":
+        spec_ref, case_key = key.split("|")
+        spec = _report_spec(_report_module(name), spec_ref)
+        chunk = to_report_chunk(data[case_key], spec.map_row)
+        page = ReportPage(chunk.total, chunk.items)
+        to_frame = getattr(dataframe_module, f"to_{name.removesuffix('_em')}_dataframe")
+        return _page_sample(page, rows, to_frame)
 
     case = data["cases"][key]
     source = EastMoneySource(_ReplayClient(case))

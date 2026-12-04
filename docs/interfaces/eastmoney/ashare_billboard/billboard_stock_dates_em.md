@@ -59,9 +59,9 @@ print(page.total, [d.trade_date for d in page.items[:5]])
 ## 数据示例（领域模型）
 
 ```
-73
-BillboardStockDate(code='000530', trade_date='2026-11-12')
+total: 72
 BillboardStockDate(code='000530', trade_date='2026-11-11')
+BillboardStockDate(code='000530', trade_date='2026-11-10')
 ```
 
 ## 接口示例（`DataFrame`，akshare 风格中文列名）
@@ -76,8 +76,7 @@ df = df_billboard_stock_dates_em(BillboardStockDatesQuery("000530"))
 ## 数据示例（`DataFrame`）
 
 ```
-  股票代码      交易日
-0   000530  2026-11-12
-1   000530  2026-11-11
-2   000530  2026-11-10
+     股票代码         交易日
+0  000530  2026-11-11
+1  000530  2026-11-10
 ```

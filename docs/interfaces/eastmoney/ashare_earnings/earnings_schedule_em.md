@@ -77,7 +77,7 @@ for r in page.items[:5]:
 ## 数据示例（领域模型）
 
 ```
-5576
+total: 5576
 EarningsSchedule(code='920438', name='戈碧迦', market='bj', report_date='2026-09-30', first_appoint_date='2026-09-29', first_change_date='2026-10-29', second_change_date=None, third_change_date=None, appoint_date='2026-10-29', actual_date='2026-10-29')
 EarningsSchedule(code='002107', name='沃华医药', market='sz', report_date='2026-09-30', first_appoint_date='2026-10-10', first_change_date=None, second_change_date=None, third_change_date=None, appoint_date='2026-10-10', actual_date='2026-10-10')
 ```
@@ -94,8 +94,7 @@ df = df_earnings_schedule_em(EarningsScheduleQuery("20260930"))
 ## 数据示例（`DataFrame`）
 
 ```
-  股票代码  股票简称 市场      报告期 首次预约时间 一次变更日期 二次变更日期 三次变更日期 最新预约时间 实际披露时间
-0   920438    戈碧迦   bj  2026-09-30   2026-09-29   2026-10-29          NaN         None   2026-10-29   2026-10-29
-1   002107  沃华医药   sz  2026-09-30   2026-10-10          NaN          NaN         None   2026-10-10   2026-10-10
-2   000856  冀东装备   sz  2026-09-30   2026-10-13          NaN          NaN         None   2026-10-13   2026-10-13
+     股票代码  股票简称  市场         报告期      首次预约时间      一次变更日期 二次变更日期 三次变更日期      最新预约时间      实际披露时间
+0  920438   戈碧迦  bj  2026-09-30  2026-09-29  2026-10-29   None   None  2026-10-29  2026-10-29
+1  002107  沃华医药  sz  2026-09-30  2026-10-10         NaN   None   None  2026-10-10  2026-10-10
 ```

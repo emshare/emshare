@@ -86,9 +86,9 @@ for s in page.items[:5]:
 ## 数据示例（领域模型）
 
 ```
-653
-BillboardStockStats(code='000530', name='冰山冷热', market='sz', latest_date='2026-11-12', close=10.95, change_pct=-2.9255, billboard_times=24, net_buy=164778819.27, buy=5739705799.48, sell=5574926980.21, billboard_turnover=11314632779.69, institution_buy_times=84, institution_sell_times=84, institution_net_buy=53606714.14, institution_buy=2894357177.89, institution_sell=2840750463.75, change_1mo=105.44090056, change_3mo=117.26190476, change_6mo=81.32877614, change_1y=55.13401605)
-BillboardStockStats(code='002343', name='慈文传媒', market='sz', latest_date='2026-11-12', close=10.04, change_pct=3.5052, billboard_times=21, net_buy=-104200809.18, buy=4291919584.78, sell=4396120393.96, billboard_turnover=8688039978.74, institution_buy_times=68, institution_sell_times=64, institution_net_buy=92156171.58, institution_buy=1901511875.17, institution_sell=1809355703.59, change_1mo=65.13157895, change_3mo=90.87452471, change_6mo=62.45954693, change_1y=24.87562189)
+total: 660
+BillboardStockStats(code='000530', name='冰山冷热', market='sz', latest_date='2026-11-11', close=11.28, change_pct=7.1225, billboard_times=23, net_buy=331420685.06, buy=5509563110.57, sell=5178142425.51, billboard_turnover=10687705536.08, institution_buy_times=81, institution_sell_times=81, institution_net_buy=159776200.24, institution_buy=2793846487.92, institution_sell=2634070287.68, change_1mo=111.63227017, change_3mo=123.80952381, change_6mo=87.40793121, change_1y=59.80928777)
+BillboardStockStats(code='002343', name='慈文传媒', market='sz', latest_date='2026-11-11', close=9.7, change_pct=3.9657, billboard_times=21, net_buy=-85747416.19, buy=4193107871.61, sell=4278855287.8, billboard_turnover=8471963159.41, institution_buy_times=67, institution_sell_times=63, institution_net_buy=105522595.57, institution_buy=1845692205.0, institution_sell=1740169609.43, change_1mo=59.53947368, change_3mo=85.46845124, change_6mo=53.48101266, change_1y=19.75308642)
 ```
 
 ## 接口示例（`DataFrame`，akshare 风格中文列名）
@@ -103,8 +103,7 @@ df = df_billboard_stock_stats_em(BillboardStockStatsQuery(period="1mo"))
 ## 数据示例（`DataFrame`）
 
 ```
-     代码      名称 市场  最近上榜日  收盘价   涨跌幅  上榜次数  龙虎榜净买额  龙虎榜买入额  龙虎榜卖出额  龙虎榜总成交额  买方机构次数  卖方机构次数  机构买入净额  机构买入总额  机构卖出总额  近1个月涨跌幅  近3个月涨跌幅  近6个月涨跌幅  近1年涨跌幅
-0  000530  冰山冷热   sz  2026-11-12   10.95  -2.9255        24  1.647788e+08  5.739706e+09  5.574927e+09    1.131463e+10            84            84  5.360671e+07  2.894357e+09  2.840750e+09     105.440901     117.261905      81.328776    55.134016
-1  002343  慈文传媒   sz  2026-11-12   10.04   3.5052        21 -1.042008e+08  4.291920e+09  4.396120e+09    8.688040e+09            68            64  9.215617e+07  1.901512e+09  1.809356e+09      65.131579      90.874525      62.459547    24.875622
-2  301052  果麦文化   sz  2026-11-12   43.88 -10.3758        20 -1.239001e+08  3.000093e+09  3.123993e+09    6.124086e+09            88            89 -1.554555e+08  2.062817e+09  2.218273e+09      72.823946      75.520000      29.134785     0.428615
+       代码    名称  市场       最近上榜日    收盘价     涨跌幅  上榜次数        龙虎榜净买额        龙虎榜买入额        龙虎榜卖出额       龙虎榜总成交额  买方机构次数  卖方机构次数        机构买入净额        机构买入总额        机构卖出总额     近1个月涨跌幅     近3个月涨跌幅    近6个月涨跌幅     近1年涨跌幅
+0  000530  冰山冷热  sz  2026-11-11  11.28  7.1225    23  3.314207e+08  5.509563e+09  5.178142e+09  1.068771e+10      81      81  1.597762e+08  2.793846e+09  2.634070e+09  111.632270  123.809524  87.407931  59.809288
+1  002343  慈文传媒  sz  2026-11-11   9.70  3.9657    21 -8.574742e+07  4.193108e+09  4.278855e+09  8.471963e+09      67      63  1.055226e+08  1.845692e+09  1.740170e+09   59.539474   85.468451  53.481013  19.753086
 ```

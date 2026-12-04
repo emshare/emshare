@@ -82,9 +82,9 @@ for s in page.items[:5]:
 ## 数据示例（领域模型）
 
 ```
-487
-BillboardInstitutionStats(code='000530', name='冰山冷热', market='sz', close=10.95, change_pct=-2.9255, billboard_turnover=11022781805.91, billboard_times=23, institution_buy=2894357177.89, institution_buy_times=84, institution_sell=2840750463.75, institution_sell_times=84, institution_net_buy=53606714.14, change_1mo=105.44090056, change_3mo=117.26190476, change_6mo=81.32877614, change_1y=55.13401605)
-BillboardInstitutionStats(code='002343', name='慈文传媒', market='sz', close=10.04, change_pct=3.5052, billboard_turnover=8377845221.74, billboard_times=20, institution_buy=1901511875.17, institution_buy_times=68, institution_sell=1809355703.59, institution_sell_times=64, institution_net_buy=92156171.58, change_1mo=65.13157895, change_3mo=90.87452471, change_6mo=62.45954693, change_1y=24.87562189)
+total: 494
+BillboardInstitutionStats(code='000530', name='冰山冷热', market='sz', close=11.28, change_pct=7.1225, billboard_turnover=10395854562.3, billboard_times=22, institution_buy=2793846487.92, institution_buy_times=81, institution_sell=2634070287.68, institution_sell_times=81, institution_net_buy=159776200.24, change_1mo=111.63227017, change_3mo=123.80952381, change_6mo=87.40793121, change_1y=59.80928777)
+BillboardInstitutionStats(code='301052', name='果麦文化', market='sz', close=48.96, change_pct=20.0, billboard_turnover=6146602729.62, billboard_times=21, institution_buy=2185070139.21, institution_buy_times=94, institution_sell=2338431970.51, institution_sell_times=96, institution_net_buy=-153361831.3, change_1mo=92.83182355, change_3mo=95.99679744, change_6mo=44.51003542, change_1y=12.67378454)
 ```
 
 ## 接口示例（`DataFrame`，akshare 风格中文列名）
@@ -99,8 +99,7 @@ df = df_billboard_institution_stats_em(BillboardInstitutionStatsQuery(period="1m
 ## 数据示例（`DataFrame`）
 
 ```
-     代码      名称 市场  收盘价   涨跌幅  龙虎榜成交金额  上榜次数    机构买入额  机构买入次数    机构卖出额  机构卖出次数    机构净买额  近1个月涨跌幅  近3个月涨跌幅  近6个月涨跌幅  近1年涨跌幅
-0  000530  冰山冷热   sz   10.95  -2.9255    1.102278e+10        23  2.894357e+09            84  2.840750e+09            84  5.360671e+07     105.440901     117.261905      81.328776    55.134016
-1  002343  慈文传媒   sz   10.04   3.5052    8.377845e+09        20  1.901512e+09            68  1.809356e+09            64  9.215617e+07      65.131579      90.874525      62.459547    24.875622
-2  301052  果麦文化   sz   43.88 -10.3758    6.124086e+09        20  2.062817e+09            88  2.218273e+09            89 -1.554555e+08      72.823946      75.520000      29.134785     0.428615
+       代码    名称  市场    收盘价      涨跌幅       龙虎榜成交金额  上榜次数         机构买入额  机构买入次数         机构卖出额  机构卖出次数         机构净买额     近1个月涨跌幅     近3个月涨跌幅    近6个月涨跌幅     近1年涨跌幅
+0  000530  冰山冷热  sz  11.28   7.1225  1.039585e+10    22  2.793846e+09      81  2.634070e+09      81  1.597762e+08  111.632270  123.809524  87.407931  59.809288
+1  301052  果麦文化  sz  48.96  20.0000  6.146603e+09    21  2.185070e+09      94  2.338432e+09      96 -1.533618e+08   92.831824   95.996797  44.510035  12.673785
 ```

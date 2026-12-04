@@ -89,9 +89,9 @@ for t in page.items[:5]:
 ## 数据示例（领域模型）
 
 ```
-52
-BillboardInstitutionTrade(code='002384', name='东山精密', market='sz', trade_date='2026-11-11', reason='日涨幅偏离值达到7%的前5只证券', close=92.06, change_pct=10.0012, buy_institutions=3, sell_institutions=4, institution_buy=1253002378.12, institution_sell=783096486.73, institution_net_buy=469905891.39, turnover=12653578551.0, net_buy_ratio=3.713620534271, turnover_rate=10.3151, float_market_cap=127625000000.0, change_after_1d=1.7705844, change_after_2d=None, change_after_3d=None, change_after_5d=None, change_after_10d=None)
-BillboardInstitutionTrade(code='688801', name='燧原科技', market='sh', trade_date='2026-11-11', reason='有价格涨跌幅限制的连续3个交易日内收盘价格涨幅偏离值累计达到30%的证券', close=494.0, change_pct=11.2738, buy_institutions=2, sell_institutions=1, institution_buy=555507051.18, institution_sell=120908315.3, institution_net_buy=434598735.88, turnover=4136849000.0, net_buy_ratio=10.505549897519, turnover_rate=15.3249, float_market_cap=8843000000.0, change_after_1d=13.13360324, change_after_2d=None, change_after_3d=None, change_after_5d=None, change_after_10d=None)
+total: 2
+BillboardInstitutionTrade(code='688836', name='宇树科技', market='sh', trade_date='2026-10-26', reason='有价格涨跌幅限制的连续3个交易日内收盘价格涨幅偏离值累计达到30%的证券', close=672.0, change_pct=7.6923, buy_institutions=1, sell_institutions=0, institution_buy=553323921.87, institution_sell=0.0, institution_net_buy=553323921.87, turnover=15127914600.0, net_buy_ratio=3.65763514999, turnover_rate=37.7152, float_market_cap=20219000000.0, change_after_1d=-4.76785714, change_after_2d=3.55654762, change_after_3d=-1.43005952, change_after_5d=-1.46279762, change_after_10d=6.54761905)
+BillboardInstitutionTrade(code='688836', name='宇树科技', market='sh', trade_date='2026-10-26', reason='有价格涨跌幅限制的日换手率达到30%的前五只证券', close=672.0, change_pct=7.6923, buy_institutions=2, sell_institutions=0, institution_buy=249064990.53, institution_sell=0.0, institution_net_buy=249064990.53, turnover=7464759700.0, net_buy_ratio=3.336543981851, turnover_rate=37.7152, float_market_cap=20219000000.0, change_after_1d=-4.76785714, change_after_2d=3.55654762, change_after_3d=-1.43005952, change_after_5d=-1.46279762, change_after_10d=6.54761905)
 ```
 
 ## 接口示例（`DataFrame`，akshare 风格中文列名）
@@ -106,8 +106,7 @@ df = df_billboard_institution_em(BillboardInstitutionQuery("20261111", "20261111
 ## 数据示例（`DataFrame`）
 
 ```
-     代码      名称 市场  收盘价   涨跌幅  买方机构数  卖方机构数  机构买入总额  机构卖出总额  机构买入净额  市场总成交额  机构净买额占总成交额比   换手率      流通市值                                                              上榜原因    上榜日期  上榜后1日 上榜后2日 上榜后3日 上榜后5日 上榜后10日
-0  002384  东山精密   sz   92.06  10.0012           3           4  1.253002e+09  7.830965e+08  4.699059e+08  1.265358e+10                3.713621  10.3151  1.276250e+11                                         日涨幅偏离值达到7%的前5只证券  2026-11-11   1.770584      None      None      None       None
-1  688801  燧原科技   sh  494.00  11.2738           2           1  5.555071e+08  1.209083e+08  4.345987e+08  4.136849e+09               10.505550  15.3249  8.843000e+09  有价格涨跌幅限制的连续3个交易日内收盘价格涨幅偏离值累计达到30%的证券  2026-11-11  13.133603      None      None      None       None
-2  603920  世运电路   sh   39.42   8.3860           1           0  1.608829e+08  0.000000e+00  1.608829e+08  4.652369e+09                3.458085   6.8102  2.840600e+10            非S证券连续三个交易日内收盘价格涨幅偏离值累计达到20%的证券  2026-11-11   0.456621      None      None      None       None
+       代码    名称  市场    收盘价     涨跌幅  买方机构数  卖方机构数        机构买入总额  机构卖出总额        机构买入净额        市场总成交额  机构净买额占总成交额比      换手率          流通市值                                  上榜原因        上榜日期     上榜后1日     上榜后2日    上榜后3日     上榜后5日    上榜后10日
+0  688836  宇树科技  sh  672.0  7.6923      1      0  5.533239e+08     0.0  5.533239e+08  1.512791e+10     3.657635  37.7152  2.021900e+10  有价格涨跌幅限制的连续3个交易日内收盘价格涨幅偏离值累计达到30%的证券  2026-10-26 -4.767857  3.556548 -1.43006 -1.462798  6.547619
+1  688836  宇树科技  sh  672.0  7.6923      2      0  2.490650e+08     0.0  2.490650e+08  7.464760e+09     3.336544  37.7152  2.021900e+10              有价格涨跌幅限制的日换手率达到30%的前五只证券  2026-10-26 -4.767857  3.556548 -1.43006 -1.462798  6.547619
 ```

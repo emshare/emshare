@@ -90,7 +90,7 @@ for s in page.items[:5]:
 ## 数据示例（领域模型）
 
 ```
-40
+total: 40
 BlockTradeStockDaily(code='301395', name='仁信新材', market='sz', trade_date='2026-11-12', change_pct=-2.386, close=13.91, avg_price=11.41, premium_rate=-17.9726815241, deal_times=4, premium_times=0, discount_times=4, volume=2253000.0, amount=25706700.0, float_market_cap_ratio=1.428730961632, change_after_1d=5.89503954, change_after_5d=None, change_after_10d=None, change_after_20d=None)
 BlockTradeStockDaily(code='301051', name='信濠光电', market='sz', trade_date='2026-11-12', change_pct=-2.8996, close=13.73, avg_price=13.73, premium_rate=0.0, deal_times=2, premium_times=0, discount_times=0, volume=1483400.0, amount=20367100.0, float_market_cap_ratio=0.656845667033, change_after_1d=0.80116533, change_after_5d=None, change_after_10d=None, change_after_20d=None)
 ```
@@ -107,8 +107,7 @@ df = df_block_trade_stock_daily_em(BlockTradeStockDailyQuery("20261112", "202611
 ## 数据示例（`DataFrame`）
 
 ```
-     交易日期 证券代码  证券简称 市场  涨跌幅  收盘价  成交价     折溢率  成交笔数    成交总量     成交总额  成交总额/流通市值  溢价笔数  折价笔数  1日后涨跌幅 5日后涨跌幅 10日后涨跌幅 20日后涨跌幅
-0  2026-11-12   301395  仁信新材   sz -2.3860   13.91   11.41 -17.972682         4   2253000.0   25706700.0           1.428731         0         4     5.895040        None         None         None
-1  2026-11-12   301051  信濠光电   sz -2.8996   13.73   13.73   0.000000         2   1483400.0   20367100.0           0.656846         0         0     0.801165        None         None         None
-2  2026-11-12   600299    安迪苏   sh -1.5513    8.25    8.25   0.000000         2  17000000.0  140250000.0           0.551988         0         0    -0.606061        None         None         None
+         交易日期    证券代码  证券简称  市场     涨跌幅    收盘价    成交价        折溢率  成交笔数       成交总量        成交总额  成交总额/流通市值  溢价笔数  折价笔数    1日后涨跌幅 5日后涨跌幅 10日后涨跌幅 20日后涨跌幅
+0  2026-11-12  301395  仁信新材  sz -2.3860  13.91  11.41 -17.972682     4  2253000.0  25706700.0   1.428731     0     4  5.895040   None    None    None
+1  2026-11-12  301051  信濠光电  sz -2.8996  13.73  13.73   0.000000     2  1483400.0  20367100.0   0.656846     0     0  0.801165   None    None    None
 ```
