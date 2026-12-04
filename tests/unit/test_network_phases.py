@@ -2,7 +2,6 @@
 
 import io
 import socket
-from http.client import HTTPConnection
 
 import pytest
 import requests
@@ -87,7 +86,8 @@ def simulated_network(monkeypatch, phase):
         return sock
 
     monkeypatch.setattr(urllib3.util.connection, "create_connection", create_connection)
-    monkeypatch.setattr(HTTPConnection, "_tunnel", tunnel)
+    # urllib3 2.x 在 3.12 及以下使用自己的 _tunnel 实现，必须 patch urllib3 类。
+    monkeypatch.setattr(urllib3.connection.HTTPConnection, "_tunnel", tunnel)
     monkeypatch.setattr(urllib3.connection, "_ssl_wrap_socket_and_match_hostname", tls)
     monkeypatch.setattr(urllib3.connection.HTTPSConnection, "_connect_tls_proxy", proxy_tls)
     return sockets

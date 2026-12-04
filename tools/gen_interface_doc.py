@@ -863,15 +863,18 @@ def _replace_example(text: str, kind: str, lines: list[str]) -> str:
 _DATA_FENCE_RE = re.compile(r"```(?:text)?\n(.*?)\n```", re.S)
 
 
+def _frame_text(frame: Any, **kwargs: Any) -> str:
+    """空值统一显示 None，避免 pandas/numpy 按 Python 版本输出 NaN。"""
+    return frame.to_string(na_rep="None", **kwargs)
+
+
 def _labeled_page_sample(
     page: Any, rows: int, to_frame: Any, label: str
 ) -> tuple[list[str], list[str]]:
     domain = [label]
     domain.extend(repr(item) for item in page.items[:rows])
-    frame_text = (
-        to_frame(page).head(rows).reset_index(drop=True).to_string(max_cols=None, line_width=None)
-    )
-    return domain, frame_text.split("\n")
+    frame = to_frame(page).head(rows).reset_index(drop=True)
+    return domain, _frame_text(frame, max_cols=None, line_width=None).split("\n")
 
 
 def _page_sample(page: Any, rows: int, to_frame: Any) -> tuple[list[str], list[str]]:
@@ -893,8 +896,9 @@ def _series_sample(
     domain.extend(repr(item) for item in shown)
     frame = to_frame(series)
     frame = frame.tail(rows) if tail else frame.head(rows)
-    frame_text = frame.reset_index(drop=True).to_string(max_cols=None, line_width=None)
-    return domain, frame_text.split("\n")
+    return domain, _frame_text(frame.reset_index(drop=True), max_cols=None, line_width=None).split(
+        "\n"
+    )
 
 
 def _report_module(name: str) -> Any:
@@ -915,10 +919,10 @@ def _generate_sample(name: str) -> tuple[list[str], list[str]]:
     data = json.loads((_FIXTURE_DIR / fixture).read_text(encoding="utf-8"))
     if kind == "stock_info":
         info = to_stock_info(data["info"][key], "sh")
-        return [repr(info)], to_stock_info_dataframe(info).to_string().split("\n")
+        return [repr(info)], _frame_text(to_stock_info_dataframe(info)).split("\n")
     if kind == "stock_bid_ask":
         book = to_stock_bid_ask(data["bid_ask"][key], "sz")
-        return [repr(book)], to_stock_bid_ask_dataframe(book).to_string().split("\n")
+        return [repr(book)], _frame_text(to_stock_bid_ask_dataframe(book)).split("\n")
     if kind == "hk_list":
         return _page_sample(to_hk_stock_list_page(data), rows, to_hk_stock_list_dataframe)
     if kind == "board_list":
@@ -989,14 +993,14 @@ def _generate_sample(name: str) -> tuple[list[str], list[str]]:
         page = ReportPage(total, items)
         domain = [repr(item) for item in items[:rows]]
         frame = to_stock_notices_dataframe(page)
-        frame_text = frame.head(rows).to_string(max_cols=None, line_width=400)
+        frame_text = _frame_text(frame.head(rows), max_cols=None, line_width=400)
     else:
         chunk = source.fetch_report_page(request)
         page = DataRecordPage(request.result_fields, chunk.total, chunk.items)
         domain = [f"{page.fields} {page.total}"]
         domain.extend(repr(item.as_dict()) for item in page.items[:rows])
         frame = to_data_record_dataframe(page)
-        frame_text = frame.head(rows).to_string(max_cols=8, line_width=240)
+        frame_text = _frame_text(frame.head(rows), max_cols=8, line_width=240)
     return domain, frame_text.split("\n")
 
 

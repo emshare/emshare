@@ -134,7 +134,7 @@ def to_dataframe(
     naming = columns or COLUMNS_ZH
     ordered_cols = [naming[f] for f in _FIELD_ORDER]
     rows = [{naming[f]: getattr(q, f) for f in _FIELD_ORDER} for q in page.items]
-    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return]
+    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
 
 
 def to_kline_dataframe(
@@ -155,7 +155,7 @@ def to_kline_dataframe(
     naming = columns or KLINES_COLUMNS_ZH
     ordered_cols = [naming[f] for f in _KLINE_FIELD_ORDER]
     rows = [{naming[f]: getattr(k, f) for f in _KLINE_FIELD_ORDER} for k in series.items]
-    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return]
+    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
 
 
 def to_trend_dataframe(
@@ -176,7 +176,7 @@ def to_trend_dataframe(
     naming = columns or TRENDS_COLUMNS_ZH
     ordered_cols = [naming[f] for f in _TREND_FIELD_ORDER]
     rows = [{naming[f]: getattr(t, f) for f in _TREND_FIELD_ORDER} for t in series.items]
-    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return]
+    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
 
 
 def to_fund_flow_dataframe(
@@ -197,7 +197,7 @@ def to_fund_flow_dataframe(
     naming = columns or FUND_FLOW_COLUMNS_ZH
     ordered_cols = [naming[f] for f in _FUND_FLOW_FIELD_ORDER]
     rows = [{naming[f]: getattr(x, f) for f in _FUND_FLOW_FIELD_ORDER} for x in series.items]
-    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return]
+    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
 
 
 # 板块资金流字段 -> 默认中文列名（对齐上游同类接口，不含收盘价 / 涨跌幅）
@@ -235,7 +235,7 @@ def to_board_fund_flow_dataframe(
     naming = columns or BOARD_FUND_FLOW_COLUMNS_ZH
     ordered_cols = [naming[f] for f in _BOARD_FUND_FLOW_FIELD_ORDER]
     rows = [{naming[f]: getattr(x, f) for f in _BOARD_FUND_FLOW_FIELD_ORDER} for x in series.items]
-    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return]
+    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
 
 
 # 板块列表字段 -> 默认中文列名（对齐上游同类接口）
@@ -277,7 +277,7 @@ def to_board_list_dataframe(
     naming = columns or BOARD_LIST_COLUMNS_ZH
     ordered_cols = [naming[f] for f in _BOARD_LIST_FIELD_ORDER]
     rows = [{naming[f]: getattr(b, f) for f in _BOARD_LIST_FIELD_ORDER} for b in page.items]
-    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return]
+    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
 
 
 # 指数列表字段 -> 默认中文列名（对齐上游同类接口，另加“市场”消歧代码）
@@ -319,7 +319,7 @@ def to_index_list_dataframe(
     naming = columns or INDEX_LIST_COLUMNS_ZH
     ordered_cols = [naming[f] for f in _INDEX_LIST_FIELD_ORDER]
     rows = [{naming[f]: getattr(i, f) for f in _INDEX_LIST_FIELD_ORDER} for i in page.items]
-    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return]
+    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
 
 
 # 港股列表字段 -> 默认中文列名（对齐上游同类接口 的列与顺序）
@@ -358,7 +358,7 @@ def to_hk_stock_list_dataframe(
     naming = columns or HK_STOCK_LIST_COLUMNS_ZH
     ordered_cols = [naming[f] for f in _HK_STOCK_LIST_FIELD_ORDER]
     rows = [{naming[f]: getattr(q, f) for f in _HK_STOCK_LIST_FIELD_ORDER} for q in page.items]
-    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return]
+    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
 
 
 # 场内基金字段 -> 默认中文列名（对齐上游同类接口，另加“市场”）
@@ -403,7 +403,7 @@ def to_fund_list_dataframe(
     naming = columns or FUND_LIST_COLUMNS_ZH
     ordered_cols = [naming[f] for f in _FUND_LIST_FIELD_ORDER]
     rows = [{naming[f]: getattr(q, f) for f in _FUND_LIST_FIELD_ORDER} for q in page.items]
-    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return]
+    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
 
 
 # 涨跌停股池字段 -> 默认中文列名（对齐上游同类接口*_em）
@@ -504,7 +504,7 @@ def to_limit_pool_dataframe(
     }
     ordered_cols = [naming[f] for f in fields]
     rows = [{naming[f]: getattr(s, f) for f in fields} for s in page.items]
-    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return]
+    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
 
 
 def _item_value_frame(rows: list[tuple[str, object]]) -> pd.DataFrame:
@@ -515,7 +515,7 @@ def _item_value_frame(rows: list[tuple[str, object]]) -> pd.DataFrame:
         raise ImportError(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
-    return pd.DataFrame(rows, columns=["item", "value"])  # type: ignore[no-any-return]
+    return pd.DataFrame(rows, columns=["item", "value"])  # type: ignore[no-any-return, unused-ignore]
 
 
 # 个股信息字段 -> item 名（对齐上游同类接口，另加“市场”）
@@ -655,7 +655,7 @@ def to_stock_changes_dataframe(
         }
         for c in page.items
     ]
-    return pd.DataFrame(rows, columns=[naming[f] for f in fields])  # type: ignore[no-any-return]
+    return pd.DataFrame(rows, columns=[naming[f] for f in fields])  # type: ignore[no-any-return, unused-ignore]
 
 
 # 板块异动字段 -> 默认中文列名（对齐上游同类接口；另加板块代码与最频繁个股的市场，
@@ -695,7 +695,7 @@ def to_board_changes_dataframe(
             CHANGE_TYPE_LABELS_ZH.get(t.change_type, t.change_type): t.count for t in b.type_counts
         }
         rows.append(row)
-    return pd.DataFrame(  # type: ignore[no-any-return]
+    return pd.DataFrame(  # type: ignore[no-any-return, unused-ignore]
         rows, columns=[naming[f] for f in BOARD_CHANGES_COLUMNS_ZH]
     )
 
@@ -711,7 +711,7 @@ def _records_frame(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
     rows = [{naming[f]: getattr(item, f) for f in fields} for item in items]
-    return pd.DataFrame(rows, columns=[naming[f] for f in fields])  # type: ignore[no-any-return]
+    return pd.DataFrame(rows, columns=[naming[f] for f in fields])  # type: ignore[no-any-return, unused-ignore]
 
 
 # 龙虎榜详情字段 -> 默认中文列名（对齐上游同类接口，另在名称后加“市场”）
@@ -1457,7 +1457,7 @@ def to_data_record_dataframe(
         {naming.get(field, field): value for field, value in record.as_dict().items()}
         for record in page.items
     ]
-    return pd.DataFrame(rows, columns=output_columns)  # type: ignore[no-any-return]
+    return pd.DataFrame(rows, columns=output_columns)  # type: ignore[no-any-return, unused-ignore]
 
 
 def to_stock_notices_dataframe(
@@ -1482,4 +1482,4 @@ def to_stock_notices_dataframe(
     }
     naming = {**default_names, **(columns or {})}
     rows = [{naming[field]: getattr(item, field) for field in fields} for item in page.items]
-    return pd.DataFrame(rows, columns=[naming[field] for field in fields])  # type: ignore[no-any-return]
+    return pd.DataFrame(rows, columns=[naming[field] for field in fields])  # type: ignore[no-any-return, unused-ignore]
