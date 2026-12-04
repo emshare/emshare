@@ -67,47 +67,49 @@ DataFrame 默认使用同序英文领域字段，`columns={"code": "代码"}` �
 
 ## 字段映射
 
+<!-- 字段表由 `tools/gen_interface_doc.py --sync-fields` 从 DATASETS 生成 -->
+
 ### flow_history
 
 报表：`RPT_MUTUAL_DEAL_HISTORY`。金额列保持上游百万元口径，未转换为 AkShare 的亿元或万亿元。本表不提供 `BOARD_TYPE`、`MUTUAL_TYPE_NAME`、`FUNDS_DIRECTION`、`INDEX_NAME`，这些字段仅在 `flow_summary` 输出；请求本表的不存在字段会被上游以 `9501` 拒绝。
 
-| 领域字段 | 上游列 | 单位 / 含义 |
-| --- | --- | --- |
-| `trade_date` | `TRADE_DATE` | 交易日 |
-| `mutual_type` | `MUTUAL_TYPE` | 通道编码 |
-| `net_buy` | `NET_DEAL_AMT` | 百万元 |
-| `fund_inflow` | `FUND_INFLOW` | 百万元 |
-| `quota_balance` | `QUOTA_BALANCE` | 百万元 |
-| `accumulated_net_buy` | `ACCUM_DEAL_AMT` | 百万元 |
-| `buy_amount` | `BUY_AMT` | 百万元 |
-| `sell_amount` | `SELL_AMT` | 百万元 |
-| `leader_code` | `LEAD_STOCKS_CODE` | 领涨股代码 |
-| `leader_name` | `LEAD_STOCKS_NAME` | 领涨股名称 |
-| `leader_change_pct` | `LS_CHANGE_RATE` | % |
-| `index_close` | `INDEX_CLOSE_PRICE` | 点 |
-| `index_change_pct` | `INDEX_CHANGE_RATE` | % |
-| `holding_market_value` | `HOLD_MARKET_CAP` | 元 |
+| 领域字段 | 上游列 | 单位 | 含义 |
+| --- | --- | --- | --- |
+| `trade_date` | `TRADE_DATE` | — | 交易日 |
+| `mutual_type` | `MUTUAL_TYPE` | — | 通道编码 |
+| `net_buy` | `NET_DEAL_AMT` | 百万元 | 净买入额 |
+| `fund_inflow` | `FUND_INFLOW` | 百万元 | 资金流入额 |
+| `quota_balance` | `QUOTA_BALANCE` | 百万元 | 额度余额 |
+| `accumulated_net_buy` | `ACCUM_DEAL_AMT` | 百万元 | 累计净买入额 |
+| `buy_amount` | `BUY_AMT` | 百万元 | 买入金额 |
+| `sell_amount` | `SELL_AMT` | 百万元 | 卖出金额 |
+| `leader_code` | `LEAD_STOCKS_CODE` | — | 领涨股代码 |
+| `leader_name` | `LEAD_STOCKS_NAME` | — | 领涨股名称 |
+| `leader_change_pct` | `LS_CHANGE_RATE` | % | 领涨股涨跌幅 |
+| `index_close` | `INDEX_CLOSE_PRICE` | 点 | 指数收盘点位 |
+| `index_change_pct` | `INDEX_CHANGE_RATE` | % | 指数涨跌幅 |
+| `holding_market_value` | `HOLD_MARKET_CAP` | 元 | 持股市值 |
 
 ### flow_summary
 
 报表：`RPT_MUTUAL_QUOTA`。后九列来自 `quoteColumns`；基础请求同时携带派生计算依赖 `BOARD_CODE`、`INDEX_CODE` 及排序列 `MUTUAL_TYPE`，这些辅助列不公开输出。金额保留上游万元口径。
 
-| 领域字段 | 上游列 | 单位 / 含义 |
-| --- | --- | --- |
-| `trade_date` | `TRADE_DATE` | 交易日 |
-| `type_name` | `MUTUAL_TYPE_NAME` | 通道名称 |
-| `board_type` | `BOARD_TYPE` | 板块类型 |
-| `fund_direction` | `FUNDS_DIRECTION` | 资金方向 |
-| `index_name` | `INDEX_NAME` | 相关指数名称 |
-| `status` | `status` | 交易状态，3 为收盘 |
-| `net_buy` | `netBuyAmt` | 万元 |
-| `fund_inflow` | `dayNetAmtIn` | 万元 |
-| `quota_balance` | `dayAmtRemain` | 万元 |
-| `quota_threshold` | `dayAmtThreshold` | 万元 |
-| `up_count` | `f104` | 上涨只数 |
-| `down_count` | `f105` | 下跌只数 |
-| `flat_count` | `f106` | 持平只数 |
-| `index_change_pct` | `INDEX_f3` | %，由指数行情 f3 派生 |
+| 领域字段 | 上游列 | 单位 | 含义 |
+| --- | --- | --- | --- |
+| `trade_date` | `TRADE_DATE` | — | 交易日 |
+| `type_name` | `MUTUAL_TYPE_NAME` | — | 通道名称 |
+| `board_type` | `BOARD_TYPE` | — | 板块类型 |
+| `fund_direction` | `FUNDS_DIRECTION` | — | 资金方向 |
+| `index_name` | `INDEX_NAME` | — | 相关指数名称 |
+| `status` | `status` | — | 交易状态，3 为收盘 |
+| `net_buy` | `netBuyAmt` | 万元 | 净买入额 |
+| `fund_inflow` | `dayNetAmtIn` | 万元 | 资金流入额 |
+| `quota_balance` | `dayAmtRemain` | 万元 | 额度余额 |
+| `quota_threshold` | `dayAmtThreshold` | 万元 | 额度阈值 |
+| `up_count` | `f104` | — | 上涨只数 |
+| `down_count` | `f105` | — | 下跌只数 |
+| `flat_count` | `f106` | — | 持平只数 |
+| `index_change_pct` | `INDEX_f3` | % | 由指数行情 f3 派生 |
 
 ### daily_holdings
 
@@ -115,83 +117,83 @@ DataFrame 默认使用同序英文领域字段，`columns={"code": "代码"}` �
 
 2026-12-03 北向、沪股通、深股通历史持股请求及 `columns=ALL` 对照均返回 `9701 服务器繁忙`。已用三个实际可用代理出口验证，同出口正常报表前后成功，但本表仍为 9701；本轮在线不可用，原因尚不能仅凭错误码确定。详见 [全面验证与代理对照](../unified_reports_comprehensive.md)。单位的北向分支依据官网脚本核对，南向另有真实响应验证。此类上游错误不会被当作空结果。
 
-| 领域字段 | 上游列 | 单位 / 含义 |
-| --- | --- | --- |
-| `trade_date` | `TRADE_DATE` | 持股日 |
-| `code` | `SECURITY_CODE` | 股票代码 |
-| `name` | `SECURITY_NAME` | 股票简称 |
-| `close` | `CLOSE_PRICE` | 元 / 港元 |
-| `change_pct` | `CHANGE_RATE` | % |
-| `shares` | `HOLD_SHARES` | 北向万股 / 南向股 |
-| `market_value` | `HOLD_MARKET_CAP` | 北向万元 / 南向港元 |
-| `shares_pct` | `HOLD_SHARES_RATIO` | % |
-| `market_value_change_1d` | `HOLD_MARKETCAP_CHG1` | 北向元 / 南向港元，1 日变化 |
-| `market_value_change_5d` | `HOLD_MARKETCAP_CHG5` | 北向元 / 南向港元，5 日变化 |
-| `market_value_change_10d` | `HOLD_MARKETCAP_CHG10` | 北向元 / 南向港元，10 日变化 |
+| 领域字段 | 上游列 | 单位 | 含义 |
+| --- | --- | --- | --- |
+| `trade_date` | `TRADE_DATE` | — | 持股日 |
+| `code` | `SECURITY_CODE` | — | 股票代码 |
+| `name` | `SECURITY_NAME` | — | 股票简称 |
+| `close` | `CLOSE_PRICE` | 元 / 港元 | 收盘价 |
+| `change_pct` | `CHANGE_RATE` | % | 涨跌幅 |
+| `shares` | `HOLD_SHARES` | 北向万股 / 南向股 | 持股数量 |
+| `market_value` | `HOLD_MARKET_CAP` | 北向万元 / 南向港元 | 持股市值 |
+| `shares_pct` | `HOLD_SHARES_RATIO` | % | 持股比例 |
+| `market_value_change_1d` | `HOLD_MARKETCAP_CHG1` | 北向元 / 南向港元 | 持股市值 1 日变化 |
+| `market_value_change_5d` | `HOLD_MARKETCAP_CHG5` | 北向元 / 南向港元 | 持股市值 5 日变化 |
+| `market_value_change_10d` | `HOLD_MARKETCAP_CHG10` | 北向元 / 南向港元 | 持股市值 10 日变化 |
 
 ### institution_statistics
 
 报表：`PRT_MUTUAL_ORG_STA`。请求 `columns=ALL`，仅输出以下稳定领域字段。金额为北向元 / 南向港元。
 
-| 领域字段 | 上游列 | 单位 / 含义 |
-| --- | --- | --- |
-| `trade_date` | `HOLD_DATE` | 持股日 |
-| `institution` | `ORG_NAME` | 机构名称 |
-| `stock_count` | `HOLD_NUM` | 只 |
-| `market_value` | `HOLD_MARKET_CAP` | 元 / 港元 |
-| `market_value_change_1d` | `HOLD_MARKET_CAPONE` | 元 / 港元，1 日变化 |
-| `market_value_change_5d` | `HOLD_MARKET_CAPFIVE` | 元 / 港元，5 日变化 |
-| `market_value_change_10d` | `HOLD_MARKET_CAPTEN` | 元 / 港元，10 日变化 |
+| 领域字段 | 上游列 | 单位 | 含义 |
+| --- | --- | --- | --- |
+| `trade_date` | `HOLD_DATE` | — | 持股日 |
+| `institution` | `ORG_NAME` | — | 机构名称 |
+| `stock_count` | `HOLD_NUM` | 只 | 持股只数 |
+| `market_value` | `HOLD_MARKET_CAP` | 元 / 港元 | 持股市值 |
+| `market_value_change_1d` | `HOLD_MARKET_CAPONE` | 元 / 港元 | 持股市值 1 日变化 |
+| `market_value_change_5d` | `HOLD_MARKET_CAPFIVE` | 元 / 港元 | 持股市值 5 日变化 |
+| `market_value_change_10d` | `HOLD_MARKET_CAPTEN` | 元 / 港元 | 持股市值 10 日变化 |
 
 ### individual_history
 
 A 股报表：`RPT_MUTUAL_HOLDSTOCKNDATE_STA`。
 
-| 领域字段 | 上游列 | 单位 / 含义 |
-| --- | --- | --- |
-| `trade_date` | `TRADE_DATE` | 持股日 |
-| `code` | `SECURITY_CODE` | 股票代码 |
-| `close` | `CLOSE_PRICE` | 元 |
-| `change_pct` | `CHANGE_RATE` | % |
-| `shares` | `HOLD_SHARES` | 股 |
-| `market_value` | `HOLD_MARKET_CAP` | 元 |
-| `shares_pct` | `HOLD_SHARES_RATIO` | % |
-| `shares_change` | `ADD_SHARES_REPAIR` | 股 |
-| `shares_change_amount` | `PREDICT_AMC` | 元 |
-| `market_value_change` | `HMC_CHANGE` | 元 |
+| 领域字段 | 上游列 | 单位 | 含义 |
+| --- | --- | --- | --- |
+| `trade_date` | `TRADE_DATE` | — | 持股日 |
+| `code` | `SECURITY_CODE` | — | 股票代码 |
+| `close` | `CLOSE_PRICE` | 元 | 收盘价 |
+| `change_pct` | `CHANGE_RATE` | % | 涨跌幅 |
+| `shares` | `HOLD_SHARES` | 股 | 持股数量 |
+| `market_value` | `HOLD_MARKET_CAP` | 元 | 持股市值 |
+| `shares_pct` | `HOLD_SHARES_RATIO` | % | 持股比例 |
+| `shares_change` | `ADD_SHARES_REPAIR` | 股 | 持股数量变化 |
+| `shares_change_amount` | `PREDICT_AMC` | 元 | 持股市值变化 |
+| `market_value_change` | `HMC_CHANGE` | 元 | 持股市值变化 |
 
 ### individual_history_hk
 
 `dataset="individual_history"` 且 `code` 为港股代码时的字段；报表 `RPT_MUTUAL_STOCK_HOLDRANKS`，固定 `MUTUAL_TYPE="002"`，不聚合两条港股通通道。
 
-| 领域字段 | 上游列 | 单位 / 含义 |
-| --- | --- | --- |
-| `trade_date` | `TRADE_DATE` | 持股日 |
-| `close` | `CLOSE_PRICE` | 港元 |
-| `change_pct` | `CHANGE_RATE` | % |
-| `shares` | `HOLD_SHARES` | 股 |
-| `market_value` | `HOLD_MARKET_CAP` | 港元 |
-| `shares_pct` | `HOLD_SHARES_RATIO` | % |
-| `market_value_change_1d` | `HOLD_MARKETCAP_CHG1` | 港元，1 日变化 |
-| `market_value_change_5d` | `HOLD_MARKETCAP_CHG5` | 港元，5 日变化 |
-| `market_value_change_10d` | `HOLD_MARKETCAP_CHG10` | 港元，10 日变化 |
+| 领域字段 | 上游列 | 单位 | 含义 |
+| --- | --- | --- | --- |
+| `trade_date` | `TRADE_DATE` | — | 持股日 |
+| `close` | `CLOSE_PRICE` | 港元 | 收盘价 |
+| `change_pct` | `CHANGE_RATE` | % | 涨跌幅 |
+| `shares` | `HOLD_SHARES` | 股 | 持股数量 |
+| `market_value` | `HOLD_MARKET_CAP` | 港元 | 持股市值 |
+| `shares_pct` | `HOLD_SHARES_RATIO` | % | 持股比例 |
+| `market_value_change_1d` | `HOLD_MARKETCAP_CHG1` | 港元 | 持股市值 1 日变化 |
+| `market_value_change_5d` | `HOLD_MARKETCAP_CHG5` | 港元 | 持股市值 5 日变化 |
+| `market_value_change_10d` | `HOLD_MARKETCAP_CHG10` | 港元 | 持股市值 10 日变化 |
 
 ### individual_detail
 
 报表：`RPT_MUTUAL_HOLD_DET`；请求 `columns=ALL`，仅输出以下字段。
 
-| 领域字段 | 上游列 | 单位 / 含义 |
-| --- | --- | --- |
-| `trade_date` | `HOLD_DATE` | 持股日 |
-| `close` | `CLOSE_PRICE` | 元 |
-| `change_pct` | `CHANGE_RATE` | % |
-| `institution` | `ORG_NAME` | 机构名称 |
-| `shares` | `HOLD_NUM` | 股 |
-| `market_value` | `HOLD_MARKET_CAP` | 元 |
-| `shares_pct` | `HOLD_SHARES_RATIO` | % |
-| `market_value_change_1d` | `HOLD_MARKET_CAPONE` | 元，1 日变化 |
-| `market_value_change_5d` | `HOLD_MARKET_CAPFIVE` | 元，5 日变化 |
-| `market_value_change_10d` | `HOLD_MARKET_CAPTEN` | 元，10 日变化 |
+| 领域字段 | 上游列 | 单位 | 含义 |
+| --- | --- | --- | --- |
+| `trade_date` | `HOLD_DATE` | — | 持股日 |
+| `close` | `CLOSE_PRICE` | 元 | 收盘价 |
+| `change_pct` | `CHANGE_RATE` | % | 涨跌幅 |
+| `institution` | `ORG_NAME` | — | 机构名称 |
+| `shares` | `HOLD_NUM` | 股 | 持股数量 |
+| `market_value` | `HOLD_MARKET_CAP` | 元 | 持股市值 |
+| `shares_pct` | `HOLD_SHARES_RATIO` | % | 持股比例 |
+| `market_value_change_1d` | `HOLD_MARKET_CAPONE` | 元 | 持股市值 1 日变化 |
+| `market_value_change_5d` | `HOLD_MARKET_CAPFIVE` | 元 | 持股市值 5 日变化 |
+| `market_value_change_10d` | `HOLD_MARKET_CAPTEN` | 元 | 持股市值 10 日变化 |
 
 ## 接口示例（领域模型）
 

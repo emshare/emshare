@@ -46,16 +46,18 @@
 
 ## 字段映射
 
+<!-- 字段表由 `tools/gen_interface_doc.py --sync-fields` 从 DATASETS 生成 -->
+
 ### notices
 
-| 领域字段 | 上游列 | 类型 / DataFrame 列 |
-| --- | --- | --- |
-| `code` | `codes[].stock_code` | str / 代码 |
-| `name` | `codes[].short_name` | str 或 None / 名称 |
-| `title` | `title` | str / 公告标题 |
-| `notice_type` | `columns[0].column_name` | str 或 None / 公告类型 |
-| `notice_date` | `notice_date` | str 或 None / 公告日期 |
-| `url` | `art_code` | str / 网址，由证券代码与公告编码构造详情地址 |
+| 领域字段 | 上游列 | 单位 | 含义 |
+| --- | --- | --- | --- |
+| `code` | `codes[].stock_code` | — | 代码 |
+| `name` | `codes[].short_name` | — | 名称 |
+| `title` | `title` | — | 公告标题 |
+| `notice_type` | `columns[0].column_name` | — | 公告类型 |
+| `notice_date` | `notice_date` | — | 公告日期 |
+| `url` | `art_code` | — | 网址，由证券代码与公告编码构造详情地址 |
 
 ## 接口示例（领域模型）
 

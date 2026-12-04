@@ -61,83 +61,85 @@ DataFrame 默认使用上表英文领域字段，顺序与 `fields` 一致；`co
 
 ## 字段映射
 
+<!-- 字段表由 `tools/gen_interface_doc.py --sync-fields` 从 DATASETS 生成 -->
+
 股数、金额保持上游原值；下表明确标出已知单位。`holder_statistics` 的涨幅列保留上游统计值，未声明百分比缩放，不能直接与 `holder_analysis` 的涨跌幅混用。原始股票列表不拆分。
 
 ### count
 
 报表：`RPT_HOLDERNUMLATEST` / `RPT_HOLDERNUM_DET`。
 
-| 领域字段 | 上游列 | 单位 / 含义 |
-| --- | --- | --- |
-| `code` | `SECURITY_CODE` | 股票代码 |
-| `name` | `SECURITY_NAME_ABBR` | 股票简称 |
-| `report_date` | `END_DATE` | 本次统计日 |
-| `previous_report_date` | `PRE_END_DATE` | 上次统计日 |
-| `notice_date` | `HOLD_NOTICE_DATE` | 公告日 |
-| `holder_count` | `HOLDER_NUM` | 户 |
-| `previous_holder_count` | `PRE_HOLDER_NUM` | 户 |
-| `holder_count_change` | `HOLDER_NUM_CHANGE` | 户 |
-| `holder_count_change_pct` | `HOLDER_NUM_RATIO` | % |
-| `interval_change_pct` | `INTERVAL_CHRATE` | % |
-| `average_market_value` | `AVG_MARKET_CAP` | 元 / 户 |
-| `average_shares` | `AVG_HOLD_NUM` | 股 / 户 |
-| `total_market_value` | `TOTAL_MARKET_CAP` | 元 |
-| `total_shares` | `TOTAL_A_SHARES` | 股 |
+| 领域字段 | 上游列 | 单位 | 含义 |
+| --- | --- | --- | --- |
+| `code` | `SECURITY_CODE` | — | 股票代码 |
+| `name` | `SECURITY_NAME_ABBR` | — | 股票简称 |
+| `report_date` | `END_DATE` | — | 本次统计日 |
+| `previous_report_date` | `PRE_END_DATE` | — | 上次统计日 |
+| `notice_date` | `HOLD_NOTICE_DATE` | — | 公告日 |
+| `holder_count` | `HOLDER_NUM` | 户 | 股东户数 |
+| `previous_holder_count` | `PRE_HOLDER_NUM` | 户 | 上期股东户数 |
+| `holder_count_change` | `HOLDER_NUM_CHANGE` | 户 | 股东户数变化 |
+| `holder_count_change_pct` | `HOLDER_NUM_RATIO` | % | 股东户数变化比例 |
+| `interval_change_pct` | `INTERVAL_CHRATE` | % | 区间涨跌幅 |
+| `average_market_value` | `AVG_MARKET_CAP` | 元 / 户 | 户均市值 |
+| `average_shares` | `AVG_HOLD_NUM` | 股 / 户 | 户均持股数 |
+| `total_market_value` | `TOTAL_MARKET_CAP` | 元 | 总市值 |
+| `total_shares` | `TOTAL_A_SHARES` | 股 | 总股本 |
 
 ### holdings
 
 报表：`RPT_DMSK_HOLDERS`。默认仅查询“个人”“新进”记录。
 
-| 领域字段 | 上游列 | 单位 / 含义 |
-| --- | --- | --- |
-| `code` | `SECURITY_CODE` | 股票代码 |
-| `name` | `SECURITY_NAME_ABBR` | 股票简称 |
-| `holder_name` | `HOLDER_NAME` | 股东名称 |
-| `holder_type` | `HOLDER_NEWTYPE` | 股东类型 |
-| `rank` | `RANK` | 排名 |
-| `report_date` | `END_DATE` | 报告期 |
-| `shares` | `HOLD_NUM` | 股 |
-| `shares_change` | `HOLD_NUM_CHANGE` | 股 |
-| `shares_change_pct` | `HOLD_RATIO_CHANGE` | % |
-| `change_type` | `HOLDNUM_CHANGE_NAME` | 持股变动类型 |
-| `market_value` | `HOLDER_MARKET_CAP` | 元 |
-| `notice_date` | `NOTICE_DATE` | 公告日 |
+| 领域字段 | 上游列 | 单位 | 含义 |
+| --- | --- | --- | --- |
+| `code` | `SECURITY_CODE` | — | 股票代码 |
+| `name` | `SECURITY_NAME_ABBR` | — | 股票简称 |
+| `holder_name` | `HOLDER_NAME` | — | 股东名称 |
+| `holder_type` | `HOLDER_NEWTYPE` | — | 股东类型 |
+| `rank` | `RANK` | — | 排名 |
+| `report_date` | `END_DATE` | — | 报告期 |
+| `shares` | `HOLD_NUM` | 股 | 持股数量 |
+| `shares_change` | `HOLD_NUM_CHANGE` | 股 | 持股数量变化 |
+| `shares_change_pct` | `HOLD_RATIO_CHANGE` | % | 持股比例变化 |
+| `change_type` | `HOLDNUM_CHANGE_NAME` | — | 持股变动类型 |
+| `market_value` | `HOLDER_MARKET_CAP` | 元 | 持股市值 |
+| `notice_date` | `NOTICE_DATE` | — | 公告日 |
 
 ### free_holdings
 
 报表：`RPT_F10_EH_FREEHOLDERS`。
 
-| 领域字段 | 上游列 | 单位 / 含义 |
-| --- | --- | --- |
-| `code` | `SECURITY_CODE` | 股票代码 |
-| `name` | `SECURITY_NAME_ABBR` | 股票简称 |
-| `holder_name` | `HOLDER_NAME` | 股东名称 |
-| `holder_type` | `HOLDER_TYPE` | 股东类型 |
-| `share_type` | `SHARES_TYPE` | 股份类型 |
-| `rank` | `HOLDER_RANK` | 排名 |
-| `report_date` | `END_DATE` | 报告期 |
-| `shares` | `HOLD_NUM` | 股 |
-| `shares_change` | `XZCHANGE` | 股 |
-| `shares_change_pct` | `CHANGE_RATIO` | % |
-| `change_type` | `HOLDNUM_CHANGE_NAME` | 持股变动类型 |
-| `market_value` | `HOLDER_MARKET_CAP` | 元 |
-| `notice_date` | `UPDATE_DATE` | 公告日 |
+| 领域字段 | 上游列 | 单位 | 含义 |
+| --- | --- | --- | --- |
+| `code` | `SECURITY_CODE` | — | 股票代码 |
+| `name` | `SECURITY_NAME_ABBR` | — | 股票简称 |
+| `holder_name` | `HOLDER_NAME` | — | 股东名称 |
+| `holder_type` | `HOLDER_TYPE` | — | 股东类型 |
+| `share_type` | `SHARES_TYPE` | — | 股份类型 |
+| `rank` | `HOLDER_RANK` | — | 排名 |
+| `report_date` | `END_DATE` | — | 报告期 |
+| `shares` | `HOLD_NUM` | 股 | 持股数量 |
+| `shares_change` | `XZCHANGE` | 股 | 持股数量变化 |
+| `shares_change_pct` | `CHANGE_RATIO` | % | 持股比例变化 |
+| `change_type` | `HOLDNUM_CHANGE_NAME` | — | 持股变动类型 |
+| `market_value` | `HOLDER_MARKET_CAP` | 元 | 持股市值 |
+| `notice_date` | `UPDATE_DATE` | — | 公告日 |
 
 ### holder_change
 
 报表：`RPT_HOLDERS_BASIC_INFO`。统计按股东聚合，不支持按股票代码过滤。
 
-| 领域字段 | 上游列 | 单位 / 含义 |
-| --- | --- | --- |
-| `holder_name` | `HOLDER_NAME` | 股东名称 |
-| `holder_type` | `HOLDER_TYPE` | 股东类型 |
-| `total_holdings` | `HOLDER_NUM` | 持股只数 |
-| `new_holdings` | `HOLDADD_NUM` | 新进只数 |
-| `increased_holdings` | `HOLDUP_NUM` | 增持只数 |
-| `unchanged_holdings` | `HOLDUNCHANGED_NUM` | 不变只数 |
-| `reduced_holdings` | `HOLDDOWN_NUM` | 减持只数 |
-| `market_value` | `HOLDER_MARKET_CAP` | 元 |
-| `stocks` | `SEAB_JOIN` | 上游股票列表文本 |
+| 领域字段 | 上游列 | 单位 | 含义 |
+| --- | --- | --- | --- |
+| `holder_name` | `HOLDER_NAME` | — | 股东名称 |
+| `holder_type` | `HOLDER_TYPE` | — | 股东类型 |
+| `total_holdings` | `HOLDER_NUM` | — | 持股只数 |
+| `new_holdings` | `HOLDADD_NUM` | — | 新进只数 |
+| `increased_holdings` | `HOLDUP_NUM` | — | 增持只数 |
+| `unchanged_holdings` | `HOLDUNCHANGED_NUM` | — | 不变只数 |
+| `reduced_holdings` | `HOLDDOWN_NUM` | — | 减持只数 |
+| `market_value` | `HOLDER_MARKET_CAP` | 元 | 持股市值 |
+| `stocks` | `SEAB_JOIN` | — | 上游股票列表文本 |
 
 ### holder_analysis
 
@@ -145,56 +147,56 @@ DataFrame 默认使用上表英文领域字段，顺序与 `fields` 一致；`co
 
 最后三列为计算字段，使用 `columns=基础列;D10_ADJCHRATE,D30_ADJCHRATE,D60_ADJCHRATE` 请求；不能直接混入分号前的基础列，否则上游返回 `9501`。
 
-| 领域字段 | 上游列 | 单位 / 含义 |
-| --- | --- | --- |
-| `code` | `SECURITY_CODE` | 股票代码 |
-| `name` | `SECURITY_NAME_ABBR` | 股票简称 |
-| `holder_name` | `HOLDER_NAME` | 股东名称 |
-| `holder_type` | `HOLDER_TYPE_ORG` | 股东类型 |
-| `rank` | `RANK` | 排名 |
-| `report_date` | `END_DATE` | 报告期 |
-| `shares` | `HOLD_NUM` | 股 |
-| `shares_change` | `HOLD_NUM_CHANGE` | 股 |
-| `shares_change_pct` | `HOLD_RATIO_CHANGE` | % |
-| `change_type` | `HOLDNUM_CHANGE_NAME` | 持股变动类型 |
-| `market_value` | `HOLDER_MARKET_CAP` | 元 |
-| `notice_date` | `NOTICE_DATE` | 公告日 |
-| `change_after_10d` | `D10_ADJCHRATE` | 公告后 10 交易日涨跌幅，% |
-| `change_after_30d` | `D30_ADJCHRATE` | 公告后 30 交易日涨跌幅，% |
-| `change_after_60d` | `D60_ADJCHRATE` | 公告后 60 交易日涨跌幅，% |
+| 领域字段 | 上游列 | 单位 | 含义 |
+| --- | --- | --- | --- |
+| `code` | `SECURITY_CODE` | — | 股票代码 |
+| `name` | `SECURITY_NAME_ABBR` | — | 股票简称 |
+| `holder_name` | `HOLDER_NAME` | — | 股东名称 |
+| `holder_type` | `HOLDER_TYPE_ORG` | — | 股东类型 |
+| `rank` | `RANK` | — | 排名 |
+| `report_date` | `END_DATE` | — | 报告期 |
+| `shares` | `HOLD_NUM` | 股 | 持股数量 |
+| `shares_change` | `HOLD_NUM_CHANGE` | 股 | 持股数量变化 |
+| `shares_change_pct` | `HOLD_RATIO_CHANGE` | % | 持股比例变化 |
+| `change_type` | `HOLDNUM_CHANGE_NAME` | — | 持股变动类型 |
+| `market_value` | `HOLDER_MARKET_CAP` | 元 | 持股市值 |
+| `notice_date` | `NOTICE_DATE` | — | 公告日 |
+| `change_after_10d` | `D10_ADJCHRATE` | % | 公告后 10 交易日涨跌幅 |
+| `change_after_30d` | `D30_ADJCHRATE` | % | 公告后 30 交易日涨跌幅 |
+| `change_after_60d` | `D60_ADJCHRATE` | % | 公告后 60 交易日涨跌幅 |
 
 ### holder_statistics
 
 报表：`RPT_COOPHOLDERS_ANALYSIS`；固定过滤 `HOLDNUM_CHANGE_TYPE="001"`。
 
-| 领域字段 | 上游列 | 单位 / 含义 |
-| --- | --- | --- |
-| `holder_name` | `HOLDER_NAME` | 股东名称 |
-| `holder_type` | `HOLDER_TYPE` | 股东类型 |
-| `statistics_count` | `STATISTICS_TIMES` | 次 |
-| `avg_change_10d` | `AVG_CHANGE_10TD` | 上游 10 日平均涨幅统计值，未缩放 |
-| `max_change_10d` | `MAX_CHANGE_10TD` | 上游 10 日最大涨幅统计值，未缩放 |
-| `min_change_10d` | `MIN_CHANGE_10TD` | 上游 10 日最小涨幅统计值，未缩放 |
-| `avg_change_30d` | `AVG_CHANGE_30TD` | 上游 30 日平均涨幅统计值，未缩放 |
-| `max_change_30d` | `MAX_CHANGE_30TD` | 上游 30 日最大涨幅统计值，未缩放 |
-| `min_change_30d` | `MIN_CHANGE_30TD` | 上游 30 日最小涨幅统计值，未缩放 |
-| `avg_change_60d` | `AVG_CHANGE_60TD` | 上游 60 日平均涨幅统计值，未缩放 |
-| `max_change_60d` | `MAX_CHANGE_60TD` | 上游 60 日最大涨幅统计值，未缩放 |
-| `min_change_60d` | `MIN_CHANGE_60TD` | 上游 60 日最小涨幅统计值，未缩放 |
-| `stocks` | `SEAB_JOIN` | 上游股票列表文本 |
+| 领域字段 | 上游列 | 单位 | 含义 |
+| --- | --- | --- | --- |
+| `holder_name` | `HOLDER_NAME` | — | 股东名称 |
+| `holder_type` | `HOLDER_TYPE` | — | 股东类型 |
+| `statistics_count` | `STATISTICS_TIMES` | 次 | 统计次数 |
+| `avg_change_10d` | `AVG_CHANGE_10TD` | — | 上游 10 日平均涨幅统计值，未缩放 |
+| `max_change_10d` | `MAX_CHANGE_10TD` | — | 上游 10 日最大涨幅统计值，未缩放 |
+| `min_change_10d` | `MIN_CHANGE_10TD` | — | 上游 10 日最小涨幅统计值，未缩放 |
+| `avg_change_30d` | `AVG_CHANGE_30TD` | — | 上游 30 日平均涨幅统计值，未缩放 |
+| `max_change_30d` | `MAX_CHANGE_30TD` | — | 上游 30 日最大涨幅统计值，未缩放 |
+| `min_change_30d` | `MIN_CHANGE_30TD` | — | 上游 30 日最小涨幅统计值，未缩放 |
+| `avg_change_60d` | `AVG_CHANGE_60TD` | — | 上游 60 日平均涨幅统计值，未缩放 |
+| `max_change_60d` | `MAX_CHANGE_60TD` | — | 上游 60 日最大涨幅统计值，未缩放 |
+| `min_change_60d` | `MIN_CHANGE_60TD` | — | 上游 60 日最小涨幅统计值，未缩放 |
+| `stocks` | `SEAB_JOIN` | — | 上游股票列表文本 |
 
 ### holder_teamwork
 
 报表：`RPT_TENHOLDERS_COOPHOLDERS`。
 
-| 领域字段 | 上游列 | 单位 / 含义 |
-| --- | --- | --- |
-| `holder_name` | `HOLDER_NAME` | 股东名称 |
-| `holder_type` | `HOLDER_TYPE` | 股东类型 |
-| `co_holder_name` | `COOPERAT_HOLDER_NAME` | 协同股东名称 |
-| `co_holder_type` | `COOPERAT_HOLDER_TYPE` | 协同股东类型 |
-| `cooperation_count` | `COOPERAT_NUM` | 次 |
-| `stocks` | `PINGJIE` | 上游个股详情文本 |
+| 领域字段 | 上游列 | 单位 | 含义 |
+| --- | --- | --- | --- |
+| `holder_name` | `HOLDER_NAME` | — | 股东名称 |
+| `holder_type` | `HOLDER_TYPE` | — | 股东类型 |
+| `co_holder_name` | `COOPERAT_HOLDER_NAME` | — | 协同股东名称 |
+| `co_holder_type` | `COOPERAT_HOLDER_TYPE` | — | 协同股东类型 |
+| `cooperation_count` | `COOPERAT_NUM` | 次 | 协同次数 |
+| `stocks` | `PINGJIE` | — | 上游个股详情文本 |
 
 ## 接口示例（领域模型）
 

@@ -57,89 +57,91 @@ DataFrame 默认使用同序英文领域字段，可通过 `columns={"code": "�
 
 ## 字段映射
 
+<!-- 字段表由 `tools/gen_interface_doc.py --sync-fields` 从 DATASETS 生成 -->
+
 ### profile
 
 报表：`RPT_CSDC_STATISTICS`。
 
-| 领域字段 | 上游列 | 单位 / 含义 |
-| --- | --- | --- |
-| `trade_date` | `TRADE_DATE` | 交易日 |
-| `pledge_ratio` | `PM_RATIO` | %，上游值 ÷ 100 |
-| `company_count` | `PLEDGE_CO_NUM` | 家 |
-| `deal_count` | `DAILY_STATISTICS` | 笔 |
-| `pledged_shares` | `TOTAL_PLEDGED_SHARES` | 万股 |
-| `pledged_market_value` | `PLEDGE_MARKET_VALUE` | 万元 |
-| `csi_300` | `CSI_300_INDEX` | 点 |
-| `csi_300_change_pct` | `CSI_300_CHG` | % |
+| 领域字段 | 上游列 | 单位 | 含义 |
+| --- | --- | --- | --- |
+| `trade_date` | `TRADE_DATE` | — | 交易日 |
+| `pledge_ratio` | `PM_RATIO` | % | 上游值 ÷ 100 |
+| `company_count` | `PLEDGE_CO_NUM` | 家 | 公司家数 |
+| `deal_count` | `DAILY_STATISTICS` | 笔 | 交易笔数 |
+| `pledged_shares` | `TOTAL_PLEDGED_SHARES` | 万股 | 质押股数 |
+| `pledged_market_value` | `PLEDGE_MARKET_VALUE` | 万元 | 质押市值 |
+| `csi_300` | `CSI_300_INDEX` | 点 | 沪深 300 点位 |
+| `csi_300_change_pct` | `CSI_300_CHG` | % | 沪深 300 涨跌幅 |
 
 ### ratio
 
 报表：`RPT_CSDC_LIST`。
 
-| 领域字段 | 上游列 | 单位 / 含义 |
-| --- | --- | --- |
-| `code` | `SECURITY_CODE` | 股票代码 |
-| `name` | `SECURITY_NAME_ABBR` | 股票简称 |
-| `trade_date` | `TRADE_DATE` | 交易日 |
-| `industry` | `INDUSTRY` | 所属行业 |
-| `pledge_ratio` | `PLEDGE_RATIO` | % |
-| `pledged_shares` | `REPURCHASE_BALANCE` | 万股 |
-| `pledged_market_value` | `PLEDGE_MARKET_CAP` | 万元 |
-| `deal_count` | `PLEDGE_DEAL_NUM` | 笔 |
-| `unrestricted_pledged_shares` | `REPURCHASE_UNLIMITED_BALANCE` | 万股 |
-| `restricted_pledged_shares` | `REPURCHASE_LIMITED_BALANCE` | 万股 |
-| `one_year_change_pct` | `Y1_CLOSE_ADJCHRATE` | % |
-| `industry_code` | `INDUSTRY_CODE` | 行业代码 |
+| 领域字段 | 上游列 | 单位 | 含义 |
+| --- | --- | --- | --- |
+| `code` | `SECURITY_CODE` | — | 股票代码 |
+| `name` | `SECURITY_NAME_ABBR` | — | 股票简称 |
+| `trade_date` | `TRADE_DATE` | — | 交易日 |
+| `industry` | `INDUSTRY` | — | 所属行业 |
+| `pledge_ratio` | `PLEDGE_RATIO` | % | 质押比例 |
+| `pledged_shares` | `REPURCHASE_BALANCE` | 万股 | 质押股数 |
+| `pledged_market_value` | `PLEDGE_MARKET_CAP` | 万元 | 质押市值 |
+| `deal_count` | `PLEDGE_DEAL_NUM` | 笔 | 交易笔数 |
+| `unrestricted_pledged_shares` | `REPURCHASE_UNLIMITED_BALANCE` | 万股 | 无限售质押股数 |
+| `restricted_pledged_shares` | `REPURCHASE_LIMITED_BALANCE` | 万股 | 有限售质押股数 |
+| `one_year_change_pct` | `Y1_CLOSE_ADJCHRATE` | % | 近一年涨跌幅 |
+| `industry_code` | `INDUSTRY_CODE` | — | 行业代码 |
 
 ### details
 
 报表：`RPTA_APP_ACCUMDETAILS`。
 
-| 领域字段 | 上游列 | 单位 / 含义 |
-| --- | --- | --- |
-| `code` | `SECURITY_CODE` | 股票代码 |
-| `name` | `SECURITY_NAME_ABBR` | 股票简称 |
-| `holder_name` | `HOLDER_NAME` | 股东名称 |
-| `pledged_shares` | `PF_NUM` | 股 |
-| `holder_pledge_ratio` | `PF_HOLD_RATIO` | % |
-| `total_shares_pledge_ratio` | `PF_TSR` | % |
-| `institution` | `PF_ORG` | 质押机构 |
-| `latest_price` | `CLOSE_PRICE` | 元 |
-| `pledge_close_price` | `CLOSE_FORWARD_ADJPRICE` | 元 |
-| `estimated_closeout_price` | `OPENLINE` | 元 |
-| `start_date` | `PF_START_DATE` | 质押开始日 |
-| `end_date` | `ACTUAL_UNFREEZE_DATE` | 实际解除日，可空 |
-| `status` | `UNFREEZE_STATE` | 状态 |
-| `notice_date` | `NOTICE_DATE` | 公告日 |
+| 领域字段 | 上游列 | 单位 | 含义 |
+| --- | --- | --- | --- |
+| `code` | `SECURITY_CODE` | — | 股票代码 |
+| `name` | `SECURITY_NAME_ABBR` | — | 股票简称 |
+| `holder_name` | `HOLDER_NAME` | — | 股东名称 |
+| `pledged_shares` | `PF_NUM` | 股 | 质押股数 |
+| `holder_pledge_ratio` | `PF_HOLD_RATIO` | % | 股东质押比例 |
+| `total_shares_pledge_ratio` | `PF_TSR` | % | 质押股份占总股本比例 |
+| `institution` | `PF_ORG` | — | 质押机构 |
+| `latest_price` | `CLOSE_PRICE` | 元 | 最新价 |
+| `pledge_close_price` | `CLOSE_FORWARD_ADJPRICE` | 元 | 质押收盘价 |
+| `estimated_closeout_price` | `OPENLINE` | 元 | 预估平仓价 |
+| `start_date` | `PF_START_DATE` | — | 质押开始日 |
+| `end_date` | `ACTUAL_UNFREEZE_DATE` | — | 实际解除日，可空 |
+| `status` | `UNFREEZE_STATE` | — | 状态 |
+| `notice_date` | `NOTICE_DATE` | — | 公告日 |
 
 ### industry
 
 报表：`RPT_CSDC_INDUSTRY_STATISTICS`。
 
-| 领域字段 | 上游列 | 单位 / 含义 |
-| --- | --- | --- |
-| `industry_code` | `INDUSTRY_CODE` | 行业代码 |
-| `industry` | `INDUSTRY` | 行业名称 |
-| `trade_date` | `TRADE_DATE` | 统计日 |
-| `average_pledge_ratio` | `AVERAGE_PLEDGE_RATIO` | % |
-| `company_count` | `ORG_NUM` | 家 |
-| `deal_count` | `PLEDGE_TOTAL_NUM` | 笔 |
-| `pledged_shares` | `TOTAL_PLEDGE_SHARES` | 万股 |
-| `pledged_market_value` | `PLEDGE_TOTAL_MARKETCAP` | 万元 |
+| 领域字段 | 上游列 | 单位 | 含义 |
+| --- | --- | --- | --- |
+| `industry_code` | `INDUSTRY_CODE` | — | 行业代码 |
+| `industry` | `INDUSTRY` | — | 行业名称 |
+| `trade_date` | `TRADE_DATE` | — | 统计日 |
+| `average_pledge_ratio` | `AVERAGE_PLEDGE_RATIO` | % | 平均质押比例 |
+| `company_count` | `ORG_NUM` | 家 | 公司家数 |
+| `deal_count` | `PLEDGE_TOTAL_NUM` | 笔 | 交易笔数 |
+| `pledged_shares` | `TOTAL_PLEDGE_SHARES` | 万股 | 质押股数 |
+| `pledged_market_value` | `PLEDGE_TOTAL_MARKETCAP` | 万元 | 质押市值 |
 
 ### institutions
 
 报表：`RPT_GDZY_ZYJG_SUM`；三个风险比例由 0～1 比例转换为百分比。
 
-| 领域字段 | 上游列 | 单位 / 含义 |
-| --- | --- | --- |
-| `institution` | `SECURITY_NAME_ABBR` | 质押机构 |
-| `company_count` | `ORG_NUM` | 家 |
-| `deal_count` | `PLEDGE_DEAL_NUM` | 笔 |
-| `pledged_shares` | `PLEDGE_NUM` | 万股 |
-| `below_warning_ratio` | `WARNING_STATE_1_RATE` | %，上游值 × 100 |
-| `warning_ratio` | `WARNING_STATE_2_RATE` | %，上游值 × 100 |
-| `closeout_ratio` | `WARNING_STATE_3_RATE` | %，上游值 × 100 |
+| 领域字段 | 上游列 | 单位 | 含义 |
+| --- | --- | --- | --- |
+| `institution` | `SECURITY_NAME_ABBR` | — | 质押机构 |
+| `company_count` | `ORG_NUM` | 家 | 公司家数 |
+| `deal_count` | `PLEDGE_DEAL_NUM` | 笔 | 交易笔数 |
+| `pledged_shares` | `PLEDGE_NUM` | 万股 | 质押股数 |
+| `below_warning_ratio` | `WARNING_STATE_1_RATE` | % | 上游值 × 100 |
+| `warning_ratio` | `WARNING_STATE_2_RATE` | % | 上游值 × 100 |
+| `closeout_ratio` | `WARNING_STATE_3_RATE` | % | 上游值 × 100 |
 
 ## 接口示例（领域模型）
 

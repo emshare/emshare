@@ -10,6 +10,7 @@ import re
 from dataclasses import asdict, dataclass
 from typing import TYPE_CHECKING, Any
 
+from em.application.dataset_fields import DATASETS
 from em.core.errors import InterfaceNotFoundError
 
 if TYPE_CHECKING:
@@ -2131,7 +2132,11 @@ def interface_info(name: str) -> dict[str, Any]:
     """返回单个接口的完整元数据；未知时抛 ``InterfaceNotFoundError`` 并给最接近候选。"""
     for itf in _INTERFACES:
         if itf.name == name:
-            return asdict(itf)
+            info = asdict(itf)
+            datasets = DATASETS.get(itf.name)
+            if datasets:
+                info["datasets"] = [asdict(dataset) for dataset in datasets]
+            return info
     candidates = [itf.name for itf, _ in _rank(name, list(_INTERFACES))[:3]]
     hint = "、".join(candidates) if candidates else "无"
     raise InterfaceNotFoundError(f"未知接口 {name}，最接近的候选: {hint}")

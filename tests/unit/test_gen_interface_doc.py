@@ -97,6 +97,39 @@ def test_check_registry_passes() -> None:
     assert tool.check_registry() == {name: [] for name in tool._DOC_REGISTRY}
 
 
+def test_sync_field_table_is_idempotent() -> None:
+    doc = ROOT / "docs/interfaces/eastmoney/ashare_shareholders/shareholder_data_em.md"
+    text = doc.read_text(encoding="utf-8")
+    count = next(
+        dataset for dataset in tool.DATASETS["shareholder_data_em"] if dataset.name == "count"
+    )
+    assert tool.sync_field_table(text, count) == text
+
+
+def test_sync_field_table_restores_stale_row() -> None:
+    doc = ROOT / "docs/interfaces/eastmoney/ashare_shareholders/shareholder_data_em.md"
+    text = doc.read_text(encoding="utf-8")
+    count = next(
+        dataset for dataset in tool.DATASETS["shareholder_data_em"] if dataset.name == "count"
+    )
+    stale = text.replace("| `HOLDER_NUM` | 户 | 股东户数 |", "| `HOLDER_NUM` | 户 | 旧描述 |")
+    assert stale != text
+    assert tool.sync_field_table(stale, count) == text
+
+
+def test_check_detects_field_table_drift(tmp_path: Path) -> None:
+    source = ROOT / "docs/interfaces/eastmoney/ashare_shareholders/shareholder_data_em.md"
+    doc = tmp_path / "fields.md"
+    doc.write_text(
+        source.read_text(encoding="utf-8").replace(
+            "| `HOLDER_NUM` | 户 | 股东户数 |", "| `HOLDER_NUM` | 户 | 旧描述 |"
+        ),
+        encoding="utf-8",
+    )
+    errors = tool.check_doc(interface_info("shareholder_data_em"), MODULE, doc)
+    assert any("字段表与 DATASETS 不一致" in error for error in errors)
+
+
 def test_check_detects_input_drift(tmp_path: Path) -> None:
     source = ROOT / "docs/interfaces/eastmoney/ashare_shareholders/shareholder_data_em.md"
     doc = tmp_path / "drift.md"

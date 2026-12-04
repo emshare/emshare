@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import Any
 
 from em.application.catalog import interface_info
+from em.application.dataset_fields import DATASETS, Dataset
 from em.core.errors import EmError
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -206,6 +207,51 @@ def build_doc(info: dict[str, Any], module: Path) -> str:
     return "\n".join(lines)
 
 
+def render_field_table(dataset: Dataset) -> list[str]:
+    """由 Dataset 元数据渲染四列字段表。"""
+    lines = [
+        "| 领域字段 | 上游列 | 单位 | 含义 |",
+        "| --- | --- | --- | --- |",
+    ]
+    lines.extend(
+        f"| `{_cell(field.name)}` | `{_cell(field.source)}` | "
+        f"{_cell(field.unit)} | {_cell(field.description)} |"
+        for field in dataset.fields
+    )
+    return lines
+
+
+def _field_table_lines(text: str, dataset: str) -> list[str] | None:
+    section = re.search(rf"^### {re.escape(dataset)}\n(.*?)(?=^##? |\Z)", text, re.M | re.S)
+    if section is None:
+        return None
+    lines = section.group(1).splitlines()
+    for index, line in enumerate(lines):
+        if line.startswith("| 领域字段 |"):
+            table = []
+            for row in lines[index:]:
+                if not row.startswith("|"):
+                    break
+                table.append(row.rstrip())
+            return table
+    return None
+
+
+def sync_field_table(text: str, dataset: Dataset) -> str:
+    """用 DATASETS 元数据替换文档中某个 dataset 的字段表。"""
+    pattern = re.compile(
+        rf"(^### {re.escape(dataset.name)}\n(?:.*?)^\| 领域字段 \|[^\n]*\n(?:\|[^\n]*\n)*)",
+        re.M | re.S,
+    )
+    match = pattern.search(text)
+    if match is None:
+        raise ValueError(f"找不到 dataset {dataset.name!r} 的字段表")
+    table = "\n".join(render_field_table(dataset)) + "\n"
+    body = match.group(1)
+    table_start = body.index("| 领域字段 |")
+    return text[: match.start()] + body[:table_start] + table + text[match.end() :]
+
+
 def _section(text: str, heading: str) -> str | None:
     match = re.search(rf"^## {heading}[^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
     return match.group(1) if match else None
@@ -243,7 +289,38 @@ def check_doc(info: dict[str, Any], module: Path, doc: Path) -> list[str]:
     for token in re.findall(r"每页 \d+ 条", meta["限量"]):
         if token not in text:
             errors.append(f"{doc}: 缺少限量口径 {token!r}")
+
+    for dataset in DATASETS.get(str(info["name"]), ()):
+        actual = _field_table_lines(text, dataset.name)
+        expected = render_field_table(dataset)
+        if actual != expected:
+            errors.append(f"{doc}: dataset {dataset.name!r} 字段表与 DATASETS 不一致")
     return errors
+
+
+def sync_registry(write: bool) -> int:
+    """把注册表内文档的字段表同步为 DATASETS 元数据。"""
+    changed = 0
+    for name, (_module, doc_relative) in _DOC_REGISTRY.items():
+        datasets = DATASETS.get(name)
+        if not datasets:
+            continue
+        path = _REPO_ROOT / doc_relative
+        original = path.read_text(encoding="utf-8")
+        text = original
+        for dataset in datasets:
+            text = sync_field_table(text, dataset)
+        if text == original:
+            print(f"已同步 {doc_relative}")
+            continue
+        changed += 1
+        if write:
+            path.write_text(text, encoding="utf-8")
+            print(f"已更新 {doc_relative}")
+        else:
+            print(f"待更新 {doc_relative}（加 --write 落盘）")
+    print(f"字段表检查完成：{len(_DOC_REGISTRY)} 个接口，变更 {changed} 个")
+    return 0
 
 
 def check_registry() -> dict[str, list[str]]:
@@ -277,7 +354,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--write", action="store_true", help="写入文件（默认只打印）")
     parser.add_argument("--check", action="store_true", help="校验现有文档的机械章节")
     parser.add_argument("--all", action="store_true", help="配合 --check 校验注册表中的全部文档")
+    parser.add_argument(
+        "--sync-fields",
+        action="store_true",
+        help="用 DATASETS 元数据同步注册表内文档的字段表；默认 dry-run",
+    )
     args = parser.parse_args(argv)
+
+    if args.sync_fields:
+        if args.check:
+            print("--sync-fields 不能与 --check 同时使用", file=sys.stderr)
+            return 2
+        return sync_registry(args.write)
 
     if args.check:
         if args.all:
