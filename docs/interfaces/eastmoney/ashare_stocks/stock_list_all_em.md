@@ -83,12 +83,12 @@ except IncompleteSnapshotError as exc:
 
 ## 数据示例（领域模型）
 
+以下为 fixture 片段（2 行）；实际调用返回全市场约 5500+ 行，按代码升序。
+
 ```
-total: 5580
-Quote(code='000001', name='平安银行', price=12.10, change_pct=0.83, change=0.10, main_net_inflow=None, turnover=...)
-Quote(code='000002', name='万科A', price=7.85, ...)
-...
-Quote(code='920000', name='...', ...)   # 末条为北交所（代码升序）
+total: 2
+Quote(code='600887', name='伊利股份', price=27.3, change_pct=0.22, change=0.06, main_net_inflow=None, turnover=411668717.8, turnover_rate=2.96)
+Quote(code='600059', name='古越龙山', price=12.27, change_pct=10.04, change=1.12, main_net_inflow=None, turnover=1093331572.0, turnover_rate=9.87)
 ```
 
 ## 接口示例（`DataFrame`，主力净流入列恒为 `None`）
@@ -102,10 +102,9 @@ df = df_stock_list_all_em()
 ## 数据示例（`DataFrame`）
 
 ```
-       代码    名称     最新价     涨跌幅    涨跌额 主力净流入           成交额    换手率
-0  000001  平安银行   12.10    0.83   0.10  None  ...
-1  000002   万科A    7.85   -1.13  -0.09  None  ...
-...  （全市场 5580 行，按代码升序）
+       代码    名称    最新价    涨跌幅   涨跌额 主力净流入           成交额   换手率
+0  600887  伊利股份  27.30   0.22  0.06  None  4.116687e+08  2.96
+1  600059  古越龙山  12.27  10.04  1.12  None  1.093332e+09  9.87
 ```
 
 ## 命令行

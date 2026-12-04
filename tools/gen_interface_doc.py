@@ -38,6 +38,7 @@ from typing import Any
 from em.application import dataframe as dataframe_module
 from em.application.catalog import interface_info
 from em.application.dataframe import (
+    to_board_changes_dataframe,
     to_board_fund_flow_dataframe,
     to_board_list_dataframe,
     to_data_record_dataframe,
@@ -47,7 +48,9 @@ from em.application.dataframe import (
     to_hk_stock_list_dataframe,
     to_index_list_dataframe,
     to_kline_dataframe,
+    to_limit_pool_dataframe,
     to_stock_bid_ask_dataframe,
+    to_stock_changes_dataframe,
     to_stock_info_dataframe,
     to_stock_notices_dataframe,
     to_trend_dataframe,
@@ -60,6 +63,7 @@ from em.channels.eastmoney.ashare_shareholders.shareholder_data.shareholder_data
 )
 from em.channels.eastmoney.datacenter import to_report_chunk
 from em.channels.eastmoney.mapping import (
+    to_board_changes_page,
     to_board_fund_flow_series,
     to_board_list_page,
     to_fund_flow_series,
@@ -67,8 +71,10 @@ from em.channels.eastmoney.mapping import (
     to_hk_stock_list_page,
     to_index_list_page,
     to_kline_series,
+    to_limit_pool_page,
     to_quote_page,
     to_stock_bid_ask,
+    to_stock_changes_page,
     to_stock_info,
     to_trend_series,
 )
@@ -289,6 +295,10 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
     "fund_list_em": ("fund_list", "clist_fund.json", "", 3),
     "board_constituent_em": ("quote_page", "clist_board.json", "f62", 2),
     "stock_list_em": ("quote_page", "clist_board.json", "", 2),
+    "stock_list_all_em": ("quote_page", "clist_board.json", "", 2),
+    "board_changes_em": ("board_changes", "push2ex_changes.json", "", 2),
+    "stock_changes_em": ("stock_changes", "push2ex_changes.json", "big_buy", 2),
+    "stock_limit_pool_em": ("limit_pool", "push2ex_limit_pool.json", "limit_up", 2),
     "billboard_detail_em": (
         "report",
         "datacenter_billboard.json",
@@ -850,13 +860,19 @@ def _replace_example(text: str, kind: str, lines: list[str]) -> str:
 _DATA_FENCE_RE = re.compile(r"```(?:text)?\n(.*?)\n```", re.S)
 
 
-def _page_sample(page: Any, rows: int, to_frame: Any) -> tuple[list[str], list[str]]:
-    domain = [f"total: {page.total}"]
+def _labeled_page_sample(
+    page: Any, rows: int, to_frame: Any, label: str
+) -> tuple[list[str], list[str]]:
+    domain = [label]
     domain.extend(repr(item) for item in page.items[:rows])
     frame_text = (
         to_frame(page).head(rows).reset_index(drop=True).to_string(max_cols=None, line_width=None)
     )
     return domain, frame_text.split("\n")
+
+
+def _page_sample(page: Any, rows: int, to_frame: Any) -> tuple[list[str], list[str]]:
+    return _labeled_page_sample(page, rows, to_frame, f"total: {page.total}")
 
 
 def _series_sample(
@@ -910,6 +926,22 @@ def _generate_sample(name: str) -> tuple[list[str], list[str]]:
         return _page_sample(to_fund_list_page(data), rows, to_fund_list_dataframe)
     if kind == "quote_page":
         return _page_sample(to_quote_page(data, key), rows, to_dataframe)
+    if kind == "board_changes":
+        page = to_board_changes_page(data["board"])
+        return _labeled_page_sample(
+            page, rows, to_board_changes_dataframe, f"{page.date} {page.time} {page.total}"
+        )
+    if kind == "stock_changes":
+        page = to_stock_changes_page(data["stock"][key], key)
+        return _labeled_page_sample(
+            page, rows, to_stock_changes_dataframe, f"{page.change_type} {page.total}"
+        )
+    if kind == "limit_pool":
+        qdate = str((data[key].get("data") or {}).get("qdate", ""))
+        page = to_limit_pool_page(data[key], key, qdate)
+        return _labeled_page_sample(
+            page, rows, to_limit_pool_dataframe, f"{page.pool_type} {page.date} {page.total}"
+        )
     if kind == "kline":
         period, adjust = key.split("|")
         series = to_kline_series(data, period, adjust)
