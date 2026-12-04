@@ -1,0 +1,88 @@
+"""接口文档骨架生成器单测。"""
+
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+
+from em.application.catalog import interface_info
+
+ROOT = Path(__file__).resolve().parents[2]
+MODULE = (
+    ROOT / "src/em/channels/eastmoney/ashare_shareholders/shareholder_data/shareholder_data_em.py"
+)
+
+
+def _load_tool() -> ModuleType:
+    spec = importlib.util.spec_from_file_location(
+        "_gen_interface_doc", ROOT / "tools" / "gen_interface_doc.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+tool = _load_tool()
+
+
+def test_build_doc_contains_mechanical_sections() -> None:
+    content = tool.build_doc(interface_info("shareholder_data_em"), MODULE)
+
+    assert "## 目标地址" in content
+    assert "https://data.eastmoney.com/gdhs/" in content
+    assert "## 限量 / 参数规则" in content
+    assert "## 输入参数 `ShareholderQuery`" in content
+    assert "| `dataset` |" in content
+    assert "## 输出参数" in content
+    assert "| `fields` |" in content
+    assert "## 接口示例（领域模型）" in content
+    assert "TODO：填入真实响应片段。" in content
+
+
+def test_missing_provenance_is_rejected(tmp_path: Path) -> None:
+    module = tmp_path / "missing.py"
+    module.write_text('"""没有溯源头的模块。"""\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="缺少溯源四行头"):
+        tool.build_doc(interface_info("shareholder_data_em"), module)
+
+
+def test_write_refuses_existing_document(tmp_path: Path) -> None:
+    output = tmp_path / "doc.md"
+    output.write_text("已有内容", encoding="utf-8")
+    with pytest.raises(FileExistsError, match="拒绝覆盖"):
+        tool.write_doc(output, "新内容")
+
+
+def test_cli_dry_run_does_not_write(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    output = tmp_path / "dry-run.md"
+    code = tool.main(
+        [
+            "shareholder_data_em",
+            "--module",
+            str(MODULE),
+            "--output",
+            str(output),
+        ]
+    )
+    assert code == 0
+    assert not output.exists()
+    assert "未写入" in capsys.readouterr().err
+
+
+def test_cli_write_and_refuse_overwrite(tmp_path: Path) -> None:
+    output = tmp_path / "draft.md"
+    args = [
+        "shareholder_data_em",
+        "--module",
+        str(MODULE),
+        "--output",
+        str(output),
+        "--write",
+    ]
+    assert tool.main(args) == 0
+    assert output.is_file()
+    assert tool.main(args) == 1
