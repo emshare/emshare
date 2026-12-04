@@ -1,4 +1,10 @@
-"""个股上榜统计（数据中心 RPT_BILLBOARD_TRADEALL），按统计周期取全部上过榜的股票。"""
+"""个股上榜统计（数据中心 RPT_BILLBOARD_TRADEALL），按统计周期取全部上过榜的股票。
+
+目标地址：https://data.eastmoney.com/stock/tradedetail.html
+字段样本：tests/fixtures/eastmoney/datacenter_billboard_reports.json（统计案例）
+限量：数据中心单页最多 500 条，自动翻完全部页
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney.datacenter import (
     Column,

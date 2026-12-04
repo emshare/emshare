@@ -41,7 +41,7 @@
 
 | 名称 | 类型 | 描述 |
 | --- | --- | --- |
-| `total` | `int` | 上游报告的条数，通常等于 `len(items)` |
+| `total` | `int` | 上游报告的条数，通常等于 len(items) |
 | `items` | `tuple[BillboardBranchActive, ...]` | 全部记录，保持上游排序 |
 
 `BillboardBranchActive` 字段：
@@ -71,8 +71,8 @@ from em.domain.queries import BillboardBranchActiveQuery
 
 page = billboard_branch_active_em(BillboardBranchActiveQuery("20261111", "20261111"))
 print(page.total)
-for item in page.items[:2]:
-    print(item)
+for b in page.items[:5]:
+    print(b.trade_date, b.branch_code, b.branch_name, b.net_buy, b.stock_codes)
 ```
 
 ## 数据示例（领域模型）

@@ -37,7 +37,7 @@
 
 | 名称 | 类型 | 描述 |
 | --- | --- | --- |
-| `total` | `int` | 上游报告的条数，通常等于 `len(items)` |
+| `total` | `int` | 上游报告的条数，通常等于 len(items) |
 | `items` | `tuple[BillboardBranchStats, ...]` | 全部记录，保持上游排序 |
 
 `BillboardBranchStats` 字段：
@@ -65,8 +65,8 @@ from em.domain.queries import BillboardBranchStatsQuery
 
 page = billboard_branch_stats_em(BillboardBranchStatsQuery(period="1mo"))
 print(page.total)
-for item in page.items[:2]:
-    print(item)
+for b in page.items[:5]:
+    print(b.branch_code, b.branch_name, b.billboard_times, b.buy, b.sell)
 ```
 
 ## 数据示例（领域模型）

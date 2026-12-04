@@ -26,12 +26,12 @@
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
-| `code` | `str` | 否 | `"000001"` | 证券代码，如 `000001` |
-| `market` | `str` | 否 | `"sz"` | 市场：`sz` 深市 / `sh` 沪市 / `bj` 北交所 / `csi` 中证指数 / `hk` 港股，未知回退 `sz` |
-| `period` | `str` | 否 | `"day"` | 周期：`day` 日 K / `week` 周 K / `month` 月 K / `5m` / `15m` / `30m` / `60m` 分钟 K，未知回退 `day` |
-| `adjust` | `str` | 否 | `"qfq"` | 复权：`qfq` 前复权 / `hfq` 后复权 / `none` 不复权，未知回退 `qfq` |
-| `beg` | `str` | 否 | `"0"` | 起始日期 `YYYYMMDD`，`0` 表示不限 |
-| `end` | `str` | 否 | `"20500101"` | 结束日期 `YYYYMMDD` |
+| `code` | `str` | 否 | `"000001"` | 证券代码，如 000001 |
+| `market` | `str` | 否 | `"sz"` | 市场：sz 深市 / sh 沪市 / bj 北交所 / csi 中证指数 / hk 港股（hk 时价格单位港元、成交量单位股），未知回退 sz |
+| `period` | `str` | 否 | `"day"` | 周期：day 日K / week 周K / month 月K，未知回退 day |
+| `adjust` | `str` | 否 | `"qfq"` | 复权：qfq 前复权 / hfq 后复权 / none 不复权，未知回退 qfq |
+| `beg` | `str` | 否 | `"0"` | 起始日期 YYYYMMDD，0 表示不限 |
+| `end` | `str` | 否 | `"20500101"` | 结束日期 YYYYMMDD |
 
 ## 输出参数 `KlineSeries`
 
@@ -47,7 +47,7 @@
 
 | 名称 | 类型 | 单位 | 描述 |
 | --- | --- | --- | --- |
-| `date` | `str` | — | 交易日期/时间（日/周/月为 `YYYY-MM-DD`；分钟级为 `YYYY-MM-DD HH:MM`） |
+| `date` | `str` | — | 交易日期/时间（日/周/月为 YYYY-MM-DD；分钟级为 YYYY-MM-DD HH:MM） |
 | `open` | `float \| None` | 元 | 开盘价 |
 | `close` | `float \| None` | 元 | 收盘价 |
 | `high` | `float \| None` | 元 | 最高价 |

@@ -1,4 +1,10 @@
-"""每日活跃营业部（数据中心 RPT_OPERATEDEPT_ACTIVE），按上榜日期区间取各营业部的买卖合计。"""
+"""每日活跃营业部（数据中心 RPT_OPERATEDEPT_ACTIVE），按上榜日期区间取各营业部的买卖合计。
+
+目标地址：https://data.eastmoney.com/stock/hyyyb.html
+字段样本：tests/fixtures/eastmoney/datacenter_billboard_reports.json（活跃营业部案例）
+限量：数据中心单页最多 500 条，自动翻完全部页
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney.datacenter import (
     Column,

@@ -34,7 +34,7 @@
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
-| `branch_code` | `str` | 是 | — | 营业部代码（见活跃营业部 / 营业部排行 / 营业部统计的 branch_code） |
+| `branch_code` | `str` | 是 | `—` | 营业部代码（见活跃营业部 / 营业部排行 / 营业部统计的 branch_code） |
 | `start_date` | `str \| None` | 否 | `None` | 起始日期 YYYYMMDD；起止都留空取该营业部的全部历史，只给起始取到今天 |
 | `end_date` | `str \| None` | 否 | `None` | 结束日期 YYYYMMDD；只给结束日期时只取那一天 |
 
@@ -42,7 +42,7 @@
 
 | 名称 | 类型 | 描述 |
 | --- | --- | --- |
-| `total` | `int` | 上游报告的条数，通常等于 `len(items)` |
+| `total` | `int` | 上游报告的条数，通常等于 len(items) |
 | `items` | `tuple[BillboardBranchTrade, ...]` | 全部记录，保持上游排序 |
 
 `BillboardBranchTrade` 字段：
@@ -81,8 +81,8 @@ from em.domain.queries import BillboardBranchTradesQuery
 
 page = billboard_branch_trades_em(BillboardBranchTradesQuery("10188715", "20261001", "20261031"))
 print(page.total)
-for item in page.items[:2]:
-    print(item)
+for t in page.items[:5]:
+    print(t.trade_date, t.code, t.name, t.buy, t.sell, t.net_buy)
 ```
 
 ## 数据示例（领域模型）

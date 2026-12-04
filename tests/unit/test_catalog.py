@@ -148,6 +148,73 @@ def test_page_interfaces_expose_container_fields(name: str, item_type: str) -> N
     assert item_type in container[-1]["type"]
 
 
+def test_kline_exposes_series_container_fields() -> None:
+    container = interface_info("stock_kline_em")["container_fields"]
+    assert [field["name"] for field in container] == [
+        "code",
+        "name",
+        "period",
+        "adjust",
+        "items",
+    ]
+    assert "Kline" in container[-1]["type"]
+
+
+@pytest.mark.parametrize(
+    ("name", "item_type"),
+    [
+        ("billboard_detail_em", "BillboardEntry"),
+        ("billboard_stock_em", "BillboardSeat"),
+        ("billboard_stock_dates_em", "BillboardStockDate"),
+        ("block_trade_detail_em", "BlockTrade"),
+        ("block_trade_market_daily_em", "BlockTradeMarketDaily"),
+        ("block_trade_branch_rank_em", "BlockTradeBranchRank"),
+    ],
+)
+def test_report_pages_expose_compact_container_fields(name: str, item_type: str) -> None:
+    info = interface_info(name)
+    container = info["container_fields"]
+    assert [field["name"] for field in container] == ["total", "items"]
+    assert item_type in container[-1]["type"]
+    assert info["compact_container"] is True
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "billboard_detail_em",
+        "billboard_stock_stats_em",
+        "billboard_institution_em",
+        "billboard_institution_stats_em",
+        "billboard_branch_active_em",
+        "billboard_branch_rank_em",
+        "billboard_branch_stats_em",
+        "billboard_branch_trades_em",
+        "billboard_stock_dates_em",
+        "billboard_stock_em",
+        "block_trade_branch_active_em",
+        "block_trade_market_daily_em",
+        "block_trade_stock_daily_em",
+        "block_trade_detail_em",
+        "block_trade_stock_stats_em",
+        "block_trade_branch_rank_em",
+    ],
+)
+def test_report_fields_expose_upstream_sources(name: str) -> None:
+    outputs = interface_info(name)["outputs"]
+    assert outputs
+    assert all(field["source"] for field in outputs)
+
+
+def test_stock_info_fields_expose_source_metadata() -> None:
+    by_name = {
+        field["name"]: field["source"] for field in interface_info("stock_info_em")["outputs"]
+    }
+    assert by_name["code"] == "f57"
+    assert by_name["total_market_cap"] == "f116"
+    assert by_name["market"] == ""
+
+
 def test_single_object_interfaces_hide_container_fields() -> None:
     assert "container_fields" not in interface_info("stock_info_em")
 

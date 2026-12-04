@@ -42,7 +42,7 @@
 
 | 名称 | 类型 | 描述 |
 | --- | --- | --- |
-| `total` | `int` | 上游报告的条数，通常等于 `len(items)` |
+| `total` | `int` | 上游报告的条数，通常等于 len(items) |
 | `items` | `tuple[BlockTradeStockStats, ...]` | 全部记录，保持上游排序 |
 
 `BlockTradeStockStats` 字段：
@@ -78,8 +78,8 @@ from em.domain.queries import BlockTradeStockStatsQuery
 
 page = block_trade_stock_stats_em(BlockTradeStockStatsQuery(period="1mo"))
 print(page.total)
-for item in page.items[:2]:
-    print(item)
+for s in page.items[:5]:
+    print(s.code, s.name, s.deal_times, s.amount, s.premium_rate)
 ```
 
 ## 数据示例（领域模型）

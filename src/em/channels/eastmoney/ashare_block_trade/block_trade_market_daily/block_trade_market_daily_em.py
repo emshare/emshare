@@ -1,4 +1,10 @@
-"""大宗交易市场统计（数据中心 PRT_BLOCKTRADE_MARKET_STA），一个交易日一行：全市场 A 股大宗交易的成交总额与溢价、折价成交额。"""
+"""大宗交易市场统计（数据中心 PRT_BLOCKTRADE_MARKET_STA），一个交易日一行：全市场 A 股大宗交易的成交总额与溢价、折价成交额。
+
+目标地址：https://data.eastmoney.com/dzjy/dzjy_sctj.html
+字段样本：tests/fixtures/eastmoney/datacenter_block_trade.json（市场统计案例）
+限量：数据中心单页最多 500 条，自动翻完全部页
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney.datacenter import (
     Column,

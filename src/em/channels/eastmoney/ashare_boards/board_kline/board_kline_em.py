@@ -1,4 +1,10 @@
-"""板块历史 K 线（push2his，行业 / 概念 / 地域板块，日 / 周 / 月 / 分钟）。"""
+"""板块历史 K 线（push2his，行业 / 概念 / 地域板块，日 / 周 / 月 / 分钟）。
+
+目标地址：https://quote.eastmoney.com/bk/90.BK0438.html
+字段样本：tests/fixtures/eastmoney/board_kline_daily.json（日 K 案例）
+限量：单次返回区间内全部 K 线，无分页
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney import config
 from em.channels.eastmoney.request import KlineRequest

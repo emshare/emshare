@@ -26,13 +26,13 @@
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
-| `code` | `str` | 是 | — | 股票代码（如 000530） |
+| `code` | `str` | 是 | `—` | 股票代码（如 000530） |
 
 ## 输出参数 `ReportPage[BillboardStockDate]`
 
 | 名称 | 类型 | 描述 |
 | --- | --- | --- |
-| `total` | `int` | 上游报告的条数，通常等于 `len(items)` |
+| `total` | `int` | 上游报告的条数，通常等于 len(items) |
 | `items` | `tuple[BillboardStockDate, ...]` | 全部记录，保持上游排序 |
 
 `BillboardStockDate` 字段：
@@ -53,9 +53,7 @@ from em import billboard_stock_dates_em
 from em.domain.queries import BillboardStockDatesQuery
 
 page = billboard_stock_dates_em(BillboardStockDatesQuery("000530"))
-print(page.total)
-for item in page.items[:2]:
-    print(item)
+print(page.total, [d.trade_date for d in page.items[:5]])
 ```
 
 ## 数据示例（领域模型）

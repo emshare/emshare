@@ -29,10 +29,10 @@
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
-| `board` | `str` | 否 | `"BK0438"` | 板块代码，如 `BK0438` 食品饮料（可从 `board_industry_list_em` 取） |
-| `period` | `str` | 否 | `"day"` | 周期：`day` 日 K / `week` 周 K / `month` 月 K / `5m` / `15m` / `30m` / `60m` 分钟 K，未知回退 `day` |
-| `beg` | `str` | 否 | `"0"` | 起始日期 `YYYYMMDD`，`0` 表示不限 |
-| `end` | `str` | 否 | `"20500101"` | 结束日期 `YYYYMMDD` |
+| `board` | `str` | 否 | `"BK0438"` | 板块代码（如 BK0438 食品饮料） |
+| `period` | `str` | 否 | `"day"` | 周期：day 日K / week 周K / month 月K / 5m / 15m / 30m / 60m，未知回退 day |
+| `beg` | `str` | 否 | `"0"` | 起始日期 YYYYMMDD，0 表示不限 |
+| `end` | `str` | 否 | `"20500101"` | 结束日期 YYYYMMDD |
 
 ## 输出参数 `KlineSeries`
 
@@ -43,18 +43,18 @@
 | `code` | `str` | — | 板块代码 |
 | `name` | `str` | — | 板块名称 |
 | `period` | `str` | — | 实际生效周期（规范化后） |
-| `adjust` | `str` | — | 恒为 `none` |
+| `adjust` | `str` | — | 恒为 none |
 | `items` | `tuple[Kline, ...]` | — | K 线序列，按日期升序 |
 
 `Kline` 字段：
 
 | 名称 | 类型 | 单位 | 描述 |
 | --- | --- | --- | --- |
-| `date` | `str` | — | 交易日期/时间（日/周/月为 `YYYY-MM-DD`；分钟级为 `YYYY-MM-DD HH:MM`） |
-| `open` | `float \| None` | 点 | 开盘点位 |
-| `close` | `float \| None` | 点 | 收盘点位 |
-| `high` | `float \| None` | 点 | 最高点位 |
-| `low` | `float \| None` | 点 | 最低点位 |
+| `date` | `str` | — | 交易日期/时间（日/周/月为 YYYY-MM-DD；分钟级为 YYYY-MM-DD HH:MM） |
+| `open` | `float \| None` | 点 | 开盘价 |
+| `close` | `float \| None` | 点 | 收盘价 |
+| `high` | `float \| None` | 点 | 最高价 |
+| `low` | `float \| None` | 点 | 最低价 |
 | `volume` | `float \| None` | 手 | 成交量 |
 | `amount` | `float \| None` | 元 | 成交额 |
 | `amplitude` | `float \| None` | % | 振幅 |
@@ -68,7 +68,9 @@
 from em import board_kline_em
 from em.domain.queries import BoardKlineQuery
 
-series = board_kline_em(BoardKlineQuery(board="BK0438", period="day"))
+series = board_kline_em(
+    BoardKlineQuery(board="BK0438", period="day", beg="20261102", end="20261104")
+)
 print(series.code, series.name, len(series.items))
 for k in series.items[-3:]:
     print(k.date, k.open, k.close, k.change_pct)
@@ -89,7 +91,9 @@ Kline(date='2026-11-04', open=26215.58, close=25992.65, high=26280.32, low=25831
 from em import df_board_kline_em
 from em.domain.queries import BoardKlineQuery
 
-df = df_board_kline_em(BoardKlineQuery(board="BK0438", beg="20261102", end="20261104"))
+df = df_board_kline_em(
+    BoardKlineQuery(board="BK0438", period="day", beg="20261102", end="20261104")
+)
 ```
 
 ## 数据示例（`DataFrame`）

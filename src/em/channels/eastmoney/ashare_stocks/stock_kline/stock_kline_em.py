@@ -1,4 +1,10 @@
-"""个股 / 指数 / 基金 / 港股历史 K 线（push2his，日 / 周 / 月 / 分钟，前 / 后 / 不复权）。"""
+"""个股 / 指数 / 基金 / 港股历史 K 线（push2his，日 / 周 / 月 / 分钟，前 / 后 / 不复权）。
+
+目标地址：https://quote.eastmoney.com/sz000001.html#fullScreenChart
+字段样本：tests/fixtures/eastmoney/kline_daily.json（日 K 案例）
+限量：单次返回区间内全部 K 线，无分页
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney import config
 from em.channels.eastmoney.request import KlineRequest

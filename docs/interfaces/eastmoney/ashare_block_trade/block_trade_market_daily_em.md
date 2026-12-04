@@ -41,7 +41,7 @@
 
 | 名称 | 类型 | 描述 |
 | --- | --- | --- |
-| `total` | `int` | 上游报告的条数，通常等于 `len(items)` |
+| `total` | `int` | 上游报告的条数，通常等于 len(items) |
 | `items` | `tuple[BlockTradeMarketDaily, ...]` | 全部记录，保持上游排序 |
 
 `BlockTradeMarketDaily` 字段：
@@ -69,8 +69,8 @@ from em.domain.queries import BlockTradeMarketDailyQuery
 
 page = block_trade_market_daily_em(BlockTradeMarketDailyQuery("20261109", "20261113"))
 print(page.total)
-for item in page.items[:2]:
-    print(item)
+for d in page.items[:5]:
+    print(d.trade_date, d.amount, d.premium_ratio, d.discount_ratio)
 ```
 
 ## 数据示例（领域模型）

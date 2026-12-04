@@ -1,4 +1,10 @@
-"""大宗交易每日明细（数据中心 RPT_DATA_BLOCKTRADE），按证券类型和交易日期区间取全部成交，一笔成交一行。"""
+"""大宗交易每日明细（数据中心 RPT_DATA_BLOCKTRADE），按证券类型和交易日期区间取全部成交，一笔成交一行。
+
+目标地址：https://data.eastmoney.com/dzjy/dzjy_mrmx.html
+字段样本：tests/fixtures/eastmoney/datacenter_block_trade.json（每日明细案例）
+限量：数据中心单页最多 500 条，自动翻完全部页
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney import config
 from em.channels.eastmoney.datacenter import (

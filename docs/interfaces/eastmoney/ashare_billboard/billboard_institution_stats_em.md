@@ -39,7 +39,7 @@
 
 | 名称 | 类型 | 描述 |
 | --- | --- | --- |
-| `total` | `int` | 上游报告的条数，通常等于 `len(items)` |
+| `total` | `int` | 上游报告的条数，通常等于 len(items) |
 | `items` | `tuple[BillboardInstitutionStats, ...]` | 全部记录，保持上游排序 |
 
 `BillboardInstitutionStats` 字段：
@@ -75,8 +75,8 @@ from em.domain.queries import BillboardInstitutionStatsQuery
 
 page = billboard_institution_stats_em(BillboardInstitutionStatsQuery(period="1mo"))
 print(page.total)
-for item in page.items[:2]:
-    print(item)
+for s in page.items[:5]:
+    print(s.code, s.name, s.billboard_times, s.institution_net_buy)
 ```
 
 ## 数据示例（领域模型）

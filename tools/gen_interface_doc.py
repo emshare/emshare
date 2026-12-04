@@ -81,6 +81,78 @@ _DOC_REGISTRY = {
         "src/em/channels/eastmoney/fund_market/fund_list/fund_list_em.py",
         "docs/interfaces/eastmoney/fund_market/fund_list_em.md",
     ),
+    "stock_kline_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_kline/stock_kline_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_kline_em.md",
+    ),
+    "board_kline_em": (
+        "src/em/channels/eastmoney/ashare_boards/board_kline/board_kline_em.py",
+        "docs/interfaces/eastmoney/ashare_boards/board_kline_em.md",
+    ),
+    "billboard_detail_em": (
+        "src/em/channels/eastmoney/ashare_billboard/billboard_detail/billboard_detail_em.py",
+        "docs/interfaces/eastmoney/ashare_billboard/billboard_detail_em.md",
+    ),
+    "billboard_stock_stats_em": (
+        "src/em/channels/eastmoney/ashare_billboard/billboard_stock_stats/billboard_stock_stats_em.py",
+        "docs/interfaces/eastmoney/ashare_billboard/billboard_stock_stats_em.md",
+    ),
+    "billboard_institution_em": (
+        "src/em/channels/eastmoney/ashare_billboard/billboard_institution/billboard_institution_em.py",
+        "docs/interfaces/eastmoney/ashare_billboard/billboard_institution_em.md",
+    ),
+    "billboard_institution_stats_em": (
+        "src/em/channels/eastmoney/ashare_billboard/billboard_institution_stats/billboard_institution_stats_em.py",
+        "docs/interfaces/eastmoney/ashare_billboard/billboard_institution_stats_em.md",
+    ),
+    "billboard_branch_active_em": (
+        "src/em/channels/eastmoney/ashare_billboard/billboard_branch_active/billboard_branch_active_em.py",
+        "docs/interfaces/eastmoney/ashare_billboard/billboard_branch_active_em.md",
+    ),
+    "billboard_branch_rank_em": (
+        "src/em/channels/eastmoney/ashare_billboard/billboard_branch_rank/billboard_branch_rank_em.py",
+        "docs/interfaces/eastmoney/ashare_billboard/billboard_branch_rank_em.md",
+    ),
+    "billboard_branch_stats_em": (
+        "src/em/channels/eastmoney/ashare_billboard/billboard_branch_stats/billboard_branch_stats_em.py",
+        "docs/interfaces/eastmoney/ashare_billboard/billboard_branch_stats_em.md",
+    ),
+    "billboard_branch_trades_em": (
+        "src/em/channels/eastmoney/ashare_billboard/billboard_branch_trades/billboard_branch_trades_em.py",
+        "docs/interfaces/eastmoney/ashare_billboard/billboard_branch_trades_em.md",
+    ),
+    "billboard_stock_dates_em": (
+        "src/em/channels/eastmoney/ashare_billboard/billboard_stock_dates/billboard_stock_dates_em.py",
+        "docs/interfaces/eastmoney/ashare_billboard/billboard_stock_dates_em.md",
+    ),
+    "billboard_stock_em": (
+        "src/em/channels/eastmoney/ashare_billboard/billboard_stock/billboard_stock_em.py",
+        "docs/interfaces/eastmoney/ashare_billboard/billboard_stock_em.md",
+    ),
+    "block_trade_branch_active_em": (
+        "src/em/channels/eastmoney/ashare_block_trade/block_trade_branch_active/block_trade_branch_active_em.py",
+        "docs/interfaces/eastmoney/ashare_block_trade/block_trade_branch_active_em.md",
+    ),
+    "block_trade_market_daily_em": (
+        "src/em/channels/eastmoney/ashare_block_trade/block_trade_market_daily/block_trade_market_daily_em.py",
+        "docs/interfaces/eastmoney/ashare_block_trade/block_trade_market_daily_em.md",
+    ),
+    "block_trade_stock_daily_em": (
+        "src/em/channels/eastmoney/ashare_block_trade/block_trade_stock_daily/block_trade_stock_daily_em.py",
+        "docs/interfaces/eastmoney/ashare_block_trade/block_trade_stock_daily_em.md",
+    ),
+    "block_trade_detail_em": (
+        "src/em/channels/eastmoney/ashare_block_trade/block_trade_detail/block_trade_detail_em.py",
+        "docs/interfaces/eastmoney/ashare_block_trade/block_trade_detail_em.md",
+    ),
+    "block_trade_stock_stats_em": (
+        "src/em/channels/eastmoney/ashare_block_trade/block_trade_stock_stats/block_trade_stock_stats_em.py",
+        "docs/interfaces/eastmoney/ashare_block_trade/block_trade_stock_stats_em.md",
+    ),
+    "block_trade_branch_rank_em": (
+        "src/em/channels/eastmoney/ashare_block_trade/block_trade_branch_rank/block_trade_branch_rank_em.py",
+        "docs/interfaces/eastmoney/ashare_block_trade/block_trade_branch_rank_em.md",
+    ),
 }
 
 
@@ -146,11 +218,26 @@ def render_input_table(info: dict[str, Any]) -> list[str]:
     return rows
 
 
-def _classic_rows(fields: Any) -> list[str]:
+def _field_desc(item: dict[str, Any]) -> str:
+    desc = _cell(item["desc"])
+    source = _cell(item.get("source") or "")
+    if source and source not in desc:
+        return f"{desc}（`{source}`）"
+    return desc
+
+
+def _classic_rows(fields: Any, compact: bool = False) -> list[str]:
+    if compact:
+        rows = ["| 名称 | 类型 | 描述 |", "| --- | --- | --- |"]
+        rows.extend(
+            f"| `{_cell(item['name'])}` | `{_cell(item['type'])}` | {_field_desc(item)} |"
+            for item in fields
+        )
+        return rows
     rows = ["| 名称 | 类型 | 单位 | 描述 |", "| --- | --- | --- | --- |"]
     rows.extend(
         f"| `{_cell(item['name'])}` | `{_cell(item['type'])}` | "
-        f"{_cell(item['unit'])} | {_cell(item['desc'])} |"
+        f"{_cell(item['unit'])} | {_field_desc(item)} |"
         for item in fields
     )
     return rows
@@ -170,7 +257,7 @@ def render_output_table(info: dict[str, Any], unified: bool) -> list[str]:
     if unified:
         rows = ["| 名称 | 类型 | 描述 |", "| --- | --- | --- |"]
         rows.extend(
-            f"| `{_cell(item['name'])}` | `{_cell(item['type'])}` | {_cell(item['desc'])} |"
+            f"| `{_cell(item['name'])}` | `{_cell(item['type'])}` | {_field_desc(item)} |"
             for item in info["outputs"]
         )
         return rows
@@ -183,7 +270,7 @@ def render_output_block(info: dict[str, Any], unified: bool) -> list[str]:
     if not container:
         return render_output_table(info, unified)
     return [
-        *_classic_rows(container),
+        *_classic_rows(container, compact=bool(info.get("compact_container"))),
         "",
         f"`{_item_type(container)}` 字段：",
         "",

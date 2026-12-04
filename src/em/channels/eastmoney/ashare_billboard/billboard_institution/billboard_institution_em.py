@@ -1,4 +1,10 @@
-"""机构买卖每日统计（数据中心 RPT_ORGANIZATION_TRADE_DETAILS），按上榜日期区间取有机构席位参与的上榜记录。"""
+"""机构买卖每日统计（数据中心 RPT_ORGANIZATION_TRADE_DETAILS），按上榜日期区间取有机构席位参与的上榜记录。
+
+目标地址：https://data.eastmoney.com/stock/jgmmtj.html
+字段样本：tests/fixtures/eastmoney/datacenter_billboard_reports.json（机构买卖案例）
+限量：数据中心单页最多 500 条，自动翻完全部页
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney.datacenter import (
     Column,

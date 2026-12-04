@@ -1,4 +1,10 @@
-"""营业部排行（数据中心 RPT_RATEDEPT_RETURNT_RANKING），按统计周期取各营业部买入上榜后的表现。"""
+"""营业部排行（数据中心 RPT_RATEDEPT_RETURNT_RANKING），按统计周期取各营业部买入上榜后的表现。
+
+目标地址：https://data.eastmoney.com/stock/yybph.html
+字段样本：tests/fixtures/eastmoney/datacenter_billboard_reports.json（营业部排行案例）
+限量：数据中心单页最多 500 条，自动翻完全部页
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney.datacenter import (
     Column,

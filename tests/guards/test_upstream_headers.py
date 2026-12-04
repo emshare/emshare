@@ -48,6 +48,60 @@ _MODULES = {
     "src/em/channels/eastmoney/fund_market/fund_list/fund_list_em.py": (
         "docs/interfaces/eastmoney/fund_market/fund_list_em.md"
     ),
+    "src/em/channels/eastmoney/ashare_stocks/stock_kline/stock_kline_em.py": (
+        "docs/interfaces/eastmoney/ashare_stocks/stock_kline_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_boards/board_kline/board_kline_em.py": (
+        "docs/interfaces/eastmoney/ashare_boards/board_kline_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_billboard/billboard_detail/billboard_detail_em.py": (
+        "docs/interfaces/eastmoney/ashare_billboard/billboard_detail_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_billboard/billboard_stock_stats/billboard_stock_stats_em.py": (
+        "docs/interfaces/eastmoney/ashare_billboard/billboard_stock_stats_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_billboard/billboard_institution/billboard_institution_em.py": (
+        "docs/interfaces/eastmoney/ashare_billboard/billboard_institution_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_billboard/billboard_institution_stats/billboard_institution_stats_em.py": (
+        "docs/interfaces/eastmoney/ashare_billboard/billboard_institution_stats_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_billboard/billboard_branch_active/billboard_branch_active_em.py": (
+        "docs/interfaces/eastmoney/ashare_billboard/billboard_branch_active_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_billboard/billboard_branch_rank/billboard_branch_rank_em.py": (
+        "docs/interfaces/eastmoney/ashare_billboard/billboard_branch_rank_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_billboard/billboard_branch_stats/billboard_branch_stats_em.py": (
+        "docs/interfaces/eastmoney/ashare_billboard/billboard_branch_stats_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_billboard/billboard_branch_trades/billboard_branch_trades_em.py": (
+        "docs/interfaces/eastmoney/ashare_billboard/billboard_branch_trades_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_billboard/billboard_stock_dates/billboard_stock_dates_em.py": (
+        "docs/interfaces/eastmoney/ashare_billboard/billboard_stock_dates_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_billboard/billboard_stock/billboard_stock_em.py": (
+        "docs/interfaces/eastmoney/ashare_billboard/billboard_stock_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_block_trade/block_trade_branch_active/block_trade_branch_active_em.py": (
+        "docs/interfaces/eastmoney/ashare_block_trade/block_trade_branch_active_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_block_trade/block_trade_market_daily/block_trade_market_daily_em.py": (
+        "docs/interfaces/eastmoney/ashare_block_trade/block_trade_market_daily_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_block_trade/block_trade_stock_daily/block_trade_stock_daily_em.py": (
+        "docs/interfaces/eastmoney/ashare_block_trade/block_trade_stock_daily_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_block_trade/block_trade_detail/block_trade_detail_em.py": (
+        "docs/interfaces/eastmoney/ashare_block_trade/block_trade_detail_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_block_trade/block_trade_stock_stats/block_trade_stock_stats_em.py": (
+        "docs/interfaces/eastmoney/ashare_block_trade/block_trade_stock_stats_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_block_trade/block_trade_branch_rank/block_trade_branch_rank_em.py": (
+        "docs/interfaces/eastmoney/ashare_block_trade/block_trade_branch_rank_em.md"
+    ),
 }
 _HEADER_PREFIXES = ("目标地址：", "字段样本：", "限量：", "最近人工校验：")
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")

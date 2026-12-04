@@ -1,4 +1,10 @@
-"""大宗交易每日统计（数据中心 RPT_BLOCKTRADE_STA），按交易日期区间取各 A 股当天的大宗交易汇总，一只股票一天一行。"""
+"""大宗交易每日统计（数据中心 RPT_BLOCKTRADE_STA），按交易日期区间取各 A 股当天的大宗交易汇总，一只股票一天一行。
+
+目标地址：https://data.eastmoney.com/dzjy/dzjy_mrtj.html
+字段样本：tests/fixtures/eastmoney/datacenter_block_trade.json（每日统计案例）
+限量：数据中心单页最多 500 条，自动翻完全部页
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney.datacenter import (
     Column,

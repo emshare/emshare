@@ -1,4 +1,10 @@
-"""大宗交易活跃营业部统计（数据中心 RPT_BLOCKTRADE_OPERATEDEPTSTATISTICS），按最近 N 个交易日取各营业部的买卖汇总。"""
+"""大宗交易活跃营业部统计（数据中心 RPT_BLOCKTRADE_OPERATEDEPTSTATISTICS），按最近 N 个交易日取各营业部的买卖汇总。
+
+目标地址：https://data.eastmoney.com/dzjy/dzjy_hyyybtj.html
+字段样本：tests/fixtures/eastmoney/datacenter_block_trade.json（活跃营业部案例）
+限量：数据中心单页最多 500 条，自动翻完全部页
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney import config
 from em.channels.eastmoney.datacenter import (

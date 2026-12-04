@@ -38,7 +38,7 @@
 
 | 名称 | 类型 | 描述 |
 | --- | --- | --- |
-| `total` | `int` | 上游报告的条数，通常等于 `len(items)` |
+| `total` | `int` | 上游报告的条数，通常等于 len(items) |
 | `items` | `tuple[BlockTradeBranchRank, ...]` | 全部记录，保持上游排序 |
 
 `BlockTradeBranchRank` 字段：
@@ -72,8 +72,8 @@ from em.domain.queries import BlockTradeBranchRankQuery
 
 page = block_trade_branch_rank_em(BlockTradeBranchRankQuery(period="30d"))
 print(page.total)
-for item in page.items[:2]:
-    print(item)
+for b in page.items[:5]:
+    print(b.branch_code, b.branch_name, b.buy_times_5d, b.avg_change_5d, b.rise_prob_5d)
 ```
 
 ## 数据示例（领域模型）

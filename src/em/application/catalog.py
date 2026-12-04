@@ -30,7 +30,7 @@ _QUOTE_FIELDS = (
 )
 
 _KLINE_FIELDS = (
-    ("date", "str", "—", "交易日期"),
+    ("date", "str", "—", "交易日期/时间（日/周/月为 YYYY-MM-DD；分钟级为 YYYY-MM-DD HH:MM）"),
     ("open", "float | None", "元", "开盘价"),
     ("close", "float | None", "元", "收盘价"),
     ("high", "float | None", "元", "最高价"),
@@ -866,6 +866,20 @@ _FUND_LIST_PAGE_FIELDS = (
     ("total", "int", "—", "该类型基金总数"),
     ("items", "tuple[FundQuote, ...]", "—", "本页基金"),
 )
+_KLINE_SERIES_FIELDS = (
+    ("code", "str", "—", "证券代码"),
+    ("name", "str", "—", "证券简称"),
+    ("period", "str", "—", "实际生效周期（规范化后）"),
+    ("adjust", "str", "—", "实际生效复权方式（规范化后）"),
+    ("items", "tuple[Kline, ...]", "—", "K 线序列，按日期升序"),
+)
+_BOARD_KLINE_SERIES_FIELDS = (
+    ("code", "str", "—", "板块代码"),
+    ("name", "str", "—", "板块名称"),
+    ("period", "str", "—", "实际生效周期（规范化后）"),
+    ("adjust", "str", "—", "恒为 none"),
+    ("items", "tuple[Kline, ...]", "—", "K 线序列，按日期升序"),
+)
 
 
 @dataclass(frozen=True)
@@ -883,6 +897,333 @@ class Field:
     type: str
     unit: str
     desc: str
+    source: str = ""
+
+
+# 与 ``outputs`` 同序的上游列名；空字符串表示该字段没有单一上游列。
+_FIELD_SOURCES: dict[str, tuple[str, ...]] = {
+    "stock_info_em": (
+        "f57",
+        "f58",
+        "",
+        "f127",
+        "f189",
+        "f43",
+        "f84",
+        "f85",
+        "f116",
+        "f117",
+    ),
+    "stock_bid_ask_em": (
+        "f57",
+        "f58",
+        "",
+        "f43",
+        "f71",
+        "f46",
+        "f44",
+        "f45",
+        "f60",
+        "f51",
+        "f52",
+        "f47",
+        "f48",
+        "f49",
+        "f50",
+        "f19/f20 … f11/f12",
+        "f39/f40 … f31/f32",
+    ),
+    "billboard_detail_em": (
+        "SECURITY_CODE",
+        "SECURITY_NAME_ABBR",
+        "SECUCODE",
+        "TRADE_DATE",
+        "EXPLANATION",
+        "EXPLAIN",
+        "CLOSE_PRICE",
+        "CHANGE_RATE",
+        "BILLBOARD_NET_AMT",
+        "BILLBOARD_BUY_AMT",
+        "BILLBOARD_SELL_AMT",
+        "BILLBOARD_DEAL_AMT",
+        "ACCUM_AMOUNT",
+        "DEAL_NET_RATIO",
+        "DEAL_AMOUNT_RATIO",
+        "TURNOVERRATE",
+        "FREE_MARKET_CAP",
+        "D1_CLOSE_ADJCHRATE",
+        "D2_CLOSE_ADJCHRATE",
+        "D5_CLOSE_ADJCHRATE",
+        "D10_CLOSE_ADJCHRATE",
+    ),
+    "billboard_stock_stats_em": (
+        "SECURITY_CODE",
+        "SECURITY_NAME_ABBR",
+        "SECUCODE",
+        "LATEST_TDATE",
+        "CLOSE_PRICE",
+        "CHANGE_RATE",
+        "BILLBOARD_TIMES",
+        "BILLBOARD_NET_BUY",
+        "BILLBOARD_BUY_AMT",
+        "BILLBOARD_SELL_AMT",
+        "BILLBOARD_DEAL_AMT",
+        "ORG_BUY_TIMES",
+        "ORG_SELL_TIMES",
+        "ORG_NET_BUY",
+        "ORG_BUY_AMT",
+        "ORG_SELL_AMT",
+        "IPCT1M",
+        "IPCT3M",
+        "IPCT6M",
+        "IPCT1Y",
+    ),
+    "billboard_institution_em": (
+        "SECURITY_CODE",
+        "SECURITY_NAME_ABBR",
+        "SECUCODE",
+        "TRADE_DATE",
+        "EXPLANATION",
+        "CLOSE_PRICE",
+        "CHANGE_RATE",
+        "BUY_TIMES",
+        "SELL_TIMES",
+        "BUY_AMT",
+        "SELL_AMT",
+        "NET_BUY_AMT",
+        "ACCUM_AMOUNT",
+        "RATIO",
+        "TURNOVERRATE",
+        "FREECAP",
+        "D1_CLOSE_ADJCHRATE",
+        "D2_CLOSE_ADJCHRATE",
+        "D3_CLOSE_ADJCHRATE",
+        "D5_CLOSE_ADJCHRATE",
+        "D10_CLOSE_ADJCHRATE",
+    ),
+    "billboard_institution_stats_em": (
+        "SECURITY_CODE",
+        "SECURITY_NAME_ABBR",
+        "SECUCODE",
+        "CLOSE_PRICE",
+        "CHANGE_RATE",
+        "AMOUNT",
+        "ONLIST_TIMES",
+        "BUY_AMT",
+        "BUY_TIMES",
+        "SELL_AMT",
+        "SELL_TIMES",
+        "NET_BUY_AMT",
+        "M1_CLOSE_ADJCHRATE",
+        "M3_CLOSE_ADJCHRATE",
+        "M6_CLOSE_ADJCHRATE",
+        "Y1_CLOSE_ADJCHRATE",
+    ),
+    "billboard_branch_active_em": (
+        "OPERATEDEPT_CODE",
+        "OPERATEDEPT_NAME",
+        "ONLIST_DATE",
+        "BUYER_APPEAR_NUM",
+        "SELLER_APPEAR_NUM",
+        "TOTAL_BUYAMT",
+        "TOTAL_SELLAMT",
+        "TOTAL_NETAMT",
+        "SECURITY_NAME_ABBR",
+        "BUY_STOCK",
+    ),
+    "billboard_branch_rank_em": (
+        "OPERATEDEPT_CODE",
+        "OPERATEDEPT_NAME",
+        "TOTAL_BUYER_SALESTIMES_1DAY",
+        "AVERAGE_INCREASE_1DAY",
+        "RISE_PROBABILITY_1DAY",
+        "TOTAL_BUYER_SALESTIMES_2DAY",
+        "AVERAGE_INCREASE_2DAY",
+        "RISE_PROBABILITY_2DAY",
+        "TOTAL_BUYER_SALESTIMES_3DAY",
+        "AVERAGE_INCREASE_3DAY",
+        "RISE_PROBABILITY_3DAY",
+        "TOTAL_BUYER_SALESTIMES_5DAY",
+        "AVERAGE_INCREASE_5DAY",
+        "RISE_PROBABILITY_5DAY",
+        "TOTAL_BUYER_SALESTIMES_10DAY",
+        "AVERAGE_INCREASE_10DAY",
+        "RISE_PROBABILITY_10DAY",
+    ),
+    "billboard_branch_stats_em": (
+        "OPERATEDEPT_CODE",
+        "OPERATEDEPT_NAME",
+        "AMOUNT",
+        "SALES_ONLIST_TIMES",
+        "ACT_BUY",
+        "TOTAL_BUYER_SALESTIMES",
+        "ACT_SELL",
+        "TOTAL_SELLER_SALESTIMES",
+    ),
+    "billboard_branch_trades_em": (
+        "OPERATEDEPT_CODE",
+        "OPERATEDEPT_NAME",
+        "ORG_NAME_ABBR",
+        "TRADE_DATE",
+        "SECURITY_CODE",
+        "SECURITY_NAME_ABBR",
+        "SECUCODE",
+        "CHANGE_RATE",
+        "ACT_BUY",
+        "ACT_SELL",
+        "NET_AMT",
+        "EXPLANATION",
+        "D1_CLOSE_ADJCHRATE",
+        "D2_CLOSE_ADJCHRATE",
+        "D3_CLOSE_ADJCHRATE",
+        "D5_CLOSE_ADJCHRATE",
+        "D10_CLOSE_ADJCHRATE",
+        "D20_CLOSE_ADJCHRATE",
+        "D30_CLOSE_ADJCHRATE",
+    ),
+    "billboard_stock_dates_em": (
+        "SECURITY_CODE",
+        "TRADE_DATE",
+    ),
+    "billboard_stock_em": (
+        "SECURITY_CODE",
+        "SECUCODE",
+        "TRADE_DATE",
+        "EXPLANATION",
+        "OPERATEDEPT_CODE",
+        "OPERATEDEPT_NAME",
+        "BUY",
+        "TOTAL_BUYRIO",
+        "SELL",
+        "TOTAL_SELLRIO",
+        "NET",
+        "CLOSE_PRICE",
+        "CHANGE_RATE",
+        "ACCUM_AMOUNT",
+    ),
+    "block_trade_branch_active_em": (
+        "OPERATEDEPT_CODE",
+        "OPERATEDEPT_NAME",
+        "ONLIST_DATE",
+        "BUYER_NUM",
+        "SELLER_NUM",
+        "TOTAL_BUYAMT",
+        "TOTAL_SELLAMT",
+        "TOTAL_NETAMT",
+        "STOCK_DETAILS",
+        "STOCK_DETAILS",
+    ),
+    "block_trade_market_daily_em": (
+        "TRADE_DATE",
+        "SZ_INDEX",
+        "SZ_CHANGE_RATE",
+        "BLOCKTRADE_DEAL_AMT",
+        "PREMIUM_DEAL_AMT",
+        "PREMIUM_RATIO",
+        "DISCOUNT_DEAL_AMT",
+        "DISCOUNT_RATIO",
+    ),
+    "block_trade_stock_daily_em": (
+        "SECURITY_CODE",
+        "SECURITY_NAME_ABBR",
+        "SECUCODE",
+        "TRADE_DATE",
+        "CHANGE_RATE",
+        "CLOSE_PRICE",
+        "AVERAGE_PRICE",
+        "PREMIUM_RATIO",
+        "DEAL_NUM",
+        "PREMIUM_TIMES",
+        "DISCOUNT_TIMES",
+        "VOLUME",
+        "DEAL_AMT",
+        "TURNOVERRATE",
+        "D1_CLOSE_ADJCHRATE",
+        "D5_CLOSE_ADJCHRATE",
+        "D10_CLOSE_ADJCHRATE",
+        "D20_CLOSE_ADJCHRATE",
+    ),
+    "block_trade_detail_em": (
+        "SECURITY_CODE",
+        "SECURITY_NAME_ABBR",
+        "SECUCODE",
+        "TRADE_DATE",
+        "CHANGE_RATE",
+        "CLOSE_PRICE",
+        "DEAL_PRICE",
+        "PREMIUM_RATIO",
+        "DEAL_VOLUME",
+        "DEAL_AMT",
+        "TURNOVER_RATE",
+        "BUYER_CODE",
+        "BUYER_NAME",
+        "SELLER_CODE",
+        "SELLER_NAME",
+        "CHANGE_RATE_1DAYS",
+        "CHANGE_RATE_5DAYS",
+        "CHANGE_RATE_10DAYS",
+        "CHANGE_RATE_20DAYS",
+    ),
+    "block_trade_stock_stats_em": (
+        "SECURITY_CODE",
+        "SECURITY_NAME_ABBR",
+        "SECUCODE",
+        "CLOSE_PRICE",
+        "CHANGE_RATE",
+        "TRADE_DATE",
+        "DEAL_NUM",
+        "PREMIUM_TIMES",
+        "DISCOUNT_TIMES",
+        "DEAL_AMT",
+        "PREMIUM_RATIO",
+        "SUM_TURNOVERRATE",
+        "D1_AVG_ADJCHRATE",
+        "D5_AVG_ADJCHRATE",
+        "D10_AVG_ADJCHRATE",
+        "D20_AVG_ADJCHRATE",
+    ),
+    "block_trade_branch_rank_em": (
+        "OPERATEDEPT_CODE",
+        "OPERATEDEPT_NAME",
+        "D1_BUYER_NUM",
+        "D1_AVERAGE_INCREASE",
+        "D1_RISE_PROBABILITY",
+        "D5_BUYER_NUM",
+        "D5_AVERAGE_INCREASE",
+        "D5_RISE_PROBABILITY",
+        "D10_BUYER_NUM",
+        "D10_AVERAGE_INCREASE",
+        "D10_RISE_PROBABILITY",
+        "D20_BUYER_NUM",
+        "D20_AVERAGE_INCREASE",
+        "D20_RISE_PROBABILITY",
+    ),
+}
+
+
+def _fields_with_sources(name: str, fields: tuple[tuple[str, ...], ...]) -> tuple[Field, ...]:
+    sources = _FIELD_SOURCES.get(name, ())
+    if not sources:
+        return tuple(Field(*field) for field in fields)
+    if len(sources) != len(fields):
+        raise ValueError(f"{name} 的字段数与 source 元数据不一致")
+    return tuple(
+        Field(name=field[0], type=field[1], unit=field[2], desc=field[3], source=source)
+        for field, source in zip(fields, sources, strict=True)
+    )
+
+
+def _report_page_fields(
+    item_type: str, item_desc: str = "全部记录，保持上游排序"
+) -> tuple[Field, ...]:
+    """数据中心报表的通用页模型：total + 指定类型的 items。"""
+    return tuple(
+        Field(*field)
+        for field in (
+            ("total", "int", "—", "上游报告的条数，通常等于 len(items)"),
+            ("items", f"tuple[{item_type}, ...]", "—", item_desc),
+        )
+    )
 
 
 @dataclass(frozen=True)
@@ -896,6 +1237,7 @@ class Interface:
     example: str
     dataframe_variant: str | None = None
     container_fields: tuple[Field, ...] = ()
+    compact_container: bool = False
 
 
 # 数据中心报表接口的公共参数说明
@@ -1057,11 +1399,12 @@ _INTERFACES: tuple[Interface, ...] = (
             Param("end", "str", False, '"20500101"', "结束日期 YYYYMMDD"),
         ),
         outputs=tuple(Field(*f) for f in _KLINE_FIELDS),
+        container_fields=tuple(Field(*f) for f in _KLINE_SERIES_FIELDS),
         example=(
             "from em import stock_kline_em\n"
             "from em.domain.queries import KlineQuery\n"
             "\n"
-            'series = stock_kline_em(KlineQuery(code="000001", market="sz", period="day"))\n'
+            'series = stock_kline_em(KlineQuery(code="000001", market="sz", period="day", adjust="qfq"))\n'
             "print(series.code, series.name, len(series.items))\n"
             "for k in series.items[-3:]:\n"
             "    print(k.date, k.open, k.close, k.change_pct)"
@@ -1150,11 +1493,14 @@ _INTERFACES: tuple[Interface, ...] = (
             Param("end", "str", False, '"20500101"', "结束日期 YYYYMMDD"),
         ),
         outputs=tuple(Field(*f) for f in _BOARD_KLINE_FIELDS),
+        container_fields=tuple(Field(*f) for f in _BOARD_KLINE_SERIES_FIELDS),
         example=(
             "from em import board_kline_em\n"
             "from em.domain.queries import BoardKlineQuery\n"
             "\n"
-            'series = board_kline_em(BoardKlineQuery(board="BK0438", period="day"))\n'
+            "series = board_kline_em(\n"
+            '    BoardKlineQuery(board="BK0438", period="day", beg="20261102", end="20261104")\n'
+            ")\n"
             "print(series.code, series.name, len(series.items))\n"
             "for k in series.items[-3:]:\n"
             "    print(k.date, k.open, k.close, k.change_pct)"
@@ -1332,7 +1678,7 @@ _INTERFACES: tuple[Interface, ...] = (
                 "market", "str", False, '"sz"', "市场：sz 深市 / sh 沪市 / bj 北交所，未知回退 sz"
             ),
         ),
-        outputs=tuple(Field(*f) for f in _STOCK_INFO_FIELDS),
+        outputs=_fields_with_sources("stock_info_em", _STOCK_INFO_FIELDS),
         example=(
             "from em import stock_info_em\n"
             "from em.domain.queries import StockInfoQuery\n"
@@ -1353,7 +1699,7 @@ _INTERFACES: tuple[Interface, ...] = (
                 "market", "str", False, '"sz"', "市场：sz 深市 / sh 沪市 / bj 北交所，未知回退 sz"
             ),
         ),
-        outputs=tuple(Field(*f) for f in _STOCK_BID_ASK_FIELDS),
+        outputs=_fields_with_sources("stock_bid_ask_em", _STOCK_BID_ASK_FIELDS),
         example=(
             "from em import stock_bid_ask_em\n"
             "from em.domain.queries import StockBidAskQuery\n"
@@ -1422,15 +1768,16 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="龙虎榜详情（按上榜日期区间取全部上榜记录：上榜原因、净买额、成交占比、上榜后涨跌幅）",
         documented=True,
         inputs=_DATE_RANGE_PARAMS,
-        outputs=tuple(Field(*f) for f in _BILLBOARD_DETAIL_FIELDS),
+        outputs=_fields_with_sources("billboard_detail_em", _BILLBOARD_DETAIL_FIELDS),
+        container_fields=_report_page_fields("BillboardEntry", "全部上榜记录"),
+        compact_container=True,
         example=(
             "from em import billboard_detail_em\n"
             "from em.domain.queries import BillboardDetailQuery\n"
             "\n"
-            'page = billboard_detail_em(BillboardDetailQuery("20261102", "20261106"))\n'
+            'page = billboard_detail_em(BillboardDetailQuery("20261106", "20261106"))\n'
             "print(page.total)\n"
-            "for e in page.items[:5]:\n"
-            "    print(e.trade_date, e.code, e.name, e.net_buy, e.reason)"
+            "for e in page.items[:2]:\n    print(e)"
         ),
         dataframe_variant="df_billboard_detail_em",
     ),
@@ -1440,12 +1787,14 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="个股上榜统计（统计周期内各股的上榜次数与龙虎榜、机构买卖合计）",
         documented=True,
         inputs=_PERIOD_PARAMS,
-        outputs=tuple(Field(*f) for f in _BILLBOARD_STOCK_STATS_FIELDS),
+        outputs=_fields_with_sources("billboard_stock_stats_em", _BILLBOARD_STOCK_STATS_FIELDS),
+        container_fields=_report_page_fields("BillboardStockStats"),
+        compact_container=True,
         example=(
             "from em import billboard_stock_stats_em\n"
             "from em.domain.queries import BillboardStockStatsQuery\n"
             "\n"
-            'page = billboard_stock_stats_em(BillboardStockStatsQuery(period="3mo"))\n'
+            'page = billboard_stock_stats_em(BillboardStockStatsQuery(period="1mo"))\n'
             "print(page.total)\n"
             "for s in page.items[:5]:\n"
             "    print(s.code, s.name, s.billboard_times, s.net_buy, s.institution_net_buy)"
@@ -1458,12 +1807,14 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="机构买卖每日统计（按上榜日期区间取有机构席位参与的上榜记录：买卖机构数、机构净买额、上榜后涨跌幅）",
         documented=True,
         inputs=_DATE_RANGE_PARAMS,
-        outputs=tuple(Field(*f) for f in _BILLBOARD_INSTITUTION_FIELDS),
+        outputs=_fields_with_sources("billboard_institution_em", _BILLBOARD_INSTITUTION_FIELDS),
+        container_fields=_report_page_fields("BillboardInstitutionTrade"),
+        compact_container=True,
         example=(
             "from em import billboard_institution_em\n"
             "from em.domain.queries import BillboardInstitutionQuery\n"
             "\n"
-            'page = billboard_institution_em(BillboardInstitutionQuery("20261102", "20261106"))\n'
+            'page = billboard_institution_em(BillboardInstitutionQuery("20261111", "20261111"))\n'
             "print(page.total)\n"
             "for t in page.items[:5]:\n"
             "    print(t.trade_date, t.code, t.name, t.buy_institutions, t.institution_net_buy)"
@@ -1476,7 +1827,11 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="机构席位追踪（统计周期内各股上榜时机构席位的买卖次数与金额合计）",
         documented=True,
         inputs=_PERIOD_PARAMS,
-        outputs=tuple(Field(*f) for f in _BILLBOARD_INSTITUTION_STATS_FIELDS),
+        outputs=_fields_with_sources(
+            "billboard_institution_stats_em", _BILLBOARD_INSTITUTION_STATS_FIELDS
+        ),
+        container_fields=_report_page_fields("BillboardInstitutionStats"),
+        compact_container=True,
         example=(
             "from em import billboard_institution_stats_em\n"
             "from em.domain.queries import BillboardInstitutionStatsQuery\n"
@@ -1494,12 +1849,14 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="每日活跃营业部（按上榜日期区间取各营业部的买卖个股数、买卖合计与当日交易的上榜股票）",
         documented=True,
         inputs=_DATE_RANGE_PARAMS,
-        outputs=tuple(Field(*f) for f in _BILLBOARD_BRANCH_ACTIVE_FIELDS),
+        outputs=_fields_with_sources("billboard_branch_active_em", _BILLBOARD_BRANCH_ACTIVE_FIELDS),
+        container_fields=_report_page_fields("BillboardBranchActive"),
+        compact_container=True,
         example=(
             "from em import billboard_branch_active_em\n"
             "from em.domain.queries import BillboardBranchActiveQuery\n"
             "\n"
-            "page = billboard_branch_active_em(BillboardBranchActiveQuery())  # 最近一个上榜日\n"
+            'page = billboard_branch_active_em(BillboardBranchActiveQuery("20261111", "20261111"))\n'
             "print(page.total)\n"
             "for b in page.items[:5]:\n"
             "    print(b.trade_date, b.branch_code, b.branch_name, b.net_buy, b.stock_codes)"
@@ -1512,12 +1869,14 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="营业部排行（统计周期内各营业部买入上榜后 1 / 2 / 3 / 5 / 10 天的买入次数、平均涨幅与上涨概率）",
         documented=True,
         inputs=_PERIOD_PARAMS,
-        outputs=tuple(Field(*f) for f in _BILLBOARD_BRANCH_RANK_FIELDS),
+        outputs=_fields_with_sources("billboard_branch_rank_em", _BILLBOARD_BRANCH_RANK_FIELDS),
+        container_fields=_report_page_fields("BillboardBranchRank"),
+        compact_container=True,
         example=(
             "from em import billboard_branch_rank_em\n"
             "from em.domain.queries import BillboardBranchRankQuery\n"
             "\n"
-            'page = billboard_branch_rank_em(BillboardBranchRankQuery(period="1y"))\n'
+            'page = billboard_branch_rank_em(BillboardBranchRankQuery(period="1mo"))\n'
             "print(page.total)\n"
             "for b in page.items[:5]:\n"
             "    print(b.branch_code, b.branch_name, b.buy_times_1d, b.avg_change_1d, b.rise_prob_1d)"
@@ -1530,12 +1889,14 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="营业部统计（统计周期内各营业部的上榜次数与买卖次数、金额合计）",
         documented=True,
         inputs=_PERIOD_PARAMS,
-        outputs=tuple(Field(*f) for f in _BILLBOARD_BRANCH_STATS_FIELDS),
+        outputs=_fields_with_sources("billboard_branch_stats_em", _BILLBOARD_BRANCH_STATS_FIELDS),
+        container_fields=_report_page_fields("BillboardBranchStats"),
+        compact_container=True,
         example=(
             "from em import billboard_branch_stats_em\n"
             "from em.domain.queries import BillboardBranchStatsQuery\n"
             "\n"
-            'page = billboard_branch_stats_em(BillboardBranchStatsQuery(period="6mo"))\n'
+            'page = billboard_branch_stats_em(BillboardBranchStatsQuery(period="1mo"))\n'
             "print(page.total)\n"
             "for b in page.items[:5]:\n"
             "    print(b.branch_code, b.branch_name, b.billboard_times, b.buy, b.sell)"
@@ -1564,12 +1925,14 @@ _INTERFACES: tuple[Interface, ...] = (
             ),
             _DATE_RANGE_PARAMS[1],
         ),
-        outputs=tuple(Field(*f) for f in _BILLBOARD_BRANCH_TRADES_FIELDS),
+        outputs=_fields_with_sources("billboard_branch_trades_em", _BILLBOARD_BRANCH_TRADES_FIELDS),
+        container_fields=_report_page_fields("BillboardBranchTrade"),
+        compact_container=True,
         example=(
             "from em import billboard_branch_trades_em\n"
             "from em.domain.queries import BillboardBranchTradesQuery\n"
             "\n"
-            'page = billboard_branch_trades_em(BillboardBranchTradesQuery("10188715", "20261001"))\n'
+            'page = billboard_branch_trades_em(BillboardBranchTradesQuery("10188715", "20261001", "20261031"))\n'
             "print(page.total)\n"
             "for t in page.items[:5]:\n"
             "    print(t.trade_date, t.code, t.name, t.buy, t.sell, t.net_buy)"
@@ -1582,7 +1945,9 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="个股上榜日期（一只股票历次上榜的日期，倒序）",
         documented=True,
         inputs=(Param("code", "str", True, "—", "股票代码（如 000530）"),),
-        outputs=tuple(Field(*f) for f in _BILLBOARD_STOCK_DATES_FIELDS),
+        outputs=_fields_with_sources("billboard_stock_dates_em", _BILLBOARD_STOCK_DATES_FIELDS),
+        container_fields=_report_page_fields("BillboardStockDate"),
+        compact_container=True,
         example=(
             "from em import billboard_stock_dates_em\n"
             "from em.domain.queries import BillboardStockDatesQuery\n"
@@ -1614,12 +1979,14 @@ _INTERFACES: tuple[Interface, ...] = (
                 "buy 买入金额最大的前 5 名 / sell 卖出金额最大的前 5 名，未知回退 buy",
             ),
         ),
-        outputs=tuple(Field(*f) for f in _BILLBOARD_STOCK_FIELDS),
+        outputs=_fields_with_sources("billboard_stock_em", _BILLBOARD_STOCK_FIELDS),
+        container_fields=_report_page_fields("BillboardSeat"),
+        compact_container=True,
         example=(
             "from em import billboard_stock_em\n"
             "from em.domain.queries import BillboardStockQuery\n"
             "\n"
-            'page = billboard_stock_em(BillboardStockQuery("000530", "20261102", side="sell"))\n'
+            'page = billboard_stock_em(BillboardStockQuery("000530", "20261102", side="buy"))\n'
             "for s in page.items:\n"
             "    print(s.reason, s.branch_name, s.buy, s.sell, s.net_buy)"
         ),
@@ -1640,12 +2007,16 @@ _INTERFACES: tuple[Interface, ...] = (
             ),
             _DATE_RANGE_PARAMS[1],
         ),
-        outputs=tuple(Field(*f) for f in _BLOCK_TRADE_MARKET_DAILY_FIELDS),
+        outputs=_fields_with_sources(
+            "block_trade_market_daily_em", _BLOCK_TRADE_MARKET_DAILY_FIELDS
+        ),
+        container_fields=_report_page_fields("BlockTradeMarketDaily"),
+        compact_container=True,
         example=(
             "from em import block_trade_market_daily_em\n"
             "from em.domain.queries import BlockTradeMarketDailyQuery\n"
             "\n"
-            'page = block_trade_market_daily_em(BlockTradeMarketDailyQuery("20261101", "20261113"))\n'
+            'page = block_trade_market_daily_em(BlockTradeMarketDailyQuery("20261109", "20261113"))\n'
             "print(page.total)\n"
             "for d in page.items[:5]:\n"
             "    print(d.trade_date, d.amount, d.premium_ratio, d.discount_ratio)"
@@ -1667,7 +2038,9 @@ _INTERFACES: tuple[Interface, ...] = (
                 "证券类型：ashare A 股 / bshare B 股 / fund 基金 / bond 债券，未知回退 ashare",
             ),
         ),
-        outputs=tuple(Field(*f) for f in _BLOCK_TRADE_DETAIL_FIELDS),
+        outputs=_fields_with_sources("block_trade_detail_em", _BLOCK_TRADE_DETAIL_FIELDS),
+        container_fields=_report_page_fields("BlockTrade"),
+        compact_container=True,
         example=(
             "from em import block_trade_detail_em\n"
             "from em.domain.queries import BlockTradeDetailQuery\n"
@@ -1685,7 +2058,9 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="大宗交易每日统计（按交易日期区间取各 A 股当天的大宗交易汇总：成交笔数、成交总量、成交总额、成交均价、折溢率）",
         documented=True,
         inputs=_DATE_RANGE_PARAMS,
-        outputs=tuple(Field(*f) for f in _BLOCK_TRADE_STOCK_DAILY_FIELDS),
+        outputs=_fields_with_sources("block_trade_stock_daily_em", _BLOCK_TRADE_STOCK_DAILY_FIELDS),
+        container_fields=_report_page_fields("BlockTradeStockDaily"),
+        compact_container=True,
         example=(
             "from em import block_trade_stock_daily_em\n"
             "from em.domain.queries import BlockTradeStockDailyQuery\n"
@@ -1703,12 +2078,14 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="大宗交易活跃 A 股统计（统计周期内各股的成交笔数、总成交额、折溢率与上榜日后平均涨跌幅）",
         documented=True,
         inputs=_PERIOD_PARAMS,
-        outputs=tuple(Field(*f) for f in _BLOCK_TRADE_STOCK_STATS_FIELDS),
+        outputs=_fields_with_sources("block_trade_stock_stats_em", _BLOCK_TRADE_STOCK_STATS_FIELDS),
+        container_fields=_report_page_fields("BlockTradeStockStats"),
+        compact_container=True,
         example=(
             "from em import block_trade_stock_stats_em\n"
             "from em.domain.queries import BlockTradeStockStatsQuery\n"
             "\n"
-            'page = block_trade_stock_stats_em(BlockTradeStockStatsQuery(period="3mo"))\n'
+            'page = block_trade_stock_stats_em(BlockTradeStockStatsQuery(period="1mo"))\n'
             "print(page.total)\n"
             "for s in page.items[:5]:\n"
             "    print(s.code, s.name, s.deal_times, s.amount, s.premium_rate)"
@@ -1729,12 +2106,16 @@ _INTERFACES: tuple[Interface, ...] = (
                 "最近 N 个交易日：1d 最近一个交易日 / 3d / 5d / 10d / 30d，未知回退 1d",
             ),
         ),
-        outputs=tuple(Field(*f) for f in _BLOCK_TRADE_BRANCH_ACTIVE_FIELDS),
+        outputs=_fields_with_sources(
+            "block_trade_branch_active_em", _BLOCK_TRADE_BRANCH_ACTIVE_FIELDS
+        ),
+        container_fields=_report_page_fields("BlockTradeBranchActive"),
+        compact_container=True,
         example=(
             "from em import block_trade_branch_active_em\n"
             "from em.domain.queries import BlockTradeBranchActiveQuery\n"
             "\n"
-            'page = block_trade_branch_active_em(BlockTradeBranchActiveQuery(period="5d"))\n'
+            'page = block_trade_branch_active_em(BlockTradeBranchActiveQuery(period="3d"))\n'
             "print(page.total)\n"
             "for b in page.items[:5]:\n"
             "    print(b.branch_code, b.branch_name, b.buy_times, b.net_buy, b.buy_stock_codes[:5])"
@@ -1756,12 +2137,14 @@ _INTERFACES: tuple[Interface, ...] = (
                 "（东财页面叫近一月 / 近三月 / 近六月 / 近一年），未知回退 30d",
             ),
         ),
-        outputs=tuple(Field(*f) for f in _BLOCK_TRADE_BRANCH_RANK_FIELDS),
+        outputs=_fields_with_sources("block_trade_branch_rank_em", _BLOCK_TRADE_BRANCH_RANK_FIELDS),
+        container_fields=_report_page_fields("BlockTradeBranchRank"),
+        compact_container=True,
         example=(
             "from em import block_trade_branch_rank_em\n"
             "from em.domain.queries import BlockTradeBranchRankQuery\n"
             "\n"
-            'page = block_trade_branch_rank_em(BlockTradeBranchRankQuery(period="90d"))\n'
+            'page = block_trade_branch_rank_em(BlockTradeBranchRankQuery(period="30d"))\n'
             "print(page.total)\n"
             "for b in page.items[:5]:\n"
             "    print(b.branch_code, b.branch_name, b.buy_times_5d, b.avg_change_5d, b.rise_prob_5d)"
@@ -2181,6 +2564,8 @@ def interface_info(name: str) -> dict[str, Any]:
             container_fields = info.pop("container_fields", ())
             if container_fields:
                 info["container_fields"] = container_fields
+            if info.pop("compact_container", False):
+                info["compact_container"] = True
             datasets = DATASETS.get(itf.name)
             if datasets:
                 info["datasets"] = [asdict(dataset) for dataset in datasets]
@@ -2238,7 +2623,10 @@ def interface_info_df(name: str) -> dict[str, pd.DataFrame]:
     """``interface_info`` 的 DataFrame 版：返回 ``{"inputs": 参数表, "outputs": 字段表}``。"""
     info = interface_info(name)
     inputs = [{_INPUT_COL_MAP[k]: v for k, v in row.items()} for row in info["inputs"]]
-    outputs = [{_OUTPUT_COL_MAP[k]: v for k, v in row.items()} for row in info["outputs"]]
+    outputs = [
+        {_OUTPUT_COL_MAP[k]: v for k, v in row.items() if k in _OUTPUT_COL_MAP}
+        for row in info["outputs"]
+    ]
     return {
         "inputs": _to_df(inputs, list(_INPUT_COL_MAP.values())),
         "outputs": _to_df(outputs, list(_OUTPUT_COL_MAP.values())),

@@ -1,4 +1,10 @@
-"""大宗交易营业部排行（数据中心 RPT_BLOCKTRADE_OPERATEDEPT_RANK），按最近 N 个交易日取各营业部买入后 1 / 5 / 10 / 20 日的表现。"""
+"""大宗交易营业部排行（数据中心 RPT_BLOCKTRADE_OPERATEDEPT_RANK），按最近 N 个交易日取各营业部买入后 1 / 5 / 10 / 20 日的表现。
+
+目标地址：https://data.eastmoney.com/dzjy/dzjy_yybph.html
+字段样本：tests/fixtures/eastmoney/datacenter_block_trade.json（营业部排行案例）
+限量：数据中心单页最多 500 条，自动翻完全部页
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney import config
 from em.channels.eastmoney.datacenter import (

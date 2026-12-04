@@ -45,7 +45,7 @@ akshare 不翻页，区间内超过 5000 行时只返回前 5000 行（实测一
 
 | 名称 | 类型 | 描述 |
 | --- | --- | --- |
-| `total` | `int` | 上游报告的条数，通常等于 `len(items)` |
+| `total` | `int` | 上游报告的条数，通常等于 len(items) |
 | `items` | `tuple[BlockTradeStockDaily, ...]` | 全部记录，保持上游排序 |
 
 `BlockTradeStockDaily` 字段：
@@ -83,8 +83,8 @@ from em.domain.queries import BlockTradeStockDailyQuery
 
 page = block_trade_stock_daily_em(BlockTradeStockDailyQuery("20261112", "20261112"))
 print(page.total)
-for item in page.items[:2]:
-    print(item)
+for s in page.items[:5]:
+    print(s.code, s.name, s.deal_times, s.amount, s.premium_rate)
 ```
 
 ## 数据示例（领域模型）

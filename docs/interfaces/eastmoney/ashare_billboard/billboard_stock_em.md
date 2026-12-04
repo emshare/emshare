@@ -35,7 +35,7 @@
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
-| `code` | `str` | 是 | — | 股票代码（如 000530） |
+| `code` | `str` | 是 | `—` | 股票代码（如 000530） |
 | `date` | `str \| None` | 否 | `None` | 上榜日 YYYYMMDD（可取自 billboard_stock_dates_em）；留空取该股最近一个上榜日 |
 | `side` | `str` | 否 | `"buy"` | buy 买入金额最大的前 5 名 / sell 卖出金额最大的前 5 名，未知回退 buy |
 
@@ -43,7 +43,7 @@
 
 | 名称 | 类型 | 描述 |
 | --- | --- | --- |
-| `total` | `int` | 上游报告的条数，通常等于 `len(items)` |
+| `total` | `int` | 上游报告的条数，通常等于 len(items) |
 | `items` | `tuple[BillboardSeat, ...]` | 全部记录，保持上游排序 |
 
 `BillboardSeat` 字段：
@@ -76,9 +76,8 @@ from em import billboard_stock_em
 from em.domain.queries import BillboardStockQuery
 
 page = billboard_stock_em(BillboardStockQuery("000530", "20261102", side="buy"))
-print(page.total)
-for item in page.items[:2]:
-    print(item)
+for s in page.items:
+    print(s.reason, s.branch_name, s.buy, s.sell, s.net_buy)
 ```
 
 ## 数据示例（领域模型）

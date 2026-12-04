@@ -1,4 +1,10 @@
-"""大宗交易活跃 A 股统计（数据中心 RPT_BLOCKTRADE_ACSTA），按统计周期取有过大宗交易的 A 股，一只股票一行。"""
+"""大宗交易活跃 A 股统计（数据中心 RPT_BLOCKTRADE_ACSTA），按统计周期取有过大宗交易的 A 股，一只股票一行。
+
+目标地址：https://data.eastmoney.com/dzjy/dzjy_hygtj.html
+字段样本：tests/fixtures/eastmoney/datacenter_block_trade.json（活跃 A 股统计案例）
+限量：数据中心单页最多 500 条，自动翻完全部页
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney import config
 from em.channels.eastmoney.datacenter import (

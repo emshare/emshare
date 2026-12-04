@@ -50,6 +50,19 @@ def test_output_block_renders_container_and_item_tables() -> None:
     assert any(line.startswith("| `time` | `str` | — |") for line in block)
 
 
+def test_output_block_renders_source_annotations() -> None:
+    block = tool.render_output_block(interface_info("block_trade_detail_em"), unified=False)
+    assert any("证券代码（`SECURITY_CODE`）" in line for line in block)
+    assert any("成交价（`DEAL_PRICE`）" in line for line in block)
+
+
+def test_compact_output_block_renders_three_column_page_table() -> None:
+    block = tool.render_output_block(interface_info("billboard_detail_em"), unified=False)
+    assert block[0] == "| 名称 | 类型 | 描述 |"
+    assert "`BillboardEntry` 字段：" in block
+    assert block[-1].startswith("| `change_after_10d` |")
+
+
 def test_missing_provenance_is_rejected(tmp_path: Path) -> None:
     module = tmp_path / "missing.py"
     module.write_text('"""没有溯源头的模块。"""\n', encoding="utf-8")

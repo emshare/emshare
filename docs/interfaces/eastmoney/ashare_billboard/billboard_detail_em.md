@@ -40,14 +40,14 @@
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
-| `start_date` | `str \| None` | 否 | `None` | 起始日期 `YYYYMMDD`，规则见上 |
-| `end_date` | `str \| None` | 否 | `None` | 结束日期 `YYYYMMDD`，规则见上 |
+| `start_date` | `str \| None` | 否 | `None` | 起始日期 YYYYMMDD；起止都留空取最近一个有数据的交易日，只给起始取到今天 |
+| `end_date` | `str \| None` | 否 | `None` | 结束日期 YYYYMMDD；只给结束日期时只取那一天 |
 
 ## 输出参数 `ReportPage[BillboardEntry]`
 
 | 名称 | 类型 | 描述 |
 | --- | --- | --- |
-| `total` | `int` | 上游报告的条数，通常等于 `len(items)` |
+| `total` | `int` | 上游报告的条数，通常等于 len(items) |
 | `items` | `tuple[BillboardEntry, ...]` | 全部上榜记录 |
 
 `BillboardEntry` 字段：
@@ -56,9 +56,9 @@
 | --- | --- | --- | --- |
 | `code` | `str` | — | 股票代码（`SECURITY_CODE`） |
 | `name` | `str` | — | 股票简称（`SECURITY_NAME_ABBR`） |
-| `market` | `str \| None` | — | `sh` / `sz` / `bj`（`SECUCODE` 后缀） |
-| `trade_date` | `str \| None` | — | 上榜日 `YYYY-MM-DD`（`TRADE_DATE`） |
-| `reason` | `str \| None` | — | 上榜原因（`EXPLANATION`） |
+| `market` | `str \| None` | — | 市场：sh / sz / bj，可连同 code 传给 stock_kline_em（`SECUCODE`） |
+| `trade_date` | `str \| None` | — | 上榜日 YYYY-MM-DD（`TRADE_DATE`） |
+| `reason` | `str \| None` | — | 上榜原因（同股同日多个原因时为多条记录）（`EXPLANATION`） |
 | `interpretation` | `str \| None` | — | 解读，如“2家机构卖出，成功率18.37%”（`EXPLAIN`） |
 | `close` | `float \| None` | 元 | 收盘价（`CLOSE_PRICE`） |
 | `change_pct` | `float \| None` | % | 涨跌幅（`CHANGE_RATE`） |
@@ -66,12 +66,15 @@
 | `buy` | `float \| None` | 元 | 龙虎榜买入额（`BILLBOARD_BUY_AMT`） |
 | `sell` | `float \| None` | 元 | 龙虎榜卖出额（`BILLBOARD_SELL_AMT`） |
 | `billboard_turnover` | `float \| None` | 元 | 龙虎榜成交额（`BILLBOARD_DEAL_AMT`） |
-| `turnover` | `float \| None` | 元 | 市场总成交额，即该股当日成交额（`ACCUM_AMOUNT`） |
+| `turnover` | `float \| None` | 元 | 市场总成交额（`ACCUM_AMOUNT`） |
 | `net_buy_ratio` | `float \| None` | % | 净买额占总成交比（`DEAL_NET_RATIO`） |
 | `billboard_turnover_ratio` | `float \| None` | % | 龙虎榜成交额占总成交比（`DEAL_AMOUNT_RATIO`） |
 | `turnover_rate` | `float \| None` | % | 换手率（`TURNOVERRATE`） |
 | `float_market_cap` | `float \| None` | 元 | 流通市值（`FREE_MARKET_CAP`） |
-| `change_after_1d` / `_2d` / `_5d` / `_10d` | `float \| None` | % | 上榜后 1 / 2 / 5 / 10 日涨跌幅（`D*_CLOSE_ADJCHRATE`），未到期为 `None` |
+| `change_after_1d` | `float \| None` | % | 上榜后 1 日涨跌幅（未到期为 None）（`D1_CLOSE_ADJCHRATE`） |
+| `change_after_2d` | `float \| None` | % | 上榜后 2 日涨跌幅（`D2_CLOSE_ADJCHRATE`） |
+| `change_after_5d` | `float \| None` | % | 上榜后 5 日涨跌幅（`D5_CLOSE_ADJCHRATE`） |
+| `change_after_10d` | `float \| None` | % | 上榜后 10 日涨跌幅（`D10_CLOSE_ADJCHRATE`） |
 
 ## DataFrame 列
 

@@ -1,4 +1,10 @@
-"""个股龙虎榜详情（数据中心 RPT_BILLBOARD_DAILYDETAILSBUY / SELL），取一只股票某个上榜日的买入或卖出席位。"""
+"""个股龙虎榜详情（数据中心 RPT_BILLBOARD_DAILYDETAILSBUY / SELL），取一只股票某个上榜日的买入或卖出席位。
+
+目标地址：https://data.eastmoney.com/stock/lhb/000530.html
+字段样本：tests/fixtures/eastmoney/datacenter_billboard_reports.json（席位案例）
+限量：数据中心单页最多 500 条，自动翻完全部页
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney.datacenter import (
     Column,
