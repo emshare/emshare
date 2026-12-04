@@ -8,17 +8,43 @@
 
 查询沪深京 A 股公告索引。`code` 留空查询市场公告；日期为 `YYYYMMDD`，支持公告类型 `全部`、`财务报告`、`融资公告`、`风险提示`、`信息变更`、`重大事项`、`资产重组`、`持股变动`。接口返回公告标题、类型、日期、证券代码、简称和详情 URL，自动按 `total_hits` 翻页。
 
+## 目标地址
+
+- <https://data.eastmoney.com/notices/>
+
+## 描述
+
+按证券代码、公告类型和日期范围查询沪深京 A 股公告索引，返回标题、类型、日期、证券代码、简称和详情 URL。数据来自东方财富公告接口，对应 akshare 的个股与市场公告查询；自动按 `total_hits` 翻页，不返回公告全文。
+
 ## 参数、日期与分页
 
 `code`、`start_date`、`end_date` 默认 `None`，`notice_type` 默认“全部”。`code` 必须是 6 位 A 股代码。日期必须为有效日历日期 `YYYYMMDD`，范围包含起止两天；两端留空时先取一页确定最近公告日，再只取该日；只给起始取到北京时间今天；只给结束只取当天。格式错误、日期不存在、起始晚于结束均抛 `ValueError`。
 
-返回 `ReportPage[StockNotice]`，`total` 保留本次日期范围内上游 `total_hits`，`items` 为解析后的公告元组，按上游顺序合并。每页 100 条；有明确日期时首页只取一次，再取第 2 页至末页；日期都留空时先多取一次用于确定最近公告日。零条结果不继续翻页，恰好 100 条不额外请求第 2 页。
+## 输入参数 `StockNoticeQuery`
+
+| 名称 | 类型 | 必填 | 默认值 | 描述 |
+| --- | --- | --- | --- | --- |
+| `code` | `str \| None` | 否 | `None` | 6 位 A 股代码；留空查询市场公告 |
+| `notice_type` | `str` | 否 | `"全部"` | 全部 / 财务报告 / 融资公告 / 风险提示 / 信息变更 / 重大事项 / 资产重组 / 持股变动 |
+| `start_date` | `str \| None` | 否 | `None` | 起始日期 `YYYYMMDD`；两端留空取最近一天，只给起始取到今天 |
+| `end_date` | `str \| None` | 否 | `None` | 结束日期 `YYYYMMDD`；两端留空取最近一天，只给结束取当天 |
+
+## 输出参数 `ReportPage[StockNotice]`
+
+| 名称 | 类型 | 描述 |
+| --- | --- | --- |
+| `total` | `int` | 本次日期范围内上游 `total_hits` |
+| `items` | `tuple[StockNotice, ...]` | 解析后的公告元组，按上游顺序合并 |
+
+每页 100 条；有明确日期时首页只取一次，再取第 2 页至末页；日期都留空时先多取一次用于确定最近公告日。零条结果不继续翻页，恰好 100 条不额外请求第 2 页。
 
 每条公告采用第一个分类；单证券公告使用该证券，多证券公告采用第一个 A 股证券。缺少分类、可选证券、证券代码或公告编码的记录跳过，故 `len(items)` 可以小于 `total`。
 
-## 字段映射与 DataFrame
+## DataFrame 列
 
 所有输出均为文本，日期为 `YYYY-MM-DD`，没有金额或比例列。DataFrame 使用下表中文列名与顺序，`columns={"title": "标题"}` 可单独改名，其他列保留默认中文名；空结果仍保留六列。
+
+## 字段映射
 
 ### notices
 
@@ -31,14 +57,36 @@
 | `notice_date` | `notice_date` | str 或 None / 公告日期 |
 | `url` | `art_code` | str / 网址，由证券代码与公告编码构造详情地址 |
 
-## 示例
+## 接口示例（领域模型）
 
 ```python
-from em import df_stock_notices_em, stock_notices_em
+from em import stock_notices_em
 from em.domain.queries import StockNoticeQuery
 
 page = stock_notices_em(StockNoticeQuery(code="600519", start_date="20260101", end_date="20261231"))
+print(page.total)
 for notice in page.items[:3]:
     print(notice.notice_date, notice.title, notice.url)
-df = df_stock_notices_em(StockNoticeQuery(notice_type="财务报告"))
+```
+
+## 数据示例（领域模型）
+
+```text
+StockNotice(code='600519', name='贵州茅台', title='贵州茅台:贵州茅台第五届董事会2026年度第八次会议决议公告', notice_type='分配预案', notice_date='2026-11-28', url='https://data.eastmoney.com/notices/detail/600519/AN202611271832113732.html')
+```
+
+## 接口示例（DataFrame）
+
+```python
+from em import df_stock_notices_em
+from em.domain.queries import StockNoticeQuery
+
+df = df_stock_notices_em(StockNoticeQuery(code="600519"))
+```
+
+## 数据示例（DataFrame）
+
+```text
+      代码  名称                           公告标题 公告类型       公告日期                                                 网址
+0  600519 贵州茅台 贵州茅台:贵州茅台第五届董事会2026年度第八次会议决议公告 分配预案 2026-11-28  https://data.eastmoney.com/notices/detail/600519/AN202611271832113732.html
 ```

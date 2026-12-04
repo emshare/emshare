@@ -8,7 +8,7 @@
 
 ## 目标地址
 
-- 同 [`stock_list_em`](stock_list_em.md)：`pushguest` 游客 clist 接口
+- <https://quote.eastmoney.com/center/gridlist.html#hs_a_board>（同 [`stock_list_em`](stock_list_em.md) 的 `pushguest` 游客 clist 接口）
 
 ## 描述
 

@@ -118,7 +118,62 @@ def test_unified_interfaces_are_in_preview(name: str) -> None:
     assert f"`{name}`" in preview and f"`df_{name}`" in preview
 
 
+_INTERFACE_DOC_EXCLUDE = {"overview.md", "directory_tree.md", "eastmoney.md"}
+_REQUIRED_INTERFACE_HEADINGS = (
+    "## 接口名称",
+    "## 目标地址",
+    "## 描述",
+    "## 输入参数",
+    "## 输出参数",
+    "## 接口示例",
+    "## 数据示例",
+)
+
+
+def _interface_docs(root: Path = DOCS) -> list[Path]:
+    return [
+        doc
+        for doc in root.rglob("*.md")
+        if doc.name not in _INTERFACE_DOC_EXCLUDE
+        and not doc.name.startswith(("_", "unified_reports"))
+    ]
+
+
+def _interface_doc_violations(text: str, label: str) -> list[str]:
+    """返回单篇接口文档的结构违规；label 用于错误信息。"""
+    violations: list[str] = []
+    headings = re.findall(r"^## .+$", text, re.M)
+    missing = [
+        heading
+        for heading in _REQUIRED_INTERFACE_HEADINGS
+        if not any(line.startswith(heading) for line in headings)
+    ]
+    if missing:
+        violations.append(f"{label}: 缺少章节 {', '.join(missing)}")
+    target_section = re.search(r"^## 目标地址\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if target_section is not None and not re.search(
+        r"^\s*-\s*<https?://", target_section.group(1), re.M
+    ):
+        violations.append(f"{label}: 目标地址缺少 - <https://...> 链接")
+    data_section = re.search(r"^## 数据示例[^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if data_section is None or "```" not in data_section.group(1):
+        violations.append(f"{label}: 数据示例缺少代码块")
+    return violations
+
+
+def test_interface_docs_follow_common_template() -> None:
+    """接口文档必须具备与 stock_list_em.md 相同的公共章节和数据示例。"""
+    violations: list[str] = []
+    for doc in _interface_docs():
+        violations.extend(
+            _interface_doc_violations(doc.read_text(encoding="utf-8"), str(doc.relative_to(ROOT)))
+        )
+    assert not violations, "接口文档结构违规:\n" + "\n".join(violations)
+
+
 def test_notice_field_docs_match_model() -> None:
     document_text = (DOCS / "ashare_notices/stock_notices_em.md").read_text(encoding="utf-8")
-    documented = re.findall(r"^\| `([^`]+)` \| `[^`]+` \|", document_text, re.M)
+    section = re.search(r"^### notices\n(.*?)(?=^##? |\Z)", document_text, re.M | re.S)
+    assert section is not None, "stock_notices_em.md: 缺少 notices 字段表"
+    documented = re.findall(r"^\| `([^`]+)` \| `[^`]+` \|", section.group(1), re.M)
     assert documented == [field.name for field in fields(StockNotice)]

@@ -8,6 +8,16 @@
 
 `PledgeQuery.dataset` 选择质押报表，返回 `DataRecordPage`。`fields` 是稳定领域字段顺序，DataFrame 版按该顺序输出列。
 
+## 目标地址
+
+- <https://data.eastmoney.com/gpzy/>
+
+## 描述
+
+查询股权质押市场概况、上市公司质押比例、重要股东质押明细、行业统计和质押机构分布。数据来自东方财富数据中心，按 dataset 选择报表；返回动态字段 `DataRecordPage`，自动翻完全部页。
+
+## dataset 与条件
+
 | dataset | 数据集 | 可用条件 |
 | --- | --- | --- |
 | `profile` | 质押市场概况 | 无额外条件，取全部可用历史 |
@@ -20,9 +30,28 @@
 
 `dataset` 默认 `ratio`，`date`、`code` 默认 `None`，`institution_type` 默认 `securities`。`date` 仅过滤 `ratio`，必须为有效日历日期 `YYYYMMDD`，留空取最近交易日；`code` 仅用于 `ratio` / `details`，`details` 未给 `code` 时取最近公告日，给定 `code` 时取该股全部历史。机构类型映射为上游 `PFORG_TYPE="银行Ⅱ"` / `"证券Ⅱ"`。
 
-`DataRecordPage` 包含 `fields`（下表字段顺序）、`total`（上游总数）和 `items`（全部分页结果，保留上游排序）。默认每页 500 条。查无数据时返回空 `items` 并保留 `fields`。DataFrame 默认使用同序英文领域字段，可通过 `columns={"code": "代码"}` 改名；空结果也保留列。
+## 输入参数 `PledgeQuery`
 
-数值为 `float | None`，文本和日期为 `str | None`，`code` 缺失时为空串。日期输出 `YYYY-MM-DD`。比例统一为 %：`profile.PM_RATIO` 除以 100；机构三个风险比例乘以 100，如 `0.65 → 65.0`；其他比例直接使用上游百分数。缺失值、`-` 不转换为零。
+| 名称 | 类型 | 必填 | 默认值 | 描述 |
+| --- | --- | --- | --- | --- |
+| `dataset` | `str` | 否 | `"ratio"` | `profile` / `ratio` / `details` / `industry` / `institutions` |
+| `date` | `str \| None` | 否 | `None` | `ratio` 的交易日 `YYYYMMDD`；留空取最近交易日 |
+| `code` | `str \| None` | 否 | `None` | 股票代码，`details` / `ratio` 可用；`details` 未给时取最近公告日 |
+| `institution_type` | `str` | 否 | `"securities"` | `institutions` 的机构类型：`bank` / `securities` |
+
+## 输出参数 `DataRecordPage`
+
+| 名称 | 类型 | 描述 |
+| --- | --- | --- |
+| `fields` | `tuple[str, ...]` | 当前 dataset 的领域字段顺序 |
+| `total` | `int` | 上游记录总数 |
+| `items` | `tuple[DataRecord, ...]` | 全部记录，保留上游排序；每项可用 `as_dict()` 读取 |
+
+默认每页 500 条，查无数据时返回空 `items` 并保留 `fields`。
+
+## DataFrame 列
+
+DataFrame 默认使用同序英文领域字段，可通过 `columns={"code": "代码"}` 改名；空结果也保留列。数值为 `float | None`，文本和日期为 `str | None`，`code` 缺失时为空串。日期输出 `YYYY-MM-DD`。比例统一为 %：`profile.PM_RATIO` 除以 100；机构三个风险比例乘以 100，如 `0.65 → 65.0`；其他比例直接使用上游百分数。缺失值、`-` 不转换为零。
 
 股数、市值和价格保持上游原值。2026-12-03 已核对官网页面和格式化脚本：市场与行业汇总的原始股数、金额分别为万股、万元，机构质押数量为万股；官网用 `zoom: 4`（乘 10000）显示为股、元。本接口保留表中原始单位，未应用页面的展示放大。核对来源与真实样本见 [在线验收记录](../unified_reports_livecheck.md)。
 
@@ -112,13 +141,36 @@
 | `warning_ratio` | `WARNING_STATE_2_RATE` | %，上游值 × 100 |
 | `closeout_ratio` | `WARNING_STATE_3_RATE` | %，上游值 × 100 |
 
-## 示例
+## 接口示例（领域模型）
 
 ```python
-from em import df_pledge_data_em, pledge_data_em
+from em import pledge_data_em
 from em.domain.queries import PledgeQuery
 
-page = pledge_data_em(PledgeQuery(dataset="ratio", date="20261127"))
+page = pledge_data_em(PledgeQuery(dataset="ratio", date="20261127", code="600370"))
 print(page.fields, page.total)
-df = df_pledge_data_em(PledgeQuery(dataset="institutions", institution_type="bank"))
+print(page.items[0].as_dict())
+```
+
+## 数据示例（领域模型）
+
+```text
+('code', 'name', 'trade_date', 'industry', 'pledge_ratio', 'pledged_shares', 'pledged_market_value', 'deal_count', 'unrestricted_pledged_shares', 'restricted_pledged_shares', 'one_year_change_pct', 'industry_code') 1
+{'code': '600370', 'name': '*ST三房', 'trade_date': '2026-11-27', 'industry': '化学纤维', 'pledge_ratio': 78.74, 'pledged_shares': 316745.56, 'pledged_market_value': 427606.506, 'deal_count': 34.0, 'unrestricted_pledged_shares': 316745.56, 'restricted_pledged_shares': 0.0, 'one_year_change_pct': -42.79661017, 'industry_code': '471'}
+```
+
+## 接口示例（DataFrame）
+
+```python
+from em import df_pledge_data_em
+from em.domain.queries import PledgeQuery
+
+df = df_pledge_data_em(PledgeQuery(dataset="ratio", date="20261127", code="600370"))
+```
+
+## 数据示例（DataFrame）
+
+```text
+     code  name trade_date industry  pledge_ratio  pledged_shares  ...  one_year_change_pct industry_code
+0  600370 *ST三房 2026-11-27     化学纤维         78.74       316745.56  ...            -42.79661           471
 ```

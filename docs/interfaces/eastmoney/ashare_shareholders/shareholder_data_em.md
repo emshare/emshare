@@ -8,6 +8,15 @@
 
 接口通过 `ShareholderQuery.dataset` 选择股东报表，复用数据中心的请求、分页和重试逻辑。返回 `DataRecordPage`；`fields` 给出本次查询的稳定领域字段顺序，`items` 中每条 `DataRecord` 可用 `as_dict()` 转为字典。
 
+## 目标地址
+
+- <https://data.eastmoney.com/gdhs/>
+- <https://data.eastmoney.com/gdfx/>
+
+## 描述
+
+查询股东户数、十大股东、十大流通股东、股东变动、持股分析、持股统计和股东协同。数据来自东方财富数据中心，对应 akshare 的股东户数与股东持股系列接口；按 dataset 选择报表，宽字段结果以 `DataRecordPage.fields` 和 `DataRecord.values` 返回，应用层自动翻完全部页。
+
 ## dataset 与条件
 
 | dataset | 数据集 | 主要条件 |
@@ -26,11 +35,29 @@
 
 日期为 `YYYYMMDD`，校验实际日历日期。持股报表一般传季末，`count` 可传其他统计日。`count` 留空报告期时使用 `RPT_HOLDERNUMLATEST` 取各股最新记录，指定日期时使用 `RPT_HOLDERNUM_DET`；其他有报告期的 dataset 留空时先取该报表最新的 `END_DATE`，只返回最新报告期，`holder_teamwork` 不使用报告期、没有股票或报告期过滤，可能返回大量记录，按需使用。`code` 仅作用于上表列明的数据集。
 
-## 返回与 DataFrame
+## 输入参数 `ShareholderQuery`
 
-`DataRecordPage.total` 是上游总数；`fields` 是下列字段表的顺序；`items` 包含翻完全部页的记录，保留上游排序。默认每页 500 条，查无数据时 `total=0`、`items=()`，仍保留 `fields`。记录使用 `as_dict()` 读取。
+| 名称 | 类型 | 必填 | 默认值 | 描述 |
+| --- | --- | --- | --- | --- |
+| `dataset` | `str` | 否 | `"holdings"` | `count` / `holdings` / `free_holdings` / `holder_change` / `holder_analysis` / `holder_statistics` / `holder_teamwork` |
+| `report_date` | `str \| None` | 否 | `None` | 报告期 `YYYYMMDD`；留空时 `count` 取各股最新，其他有报告期的报表取最新报告期 |
+| `code` | `str \| None` | 否 | `None` | 股票代码；支持 `count` / `holdings` / `free_holdings` / `holder_analysis` |
+| `holder_type` | `str` | 否 | `"个人"` | 股东类型过滤；仅 `holdings` / `holder_teamwork` 使用 |
+| `change_type` | `str` | 否 | `"新进"` | 持股变动过滤；仅 `holdings` 使用：新进 / 增加 / 不变 / 减少 |
 
-DataFrame 默认使用下表英文领域字段，顺序与 `fields` 一致；`columns={"code": "代码"}` 可改名，未指定的字段保留英文，空结果也保留列。代码和名称为字符串（缺失时空串），其他文本、日期缺失为 `None`，数值统一为 `float | None`。日期输出 `YYYY-MM-DD`。
+## 输出参数 `DataRecordPage`
+
+| 名称 | 类型 | 描述 |
+| --- | --- | --- |
+| `fields` | `tuple[str, ...]` | 当前 dataset 的领域字段顺序 |
+| `total` | `int` | 上游记录总数 |
+| `items` | `tuple[DataRecord, ...]` | 翻完全部页的记录，保留上游排序；每项可用 `as_dict()` 读取 |
+
+默认每页 500 条，查无数据时 `total=0`、`items=()`，仍保留 `fields`。
+
+## DataFrame 列
+
+DataFrame 默认使用上表英文领域字段，顺序与 `fields` 一致；`columns={"code": "代码"}` 可改名，未指定的字段保留英文，空结果也保留列。代码和名称为字符串（缺失时空串），其他文本、日期缺失为 `None`，数值统一为 `float | None`。日期输出 `YYYY-MM-DD`。
 
 ## 字段映射
 
@@ -169,13 +196,36 @@ DataFrame 默认使用下表英文领域字段，顺序与 `fields` 一致；`co
 | `cooperation_count` | `COOPERAT_NUM` | 次 |
 | `stocks` | `PINGJIE` | 上游个股详情文本 |
 
-## 示例
+## 接口示例（领域模型）
 
 ```python
-from em import df_shareholder_data_em, shareholder_data_em
+from em import shareholder_data_em
 from em.domain.queries import ShareholderQuery
 
-page = shareholder_data_em(ShareholderQuery(dataset="holdings", report_date="20260930"))
+page = shareholder_data_em(ShareholderQuery(dataset="count", code="600519"))
 print(page.fields, page.total)
-df = df_shareholder_data_em(ShareholderQuery(dataset="count", report_date="20260930"))
+print(page.items[0].as_dict())
+```
+
+## 数据示例（领域模型）
+
+```text
+('code', 'name', 'report_date', 'previous_report_date', 'notice_date', 'holder_count', 'previous_holder_count', 'holder_count_change', 'holder_count_change_pct', 'interval_change_pct', 'average_market_value', 'average_shares', 'total_market_value', 'total_shares') 1
+{'code': '600519', 'name': '贵州茅台', 'report_date': '2026-09-30', 'previous_report_date': '2026-06-30', 'notice_date': '2026-10-31', 'holder_count': 278364.0, 'previous_holder_count': 296404.0, 'holder_count_change': -18040.0, 'holder_count_change_pct': -6.086287634445, 'interval_change_pct': 6.16875722, 'average_market_value': 5652231.26787451, 'average_shares': 4490.81634478596, 'total_market_value': 1573377704650.62, 'total_shares': 1250081601.0}
+```
+
+## 接口示例（DataFrame）
+
+```python
+from em import df_shareholder_data_em
+from em.domain.queries import ShareholderQuery
+
+df = df_shareholder_data_em(ShareholderQuery(dataset="count", code="600519"))
+```
+
+## 数据示例（DataFrame）
+
+```text
+     code  name report_date previous_report_date notice_date  holder_count  ...  total_shares
+0  600519  贵州茅台  2026-09-30           2026-06-30  2026-10-31      278364.0  ...  1250081601.0
 ```

@@ -8,6 +8,17 @@
 
 接口以 `dataset` 覆盖沪深港通资金流、持股排行和机构明细，日期范围和分页由统一数据中心入口处理。返回 `DataRecordPage`，字段由 `page.fields` 给出。
 
+## 目标地址
+
+- <https://data.eastmoney.com/hsgt/>
+- <https://data.eastmoney.com/hsgtcg/>
+
+## 描述
+
+查询沪深港通历史资金流、当日资金流快照、每日个股持股、每日机构统计、个股持股历史和个股机构持股明细。数据来自东方财富数据中心；按 dataset 和 market 选择报表，返回动态字段 `DataRecordPage`，自动翻完全部页。
+
+## dataset 与条件
+
 | dataset | 数据集 | market |
 | --- | --- | --- |
 | `flow_history` | 沪深港通历史资金流 | `north` / `south` / `sh` / `sz` / `hk_sh` / `hk_sz` |
@@ -30,11 +41,29 @@
 
 `flow_summary` 返回全市场当日快照，不按 `market`、`code`、日期范围过滤（日期参数仍会校验）。其余 dataset 使用上述日期规则。每日持股的 `sh` / `sz` 对应 `MUTUAL_TYPE="001"` / `"003"`；机构统计对应 `MARKET_TYPE="001"` / `"003"`。北向每日持股当前上游返回 9701，接口不会把该错误当作空结果；上游恢复后仍按历史披露数据返回。
 
-## 返回与 DataFrame
+## 输入参数 `StockConnectQuery`
 
-`DataRecordPage.fields` 为下表字段顺序，`total` 为上游总数，`items` 是全部分页结果，保留上游排序。汇总每页 2000 条，每日持股每页 1000 条，其他每页 500 条。空结果仍保留 `fields`。DataFrame 默认使用同序英文领域字段，`columns={"code": "代码"}` 可改名，空结果保留列。
+| 名称 | 类型 | 必填 | 默认值 | 描述 |
+| --- | --- | --- | --- | --- |
+| `dataset` | `str` | 否 | `"flow_history"` | `flow_history` / `flow_summary` / `daily_holdings` / `institution_statistics` / `individual_history` / `individual_detail` |
+| `market` | `str` | 否 | `"north"` | `north` / `south` / `sh` / `sz`；`flow_history` 另支持 `hk_sh` / `hk_sz` |
+| `code` | `str \| None` | 否 | `None` | 个股代码；`individual_history` / `individual_detail` 必填，格式见上 |
+| `start_date` | `str \| None` | 否 | `None` | 起始日期 `YYYYMMDD`；两端留空不限制日期 |
+| `end_date` | `str \| None` | 否 | `None` | 结束日期 `YYYYMMDD`；只给结束取当天 |
 
-数值为 `float | None`，文本和日期为 `str | None`；`code` 缺失时为空串。日期输出 `YYYY-MM-DD`。百分比按上游百分数返回；金额、股数保持上游数值，不做货币兑换。不同报表的金额缩放不同，不能直接相加。2026-12-03 已按官网页面、格式化脚本及南向真实样本核对单位，见 [在线验收记录](../unified_reports_livecheck.md)。
+## 输出参数 `DataRecordPage`
+
+| 名称 | 类型 | 描述 |
+| --- | --- | --- |
+| `fields` | `tuple[str, ...]` | 当前 dataset 的领域字段顺序 |
+| `total` | `int` | 上游记录总数 |
+| `items` | `tuple[DataRecord, ...]` | 全部记录，保留上游排序；每项可用 `as_dict()` 读取 |
+
+汇总每页 2000 条，每日持股每页 1000 条，其他每页 500 条。空结果仍保留 `fields`。
+
+## DataFrame 列
+
+DataFrame 默认使用同序英文领域字段，`columns={"code": "代码"}` 可改名，空结果保留列。数值为 `float | None`，文本和日期为 `str | None`；`code` 缺失时为空串。日期输出 `YYYY-MM-DD`。百分比按上游百分数返回；金额、股数保持上游数值，不做货币兑换。不同报表的金额缩放不同，不能直接相加。2026-12-03 已按官网页面、格式化脚本及南向真实样本核对单位，见 [在线验收记录](../unified_reports_livecheck.md)。
 
 ## 字段映射
 
@@ -164,17 +193,44 @@ A 股报表：`RPT_MUTUAL_HOLDSTOCKNDATE_STA`。
 | `market_value_change_5d` | `HOLD_MARKET_CAPFIVE` | 元，5 日变化 |
 | `market_value_change_10d` | `HOLD_MARKET_CAPTEN` | 元，10 日变化 |
 
-## 示例
+## 接口示例（领域模型）
 
 ```python
-from em import df_stock_connect_em, stock_connect_em
+from em import stock_connect_em
 from em.domain.queries import StockConnectQuery
 
-page = stock_connect_em(StockConnectQuery(dataset="flow_history", market="north"))
-print(page.fields, page.total)
-df = df_stock_connect_em(
+page = stock_connect_em(
     StockConnectQuery(
-        dataset="individual_history", code="002008", start_date="20240101", end_date="20241231"
+        dataset="individual_history", code="002008", start_date="20240812", end_date="20240816"
     )
 )
+print(page.fields, page.total)
+print(page.items[0].as_dict())
+```
+
+## 数据示例（领域模型）
+
+```text
+('trade_date', 'code', 'close', 'change_pct', 'shares', 'market_value', 'shares_pct', 'shares_change', 'shares_change_amount', 'market_value_change') 5
+{'trade_date': '2024-08-16', 'code': '002008', 'close': 20.12, 'change_pct': -0.346706290243, 'shares': 16545828.0, 'market_value': 332902059.36, 'shares_pct': 1.57, 'shares_change': -835600.0, 'shares_change_amount': -16856642.36, 'market_value_change': -18028971.96}
+```
+
+## 接口示例（DataFrame）
+
+```python
+from em import df_stock_connect_em
+from em.domain.queries import StockConnectQuery
+
+df = df_stock_connect_em(
+    StockConnectQuery(
+        dataset="individual_history", code="002008", start_date="20240812", end_date="20240816"
+    )
+)
+```
+
+## 数据示例（DataFrame）
+
+```text
+  trade_date    code  close  change_pct     shares  market_value  shares_pct  ...  market_value_change
+0 2024-08-16  002008  20.12   -0.346706  16545828.0  332902059.36        1.57  ...        -18028971.96
 ```
