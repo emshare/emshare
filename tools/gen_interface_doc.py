@@ -30,11 +30,31 @@ from pathlib import Path
 from typing import Any
 
 from em.application.catalog import interface_info
+from em.core.errors import EmError
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _DEFAULT_DRAFT_DIR = _REPO_ROOT / ".arts" / "interface_docs"
 _HEADER_PREFIXES = ("目标地址：", "字段样本：", "限量：", "最近人工校验：")
 _QUERY_RE = re.compile(r"from em\.domain\.queries import (\w+)")
+_PAGE_NAMES = frozenset({"total", "items"})
+_DOC_REGISTRY = {
+    "shareholder_data_em": (
+        "src/em/channels/eastmoney/ashare_shareholders/shareholder_data/shareholder_data_em.py",
+        "docs/interfaces/eastmoney/ashare_shareholders/shareholder_data_em.md",
+    ),
+    "pledge_data_em": (
+        "src/em/channels/eastmoney/ashare_pledge/pledge_data/pledge_data_em.py",
+        "docs/interfaces/eastmoney/ashare_pledge/pledge_data_em.md",
+    ),
+    "stock_connect_em": (
+        "src/em/channels/eastmoney/stock_connect/stock_connect_em.py",
+        "docs/interfaces/eastmoney/stock_connect/stock_connect_em.md",
+    ),
+    "stock_notices_em": (
+        "src/em/channels/eastmoney/ashare_notices/stock_notice/stock_notice_em.py",
+        "docs/interfaces/eastmoney/ashare_notices/stock_notices_em.md",
+    ),
+}
 
 
 def _docstring(path: Path) -> str:
@@ -186,6 +206,59 @@ def build_doc(info: dict[str, Any], module: Path) -> str:
     return "\n".join(lines)
 
 
+def _section(text: str, heading: str) -> str | None:
+    match = re.search(rf"^## {heading}[^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    return match.group(1) if match else None
+
+
+def _table_names(section: str | None) -> list[str]:
+    if section is None:
+        return []
+    return re.findall(r"^\|\s*`([^`]+)`\s*\|", section, re.M)
+
+
+def check_doc(info: dict[str, Any], module: Path, doc: Path) -> list[str]:
+    """校验现有文档的机械章节是否与 catalog 和模块溯源一致。"""
+    text = doc.read_text(encoding="utf-8")
+    meta = provenance(module)
+    errors: list[str] = []
+
+    target = _section(text, "目标地址")
+    if target is None or meta["目标地址"] not in target:
+        errors.append(f"{doc}: ## 目标地址 未包含 {meta['目标地址']}")
+
+    input_section = _section(text, "输入参数")
+    input_names = _table_names(input_section)
+    expected_inputs = [str(item["name"]) for item in info["inputs"]]
+    if input_names != expected_inputs:
+        errors.append(f"{doc}: 输入参数 {input_names} != catalog {expected_inputs}")
+
+    output_names = _table_names(_section(text, "输出参数"))
+    expected_outputs = [str(item["name"]) for item in info["outputs"]]
+    if output_names != expected_outputs and set(output_names) != _PAGE_NAMES:
+        errors.append(
+            f"{doc}: 输出参数 {output_names} 既不等于 catalog {expected_outputs}，也不是分页字段"
+        )
+
+    for token in re.findall(r"每页 \d+ 条", meta["限量"]):
+        if token not in text:
+            errors.append(f"{doc}: 缺少限量口径 {token!r}")
+    return errors
+
+
+def check_registry() -> dict[str, list[str]]:
+    """检查 _DOC_REGISTRY 中的全部接口文档。"""
+    results: dict[str, list[str]] = {}
+    for name, (module_relative, doc_relative) in _DOC_REGISTRY.items():
+        errors = check_doc(
+            interface_info(name),
+            _REPO_ROOT / module_relative,
+            _REPO_ROOT / doc_relative,
+        )
+        results[name] = errors
+    return results
+
+
 def write_doc(path: Path, content: str) -> None:
     if path.exists():
         raise FileExistsError(f"目标文档已存在，拒绝覆盖：{path}")
@@ -195,22 +268,56 @@ def write_doc(path: Path, content: str) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="按 catalog 与模块溯源生成接口文档骨架")
-    parser.add_argument("name", help="接口名，如 shareholder_data_em")
-    parser.add_argument("--module", required=True, help="渠道叶子模块（仓库相对路径）")
+    parser.add_argument("name", nargs="?", help="接口名，如 shareholder_data_em")
+    parser.add_argument("--module", help="渠道叶子模块（仓库相对路径）")
     parser.add_argument(
         "--output",
-        help="输出文档路径；默认 .arts/interface_docs/<接口>.md",
+        help="输出文档路径；默认 .arts/interface_docs/<接口>.md；--check 时为待校验文档",
     )
     parser.add_argument("--write", action="store_true", help="写入文件（默认只打印）")
+    parser.add_argument("--check", action="store_true", help="校验现有文档的机械章节")
+    parser.add_argument("--all", action="store_true", help="配合 --check 校验注册表中的全部文档")
     args = parser.parse_args(argv)
 
+    if args.check:
+        if args.all:
+            results = check_registry()
+            for _name, errors in results.items():
+                for error in errors:
+                    print(error, file=sys.stderr)
+            failed = sum(bool(errors) for errors in results.values())
+            print(f"已校验 {len(results)} 个接口，失败 {failed} 个")
+            return 1 if failed else 0
+        if not args.name or not args.module or not args.output:
+            print("--check 需要 name、--module 和 --output", file=sys.stderr)
+            return 2
+        module = (_REPO_ROOT / args.module).resolve()
+        doc = Path(args.output) if Path(args.output).is_absolute() else _REPO_ROOT / args.output
+        if not module.is_file() or not doc.is_file():
+            print(f"模块或文档不存在：{args.module} / {args.output}", file=sys.stderr)
+            return 1
+        try:
+            errors = check_doc(interface_info(args.name), module, doc)
+        except (EmError, ImportError, ValueError, KeyError) as exc:
+            print(f"校验失败：{exc}", file=sys.stderr)
+            return 1
+        for error in errors:
+            print(error, file=sys.stderr)
+        return 1 if errors else 0
+
+    if args.all:
+        print("--all 只能与 --check 一起使用", file=sys.stderr)
+        return 2
+    if not args.name or not args.module:
+        print("生成草稿需要 name 和 --module", file=sys.stderr)
+        return 2
     module = (_REPO_ROOT / args.module).resolve()
     if not module.is_file():
         print(f"模块不存在：{args.module}", file=sys.stderr)
         return 1
     try:
         content = build_doc(interface_info(args.name), module)
-    except (ImportError, ValueError, KeyError) as exc:
+    except (EmError, ImportError, ValueError, KeyError) as exc:
         print(f"生成失败：{exc}", file=sys.stderr)
         return 1
 

@@ -86,3 +86,23 @@ def test_cli_write_and_refuse_overwrite(tmp_path: Path) -> None:
     assert tool.main(args) == 0
     assert output.is_file()
     assert tool.main(args) == 1
+
+
+def test_check_valid_doc_passes() -> None:
+    doc = ROOT / "docs/interfaces/eastmoney/ashare_shareholders/shareholder_data_em.md"
+    assert tool.check_doc(interface_info("shareholder_data_em"), MODULE, doc) == []
+
+
+def test_check_registry_passes() -> None:
+    assert tool.check_registry() == {name: [] for name in tool._DOC_REGISTRY}
+
+
+def test_check_detects_input_drift(tmp_path: Path) -> None:
+    source = ROOT / "docs/interfaces/eastmoney/ashare_shareholders/shareholder_data_em.md"
+    doc = tmp_path / "drift.md"
+    doc.write_text(
+        source.read_text(encoding="utf-8").replace("| `dataset` |", "| `unexpected` |"),
+        encoding="utf-8",
+    )
+    errors = tool.check_doc(interface_info("shareholder_data_em"), MODULE, doc)
+    assert any("输入参数" in error for error in errors)
