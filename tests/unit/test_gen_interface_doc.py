@@ -197,6 +197,24 @@ def test_sync_doc_restores_mechanical_sections() -> None:
     assert tool.sync_doc(stale, info, tool.provenance(MODULE)) == text
 
 
+@pytest.mark.parametrize("name", sorted(tool._SAMPLE_SPECS))
+def test_generate_sample_is_deterministic(name: str) -> None:
+    domain, frame = tool._generate_sample(name)
+    assert domain and frame
+    assert (domain, frame) == tool._generate_sample(name)
+
+
+def test_check_detects_data_sample_drift(tmp_path: Path) -> None:
+    source = ROOT / "docs/interfaces/eastmoney/ashare_shareholders/shareholder_data_em.md"
+    doc = tmp_path / "sample.md"
+    doc.write_text(
+        source.read_text(encoding="utf-8").replace("2026-09-30", "2020-01-01"),
+        encoding="utf-8",
+    )
+    errors = tool.check_doc(interface_info("shareholder_data_em"), MODULE, doc)
+    assert any("数据示例与 fixture 不一致" in error for error in errors)
+
+
 def test_check_detects_target_drift(tmp_path: Path) -> None:
     source = ROOT / "docs/interfaces/eastmoney/ashare_shareholders/shareholder_data_em.md"
     doc = tmp_path / "target.md"

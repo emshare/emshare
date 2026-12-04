@@ -27,14 +27,39 @@ from __future__ import annotations
 
 import argparse
 import ast
+import json
 import re
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 from em.application.catalog import interface_info
+from em.application.dataframe import (
+    to_board_list_dataframe,
+    to_data_record_dataframe,
+    to_hk_stock_list_dataframe,
+    to_stock_bid_ask_dataframe,
+    to_stock_info_dataframe,
+    to_stock_notices_dataframe,
+)
 from em.application.dataset_fields import DATASETS, Dataset
+from em.channels.eastmoney.ashare_notices.stock_notice.stock_notice_em import stock_notice_request
+from em.channels.eastmoney.ashare_pledge.pledge_data.pledge_data_em import pledge_request
+from em.channels.eastmoney.ashare_shareholders.shareholder_data.shareholder_data_em import (
+    shareholder_request,
+)
+from em.channels.eastmoney.mapping import (
+    to_board_list_page,
+    to_hk_stock_list_page,
+    to_stock_bid_ask,
+    to_stock_info,
+)
+from em.channels.eastmoney.source import EastMoneySource
+from em.channels.eastmoney.stock_connect.stock_connect_em import stock_connect_request
 from em.core.errors import EmError
+from em.domain.models import DataRecordPage, ReportPage
+from em.domain.queries import PledgeQuery, ShareholderQuery, StockConnectQuery, StockNoticeQuery
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _DEFAULT_DRAFT_DIR = _REPO_ROOT / ".arts" / "interface_docs"
@@ -218,6 +243,55 @@ _DOC_REGISTRY = {
         "docs/interfaces/eastmoney/ashare_stocks/stock_list_all_em.md",
     ),
 }
+
+
+_FIXTURE_DIR = _REPO_ROOT / "tests/fixtures/eastmoney"
+
+
+# 接口 -> (样本类型, fixture 文件名, 案例 / 键, 展示行数)
+_SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
+    "shareholder_data_em": (
+        "replay",
+        "unified_reports_comprehensive.json",
+        "shareholder_count_code",
+        1,
+    ),
+    "pledge_data_em": ("replay", "unified_reports_comprehensive.json", "pledge_ratio_code", 1),
+    "stock_connect_em": ("replay", "unified_reports_comprehensive.json", "connect_individual_a", 1),
+    "stock_notices_em": ("replay", "unified_reports_comprehensive.json", "notice_stock", 1),
+    "stock_info_em": ("stock_info", "stock_get.json", "1.600519", 1),
+    "stock_bid_ask_em": ("stock_bid_ask", "stock_get.json", "0.000001", 1),
+    "hk_stock_list_em": ("hk_list", "clist_hk_stock.json", "", 3),
+    "board_industry_list_em": ("board_list", "clist_board_industry.json", "", 2),
+}
+
+
+class _ReplayClient:
+    """按 fixture 中记录的请求与响应重放，用于离线生成数据示例。"""
+
+    def __init__(self, case: dict[str, Any]) -> None:
+        self.calls = case["calls"]
+        self.sent = 0
+
+    def get_text(self, url, params, _headers, validator, *, read_timeout=None) -> str:
+        expected = self.calls[self.sent]
+        self.sent += 1
+        if url != expected["url"] or params != expected["params"]:
+            raise ValueError("样例请求与 fixture 记录不一致")
+        body = json.dumps(expected["payload"], ensure_ascii=False)
+        if not validator(body):
+            raise ValueError("样例响应未通过协议校验")
+        return body
+
+
+def _sample_request(name: str, query: dict[str, Any]):
+    if name == "shareholder_data_em":
+        return shareholder_request(ShareholderQuery(**query))
+    if name == "pledge_data_em":
+        return pledge_request(PledgeQuery(**query))
+    if name == "stock_connect_em":
+        return stock_connect_request(StockConnectQuery(**query))
+    return stock_notice_request(StockNoticeQuery(**query))
 
 
 def _docstring(path: Path) -> str:
@@ -609,6 +683,68 @@ def _replace_example(text: str, kind: str, lines: list[str]) -> str:
     return text[: match.start(2)] + new_body + text[match.end(2) :]
 
 
+_DATA_FENCE_RE = re.compile(r"```(?:text)?\n(.*?)\n```", re.S)
+
+
+def _page_sample(page: Any, rows: int, to_frame: Any) -> tuple[list[str], list[str]]:
+    domain = [f"total: {page.total}"]
+    domain.extend(repr(item) for item in page.items[:rows])
+    frame_text = to_frame(page).head(rows).to_string(max_cols=8, line_width=240)
+    return domain, frame_text.split("\n")
+
+
+def _generate_sample(name: str) -> tuple[list[str], list[str]]:
+    """按 spec 从固定 fixture 生成领域模型与 DataFrame 数据示例。"""
+    kind, fixture, key, rows = _SAMPLE_SPECS[name]
+    data = json.loads((_FIXTURE_DIR / fixture).read_text(encoding="utf-8"))
+    if kind == "stock_info":
+        info = to_stock_info(data["info"][key], "sh")
+        return [repr(info)], to_stock_info_dataframe(info).to_string().split("\n")
+    if kind == "stock_bid_ask":
+        book = to_stock_bid_ask(data["bid_ask"][key], "sz")
+        return [repr(book)], to_stock_bid_ask_dataframe(book).to_string().split("\n")
+    if kind == "hk_list":
+        return _page_sample(to_hk_stock_list_page(data), rows, to_hk_stock_list_dataframe)
+    if kind == "board_list":
+        return _page_sample(to_board_list_page(data), rows, to_board_list_dataframe)
+
+    case = data["cases"][key]
+    source = EastMoneySource(_ReplayClient(case))
+    request = replace(_sample_request(name, case["query"]), page_size=2)
+    if name == "stock_notices_em":
+        total, items = source.fetch_notice_page(request)
+        page = ReportPage(total, items)
+        domain = [repr(item) for item in items[:rows]]
+        frame = to_stock_notices_dataframe(page)
+        frame_text = frame.head(rows).to_string(max_cols=None, line_width=400)
+    else:
+        chunk = source.fetch_report_page(request)
+        page = DataRecordPage(request.result_fields, chunk.total, chunk.items)
+        domain = [f"{page.fields} {page.total}"]
+        domain.extend(repr(item.as_dict()) for item in page.items[:rows])
+        frame = to_data_record_dataframe(page)
+        frame_text = frame.head(rows).to_string(max_cols=8, line_width=240)
+    return domain, frame_text.split("\n")
+
+
+def _replace_data_example(text: str, kind: str, lines: list[str]) -> str:
+    match = _data_example_span(text, kind)
+    if match is None:
+        raise ValueError(f"找不到 {kind} 数据示例章节")
+    body = match.group(2)
+    found = _DATA_FENCE_RE.search(body)
+    if found is None:
+        raise ValueError(f"{kind} 数据示例章节没有代码块")
+    new_body = body[: found.start(1)] + "\n".join(lines) + body[found.end(1) :]
+    return text[: match.start(2)] + new_body + text[match.end(2) :]
+
+
+def _check_data_example(text: str, kind: str, lines: list[str]) -> bool:
+    match = _data_example_span(text, kind)
+    found = _DATA_FENCE_RE.search(match.group(2)) if match else None
+    return found is not None and found.group(1) == "\n".join(lines)
+
+
 def sync_doc(text: str, info: dict[str, Any], meta: dict[str, str]) -> str:
     """把一篇文档的全部机械章节重写为代码元数据。"""
     name = str(info["name"])
@@ -621,6 +757,10 @@ def sync_doc(text: str, info: dict[str, Any], meta: dict[str, str]) -> str:
     text = _replace_output(text, info, unified)
     text = _replace_example(text, "领域模型", render_domain_example(info))
     text = _replace_example(text, "DataFrame", render_dataframe_example(info))
+    if name in _SAMPLE_SPECS:
+        domain, frame = _generate_sample(name)
+        text = _replace_data_example(text, "领域模型", domain)
+        text = _replace_data_example(text, "DataFrame", frame)
     for dataset in DATASETS.get(name, ()):
         text = sync_field_table(text, dataset)
     return text
@@ -671,6 +811,12 @@ def check_doc(info: dict[str, Any], module: Path, doc: Path) -> list[str]:
             or data_example.start() < example.end()
         ):
             errors.append(f"{doc}: 缺少与{kind}示例一一对应的数据示例")
+
+    if name in _SAMPLE_SPECS:
+        domain, frame = _generate_sample(name)
+        for kind, expected_data in (("领域模型", domain), ("DataFrame", frame)):
+            if not _check_data_example(text, kind, expected_data):
+                errors.append(f"{doc}: {kind}数据示例与 fixture 不一致")
 
     for token in re.findall(r"每页 \d+ 条", meta["限量"]):
         if token not in text:

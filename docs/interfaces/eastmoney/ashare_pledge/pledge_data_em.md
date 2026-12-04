@@ -173,6 +173,6 @@ df = df_pledge_data_em(PledgeQuery(dataset="ratio", date="20261127", code="60037
 ## 数据示例（DataFrame）
 
 ```text
-     code  name trade_date industry  pledge_ratio  pledged_shares  ...  one_year_change_pct industry_code
-0  600370 *ST三房 2026-11-27     化学纤维         78.74       316745.56  ...            -42.79661           471
+     code   name  trade_date industry  ...  unrestricted_pledged_shares  restricted_pledged_shares  one_year_change_pct  industry_code
+0  600370  *ST三房  2026-11-27     化学纤维  ...                    316745.56                        0.0            -42.79661            471
 ```

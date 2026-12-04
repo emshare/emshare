@@ -228,6 +228,6 @@ df = df_shareholder_data_em(ShareholderQuery(dataset="count", code="600519"))
 ## 数据示例（DataFrame）
 
 ```text
-     code  name report_date previous_report_date notice_date  holder_count  ...  total_shares
-0  600519  贵州茅台  2026-09-30           2026-06-30  2026-10-31      278364.0  ...  1250081601.0
+     code  name report_date previous_report_date  ... average_market_value  average_shares  total_market_value  total_shares
+0  600519  贵州茅台  2026-09-30           2026-06-30  ...         5.652231e+06     4490.816345        1.573378e+12  1.250082e+09
 ```

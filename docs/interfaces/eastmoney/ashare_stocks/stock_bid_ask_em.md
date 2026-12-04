@@ -85,9 +85,7 @@ for i, (b, a) in enumerate(zip(book.bids, book.asks), start=1):
 ## 数据示例（领域模型）
 
 ```
-StockBidAsk(code='000001', name='平安银行', market='sz', price=11.81, avg_price=11.75, open=11.62, high=11.85, low=11.57, pre_close=11.64, limit_up=12.8, limit_down=10.48, volume=1640276.0, turnover=1927307590.53, outer_volume=938074.0, volume_ratio=0.99,
-            bids=(OrderLevel(price=11.81, volume=4384.0), OrderLevel(price=11.8, volume=3026.0), OrderLevel(price=11.79, volume=1562.0), OrderLevel(price=11.78, volume=1001.0), OrderLevel(price=11.77, volume=1836.0)),
-            asks=(OrderLevel(price=11.82, volume=1019.0), OrderLevel(price=11.83, volume=717.0), OrderLevel(price=11.84, volume=3560.0), OrderLevel(price=11.85, volume=44706.0), OrderLevel(price=11.86, volume=16687.0)))
+StockBidAsk(code='000001', name='平安银行', market='sz', price=11.81, avg_price=11.75, open=11.62, high=11.85, low=11.57, pre_close=11.64, limit_up=12.8, limit_down=10.48, volume=1640276.0, turnover=1927307590.53, outer_volume=938074.0, volume_ratio=0.99, bids=(OrderLevel(price=11.81, volume=4384.0), OrderLevel(price=11.8, volume=3026.0), OrderLevel(price=11.79, volume=1562.0), OrderLevel(price=11.78, volume=1001.0), OrderLevel(price=11.77, volume=1836.0)), asks=(OrderLevel(price=11.82, volume=1019.0), OrderLevel(price=11.83, volume=717.0), OrderLevel(price=11.84, volume=3560.0), OrderLevel(price=11.85, volume=44706.0), OrderLevel(price=11.86, volume=16687.0)))
 ```
 
 ## 接口示例（DataFrame）

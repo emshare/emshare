@@ -88,6 +88,6 @@ df = df_stock_notices_em(StockNoticeQuery(code="600519", start_date="20260101"))
 ## 数据示例（DataFrame）
 
 ```text
-      代码  名称                           公告标题 公告类型       公告日期                                                 网址
-0  600519 贵州茅台 贵州茅台:贵州茅台第五届董事会2026年度第八次会议决议公告 分配预案 2026-11-28  https://data.eastmoney.com/notices/detail/600519/AN202611271832113732.html
+       代码    名称                            公告标题  公告类型        公告日期                                                                          网址
+0  600519  贵州茅台  贵州茅台:贵州茅台第五届董事会2026年度第八次会议决议公告  分配预案  2026-11-28  https://data.eastmoney.com/notices/detail/600519/AN202611271832113732.html
 ```

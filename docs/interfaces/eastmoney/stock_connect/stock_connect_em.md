@@ -233,6 +233,6 @@ df = df_stock_connect_em(
 ## 数据示例（DataFrame）
 
 ```text
-  trade_date    code  close  change_pct     shares  market_value  shares_pct  ...  market_value_change
-0 2024-08-16  002008  20.12   -0.346706  16545828.0  332902059.36        1.57  ...        -18028971.96
+   trade_date    code  close  change_pct  ...  shares_pct  shares_change  shares_change_amount  market_value_change
+0  2024-08-16  002008  20.12   -0.346706  ...        1.57      -835600.0          -16856642.36         -18028971.96
 ```
