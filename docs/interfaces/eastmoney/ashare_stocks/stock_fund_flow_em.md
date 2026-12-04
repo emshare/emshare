@@ -69,10 +69,10 @@ for f in series.items[-3:]:
 ## 数据示例（领域模型）
 
 ```
-code=000001 name=平安银行 market=sz 共 120 条，末 3 条：
-FundFlow(date='2026-09-28', main_net_inflow=-31666602.0, small_net_inflow=11438227.0, medium_net_inflow=20228375.0, large_net_inflow=16474822.0, xlarge_net_inflow=-48141424.0, main_net_pct=-3.91, small_net_pct=1.41, medium_net_pct=2.5, large_net_pct=2.03, xlarge_net_pct=-5.94, close=11.3, change_pct=0.0)
-FundFlow(date='2026-09-29', main_net_inflow=-43303644.0, small_net_inflow=3643147.0, medium_net_inflow=39660497.0, large_net_inflow=17593356.0, xlarge_net_inflow=-60897000.0, main_net_pct=-5.52, small_net_pct=0.46, medium_net_pct=5.05, large_net_pct=2.24, xlarge_net_pct=-7.76, close=11.35, change_pct=0.44)
-FundFlow(date='2026-09-30', main_net_inflow=125061199.0, small_net_inflow=-71487229.0, medium_net_inflow=-53573968.0, large_net_inflow=151634160.0, xlarge_net_inflow=-26572961.0, main_net_pct=10.37, small_net_pct=-5.93, medium_net_pct=-4.44, large_net_pct=12.58, xlarge_net_pct=-2.2, close=11.57, change_pct=1.94)
+code=000001 name=平安银行 market=sz 共 3 条，末 3 条：
+FundFlow(date='2026-04-09', main_net_inflow=-30314508.0, small_net_inflow=-37481557.0, medium_net_inflow=67796066.0, large_net_inflow=20898638.0, xlarge_net_inflow=-51213146.0, main_net_pct=-4.53, small_net_pct=-5.6, medium_net_pct=10.13, large_net_pct=3.12, xlarge_net_pct=-7.65, close=10.49, change_pct=-1.13)
+FundFlow(date='2026-04-10', main_net_inflow=29167268.0, small_net_inflow=-34600960.0, medium_net_inflow=5433693.0, large_net_inflow=71475502.0, xlarge_net_inflow=-42308234.0, main_net_pct=5.46, small_net_pct=-6.48, medium_net_pct=1.02, large_net_pct=13.38, xlarge_net_pct=-7.92, close=10.48, change_pct=-0.1)
+FundFlow(date='2026-04-13', main_net_inflow=20557699.0, small_net_inflow=-31856029.0, medium_net_inflow=11298330.0, large_net_inflow=42377595.0, xlarge_net_inflow=-21819896.0, main_net_pct=4.58, small_net_pct=-7.09, medium_net_pct=2.52, large_net_pct=9.44, xlarge_net_pct=-4.86, close=10.46, change_pct=-0.19)
 ```
 
 ## 接口示例（`DataFrame`，akshare 风格中文列名）
@@ -87,8 +87,8 @@ df = df_stock_fund_flow_em(FundFlowQuery(code="000001", market="sz"))
 ## 数据示例（`DataFrame`）
 
 ```
-           日期   收盘价   涨跌幅  主力净流入-净额  主力净流入-净占比  超大单净流入-净额  超大单净流入-净占比  大单净流入-净额  大单净流入-净占比  中单净流入-净额  中单净流入-净占比  小单净流入-净额  小单净流入-净占比
-0  2026-09-28  11.30  0.00  -31666602.0       -3.91    -48141424.0        -5.94   16474822.0        2.03   20228375.0        2.50   11438227.0        1.41
-1  2026-09-29  11.35  0.44  -43303644.0       -5.52    -60897000.0        -7.76   17593356.0        2.24   39660497.0        5.05    3643147.0        0.46
-2  2026-09-30  11.57  1.94  125061199.0       10.37    -26572961.0        -2.20  151634160.0       12.58  -53573968.0       -4.44  -71487229.0       -5.93
+           日期    收盘价   涨跌幅    主力净流入-净额  主力净流入-净占比   超大单净流入-净额  超大单净流入-净占比    大单净流入-净额  大单净流入-净占比    中单净流入-净额  中单净流入-净占比    小单净流入-净额  小单净流入-净占比
+0  2026-04-09  10.49 -1.13 -30314508.0      -4.53 -51213146.0       -7.65  20898638.0       3.12  67796066.0      10.13 -37481557.0      -5.60
+1  2026-04-10  10.48 -0.10  29167268.0       5.46 -42308234.0       -7.92  71475502.0      13.38   5433693.0       1.02 -34600960.0      -6.48
+2  2026-04-13  10.46 -0.19  20557699.0       4.58 -21819896.0       -4.86  42377595.0       9.44  11298330.0       2.52 -31856029.0      -7.09
 ```

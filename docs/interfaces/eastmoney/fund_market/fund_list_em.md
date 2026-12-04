@@ -113,10 +113,10 @@ for q in page.items:
 ## 数据示例（领域模型）
 
 ```
-total: 1666
-FundQuote(code='511880', name='银华日利ETF', market='sh', price=100.954, iopv=None, discount_rate=-0.01, change_pct=0.02, change=0.023, volume=3498839.0, turnover=35321084294.0, open=100.948, high=100.954, low=100.945, pre_close=100.931, turnover_rate=29.77, float_market_cap=118649238118.0, total_market_cap=118649238118.0)
-FundQuote(code='511990', name='华宝添益ETF', market='sh', price=100.008, iopv=None, discount_rate=-0.01, change_pct=0.01, change=0.012, volume=1769170.0, turnover=17692647355.0, open=100.004, high=100.009, low=100.003, pre_close=99.996, turnover_rate=17.08, float_market_cap=103617989576.0, total_market_cap=103617989576.0)
+total: 2055
 FundQuote(code='159915', name='创业板ETF易方达', market='sz', price=2.48, iopv=2.4809, discount_rate=0.04, change_pct=-4.02, change=-0.104, volume=55565896.0, turnover=13843109694.811, open=2.485, high=2.524, low=2.465, pre_close=2.584, turnover_rate=12.37, float_market_cap=111387848499.0, total_market_cap=111387848499.0)
+FundQuote(code='513310', name='中韩半导体ETF华泰柏瑞', market='sh', price=3.541, iopv=3.2077, discount_rate=-10.39, change_pct=-6.5, change=-0.246, volume=33148308.0, turnover=12125265355.0, open=3.68, high=3.751, low=3.504, pre_close=3.787, turnover_rate=125.4, float_market_cap=9360375035.0, total_market_cap=9360375035.0)
+FundQuote(code='501018', name='南方原油LOF', market='sh', price=2.062, iopv=None, discount_rate=-1.74, change_pct=2.84, change=0.057, volume=5558582.0, turnover=1159949824.0, open=2.083, high=2.12, low=2.059, pre_close=2.005, turnover_rate=83.86, float_market_cap=1366745166.0, total_market_cap=1366745166.0)
 ```
 
 ## 接口示例（`DataFrame`，akshare 风格中文列名）
@@ -131,8 +131,8 @@ df = df_fund_list_em(FundListQuery(fund_type="etf", sort="f6", size=3))
 ## 数据示例（`DataFrame`）
 
 ```
-       代码        名称  市场    最新价 IOPV实时估值  基金折价率    涨跌额   涨跌幅        成交量           成交额    开盘价    最高价    最低价     昨收    换手率          流通市值           总市值
-0  501018   南方原油LOF  sh  2.062     None  -1.74  0.057  2.84  5558582.0  1.159950e+09  2.083  2.120  2.059  2.005  83.86  1.366745e+09  1.366745e+09
-1  161129  原油LOF易方达  sz  1.932     None  -0.10  0.069  3.70  2528150.0  4.887952e+08  1.928  1.944  1.921  1.863  58.19  8.393676e+08  8.393676e+08
-2  160723   嘉实原油LOF  sz  2.317     None  -0.26  0.086  3.85  1287334.0  2.979785e+08  2.302  2.328  2.302  2.231  26.25  1.136244e+09  1.136244e+09
+       代码            名称  市场    最新价  IOPV实时估值  基金折价率    涨跌额   涨跌幅         成交量           成交额    开盘价    最高价    最低价     昨收     换手率          流通市值           总市值
+0  159915     创业板ETF易方达  sz  2.480    2.4809   0.04 -0.104 -4.02  55565896.0  1.384311e+10  2.485  2.524  2.465  2.584   12.37  1.113878e+11  1.113878e+11
+1  513310  中韩半导体ETF华泰柏瑞  sh  3.541    3.2077 -10.39 -0.246 -6.50  33148308.0  1.212527e+10  3.680  3.751  3.504  3.787  125.40  9.360375e+09  9.360375e+09
+2  501018       南方原油LOF  sh  2.062       NaN  -1.74  0.057  2.84   5558582.0  1.159950e+09  2.083  2.120  2.059  2.005   83.86  1.366745e+09  1.366745e+09
 ```

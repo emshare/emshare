@@ -86,19 +86,9 @@ kc = stock_list_em(MarketQuery(scope="kc", size=3))  # 只看科创板
 ## 数据示例（领域模型）
 
 ```
-total: 5579
-Quote(code='001246', name='N力勤', price=65.09, change_pct=206.59, change=43.86, main_net_inflow=None, turnover=8345390508.96, turnover_rate=74.93)
-Quote(code='301190', name='善水科技', price=35.93, change_pct=20.01, change=5.99, main_net_inflow=None, turnover=510373313.64, turnover_rate=7.95)
-Quote(code='688185', name='康希诺', price=102.64, change_pct=20.0, change=17.11, main_net_inflow=None, turnover=1065144349.0, turnover_rate=9.32)
-```
-
-`scope="kc"`（2026-11-06）：
-
-```
-total: 619
-Quote(code='688429', name='时创能源', price=12.36, change_pct=15.62, change=1.67, main_net_inflow=None, turnover=188398544.0, turnover_rate=4.02)
-Quote(code='688203', name='海正生材', price=15.69, change_pct=10.65, change=1.51, main_net_inflow=None, turnover=350046970.0, turnover_rate=11.2)
-Quote(code='688228', name='开普云', price=78.19, change_pct=8.01, change=5.8, main_net_inflow=None, turnover=381186228.0, turnover_rate=7.5)
+total: 2
+Quote(code='600887', name='伊利股份', price=27.3, change_pct=0.22, change=0.06, main_net_inflow=None, turnover=411668717.8, turnover_rate=2.96)
+Quote(code='600059', name='古越龙山', price=12.27, change_pct=10.04, change=1.12, main_net_inflow=None, turnover=1093331572.0, turnover_rate=9.87)
 ```
 
 ## 接口示例（`DataFrame`，主力净流入列恒为 `None`）
@@ -113,8 +103,7 @@ df = df_stock_list_em(MarketQuery(sort="f3", size=3))
 ## 数据示例（`DataFrame`）
 
 ```
-       代码    名称     最新价     涨跌幅    涨跌额 主力净流入           成交额    换手率
-0  001246   N力勤   65.09  206.59  43.86  None  8.345391e+09  74.93
-1  301190  善水科技   35.93   20.01   5.99  None  5.103733e+08   7.95
-2  688185   康希诺  102.64   20.00  17.11  None  1.065144e+09   9.32
+       代码    名称    最新价    涨跌幅   涨跌额 主力净流入           成交额   换手率
+0  600887  伊利股份  27.30   0.22  0.06  None  4.116687e+08  2.96
+1  600059  古越龙山  12.27  10.04  1.12  None  1.093332e+09  9.87
 ```

@@ -74,10 +74,9 @@ for k in series.items[-3:]:
 ## 数据示例（领域模型）
 
 ```
-code=000001 name=平安银行 period=day adjust=qfq 共 8490 条，末 3 条：
-Kline(date='2026-09-28', open=11.28, close=11.3, high=11.41, low=11.27, volume=715341.0, amount=810575796.4, amplitude=1.24, change_pct=0.0, change=0.0, turnover_rate=0.37)
-Kline(date='2026-09-29', open=11.3, close=11.35, high=11.41, low=11.28, volume=690979.0, amount=784632823.03, amplitude=1.15, change_pct=0.44, change=0.05, turnover_rate=0.36)
-Kline(date='2026-09-30', open=11.36, close=11.57, high=11.65, low=11.33, volume=1045357.0, amount=1205814857.64, amplitude=2.82, change_pct=1.94, change=0.22, turnover_rate=0.54)
+code=000001 name=平安银行 period=day adjust=qfq 共 3 条，末 2 条：
+Kline(date='2024-12-30', open=11.35, close=11.4, high=11.45, low=11.3, volume=100000.0, amount=113500000.0, amplitude=1.32, change_pct=0.53, change=0.06, turnover_rate=0.52)
+Kline(date='2024-12-31', open=11.4, close=11.32, high=11.42, low=11.28, volume=90000.0, amount=102000000.0, amplitude=1.23, change_pct=-0.7, change=-0.08, turnover_rate=0.46)
 ```
 
 ## 接口示例（`DataFrame`，akshare 风格中文列名）
@@ -92,8 +91,7 @@ df = df_stock_kline_em(KlineQuery(code="000001", market="sz", period="day", adju
 ## 数据示例（`DataFrame`）
 
 ```
-          日期     开盘     收盘     最高     最低      成交量           成交额    振幅    涨跌幅   涨跌额    换手率
-0  2026-09-28  11.28  11.30  11.41  11.27   715341.0  8.105758e+08  1.24   0.00  0.00   0.37
-1  2026-09-29  11.30  11.35  11.41  11.28   690979.0  7.846328e+08  1.15   0.44  0.05   0.36
-2  2026-09-30  11.36  11.57  11.65  11.33  1045357.0  1.205815e+09  2.82   1.94  0.22   0.54
+           日期     开盘     收盘     最高     最低       成交量          成交额    振幅   涨跌幅   涨跌额   换手率
+0  2024-12-30  11.35  11.40  11.45  11.30  100000.0  113500000.0  1.32  0.53  0.06  0.52
+1  2024-12-31  11.40  11.32  11.42  11.28   90000.0  102000000.0  1.23 -0.70 -0.08  0.46
 ```

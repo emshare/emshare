@@ -64,10 +64,9 @@ for q in page.items:
 ## 数据示例（领域模型）
 
 ```
-total: 131
-Quote(code='600887', name='伊利股份', price=27.3, change_pct=0.22, change=0.06, main_net_inflow=695959104.0, turnover=827638790.0, turnover_rate=0.48)
-Quote(code='600059', name='古越龙山', price=12.27, change_pct=10.04, change=1.12, main_net_inflow=611398864.0, turnover=1093331572.0, turnover_rate=9.87)
-Quote(code='000895', name='双汇发展', price=23.66, change_pct=1.07, change=0.25, main_net_inflow=165793489.0, turnover=168466694.07, turnover_rate=0.21)
+total: 2
+Quote(code='600887', name='伊利股份', price=27.3, change_pct=0.22, change=0.06, main_net_inflow=-11241822.0, turnover=411668717.8, turnover_rate=2.96)
+Quote(code='600059', name='古越龙山', price=12.27, change_pct=10.04, change=1.12, main_net_inflow=221431789.0, turnover=1093331572.0, turnover_rate=9.87)
 ```
 
 ## 接口示例（`DataFrame`，akshare 风格中文列名）
@@ -83,7 +82,6 @@ df = df_board_constituent_em(BoardQuery(board="BK0438", period="10d", size=3))
 
 ```
        代码    名称    最新价    涨跌幅   涨跌额        主力净流入           成交额   换手率
-0  600887  伊利股份  27.30   0.22  0.06  695959104.0  8.276388e+08  0.48
-1  600059  古越龙山  12.27  10.04  1.12  611398864.0  1.093332e+09  9.87
-2  000895  双汇发展  23.66   1.07  0.25  165793489.0  1.684667e+08  0.21
+0  600887  伊利股份  27.30   0.22  0.06  -11241822.0  4.116687e+08  2.96
+1  600059  古越龙山  12.27  10.04  1.12  221431789.0  1.093332e+09  9.87
 ```

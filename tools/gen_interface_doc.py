@@ -36,12 +36,19 @@ from typing import Any
 
 from em.application.catalog import interface_info
 from em.application.dataframe import (
+    to_board_fund_flow_dataframe,
     to_board_list_dataframe,
     to_data_record_dataframe,
+    to_dataframe,
+    to_fund_flow_dataframe,
+    to_fund_list_dataframe,
     to_hk_stock_list_dataframe,
+    to_index_list_dataframe,
+    to_kline_dataframe,
     to_stock_bid_ask_dataframe,
     to_stock_info_dataframe,
     to_stock_notices_dataframe,
+    to_trend_dataframe,
 )
 from em.application.dataset_fields import DATASETS, Dataset
 from em.channels.eastmoney.ashare_notices.stock_notice.stock_notice_em import stock_notice_request
@@ -50,10 +57,17 @@ from em.channels.eastmoney.ashare_shareholders.shareholder_data.shareholder_data
     shareholder_request,
 )
 from em.channels.eastmoney.mapping import (
+    to_board_fund_flow_series,
     to_board_list_page,
+    to_fund_flow_series,
+    to_fund_list_page,
     to_hk_stock_list_page,
+    to_index_list_page,
+    to_kline_series,
+    to_quote_page,
     to_stock_bid_ask,
     to_stock_info,
+    to_trend_series,
 )
 from em.channels.eastmoney.source import EastMoneySource
 from em.channels.eastmoney.stock_connect.stock_connect_em import stock_connect_request
@@ -263,6 +277,15 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
     "stock_bid_ask_em": ("stock_bid_ask", "stock_get.json", "0.000001", 1),
     "hk_stock_list_em": ("hk_list", "clist_hk_stock.json", "", 3),
     "board_industry_list_em": ("board_list", "clist_board_industry.json", "", 2),
+    "stock_kline_em": ("kline", "kline_daily.json", "day|qfq", 2),
+    "board_kline_em": ("kline", "board_kline_daily.json", "day|none", 3),
+    "stock_trends_em": ("trend", "trends_intraday.json", "1", 3),
+    "stock_fund_flow_em": ("fund_flow", "fund_flow_daily.json", "sz", 3),
+    "board_fund_flow_em": ("board_fund_flow", "board_fund_flow_daily.json", "", 3),
+    "index_list_em": ("index_list", "clist_index.json", "", 3),
+    "fund_list_em": ("fund_list", "clist_fund.json", "", 3),
+    "board_constituent_em": ("quote_page", "clist_board.json", "f62", 2),
+    "stock_list_em": ("quote_page", "clist_board.json", "", 2),
 }
 
 
@@ -689,7 +712,28 @@ _DATA_FENCE_RE = re.compile(r"```(?:text)?\n(.*?)\n```", re.S)
 def _page_sample(page: Any, rows: int, to_frame: Any) -> tuple[list[str], list[str]]:
     domain = [f"total: {page.total}"]
     domain.extend(repr(item) for item in page.items[:rows])
-    frame_text = to_frame(page).head(rows).to_string(max_cols=8, line_width=240)
+    frame_text = (
+        to_frame(page).head(rows).reset_index(drop=True).to_string(max_cols=None, line_width=400)
+    )
+    return domain, frame_text.split("\n")
+
+
+def _series_sample(
+    series: Any,
+    rows: int,
+    to_frame: Any,
+    label: str,
+    unit: str = "条",
+    *,
+    tail: bool = False,
+) -> tuple[list[str], list[str]]:
+    shown = series.items[-rows:] if tail else series.items[:rows]
+    position = "末" if tail else "前"
+    domain = [f"{label} 共 {len(series.items)} {unit}，{position} {len(shown)} 条："]
+    domain.extend(repr(item) for item in shown)
+    frame = to_frame(series)
+    frame = frame.tail(rows) if tail else frame.head(rows)
+    frame_text = frame.reset_index(drop=True).to_string(max_cols=None, line_width=400)
     return domain, frame_text.split("\n")
 
 
@@ -707,6 +751,39 @@ def _generate_sample(name: str) -> tuple[list[str], list[str]]:
         return _page_sample(to_hk_stock_list_page(data), rows, to_hk_stock_list_dataframe)
     if kind == "board_list":
         return _page_sample(to_board_list_page(data), rows, to_board_list_dataframe)
+    if kind == "index_list":
+        return _page_sample(to_index_list_page(data), rows, to_index_list_dataframe)
+    if kind == "fund_list":
+        return _page_sample(to_fund_list_page(data), rows, to_fund_list_dataframe)
+    if kind == "quote_page":
+        return _page_sample(to_quote_page(data, key), rows, to_dataframe)
+    if kind == "kline":
+        period, adjust = key.split("|")
+        series = to_kline_series(data, period, adjust)
+        label = (
+            f"code={series.code} name={series.name} period={series.period} adjust={series.adjust}"
+        )
+        return _series_sample(series, rows, to_kline_dataframe, label, tail=True)
+    if kind == "trend":
+        series = to_trend_series(data, int(key))
+        label = (
+            f"code={series.code} name={series.name} pre_close={series.pre_close} "
+            f"pre_price={series.pre_price} ndays={series.ndays}"
+        )
+        return _series_sample(series, rows, to_trend_dataframe, label, unit="个分时点")
+    if kind == "fund_flow":
+        series = to_fund_flow_series(data, key or "sz")
+        label = f"code={series.code} name={series.name} market={series.market}"
+        return _series_sample(series, rows, to_fund_flow_dataframe, label, tail=True)
+    if kind == "board_fund_flow":
+        series = to_board_fund_flow_series(data)
+        return _series_sample(
+            series,
+            rows,
+            to_board_fund_flow_dataframe,
+            f"code={series.code} name={series.name}",
+            tail=True,
+        )
 
     case = data["cases"][key]
     source = EastMoneySource(_ReplayClient(case))

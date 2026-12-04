@@ -79,7 +79,7 @@ for k in series.items[-3:]:
 ## 数据示例（领域模型）
 
 ```
-code=BK0438 name=食品饮料 period=day adjust=none，beg=20261102 end=20261104 共 3 条：
+code=BK0438 name=食品饮料 period=day adjust=none 共 3 条，末 3 条：
 Kline(date='2026-11-02', open=25296.91, close=26071.4, high=26089.85, low=25069.29, volume=26989569.0, amount=57630504816.0, amplitude=4.04, change_pct=3.09, change=781.61, turnover_rate=2.87)
 Kline(date='2026-11-03', open=26004.69, close=26262.51, high=26458.25, low=26004.69, volume=23504140.0, amount=49129373892.0, amplitude=1.74, change_pct=0.73, change=191.11, turnover_rate=2.5)
 Kline(date='2026-11-04', open=26215.58, close=25992.65, high=26280.32, low=25831.6, volume=24280978.0, amount=49053755462.0, amplitude=1.71, change_pct=-1.03, change=-269.86, turnover_rate=2.58)
