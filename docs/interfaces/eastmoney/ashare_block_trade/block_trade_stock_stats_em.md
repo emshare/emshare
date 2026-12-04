@@ -12,25 +12,25 @@
 
 ## 描述
 
-按统计周期取有过大宗交易的 A 股，一只股票一行：成交笔数（其中溢价 / 折价笔数）、总成交额、折溢率、上榜日后 1 / 5 / 10 / 20 日平均涨跌幅。对应 akshare `stock_dzjy_hygtj`（`RPT_BLOCKTRADE_ACSTA`）。走数据中心报表，本接口按每页 500 条自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](../ashare_billboard/billboard_detail_em.md)。
+按统计周期取有过大宗交易的 A 股，一只股票一行：成交笔数（其中溢价 / 折价笔数）、总成交额、折溢率、上榜日后 1 / 5 / 10 / 20 日平均涨跌幅。对应上游同类接口。走数据中心报表，本接口按每页 500 条自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](../ashare_billboard/billboard_detail_em.md)。
 
 ## 统计周期
 
-- `period` 取 `1mo` / `3mo` / `6mo` / `1y`，对应东财页面的“近一月 / 近三月 / 近六月 / 近一年”（上游 `DATE_TYPE_CODE` 为 1 / 3 / 6 / 12）。未知值回退 `1mo`。默认 `1mo`（akshare 默认近三月）。
+- `period` 取 `1mo` / `3mo` / `6mo` / `1y`，对应东财页面的“近一月 / 近三月 / 近六月 / 近一年”（上游 `DATE_TYPE_CODE` 为 1 / 3 / 6 / 12）。未知值回退 `1mo`。默认 `1mo`（上游 默认近三月）。
 - **周期按自然月算，从 N 个月前同一天的次日起**：实测 2026-11-13 取 `1mo`，统计的是 10-14 至 11-13 的成交，成交笔数、总成交额与每日明细逐只一致（475 只）；`3mo` 同样逐只一致（884 只）。
 - `6mo` / `1y` 比按明细统计的少几只股票：实测少 2 只 / 13 只（萃华退、退市创兴、东兴证券等），抽查其中 6 只，当前都没有行情。
 - 只有这四个周期可选，不能指定起止日期。实测 2026-11-13：`1mo` 475 只，`3mo` 884 只，`6mo` 1660 只，`1y` 2595 只。
 
 ## 字段处理
 
-- `deal_times` 是成交笔数：东财页面和 akshare 叫“上榜次数”，实测等于周期内每日明细的笔数，同一天成交多笔算多次。
+- `deal_times` 是成交笔数：东财页面和上游 叫“上榜次数”，实测等于周期内每日明细的笔数，同一天成交多笔算多次。
 - **`avg_change_after_*` 是“已到期各笔的 N 日后涨跌幅之和 ÷ 周期内全部笔数”**（实测 `1mo` / `3mo` / `1y` 逐只相符）：还没到期的成交按 0 计入，周期越短、N 越大，被摊薄得越多。实测 `1mo` 的 475 只里，20 日档与“只对已到期的求平均”结果相同的只有 38 只。
 - `close` / `change_pct` 是最近上榜日（`latest_date`）当天的收盘价与涨跌幅，不是最新交易日的（实测 `1mo` 的 475 只都与当天明细一致）。
 - `amount` 上游给万元，统一成元。`premium_rate` 上游给比例，统一成 %：等于 总成交额 ÷ Σ(成交量 × 当日收盘价) − 1。
 - `float_market_cap_ratio` 是周期内各笔“成交额 / 流通市值”之和。
 - `premium_times` / `discount_times`：平价成交两边都不算，两者之和可以小于 `deal_times`。
 - `market` 由上游 `SECUCODE` 后缀得出，可连同 `code` 直接传给 `stock_kline_em`。
-- 排序同 akshare：成交笔数倒序、代码倒序；周期内一只股票一行。
+- 排序与上游一致：成交笔数倒序、代码倒序；周期内一只股票一行。
 
 ## 输入参数 `BlockTradeStockStatsQuery`
 
@@ -68,7 +68,7 @@
 
 ## DataFrame 列
 
-`df_block_trade_stock_stats_em` 的列对齐 akshare `stock_dzjy_hygtj`，并在“证券简称”后加“市场”。“最新价”“上榜次数”沿用 akshare 的列名，实际是最近上榜日的收盘价（`close`）与成交笔数（`deal_times`）。akshare 的“序号”列不输出。列顺序：证券代码 / 证券简称 / 市场 / 最新价 / 涨跌幅 / 最近上榜日 / 上榜次数-总计 / 上榜次数-溢价 / 上榜次数-折价 / 总成交额 / 折溢率 / 成交总额/流通市值 / 上榜日后平均涨跌幅-1日 / 上榜日后平均涨跌幅-5日 / 上榜日后平均涨跌幅-10日 / 上榜日后平均涨跌幅-20日。
+`df_block_trade_stock_stats_em` 的列对齐上游同类接口，并在“证券简称”后加“市场”。“最新价”“上榜次数”沿用 上游的列名，实际是最近上榜日的收盘价（`close`）与成交笔数（`deal_times`）。上游的“序号”列不输出。列顺序：证券代码 / 证券简称 / 市场 / 最新价 / 涨跌幅 / 最近上榜日 / 上榜次数-总计 / 上榜次数-溢价 / 上榜次数-折价 / 总成交额 / 折溢率 / 成交总额/流通市值 / 上榜日后平均涨跌幅-1日 / 上榜日后平均涨跌幅-5日 / 上榜日后平均涨跌幅-10日 / 上榜日后平均涨跌幅-20日。
 
 ## 接口示例（领域模型）
 
@@ -90,7 +90,7 @@ BlockTradeStockStats(code='688293', name='奥浦迈', market='sh', close=68.83, 
 BlockTradeStockStats(code='300750', name='宁德时代', market='sz', close=237.7, change_pct=-0.9583, latest_date='2026-11-13', deal_times=39, premium_times=0, discount_times=0, amount=689137700.0, premium_rate=-0.0009417478, float_market_cap_ratio=0.065215293266, avg_change_after_1d=-0.070296745128, avg_change_after_5d=-5.449585187949, avg_change_after_10d=-1.246022444103, avg_change_after_20d=-3.264850835897)
 ```
 
-## 接口示例（`DataFrame`，akshare 风格中文列名）
+## 接口示例（`DataFrame`，上游常用中文列名）
 
 ```python
 from em import df_block_trade_stock_stats_em

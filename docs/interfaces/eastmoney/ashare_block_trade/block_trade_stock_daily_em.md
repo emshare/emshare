@@ -12,9 +12,9 @@
 
 ## 描述
 
-按交易日期区间取各 A 股当天的大宗交易汇总，一只股票一天一行：成交笔数、成交总量、成交总额、成交均价、折溢率。对应 akshare `stock_dzjy_mrtj`（`RPT_BLOCKTRADE_STA`）。走数据中心报表，本接口按每页 500 条自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](../ashare_billboard/billboard_detail_em.md)。
+按交易日期区间取各 A 股当天的大宗交易汇总，一只股票一天一行：成交笔数、成交总量、成交总额、成交均价、折溢率。对应上游同类接口。走数据中心报表，本接口按每页 500 条自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](../ashare_billboard/billboard_detail_em.md)。
 
-akshare 不翻页，区间内超过 5000 行时只返回前 5000 行（实测一年 13255 行），本接口翻完全部页。
+上游不翻页，区间内超过 5000 行时只返回前 5000 行（实测一年 13255 行），本接口翻完全部页。
 
 ## 日期规则
 
@@ -31,7 +31,7 @@ akshare 不翻页，区间内超过 5000 行时只返回前 5000 行（实测一
 - `avg_price` 成交均价是各笔成交价按成交量加权（实测上述 1051 行里 1044 行相符）；`premium_rate` 折溢率 = 成交均价 ÷ 当日收盘价 − 1。
 - `premium_times` / `discount_times`：平价成交两边都不算，两者之和可以小于 `deal_times`。
 - `change_after_*` 尚未到期为 `None`。`market` 由上游 `SECUCODE` 后缀得出，可连同 `code` 直接传给 `stock_kline_em`。
-- 排序同 akshare：成交总额 / 流通市值倒序；末尾补交易日期倒序、代码升序，占比并列时翻页顺序也稳定。
+- 排序与上游一致：成交总额 / 流通市值倒序；末尾补交易日期倒序、代码升序，占比并列时翻页顺序也稳定。
 - **当天的数据收盘后陆续入库**：实测 2026-11-13 当天，16:31 查到 A 股 30 笔、成交总额 2.85 亿元；17:48 再查是 49 笔，19:04 查到成交总额 4.90 亿元，到 20:48 没有再变。当天的数据晚些再取才完整。
 
 ## 输入参数 `BlockTradeStockDailyQuery`
@@ -73,7 +73,7 @@ akshare 不翻页，区间内超过 5000 行时只返回前 5000 行（实测一
 
 ## DataFrame 列
 
-`df_block_trade_stock_daily_em` 的列对齐 akshare `stock_dzjy_mrtj`，并在“证券简称”后加“市场”，末尾加溢价 / 折价笔数与 1 / 5 / 10 / 20 日后涨跌幅。“成交价”沿用 akshare 的列名，实际是成交均价（`avg_price`）。akshare 的“序号”列不输出。列顺序：交易日期 / 证券代码 / 证券简称 / 市场 / 涨跌幅 / 收盘价 / 成交价 / 折溢率 / 成交笔数 / 成交总量 / 成交总额 / 成交总额/流通市值 / 溢价笔数 / 折价笔数 / 1日后涨跌幅 / 5日后涨跌幅 / 10日后涨跌幅 / 20日后涨跌幅。
+`df_block_trade_stock_daily_em` 的列对齐上游同类接口，并在“证券简称”后加“市场”，末尾加溢价 / 折价笔数与 1 / 5 / 10 / 20 日后涨跌幅。“成交价”沿用 上游的列名，实际是成交均价（`avg_price`）。上游的“序号”列不输出。列顺序：交易日期 / 证券代码 / 证券简称 / 市场 / 涨跌幅 / 收盘价 / 成交价 / 折溢率 / 成交笔数 / 成交总量 / 成交总额 / 成交总额/流通市值 / 溢价笔数 / 折价笔数 / 1日后涨跌幅 / 5日后涨跌幅 / 10日后涨跌幅 / 20日后涨跌幅。
 
 ## 接口示例（领域模型）
 
@@ -95,7 +95,7 @@ BlockTradeStockDaily(code='301395', name='仁信新材', market='sz', trade_date
 BlockTradeStockDaily(code='301051', name='信濠光电', market='sz', trade_date='2026-11-12', change_pct=-2.8996, close=13.73, avg_price=13.73, premium_rate=0.0, deal_times=2, premium_times=0, discount_times=0, volume=1483400.0, amount=20367100.0, float_market_cap_ratio=0.656845667033, change_after_1d=0.80116533, change_after_5d=None, change_after_10d=None, change_after_20d=None)
 ```
 
-## 接口示例（`DataFrame`，akshare 风格中文列名）
+## 接口示例（`DataFrame`，上游常用中文列名）
 
 ```python
 from em import df_block_trade_stock_daily_em

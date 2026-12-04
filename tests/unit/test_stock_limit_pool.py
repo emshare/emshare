@@ -172,7 +172,7 @@ def test_request_uses_pool_endpoint(pool_type: str) -> None:
     assert request.pool_type == pool_type
 
 
-def test_sub_new_path_keeps_upstream_spelling() -> None:
+def test_sub_new_path_keeps_上游_spelling() -> None:
     assert LIMIT_POOL_ENDPOINTS["sub_new"][0] == "/getTopicCXPooll"
 
 

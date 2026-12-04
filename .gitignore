@@ -27,3 +27,7 @@ build/
 
 # 开发文档只留本地，不推送
 README.dev.md
+
+# 上游接口研究资料只留本地，不入库
+docs/akshare-*.md
+docs/akshare-*.csv

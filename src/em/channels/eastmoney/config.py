@@ -61,7 +61,7 @@ MARKET_IDS = {"sz": "0", "sh": "1", "bj": "0"}
 # K 线额外支持的市场：csi 中证指数（2）/ hk 港股（116）。只用于 K 线，
 # 分时与资金流仍用 MARKET_IDS（上游虽也接受，但未纳入本次范围）
 KLINE_MARKET_IDS = {**MARKET_IDS, "csi": "2", "hk": "116"}
-# 板块列表字段集（行业 / 概念 / 地域通用，对齐 akshare stock_board_industry_name_em）
+# 板块列表字段集（行业 / 概念 / 地域通用，对齐上游同类接口）
 # f12 代码 / f14 名称 / f2 指数点位 / f3 涨跌幅 / f4 涨跌额 / f8 换手率 / f20 成交额
 # f104 上涨家数 / f105 下跌家数 / f128 领涨股名称 / f140 领涨股代码 / f136 领涨股涨跌幅
 # f207 领跌股名称 / f208 领跌股代码 / f222 领跌股涨跌幅
@@ -73,20 +73,20 @@ BOARD_INDUSTRY_ALL_FS = "m:90+t:2+f:!50"
 # 板块类型 -> fs 模板（industry 用 s 分级或 t:2 全量，concept / region 用 t 固定值）
 BOARD_CONCEPT_FS = "m:90+t:3+f:!50"
 BOARD_REGION_FS = "m:90+t:1+f:!50"
-# 指数列表字段集（对齐 akshare stock_zh_index_spot_em 输出列）
+# 指数列表字段集（对齐上游同类接口 输出列）
 # f12 代码 / f13 市场前缀 / f14 名称 / f2 最新点位 / f3 涨跌幅 / f4 涨跌额 / f5 成交量
 # f6 成交额 / f7 振幅 / f10 量比 / f15 最高 / f16 最低 / f17 今开 / f18 昨收
 INDEX_LIST_FIELDS = "f12,f13,f14,f2,f3,f4,f5,f6,f7,f10,f15,f16,f17,f18"
 # 指数 f13（secid 市场前缀）-> 领域市场；北证指数也挂在 0 前缀下，按代码段另行区分
 INDEX_MARKETS = {0: "sz", 1: "sh", 2: "csi"}
 BJ_INDEX_CODE_PREFIX = "899"
-# 港股列表字段集（对齐 akshare stock_hk_spot_em 输出列）
+# 港股列表字段集（对齐上游同类接口 输出列）
 # f1 价格小数位 / f12 代码 / f14 名称 / f2 最新价 / f3 涨跌幅 / f4 涨跌额 / f5 成交量（股）
 # f6 成交额 / f15 最高 / f16 最低 / f17 今开 / f18 昨收
 HK_STOCK_LIST_FIELDS = "f1,f12,f14,f2,f3,f4,f5,f6,f15,f16,f17,f18"
 # fltt=1 时价格放大 10**f1 倍；A 股与指数 f1=2，港股 f1=3。缺 f1 时按 A 股口径
 DEFAULT_PRICE_DECIMALS = 2
-# 场内基金列表字段集（对齐 akshare fund_etf_spot_em / fund_lof_spot_em 的共有列 + IOPV / 折价率）
+# 场内基金列表字段集（对齐上游同类接口 的共有列 + IOPV / 折价率）
 # f1 价格小数位 / f12 代码 / f13 市场前缀 / f14 名称 / f2 最新价 / f3 涨跌幅 / f4 涨跌额
 # f5 成交量（手） / f6 成交额 / f8 换手率 / f15 最高 / f16 最低 / f17 开盘 / f18 昨收
 # f20 总市值 / f21 流通市值 / f402 折价率 / f441 IOPV（原值，fltt=1 时也不放大）
@@ -95,7 +95,7 @@ FUND_LIST_FIELDS = "f1,f12,f13,f14,f2,f3,f4,f5,f6,f8,f15,f16,f17,f18,f20,f21,f40
 FUND_MARKETS = {0: "sz", 1: "sh"}
 # push2ex 公开 ut 常量（涨跌停股池 / 盘口异动 / 板块异动共用）
 PUSH2EX_UT = "7eea3edcaed734bea9cbfc24409ed989"
-# 股池一次取整池：实测单日最多一两百只，上游 pagesize 取 10000 即不分页（对齐 akshare）
+# 股池一次取整池：实测单日最多一两百只，上游 pagesize 取 10000 即不分页（对齐上游）
 LIMIT_POOL_PAGE_SIZE = 10000
 # push2ex 价格（p / ztp）固定放大 1000 倍，与 clist 的 f1 无关
 PUSH2EX_PRICE_FACTOR = 1000.0
@@ -105,11 +105,11 @@ NO_LIMIT_PRICE_SENTINEL = 1000000000
 # 北交所也挂在 0 前缀下，按代码段区分
 PUSH2EX_MARKETS = {0: "sz", 1: "sh"}
 BJ_STOCK_CODE_PREFIXES = ("4", "8", "92")
-# 强势股池入选理由（上游 cc，对齐 akshare explained_map）
+# 强势股池入选理由（上游 cc，对齐上游同类接口）
 STRONG_POOL_REASONS = {1: "60日新高", 2: "近期多次涨停", 3: "60日新高且近期多次涨停"}
 # 单只证券快照（个股信息 / 五档盘口）
 STOCK_GET_PATH = "/api/qt/stock/get"
-# 个股信息字段集（对齐 akshare stock_individual_info_em 的 9 项）：
+# 个股信息字段集（对齐上游同类接口 的 9 项）：
 # f57 代码 / f58 简称 / f59 价格小数位 / f43 最新价 / f84 总股本 / f85 流通股
 # f116 总市值 / f117 流通市值 / f127 行业 / f189 上市日期
 STOCK_INFO_FIELDS = "f57,f58,f59,f43,f84,f85,f116,f117,f127,f189"
@@ -119,12 +119,12 @@ STOCK_NOT_FOUND_RCS = (100, 102)
 STOCK_CHANGES_PATH = "/getAllStockChanges"
 BOARD_CHANGES_PATH = "/getAllBKChanges"
 # 一次取全量：实测 11-06 单类型最多 2576 条（快速反弹）、板块 1052 个；上游不限 pagesize
-# （50000 也一次返回全部），取 50000 留足余量。akshare 用 5000，超过时只拿到前 5000 条
+# （50000 也一次返回全部），取 50000 留足余量。上游 用 5000，超过时只拿到前 5000 条
 CHANGES_PAGE_SIZE = 50000
 # 响应体与全量 K 线同量级（板块异动 435KB、快速反弹 243KB，K 线 650KB），读预算同 K 线
 CHANGES_READ_TIMEOUT_SEC = KLINE_READ_TIMEOUT_SEC
-# 盘口异动类型：英文 change_type -> 上游 type，顺序同东财页面与 akshare（前 11 个偏多，后 11 个偏空）。
-# 上游另有 8217–8222 六种类型，东财页面与 akshare 都没有名字，本工程不纳入
+# 盘口异动类型：英文 change_type -> 上游 type，顺序同东财页面与上游（前 11 个偏多，后 11 个偏空）。
+# 上游另有 8217–8222 六种类型，东财页面与上游 都没有名字，本工程不纳入
 CHANGE_TYPE_CODES = {
     "rocket_launch": 8201,  # 火箭发射
     "quick_rebound": 8202,  # 快速反弹
@@ -204,8 +204,8 @@ BLOCK_TRADE_SECURITY_TYPES = {"ashare": "1", "bshare": "2", "fund": "3", "bond":
 # 活跃 A 股统计的周期 -> DATE_TYPE_CODE：自然月，从 N 个月前同一天的次日算起（实测与明细逐只一致）
 BLOCK_TRADE_STOCK_PERIODS = {"1mo": "1", "3mo": "3", "6mo": "6", "1y": "12"}
 # 活跃营业部统计的周期 -> N_DATE：最近 N 个交易日；0 是上游的“最新”，即最近一个交易日
-# （akshare 的“当前交易日”传 -1，实测查不到任何行）
+# （上游的“当前交易日”传 -1，实测查不到任何行）
 BLOCK_TRADE_ACTIVE_PERIODS = {"1d": "0", "3d": "-3", "5d": "-5", "10d": "-10", "30d": "-30"}
-# 营业部排行的周期 -> N_DATE：最近 N 个交易日。东财页面与 akshare 叫近一月 / 三月 / 六月 / 一年，
+# 营业部排行的周期 -> N_DATE：最近 N 个交易日。东财页面与上游 叫近一月 / 三月 / 六月 / 一年，
 # 实测是 30 / 90 / 180 / 360 个交易日（360 个交易日约一年半），所以取值按“日”命名
 BLOCK_TRADE_RANK_PERIODS = {"30d": "-30", "90d": "-90", "180d": "-180", "360d": "-360"}

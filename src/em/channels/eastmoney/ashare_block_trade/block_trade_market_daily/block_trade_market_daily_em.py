@@ -20,7 +20,7 @@ from em.domain.queries import BlockTradeMarketDailyQuery
 
 # 上游报表名就是 PRT 开头（不是 RPT 的笔误）。SZ_INDEX 的 SZ 是“上证”的拼音首字母：值是上证指数
 # 收盘点位（实测与明细里沪市股票的 INDEX_CLOSE 逐日相等），以字符串给出。
-# 排序对齐 akshare（交易日期倒序）；一个交易日一行，日期即唯一键
+# 排序对齐上游（交易日期倒序）；一个交易日一行，日期即唯一键
 BLOCK_TRADE_MARKET_DAILY = ReportSpec(
     report="PRT_BLOCKTRADE_MARKET_STA",
     model=BlockTradeMarketDaily,

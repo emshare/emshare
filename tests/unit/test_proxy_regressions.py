@@ -154,7 +154,7 @@ def test_old_direct_success_cannot_complete_new_probe():
 
 
 @pytest.mark.parametrize("status", [404, 500, 503])
-def test_upstream_status_does_not_blacklist_exit(status):
+def test_上游_status_does_not_blacklist_exit(status):
     settings = ProxySettings(api="http://source.test", mode="always")
     pool = ProxyPool(settings, fake_session("1.1.1.1:80"))
     session = MagicMock(spec=requests.Session)

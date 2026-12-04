@@ -19,7 +19,7 @@ from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import BillboardInstitutionStats
 from em.domain.queries import BillboardInstitutionStatsQuery
 
-# 排序对齐 akshare（上榜次数倒序，代码升序）；周期内一只股票一行
+# 排序对齐上游（上榜次数倒序，代码升序）；周期内一只股票一行
 BILLBOARD_INSTITUTION_STATS = ReportSpec(
     report="RPT_ORGANIZATION_SEATNEW",
     model=BillboardInstitutionStats,

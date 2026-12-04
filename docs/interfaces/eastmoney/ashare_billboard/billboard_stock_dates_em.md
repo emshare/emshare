@@ -12,14 +12,14 @@
 
 ## 描述
 
-取一只股票历次上榜的日期，倒序。常用来给 `billboard_stock_em` 的 `date` 提供取值。对应 akshare `stock_lhb_stock_detail_date_em`（`RPT_LHB_BOARDDATE`）。走数据中心报表，单页最多 500 条，本接口自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](./billboard_detail_em.md)。
+取一只股票历次上榜的日期，倒序。常用来给 `billboard_stock_em` 的 `date` 提供取值。对应上游同类接口。走数据中心报表，单页最多 500 条，本接口自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](./billboard_detail_em.md)。
 
 ## 字段处理
 
 - `code` 必填。含引号或括号时在本地抛 `ValueError`（会改写过滤语法）。
 - 一个上榜日一行：同一天因多个原因上榜也只有一行。
 - 没上过榜的股票或不存在的代码返回 `total=0` 的空结果。
-- 排序同 akshare：上榜日倒序。
+- 排序与上游一致：上榜日倒序。
 - 实测 2026-11-13：000530 冰山冷热共 73 个上榜日。
 
 ## 输入参数 `BillboardStockDatesQuery`
@@ -44,7 +44,7 @@
 
 ## DataFrame 列
 
-`df_billboard_stock_dates_em` 的列对齐 akshare `stock_lhb_stock_detail_date_em`。akshare 的“序号”列不输出。列顺序：股票代码 / 交易日。
+`df_billboard_stock_dates_em` 的列对齐上游同类接口。上游的“序号”列不输出。列顺序：股票代码 / 交易日。
 
 ## 接口示例（领域模型）
 
@@ -64,7 +64,7 @@ BillboardStockDate(code='000530', trade_date='2026-11-11')
 BillboardStockDate(code='000530', trade_date='2026-11-10')
 ```
 
-## 接口示例（`DataFrame`，akshare 风格中文列名）
+## 接口示例（`DataFrame`，上游常用中文列名）
 
 ```python
 from em import df_billboard_stock_dates_em

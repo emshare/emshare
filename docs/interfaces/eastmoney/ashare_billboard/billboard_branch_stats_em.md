@@ -12,7 +12,7 @@
 
 ## 描述
 
-按统计周期取各营业部的龙虎榜成交金额、上榜次数、买入 / 卖出金额与次数，一家营业部一行。对应 akshare `stock_lhb_traderstatistic_em`（`RPT_OPERATEDEPT_LIST_STATISTICS`）。走数据中心报表，单页最多 500 条，本接口自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](./billboard_detail_em.md)。
+按统计周期取各营业部的龙虎榜成交金额、上榜次数、买入 / 卖出金额与次数，一家营业部一行。对应上游同类接口。走数据中心报表，单页最多 500 条，本接口自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](./billboard_detail_em.md)。
 
 ## 统计周期
 
@@ -24,7 +24,7 @@
 
 - 金额单位为元，`billboard_turnover` 等于 `buy + sell`（实测 2026-11-13 近一月 996 家全部成立）。
 - `branch_code` 可传给 `billboard_branch_trades_em` 取该营业部的买卖明细。
-- 排序同 akshare：龙虎榜成交金额倒序，营业部代码升序。
+- 排序与上游一致：龙虎榜成交金额倒序，营业部代码升序。
 - 实测 2026-11-13：近一月 996 家，近六月 3360 家。
 
 ## 输入参数 `BillboardBranchStatsQuery`
@@ -55,7 +55,7 @@
 
 ## DataFrame 列
 
-`df_billboard_branch_stats_em` 的列对齐 akshare `stock_lhb_traderstatistic_em`，末尾加“营业部代码”。akshare 的“序号”列不输出。列顺序：营业部名称 / 龙虎榜成交金额 / 上榜次数 / 买入额 / 买入次数 / 卖出额 / 卖出次数 / 营业部代码。
+`df_billboard_branch_stats_em` 的列对齐上游同类接口，末尾加“营业部代码”。上游的“序号”列不输出。列顺序：营业部名称 / 龙虎榜成交金额 / 上榜次数 / 买入额 / 买入次数 / 卖出额 / 卖出次数 / 营业部代码。
 
 ## 接口示例（领域模型）
 
@@ -77,7 +77,7 @@ BillboardBranchStats(branch_code='10634757', branch_name='深股通专用', bill
 BillboardBranchStats(branch_code='10434470', branch_name='沪股通专用', billboard_turnover=52270989817.81, billboard_times=534, buy=27260753649.88, buy_times=264, sell=25010236167.93, sell_times=270)
 ```
 
-## 接口示例（`DataFrame`，akshare 风格中文列名）
+## 接口示例（`DataFrame`，上游常用中文列名）
 
 ```python
 from em import df_billboard_branch_stats_em

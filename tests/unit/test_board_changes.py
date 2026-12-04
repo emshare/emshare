@@ -51,11 +51,11 @@ def test_board_fields() -> None:
 
 
 def test_top_stock_market_is_not_trade_direction() -> None:
-    # akshare 把 ms.m 当买卖方向（0 大笔买入 / 1 大笔卖出），实为市场前缀；类型在 ms.t
+    # 上游 把 ms.m 当买卖方向（0 大笔买入 / 1 大笔卖出），实为市场前缀；类型在 ms.t
     first, second, _ = _page().items
     assert (first.top_stock_code, first.top_stock_name) == ("920085", "N森峰")
     assert first.top_stock_market == "bj"  # m=0，按代码段识别为北交所
-    assert first.top_stock_change_type == "big_sell"  # t=8194，akshare 会显示成“大笔买入”
+    assert first.top_stock_change_type == "big_sell"  # t=8194，上游 会显示成“大笔买入”
     assert (second.top_stock_code, second.top_stock_market) == ("301697", "sz")
     assert second.top_stock_change_type == "big_buy"
 
@@ -63,10 +63,10 @@ def test_top_stock_market_is_not_trade_direction() -> None:
 def test_unpublished_top_stock_type_is_none() -> None:
     b = _page().items[2]
     assert (b.code, b.top_stock_code, b.top_stock_market) == ("BK0552", "603228", "sh")
-    assert b.top_stock_change_type is None  # t=8220 东财页面与 akshare 都没有名字
+    assert b.top_stock_change_type is None  # t=8220 东财页面与上游 都没有名字
 
 
-def test_type_counts_keep_upstream_order_and_drop_unpublished_types() -> None:
+def test_type_counts_keep_上游_order_and_drop_unpublished_types() -> None:
     raw = _raw()["data"]["allbk"][0]["ydl"]
     b = _page().items[0]
     # 上游前三是 快速反弹 1903 / 低开5日线 1565 / 8218（未公开）1562

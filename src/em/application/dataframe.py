@@ -1,7 +1,7 @@
 """DataFrame 适配：把领域模型 ``QuotePage`` 转为 pandas DataFrame。
 
 pandas 为可选依赖（``pip install emshare[pandas]``），此处延迟导入，缺失时给清晰错误。
-默认列名对齐 akshare 传统中文风格（代码 / 名称 / 最新价 / 涨跌幅 ...），传 ``columns`` 可覆盖。
+默认列名对齐上游常用中文风格（代码 / 名称 / 最新价 / 涨跌幅 ...），传 ``columns`` 可覆盖。
 """
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ from em.domain.models import (
 if TYPE_CHECKING:
     import pandas as pd
 
-# 领域字段 -> 默认中文列名（对齐 akshare）
+# 领域字段 -> 默认中文列名（对齐上游）
 COLUMNS_ZH: dict[str, str] = {
     "code": "代码",
     "name": "名称",
@@ -66,7 +66,7 @@ COLUMNS_ZH: dict[str, str] = {
     "turnover_rate": "换手率",
 }
 
-# K 线字段 -> 默认中文列名（对齐 akshare stock_zh_a_hist）
+# K 线字段 -> 默认中文列名（对齐上游同类接口）
 KLINES_COLUMNS_ZH: dict[str, str] = {
     "date": "日期",
     "open": "开盘",
@@ -93,7 +93,7 @@ TRENDS_COLUMNS_ZH: dict[str, str] = {
     "avg_price2": "均价2",
 }
 
-# 资金流字段 -> 默认中文列名（对齐 akshare stock_individual_fund_flow）
+# 资金流字段 -> 默认中文列名（对齐上游同类接口）
 FUND_FLOW_COLUMNS_ZH: dict[str, str] = {
     "date": "日期",
     "close": "收盘价",
@@ -141,7 +141,7 @@ def to_kline_dataframe(
     series: KlineSeries,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """把 ``KlineSeries`` 转为 ``DataFrame``；默认 akshare 风格中文列名。
+    """把 ``KlineSeries`` 转为 ``DataFrame``；默认 上游常用风格中文列名。
 
     列顺序固定为 ``KLINES_COLUMNS_ZH`` 的字段顺序，空序列也保留列头。
     """
@@ -183,7 +183,7 @@ def to_fund_flow_dataframe(
     series: FundFlowSeries,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """把 ``FundFlowSeries`` 转为 ``DataFrame``；默认 akshare 风格中文列名。
+    """把 ``FundFlowSeries`` 转为 ``DataFrame``；默认 上游常用风格中文列名。
 
     列顺序固定为 ``FUND_FLOW_COLUMNS_ZH`` 的字段顺序，空序列也保留列头。
     """
@@ -200,7 +200,7 @@ def to_fund_flow_dataframe(
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return]
 
 
-# 板块资金流字段 -> 默认中文列名（对齐 akshare stock_sector_fund_flow_hist，不含收盘价 / 涨跌幅）
+# 板块资金流字段 -> 默认中文列名（对齐上游同类接口，不含收盘价 / 涨跌幅）
 BOARD_FUND_FLOW_COLUMNS_ZH: dict[str, str] = {
     "date": "日期",
     "main_net_inflow": "主力净流入-净额",
@@ -221,7 +221,7 @@ def to_board_fund_flow_dataframe(
     series: BoardFundFlowSeries,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """把 ``BoardFundFlowSeries`` 转为 ``DataFrame``；默认 akshare 风格中文列名。
+    """把 ``BoardFundFlowSeries`` 转为 ``DataFrame``；默认 上游常用风格中文列名。
 
     列顺序固定为 ``BOARD_FUND_FLOW_COLUMNS_ZH`` 的字段顺序，空序列也保留列头。
     """
@@ -238,7 +238,7 @@ def to_board_fund_flow_dataframe(
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return]
 
 
-# 板块列表字段 -> 默认中文列名（对齐 akshare stock_board_industry_name_em）
+# 板块列表字段 -> 默认中文列名（对齐上游同类接口）
 BOARD_LIST_COLUMNS_ZH: dict[str, str] = {
     "code": "板块代码",
     "name": "板块名称",
@@ -263,7 +263,7 @@ def to_board_list_dataframe(
     page: BoardListPage,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """把 ``BoardListPage`` 转为 ``DataFrame``；默认 akshare 风格中文列名。
+    """把 ``BoardListPage`` 转为 ``DataFrame``；默认 上游常用风格中文列名。
 
     列顺序固定为 ``BOARD_LIST_COLUMNS_ZH`` 的字段顺序，空页也保留列头。
     """
@@ -280,7 +280,7 @@ def to_board_list_dataframe(
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return]
 
 
-# 指数列表字段 -> 默认中文列名（对齐 akshare stock_zh_index_spot_em，另加“市场”消歧代码）
+# 指数列表字段 -> 默认中文列名（对齐上游同类接口，另加“市场”消歧代码）
 INDEX_LIST_COLUMNS_ZH: dict[str, str] = {
     "code": "代码",
     "name": "名称",
@@ -305,7 +305,7 @@ def to_index_list_dataframe(
     page: IndexListPage,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """把 ``IndexListPage`` 转为 ``DataFrame``；默认 akshare 风格中文列名。
+    """把 ``IndexListPage`` 转为 ``DataFrame``；默认 上游常用风格中文列名。
 
     列顺序固定为 ``INDEX_LIST_COLUMNS_ZH`` 的字段顺序，空页也保留列头。
     """
@@ -322,7 +322,7 @@ def to_index_list_dataframe(
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return]
 
 
-# 港股列表字段 -> 默认中文列名（对齐 akshare stock_hk_spot_em 的列与顺序）
+# 港股列表字段 -> 默认中文列名（对齐上游同类接口 的列与顺序）
 HK_STOCK_LIST_COLUMNS_ZH: dict[str, str] = {
     "code": "代码",
     "name": "名称",
@@ -344,7 +344,7 @@ def to_hk_stock_list_dataframe(
     page: HkStockListPage,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """把 ``HkStockListPage`` 转为 ``DataFrame``；默认 akshare 风格中文列名。
+    """把 ``HkStockListPage`` 转为 ``DataFrame``；默认 上游常用风格中文列名。
 
     列顺序固定为 ``HK_STOCK_LIST_COLUMNS_ZH`` 的字段顺序，空页也保留列头。
     """
@@ -361,7 +361,7 @@ def to_hk_stock_list_dataframe(
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return]
 
 
-# 场内基金字段 -> 默认中文列名（对齐 akshare fund_etf_spot_em / fund_lof_spot_em，另加“市场”）
+# 场内基金字段 -> 默认中文列名（对齐上游同类接口，另加“市场”）
 FUND_LIST_COLUMNS_ZH: dict[str, str] = {
     "code": "代码",
     "name": "名称",
@@ -389,7 +389,7 @@ def to_fund_list_dataframe(
     page: FundListPage,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """把 ``FundListPage`` 转为 ``DataFrame``；默认 akshare 风格中文列名。
+    """把 ``FundListPage`` 转为 ``DataFrame``；默认 上游常用风格中文列名。
 
     列顺序固定为 ``FUND_LIST_COLUMNS_ZH`` 的字段顺序，空页也保留列头。
     """
@@ -406,7 +406,7 @@ def to_fund_list_dataframe(
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return]
 
 
-# 涨跌停股池字段 -> 默认中文列名（对齐 akshare stock_zt_pool_*_em）
+# 涨跌停股池字段 -> 默认中文列名（对齐上游同类接口*_em）
 LIMIT_POOL_COLUMNS_ZH: dict[str, str] = {
     "code": "代码",
     "name": "名称",
@@ -442,7 +442,7 @@ LIMIT_POOL_COLUMNS_ZH: dict[str, str] = {
     "industry": "所属行业",
 }
 
-# 各股池输出哪些列、什么顺序（对齐 akshare 各接口，另在名称后加“市场”）
+# 各股池输出哪些列、什么顺序（对齐上游各接口，另在名称后加“市场”）
 LIMIT_POOL_FIELDS_BY_TYPE: dict[str, tuple[str, ...]] = {
     "limit_up": (
         "code", "name", "market", "change_pct", "price", "turnover", "float_market_cap",
@@ -476,7 +476,7 @@ LIMIT_POOL_FIELDS_BY_TYPE: dict[str, tuple[str, ...]] = {
     ),
 }  # fmt: skip
 
-# 同一字段在个别股池里叫法不同（对齐 akshare）
+# 同一字段在个别股池里叫法不同（对齐上游）
 _LIMIT_POOL_LABEL_OVERRIDES: dict[str, dict[str, str]] = {
     "limit_down": {"seal_fund": "封单资金"},
 }
@@ -486,7 +486,7 @@ def to_limit_pool_dataframe(
     page: LimitPoolPage,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """把 ``LimitPoolPage`` 转为 ``DataFrame``；只输出该股池适用的列，默认 akshare 风格中文列名。
+    """把 ``LimitPoolPage`` 转为 ``DataFrame``；只输出该股池适用的列，默认 上游常用风格中文列名。
 
     列顺序固定为 ``LIMIT_POOL_FIELDS_BY_TYPE[page.pool_type]``，空池也保留列头。
     """
@@ -508,7 +508,7 @@ def to_limit_pool_dataframe(
 
 
 def _item_value_frame(rows: list[tuple[str, object]]) -> pd.DataFrame:
-    """两列 ``item`` / ``value`` 的纵表（对齐 akshare stock_individual_info_em / stock_bid_ask_em）。"""
+    """两列 ``item`` / ``value`` 的纵表（对齐上游同类接口）。"""
     try:
         import pandas as pd
     except ImportError as exc:  # pragma: no cover - 环境依赖
@@ -518,7 +518,7 @@ def _item_value_frame(rows: list[tuple[str, object]]) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["item", "value"])  # type: ignore[no-any-return]
 
 
-# 个股信息字段 -> item 名（对齐 akshare stock_individual_info_em，另加“市场”）
+# 个股信息字段 -> item 名（对齐上游同类接口，另加“市场”）
 STOCK_INFO_ITEMS_ZH: dict[str, str] = {
     "code": "股票代码",
     "name": "股票简称",
@@ -538,7 +538,7 @@ def to_stock_info_dataframe(info: StockInfo) -> pd.DataFrame:
     return _item_value_frame([(zh, getattr(info, f)) for f, zh in STOCK_INFO_ITEMS_ZH.items()])
 
 
-# 五档之外的行情项 -> item 名（对齐 akshare stock_bid_ask_em；上游默认字段集没有涨幅 / 涨跌 / 换手 / 内盘）
+# 五档之外的行情项 -> item 名（对齐上游同类接口；上游默认字段集没有涨幅 / 涨跌 / 换手 / 内盘）
 _BID_ASK_QUOTE_ITEMS_ZH: dict[str, str] = {
     "price": "最新",
     "avg_price": "均价",
@@ -558,7 +558,7 @@ _BID_ASK_QUOTE_ITEMS_ZH: dict[str, str] = {
 def to_stock_bid_ask_dataframe(book: StockBidAsk) -> pd.DataFrame:
     """把 ``StockBidAsk`` 转为 ``item`` / ``value`` 纵表：卖五 → 卖一、买一 → 买五，再接行情项。
 
-    挂单量单位为手（akshare 乘 100 换成股，本表不换）。
+    挂单量单位为手（上游 乘 100 换成股，本表不换）。
     """
     rows: list[tuple[str, object]] = []
     for i in range(len(book.asks), 0, -1):
@@ -570,7 +570,7 @@ def to_stock_bid_ask_dataframe(book: StockBidAsk) -> pd.DataFrame:
     return _item_value_frame(rows)
 
 
-# 异动类型 -> 中文名（东财页面 / akshare 的叫法）
+# 异动类型 -> 中文名（东财页面 / 上游的叫法）
 CHANGE_TYPE_LABELS_ZH: dict[str, str] = {
     "rocket_launch": "火箭发射",
     "quick_rebound": "快速反弹",
@@ -601,7 +601,7 @@ def _change_label(change_type: str | None) -> str | None:
     return CHANGE_TYPE_LABELS_ZH.get(change_type) if change_type else None
 
 
-# 盘口异动字段 -> 默认中文列名（akshare 只有 时间/代码/名称/板块/相关信息，其“板块”列实为异动类型）
+# 盘口异动字段 -> 默认中文列名（上游 只有 时间/代码/名称/板块/相关信息，其“板块”列实为异动类型）
 STOCK_CHANGES_COLUMNS_ZH: dict[str, str] = {
     "time": "时间",
     "code": "代码",
@@ -658,8 +658,8 @@ def to_stock_changes_dataframe(
     return pd.DataFrame(rows, columns=[naming[f] for f in fields])  # type: ignore[no-any-return]
 
 
-# 板块异动字段 -> 默认中文列名（对齐 akshare stock_board_change_em；另加板块代码与最频繁个股的市场，
-# akshare 的“买卖方向”实为把市场前缀 m 误当方向，这里换成该股的异动类型）
+# 板块异动字段 -> 默认中文列名（对齐上游同类接口；另加板块代码与最频繁个股的市场，
+# 上游的“买卖方向”实为把市场前缀 m 误当方向，这里换成该股的异动类型）
 BOARD_CHANGES_COLUMNS_ZH: dict[str, str] = {
     "code": "板块代码",
     "name": "板块名称",
@@ -714,7 +714,7 @@ def _records_frame(
     return pd.DataFrame(rows, columns=[naming[f] for f in fields])  # type: ignore[no-any-return]
 
 
-# 龙虎榜详情字段 -> 默认中文列名（对齐 akshare stock_lhb_detail_em，另在名称后加“市场”）
+# 龙虎榜详情字段 -> 默认中文列名（对齐上游同类接口，另在名称后加“市场”）
 BILLBOARD_DETAIL_COLUMNS_ZH: dict[str, str] = {
     "code": "代码",
     "name": "名称",
@@ -743,12 +743,12 @@ BILLBOARD_DETAIL_COLUMNS_ZH: dict[str, str] = {
 def to_billboard_detail_dataframe(
     page: ReportPage[BillboardEntry], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
-    """把龙虎榜详情转为 ``DataFrame``，列顺序同 akshare（另加“市场”）。"""
+    """把龙虎榜详情转为 ``DataFrame``，列顺序与上游一致（另加“市场”）。"""
     naming = columns or BILLBOARD_DETAIL_COLUMNS_ZH
     return _records_frame(page.items, naming, tuple(BILLBOARD_DETAIL_COLUMNS_ZH))
 
 
-# 个股上榜统计字段 -> 默认中文列名（对齐 akshare stock_lhb_stock_statistic_em，另在名称后加“市场”）
+# 个股上榜统计字段 -> 默认中文列名（对齐上游同类接口，另在名称后加“市场”）
 BILLBOARD_STOCK_STATS_COLUMNS_ZH: dict[str, str] = {
     "code": "代码",
     "name": "名称",
@@ -776,12 +776,12 @@ BILLBOARD_STOCK_STATS_COLUMNS_ZH: dict[str, str] = {
 def to_billboard_stock_stats_dataframe(
     page: ReportPage[BillboardStockStats], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
-    """把个股上榜统计转为 ``DataFrame``，列顺序同 akshare。"""
+    """把个股上榜统计转为 ``DataFrame``，列顺序与上游一致。"""
     naming = columns or BILLBOARD_STOCK_STATS_COLUMNS_ZH
     return _records_frame(page.items, naming, tuple(BILLBOARD_STOCK_STATS_COLUMNS_ZH))
 
 
-# 机构买卖每日统计字段 -> 默认中文列名（对齐 akshare stock_lhb_jgmmtj_em，另在名称后加“市场”，末尾加上榜后 1 / 2 / 3 / 5 / 10 日涨跌幅）
+# 机构买卖每日统计字段 -> 默认中文列名（对齐上游同类接口，另在名称后加“市场”，末尾加上榜后 1 / 2 / 3 / 5 / 10 日涨跌幅）
 BILLBOARD_INSTITUTION_COLUMNS_ZH: dict[str, str] = {
     "code": "代码",
     "name": "名称",
@@ -810,12 +810,12 @@ BILLBOARD_INSTITUTION_COLUMNS_ZH: dict[str, str] = {
 def to_billboard_institution_dataframe(
     page: ReportPage[BillboardInstitutionTrade], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
-    """把机构买卖每日统计转为 ``DataFrame``，列顺序同 akshare。"""
+    """把机构买卖每日统计转为 ``DataFrame``，列顺序与上游一致。"""
     naming = columns or BILLBOARD_INSTITUTION_COLUMNS_ZH
     return _records_frame(page.items, naming, tuple(BILLBOARD_INSTITUTION_COLUMNS_ZH))
 
 
-# 机构席位追踪字段 -> 默认中文列名（对齐 akshare stock_lhb_jgstatistic_em，另在名称后加“市场”）
+# 机构席位追踪字段 -> 默认中文列名（对齐上游同类接口，另在名称后加“市场”）
 BILLBOARD_INSTITUTION_STATS_COLUMNS_ZH: dict[str, str] = {
     "code": "代码",
     "name": "名称",
@@ -839,13 +839,13 @@ BILLBOARD_INSTITUTION_STATS_COLUMNS_ZH: dict[str, str] = {
 def to_billboard_institution_stats_dataframe(
     page: ReportPage[BillboardInstitutionStats], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
-    """把机构席位追踪转为 ``DataFrame``，列顺序同 akshare。"""
+    """把机构席位追踪转为 ``DataFrame``，列顺序与上游一致。"""
     naming = columns or BILLBOARD_INSTITUTION_STATS_COLUMNS_ZH
     return _records_frame(page.items, naming, tuple(BILLBOARD_INSTITUTION_STATS_COLUMNS_ZH))
 
 
-# 每日活跃营业部字段 -> 默认中文列名（对齐 akshare stock_lhb_hyyyb_em，末尾加“买入股票代码”）。
-# “买入股票”是 akshare 与东财页面的列名，实际含只卖出的股票，模型字段因此叫 stocks / stock_codes
+# 每日活跃营业部字段 -> 默认中文列名（对齐上游同类接口，末尾加“买入股票代码”）。
+# “买入股票”是上游 与东财页面的列名，实际含只卖出的股票，模型字段因此叫 stocks / stock_codes
 BILLBOARD_BRANCH_ACTIVE_COLUMNS_ZH: dict[str, str] = {
     "branch_name": "营业部名称",
     "trade_date": "上榜日",
@@ -863,12 +863,12 @@ BILLBOARD_BRANCH_ACTIVE_COLUMNS_ZH: dict[str, str] = {
 def to_billboard_branch_active_dataframe(
     page: ReportPage[BillboardBranchActive], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
-    """把每日活跃营业部转为 ``DataFrame``，列顺序同 akshare。"""
+    """把每日活跃营业部转为 ``DataFrame``，列顺序与上游一致。"""
     naming = columns or BILLBOARD_BRANCH_ACTIVE_COLUMNS_ZH
     return _records_frame(page.items, naming, tuple(BILLBOARD_BRANCH_ACTIVE_COLUMNS_ZH))
 
 
-# 营业部排行字段 -> 默认中文列名（对齐 akshare stock_lhb_yybph_em，末尾加“营业部代码”）
+# 营业部排行字段 -> 默认中文列名（对齐上游同类接口，末尾加“营业部代码”）
 BILLBOARD_BRANCH_RANK_COLUMNS_ZH: dict[str, str] = {
     "branch_name": "营业部名称",
     "buy_times_1d": "上榜后1天-买入次数",
@@ -893,12 +893,12 @@ BILLBOARD_BRANCH_RANK_COLUMNS_ZH: dict[str, str] = {
 def to_billboard_branch_rank_dataframe(
     page: ReportPage[BillboardBranchRank], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
-    """把营业部排行转为 ``DataFrame``，列顺序同 akshare。"""
+    """把营业部排行转为 ``DataFrame``，列顺序与上游一致。"""
     naming = columns or BILLBOARD_BRANCH_RANK_COLUMNS_ZH
     return _records_frame(page.items, naming, tuple(BILLBOARD_BRANCH_RANK_COLUMNS_ZH))
 
 
-# 营业部统计字段 -> 默认中文列名（对齐 akshare stock_lhb_traderstatistic_em，末尾加“营业部代码”）
+# 营业部统计字段 -> 默认中文列名（对齐上游同类接口，末尾加“营业部代码”）
 BILLBOARD_BRANCH_STATS_COLUMNS_ZH: dict[str, str] = {
     "branch_name": "营业部名称",
     "billboard_turnover": "龙虎榜成交金额",
@@ -914,12 +914,12 @@ BILLBOARD_BRANCH_STATS_COLUMNS_ZH: dict[str, str] = {
 def to_billboard_branch_stats_dataframe(
     page: ReportPage[BillboardBranchStats], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
-    """把营业部统计转为 ``DataFrame``，列顺序同 akshare。"""
+    """把营业部统计转为 ``DataFrame``，列顺序与上游一致。"""
     naming = columns or BILLBOARD_BRANCH_STATS_COLUMNS_ZH
     return _records_frame(page.items, naming, tuple(BILLBOARD_BRANCH_STATS_COLUMNS_ZH))
 
 
-# 营业部详情字段 -> 默认中文列名（对齐 akshare stock_lhb_yyb_detail_em，另在股票名称后加“市场”）
+# 营业部详情字段 -> 默认中文列名（对齐上游同类接口，另在股票名称后加“市场”）
 BILLBOARD_BRANCH_TRADES_COLUMNS_ZH: dict[str, str] = {
     "branch_code": "营业部代码",
     "branch_name": "营业部名称",
@@ -946,12 +946,12 @@ BILLBOARD_BRANCH_TRADES_COLUMNS_ZH: dict[str, str] = {
 def to_billboard_branch_trades_dataframe(
     page: ReportPage[BillboardBranchTrade], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
-    """把营业部详情转为 ``DataFrame``，列顺序同 akshare。"""
+    """把营业部详情转为 ``DataFrame``，列顺序与上游一致。"""
     naming = columns or BILLBOARD_BRANCH_TRADES_COLUMNS_ZH
     return _records_frame(page.items, naming, tuple(BILLBOARD_BRANCH_TRADES_COLUMNS_ZH))
 
 
-# 个股上榜日期字段 -> 默认中文列名（对齐 akshare stock_lhb_stock_detail_date_em）
+# 个股上榜日期字段 -> 默认中文列名（对齐上游同类接口）
 BILLBOARD_STOCK_DATES_COLUMNS_ZH: dict[str, str] = {
     "code": "股票代码",
     "trade_date": "交易日",
@@ -961,12 +961,12 @@ BILLBOARD_STOCK_DATES_COLUMNS_ZH: dict[str, str] = {
 def to_billboard_stock_dates_dataframe(
     page: ReportPage[BillboardStockDate], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
-    """把个股上榜日期转为 ``DataFrame``，列顺序同 akshare。"""
+    """把个股上榜日期转为 ``DataFrame``，列顺序与上游一致。"""
     naming = columns or BILLBOARD_STOCK_DATES_COLUMNS_ZH
     return _records_frame(page.items, naming, tuple(BILLBOARD_STOCK_DATES_COLUMNS_ZH))
 
 
-# 个股龙虎榜详情字段 -> 默认中文列名（对齐 akshare stock_lhb_stock_detail_em，末尾加营业部代码、代码、市场、上榜日、收盘价、涨跌幅、总成交额）
+# 个股龙虎榜详情字段 -> 默认中文列名（对齐上游同类接口，末尾加营业部代码、代码、市场、上榜日、收盘价、涨跌幅、总成交额）
 BILLBOARD_STOCK_COLUMNS_ZH: dict[str, str] = {
     "branch_name": "交易营业部名称",
     "buy": "买入金额",
@@ -988,12 +988,12 @@ BILLBOARD_STOCK_COLUMNS_ZH: dict[str, str] = {
 def to_billboard_stock_dataframe(
     page: ReportPage[BillboardSeat], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
-    """把个股龙虎榜详情转为 ``DataFrame``，列顺序同 akshare。"""
+    """把个股龙虎榜详情转为 ``DataFrame``，列顺序与上游一致。"""
     naming = columns or BILLBOARD_STOCK_COLUMNS_ZH
     return _records_frame(page.items, naming, tuple(BILLBOARD_STOCK_COLUMNS_ZH))
 
 
-# 大宗交易市场统计字段 -> 默认中文列名（对齐 akshare stock_dzjy_sctj）
+# 大宗交易市场统计字段 -> 默认中文列名（对齐上游同类接口）
 BLOCK_TRADE_MARKET_DAILY_COLUMNS_ZH: dict[str, str] = {
     "trade_date": "交易日期",
     "sh_index": "上证指数",
@@ -1009,12 +1009,12 @@ BLOCK_TRADE_MARKET_DAILY_COLUMNS_ZH: dict[str, str] = {
 def to_block_trade_market_daily_dataframe(
     page: ReportPage[BlockTradeMarketDaily], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
-    """把大宗交易市场统计转为 ``DataFrame``，列顺序同 akshare。"""
+    """把大宗交易市场统计转为 ``DataFrame``，列顺序与上游一致。"""
     naming = columns or BLOCK_TRADE_MARKET_DAILY_COLUMNS_ZH
     return _records_frame(page.items, naming, tuple(BLOCK_TRADE_MARKET_DAILY_COLUMNS_ZH))
 
 
-# 大宗交易每日明细字段 -> 默认中文列名（对齐 akshare stock_dzjy_mrmx 的 A 股列，另在证券简称后加“市场”，
+# 大宗交易每日明细字段 -> 默认中文列名（对齐上游同类接口 的 A 股列，另在证券简称后加“市场”，
 # 末尾加买卖方营业部代码与 1 / 5 / 10 / 20 日后涨跌幅）
 BLOCK_TRADE_DETAIL_COLUMNS_ZH: dict[str, str] = {
     "trade_date": "交易日期",
@@ -1042,13 +1042,13 @@ BLOCK_TRADE_DETAIL_COLUMNS_ZH: dict[str, str] = {
 def to_block_trade_detail_dataframe(
     page: ReportPage[BlockTrade], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
-    """把大宗交易每日明细转为 ``DataFrame``，列顺序同 akshare。"""
+    """把大宗交易每日明细转为 ``DataFrame``，列顺序与上游一致。"""
     naming = columns or BLOCK_TRADE_DETAIL_COLUMNS_ZH
     return _records_frame(page.items, naming, tuple(BLOCK_TRADE_DETAIL_COLUMNS_ZH))
 
 
-# 大宗交易每日统计字段 -> 默认中文列名（对齐 akshare stock_dzjy_mrtj，另在证券简称后加“市场”，
-# 末尾加溢价 / 折价笔数与 1 / 5 / 10 / 20 日后涨跌幅）。“成交价”是 akshare 的列名，实际是成交均价
+# 大宗交易每日统计字段 -> 默认中文列名（对齐上游同类接口，另在证券简称后加“市场”，
+# 末尾加溢价 / 折价笔数与 1 / 5 / 10 / 20 日后涨跌幅）。“成交价”是上游的列名，实际是成交均价
 BLOCK_TRADE_STOCK_DAILY_COLUMNS_ZH: dict[str, str] = {
     "trade_date": "交易日期",
     "code": "证券代码",
@@ -1074,13 +1074,13 @@ BLOCK_TRADE_STOCK_DAILY_COLUMNS_ZH: dict[str, str] = {
 def to_block_trade_stock_daily_dataframe(
     page: ReportPage[BlockTradeStockDaily], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
-    """把大宗交易每日统计转为 ``DataFrame``，列顺序同 akshare。"""
+    """把大宗交易每日统计转为 ``DataFrame``，列顺序与上游一致。"""
     naming = columns or BLOCK_TRADE_STOCK_DAILY_COLUMNS_ZH
     return _records_frame(page.items, naming, tuple(BLOCK_TRADE_STOCK_DAILY_COLUMNS_ZH))
 
 
-# 活跃 A 股统计字段 -> 默认中文列名（对齐 akshare stock_dzjy_hygtj，另在证券简称后加“市场”）。
-# “最新价”“上榜次数”是 akshare 的列名，实际是最近上榜日的收盘价与成交笔数
+# 活跃 A 股统计字段 -> 默认中文列名（对齐上游同类接口，另在证券简称后加“市场”）。
+# “最新价”“上榜次数”是上游的列名，实际是最近上榜日的收盘价与成交笔数
 BLOCK_TRADE_STOCK_STATS_COLUMNS_ZH: dict[str, str] = {
     "code": "证券代码",
     "name": "证券简称",
@@ -1104,12 +1104,12 @@ BLOCK_TRADE_STOCK_STATS_COLUMNS_ZH: dict[str, str] = {
 def to_block_trade_stock_stats_dataframe(
     page: ReportPage[BlockTradeStockStats], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
-    """把活跃 A 股统计转为 ``DataFrame``，列顺序同 akshare。"""
+    """把活跃 A 股统计转为 ``DataFrame``，列顺序与上游一致。"""
     naming = columns or BLOCK_TRADE_STOCK_STATS_COLUMNS_ZH
     return _records_frame(page.items, naming, tuple(BLOCK_TRADE_STOCK_STATS_COLUMNS_ZH))
 
 
-# 活跃营业部统计字段 -> 默认中文列名（对齐 akshare stock_dzjy_hyyybtj，末尾加“营业部代码”“买入股票代码”）
+# 活跃营业部统计字段 -> 默认中文列名（对齐上游同类接口，末尾加“营业部代码”“买入股票代码”）
 BLOCK_TRADE_BRANCH_ACTIVE_COLUMNS_ZH: dict[str, str] = {
     "latest_date": "最近上榜日",
     "branch_name": "营业部名称",
@@ -1127,12 +1127,12 @@ BLOCK_TRADE_BRANCH_ACTIVE_COLUMNS_ZH: dict[str, str] = {
 def to_block_trade_branch_active_dataframe(
     page: ReportPage[BlockTradeBranchActive], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
-    """把活跃营业部统计转为 ``DataFrame``，列顺序同 akshare。"""
+    """把活跃营业部统计转为 ``DataFrame``，列顺序与上游一致。"""
     naming = columns or BLOCK_TRADE_BRANCH_ACTIVE_COLUMNS_ZH
     return _records_frame(page.items, naming, tuple(BLOCK_TRADE_BRANCH_ACTIVE_COLUMNS_ZH))
 
 
-# 大宗交易营业部排行字段 -> 默认中文列名（对齐 akshare stock_dzjy_yybph，末尾加“营业部代码”）
+# 大宗交易营业部排行字段 -> 默认中文列名（对齐上游同类接口，末尾加“营业部代码”）
 BLOCK_TRADE_BRANCH_RANK_COLUMNS_ZH: dict[str, str] = {
     "branch_name": "营业部名称",
     "buy_times_1d": "上榜后1天-买入次数",
@@ -1154,12 +1154,12 @@ BLOCK_TRADE_BRANCH_RANK_COLUMNS_ZH: dict[str, str] = {
 def to_block_trade_branch_rank_dataframe(
     page: ReportPage[BlockTradeBranchRank], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
-    """把大宗交易营业部排行转为 ``DataFrame``，列顺序同 akshare。"""
+    """把大宗交易营业部排行转为 ``DataFrame``，列顺序与上游一致。"""
     naming = columns or BLOCK_TRADE_BRANCH_RANK_COLUMNS_ZH
     return _records_frame(page.items, naming, tuple(BLOCK_TRADE_BRANCH_RANK_COLUMNS_ZH))
 
 
-# 业绩报告字段 -> 默认中文列名（akshare 有的列沿用其列名）
+# 业绩报告字段 -> 默认中文列名（上游 有的列沿用其列名）
 EARNINGS_REPORT_COLUMNS_ZH: dict[str, str] = {
     "code": "股票代码",
     "name": "股票简称",
@@ -1193,7 +1193,7 @@ def to_earnings_report_dataframe(
     return _records_frame(page.items, naming, tuple(EARNINGS_REPORT_COLUMNS_ZH))
 
 
-# 业绩快报字段 -> 默认中文列名（akshare 有的列沿用其列名）
+# 业绩快报字段 -> 默认中文列名（上游 有的列沿用其列名）
 EARNINGS_EXPRESS_COLUMNS_ZH: dict[str, str] = {
     "code": "股票代码",
     "name": "股票简称",
@@ -1224,7 +1224,7 @@ def to_earnings_express_dataframe(
     return _records_frame(page.items, naming, tuple(EARNINGS_EXPRESS_COLUMNS_ZH))
 
 
-# 业绩预告字段 -> 默认中文列名（akshare 有的列沿用其列名）
+# 业绩预告字段 -> 默认中文列名（上游 有的列沿用其列名）
 EARNINGS_FORECAST_COLUMNS_ZH: dict[str, str] = {
     "code": "股票代码",
     "name": "股票简称",
@@ -1253,7 +1253,7 @@ def to_earnings_forecast_dataframe(
     return _records_frame(page.items, naming, tuple(EARNINGS_FORECAST_COLUMNS_ZH))
 
 
-# 预约披露时间字段 -> 默认中文列名（akshare 有的列沿用其列名）
+# 预约披露时间字段 -> 默认中文列名（上游 有的列沿用其列名）
 EARNINGS_SCHEDULE_COLUMNS_ZH: dict[str, str] = {
     "code": "股票代码",
     "name": "股票简称",
@@ -1276,7 +1276,7 @@ def to_earnings_schedule_dataframe(
     return _records_frame(page.items, naming, tuple(EARNINGS_SCHEDULE_COLUMNS_ZH))
 
 
-# 资产负债表字段 -> 默认中文列名（akshare 有的列沿用其列名）
+# 资产负债表字段 -> 默认中文列名（上游 有的列沿用其列名）
 BALANCE_SHEET_COLUMNS_ZH: dict[str, str] = {
     "code": "股票代码",
     "name": "股票简称",
@@ -1338,7 +1338,7 @@ def to_balance_sheet_dataframe(
     return _records_frame(page.items, naming, tuple(BALANCE_SHEET_COLUMNS_ZH))
 
 
-# 利润表字段 -> 默认中文列名（akshare 有的列沿用其列名）
+# 利润表字段 -> 默认中文列名（上游 有的列沿用其列名）
 INCOME_STATEMENT_COLUMNS_ZH: dict[str, str] = {
     "code": "股票代码",
     "name": "股票简称",
@@ -1387,7 +1387,7 @@ def to_income_statement_dataframe(
     return _records_frame(page.items, naming, tuple(INCOME_STATEMENT_COLUMNS_ZH))
 
 
-# 现金流量表字段 -> 默认中文列名（akshare 有的列沿用其列名）
+# 现金流量表字段 -> 默认中文列名（上游 有的列沿用其列名）
 CASH_FLOW_STATEMENT_COLUMNS_ZH: dict[str, str] = {
     "code": "股票代码",
     "name": "股票简称",
@@ -1464,7 +1464,7 @@ def to_stock_notices_dataframe(
     page: ReportPage[StockNotice],
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """把公告页转为 AkShare 风格的中文列。"""
+    """把公告页转为 上游常用风格的中文列。"""
     try:
         import pandas as pd
     except ImportError as exc:  # pragma: no cover - 环境依赖

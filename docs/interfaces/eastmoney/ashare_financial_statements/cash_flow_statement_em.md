@@ -12,14 +12,14 @@
 
 ## 描述
 
-按报告期取各公司的经营、投资、筹资活动现金流量净额及其净现金流占比、净现金流及同比。对应 akshare `stock_xjll_em`（`RPT_DMSK_FN_CASHFLOW`）。走数据中心报表，本接口按每页 500 条自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](../ashare_billboard/billboard_detail_em.md)。
+按报告期取各公司的经营、投资、筹资活动现金流量净额及其净现金流占比、净现金流及同比。对应上游同类接口。走数据中心报表，本接口按每页 500 条自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](../ashare_billboard/billboard_detail_em.md)。
 
 ## 参数规则
 
 - `report_date` 报告期为 `YYYYMMDD`，必须是季末（`0331` 一季报 / `0630` 中报 / `0930` 三季报 / `1231` 年报）；格式不对或不是季末在本地直接抛 `ValueError`。
 - **`report_date` 留空**：取北京时间今天之前最近的季末（2026-11-14 取到的是 2026-09-30），不发额外请求。季末当天取的是上一个季末：当天还没有公司披露。
 - `scope` 市场范围：`all`（默认，沪深京全部）/ `sh` / `sz` / `bj` / `kc` 科创板 / `cy` 创业板 / `st` 风险警示，取值同 `stock_list_em`（没有 `new`）；未知值回退 `all`。`sh` + `sz` + `bj` 的条数之和等于 `all`（实测）。
-- **只取 A 股与存托凭证**（上游 `SECURITY_TYPE_CODE` 为 `058001001` / `058001008`）。三大报表上游本来就只有这两类。akshare 默认排除北交所、资产负债表另有北交所专用函数；本接口默认含北交所，单取用 `scope="bj"`。
+- **只取 A 股与存托凭证**（上游 `SECURITY_TYPE_CODE` 为 `058001001` / `058001008`）。三大报表上游本来就只有这两类。上游 默认排除北交所、资产负债表另有北交所专用函数；本接口默认含北交所，单取用 `scope="bj"`。
 - 还没有公司披露的报告期返回 `total=0` 的空结果（实测 2026-11-14 取 2026-12-31 的三大报表为空）。
 
 ## 字段处理
@@ -33,8 +33,8 @@
 - `premiums_cash`、`claims_cash_paid` 近年全为 `None`，2020 年报及以前 5 家保险公司有值。
 - 金额单位为元。`market` 由上游 `SECUCODE` 后缀得出，可连同 `code` 直接传给 `stock_kline_em`。
 - `notice_date` 是公告日期；有更正公告时是最新一次的日期。
-- 排序同 akshare：公告日期、代码倒序；报告期内一家公司一行。
-- 可取的报告期早于 akshare 文档说的 2010 年一季报（实测资产负债表 2009-12-31 有 2528 家），越早家数越少。
+- 排序与上游一致：公告日期、代码倒序；报告期内一家公司一行。
+- 可取的报告期早于 上游 文档说的 2010 年一季报（实测资产负债表 2009-12-31 有 2528 家），越早家数越少。
 
 ## 输入参数 `CashFlowStatementQuery`
 
@@ -97,7 +97,7 @@
 
 ## DataFrame 列
 
-`df_cash_flow_statement_em` 的中文列名：akshare 有的列沿用其列名，并在“股票简称”后加“市场”；其余字段按同样的写法补上，顺序同模型字段。akshare 的“序号”列不输出。列顺序：股票代码 / 股票简称 / 市场 / 所处行业 / 报告期 / 公告日期 / 净现金流-净现金流 / 净现金流-同比增长 / 经营性现金流-现金流量净额 / 经营性现金流-净现金流占比 / 经营性现金流-销售商品收到的现金 / 经营性现金流-销售商品收到的现金占比 / 经营性现金流-支付给职工的现金 / 经营性现金流-支付给职工的现金占比 / 投资性现金流-现金流量净额 / 投资性现金流-净现金流占比 / 投资性现金流-取得投资收益收到的现金 / 投资性现金流-取得投资收益收到的现金占比 / 投资性现金流-购建长期资产支付的现金 / 投资性现金流-购建长期资产支付的现金占比 / 融资性现金流-现金流量净额 / 融资性现金流-净现金流占比 / 银行-客户存款净增加额 / 银行-客户存款净增加额占比 / 银行-同业及其他金融机构存放款净增加额 / 银行-同业及其他金融机构存放款净增加额占比 / 银行-客户贷款及垫款净增加额 / 银行-客户贷款及垫款净增加额占比 / 券商-收取利息手续费及佣金的现金 / 券商-收取利息手续费及佣金的现金占比 / 金融-投资支付的现金 / 金融-投资支付的现金占比 / 券商-期初现金及现金等价物余额 / 券商-期初现金及现金等价物余额占比 / 券商-期末现金及现金等价物余额 / 券商-期末现金及现金等价物余额占比 / 保险-收到原保险合同保费取得的现金 / 保险-收到原保险合同保费取得的现金占比 / 保险-支付原保险合同赔付款项的现金 / 保险-支付原保险合同赔付款项的现金占比。
+`df_cash_flow_statement_em` 的中文列名：上游 有的列沿用其列名，并在“股票简称”后加“市场”；其余字段按同样的写法补上，顺序同模型字段。上游的“序号”列不输出。列顺序：股票代码 / 股票简称 / 市场 / 所处行业 / 报告期 / 公告日期 / 净现金流-净现金流 / 净现金流-同比增长 / 经营性现金流-现金流量净额 / 经营性现金流-净现金流占比 / 经营性现金流-销售商品收到的现金 / 经营性现金流-销售商品收到的现金占比 / 经营性现金流-支付给职工的现金 / 经营性现金流-支付给职工的现金占比 / 投资性现金流-现金流量净额 / 投资性现金流-净现金流占比 / 投资性现金流-取得投资收益收到的现金 / 投资性现金流-取得投资收益收到的现金占比 / 投资性现金流-购建长期资产支付的现金 / 投资性现金流-购建长期资产支付的现金占比 / 融资性现金流-现金流量净额 / 融资性现金流-净现金流占比 / 银行-客户存款净增加额 / 银行-客户存款净增加额占比 / 银行-同业及其他金融机构存放款净增加额 / 银行-同业及其他金融机构存放款净增加额占比 / 银行-客户贷款及垫款净增加额 / 银行-客户贷款及垫款净增加额占比 / 券商-收取利息手续费及佣金的现金 / 券商-收取利息手续费及佣金的现金占比 / 金融-投资支付的现金 / 金融-投资支付的现金占比 / 券商-期初现金及现金等价物余额 / 券商-期初现金及现金等价物余额占比 / 券商-期末现金及现金等价物余额 / 券商-期末现金及现金等价物余额占比 / 保险-收到原保险合同保费取得的现金 / 保险-收到原保险合同保费取得的现金占比 / 保险-支付原保险合同赔付款项的现金 / 保险-支付原保险合同赔付款项的现金占比。
 
 ## 接口示例（领域模型）
 
@@ -118,7 +118,7 @@ total: 1
 CashFlowStatement(code='600519', name='贵州茅台', market='sh', industry='白酒Ⅱ', report_date='2026-09-30', notice_date='2026-10-31', net_cash_flow=69565494580.54, net_cash_flow_yoy=764.5775125707, operating_net=84058979832.29, operating_net_share=120.8343020331, sales_cash=143522752519.23, sales_cash_share=206.3131346721, staff_cash_paid=12810808834.13, staff_cash_paid_share=18.4154643209, investing_net=25825156841.9, investing_net_share=37.123515038, investment_income_cash=132494136.0, investment_income_cash_share=0.1904595616, capex=1449998414.96, capex_share=2.0843644162, financing_net=-40316159517.78, financing_net_share=-57.9542483826, customer_deposits_increase=None, customer_deposits_increase_share=None, interbank_deposits_increase=None, interbank_deposits_increase_share=None, loans_increase=None, loans_increase_share=None, interest_commission_cash=None, interest_commission_cash_share=None, investment_cash_paid=None, investment_cash_paid_share=None, begin_cash=None, begin_cash_share=None, end_cash=None, end_cash_share=None, premiums_cash=None, premiums_cash_share=None, claims_cash_paid=None, claims_cash_paid_share=None)
 ```
 
-## 接口示例（`DataFrame`，akshare 风格中文列名）
+## 接口示例（`DataFrame`，上游常用中文列名）
 
 ```python
 from em import df_cash_flow_statement_em

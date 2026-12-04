@@ -61,7 +61,7 @@ def test_template_contains_required_sections(name: str) -> None:
     for required in _REQUIRED_INTERFACE_HEADINGS:
         assert any(line.startswith(required) for line in headings)
     assert "## 目标地址\n\n- <https://" in text
-    assert "akshare" in text
+    assert "上游" in text
 
 
 def test_unified_template_keeps_dataset_and_mapping_sections() -> None:

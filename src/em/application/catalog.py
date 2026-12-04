@@ -1,4 +1,4 @@
-"""接口检索层：提供接口发现与元数据查询能力，对齐 akshare ``search`` / ``interface_info`` / ``list_categories``。
+"""接口检索层：提供接口发现与元数据查询能力，对齐上游同类接口检索。
 
 核心函数返回纯 Python 结构（``list[dict]`` / ``dict``），不依赖 pandas；
 ``search_df`` / ``list_categories_df`` 为 DataFrame 包装（需 ``pip install pandas``）。
@@ -87,7 +87,7 @@ _FUND_FLOW_FIELDS = (
     ("small_net_pct", "float | None", "%", "小单净流入-净占比（f58）"),
 )
 
-# 板块历史资金流字段（对齐 akshare stock_sector_fund_flow_hist，不含收盘价 / 涨跌幅）
+# 板块历史资金流字段（对齐上游同类接口，不含收盘价 / 涨跌幅）
 _BOARD_FUND_FLOW_FIELDS = (
     ("date", "str", "—", "交易日期 YYYY-MM-DD"),
     ("main_net_inflow", "float | None", "元", "主力净流入-净额（f52 = 大单 + 超大单）"),
@@ -102,7 +102,7 @@ _BOARD_FUND_FLOW_FIELDS = (
     ("small_net_pct", "float | None", "%", "小单净流入-净占比（f58）"),
 )
 
-# 板块列表字段（对齐 akshare stock_board_industry_name_em，含上涨/下跌家数与领涨/领跌股）
+# 板块列表字段（对齐上游同类接口，含上涨/下跌家数与领涨/领跌股）
 _BOARD_LIST_FIELDS = (
     ("code", "str", "—", "板块代码"),
     ("name", "str", "—", "板块名称"),
@@ -924,7 +924,7 @@ _LIMIT_POOL_PAGE_FIELDS = (
     ("pool_type", "str", "—", "规范化后的股池类型"),
     ("date", "str", "—", "数据实际所属交易日 YYYY-MM-DD（规则见上）"),
     ("total", "int", "—", "池内股票数（上游 tc）"),
-    ("items", "tuple[LimitPoolStock, ...]", "—", "整池股票，按各股池默认排序（同 akshare）"),
+    ("items", "tuple[LimitPoolStock, ...]", "—", "整池股票，按各股池默认排序（与上游一致）"),
 )
 
 

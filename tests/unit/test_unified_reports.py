@@ -115,11 +115,11 @@ def test_notice_rejects_non_a_share_code() -> None:
         stock_notice_request(StockNoticeQuery(code="00700"))
 
 
-@pytest.mark.parametrize("kind, upstream", [("bank", "银行Ⅱ"), ("securities", "证券Ⅱ")])
-def test_pledge_institution_filter_matches_upstream(kind: str, upstream: str) -> None:
+@pytest.mark.parametrize("kind, 上游", [("bank", "银行Ⅱ"), ("securities", "证券Ⅱ")])
+def test_pledge_institution_filter_matches_上游(kind: str, 上游: str) -> None:
     # 2026-12-03 的成功实测请求使用带罗马数字后缀的机构分类。
     request = pledge_request(PledgeQuery(dataset="institutions", institution_type=kind))
-    assert request.filter == f'(PFORG_TYPE="{upstream}")'
+    assert request.filter == f'(PFORG_TYPE="{上游}")'
     assert request.params()["filter"] == request.filter
 
 
@@ -178,12 +178,12 @@ def test_dynamic_dataframe_columns() -> None:
     assert frame.iloc[0]["代码"] == "600519"
 
 
-@pytest.mark.parametrize("market, upstream", [("sh", "001"), ("sz", "003")])
-def test_daily_holdings_uses_padded_market_codes(market: str, upstream: str) -> None:
+@pytest.mark.parametrize("market, 上游", [("sh", "001"), ("sz", "003")])
+def test_daily_holdings_uses_padded_market_codes(market: str, 上游: str) -> None:
     request = stock_connect_request(
         StockConnectQuery(dataset="daily_holdings", market=market, end_date="20240816")
     )
-    assert f'(MUTUAL_TYPE="{upstream}")' in request.params()["filter"]
+    assert f'(MUTUAL_TYPE="{上游}")' in request.params()["filter"]
     assert "TRADE_DATE>='2024-08-16'" in request.filter
     assert "TRADE_DATE<='2024-08-16'" in request.filter
 
@@ -342,15 +342,15 @@ def test_flow_summary_public_dataframe_keeps_derived_fields(
     assert len(client.calls) == 1
 
 
-@pytest.mark.parametrize("kind, upstream", [("bank", "银行Ⅱ"), ("securities", "证券Ⅱ")])
+@pytest.mark.parametrize("kind, 上游", [("bank", "银行Ⅱ"), ("securities", "证券Ⅱ")])
 def test_public_pledge_passes_correct_filter_and_percentage(
     monkeypatch: pytest.MonkeyPatch,
     kind: str,
-    upstream: str,
+    上游: str,
 ) -> None:
     def respond(params: dict[str, Any]) -> dict[str, Any]:
         assert params["reportName"] == "RPT_GDZY_ZYJG_SUM"
-        assert params["filter"] == f'(PFORG_TYPE="{upstream}")'
+        assert params["filter"] == f'(PFORG_TYPE="{上游}")'
         assert "PFORG_TYPE" in params["columns"].split(",")
         return {
             "code": 0,

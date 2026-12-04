@@ -12,7 +12,7 @@
 
 ## 描述
 
-按上榜日期区间取有机构席位参与的上榜记录：买卖机构数、机构买入 / 卖出 / 净买额、上榜后涨跌幅。对应 akshare `stock_lhb_jgmmtj_em`（`RPT_ORGANIZATION_TRADE_DETAILS`）。走数据中心报表，单页最多 500 条，本接口自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](./billboard_detail_em.md)。
+按上榜日期区间取有机构席位参与的上榜记录：买卖机构数、机构买入 / 卖出 / 净买额、上榜后涨跌幅。对应上游同类接口。走数据中心报表，单页最多 500 条，本接口自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](./billboard_detail_em.md)。
 
 ## 日期规则
 
@@ -28,7 +28,7 @@
 - `net_buy_ratio` 单位为 %：机构净买额 / 市场总成交额。
 - `market` 由上游 `SECUCODE` 后缀得出，可连同 `code` 直接传给 `stock_kline_em`。
 - 上榜后 N 日涨跌幅（`change_after_*`）未到期时为 `None`。
-- 排序同 akshare：机构净买额、上榜日倒序，代码升序。本报表没有 `TRADE_ID`，末尾补上榜原因（`EXPLANATION`），同股同日多条时翻页顺序也稳定。
+- 排序与上游一致：机构净买额、上榜日倒序，代码升序。本报表没有 `TRADE_ID`，末尾补上榜原因（`EXPLANATION`），同股同日多条时翻页顺序也稳定。
 
 ## 输入参数 `BillboardInstitutionQuery`
 
@@ -72,7 +72,7 @@
 
 ## DataFrame 列
 
-`df_billboard_institution_em` 的列对齐 akshare `stock_lhb_jgmmtj_em`，并在“名称”后加“市场”，末尾加上榜后 1 / 2 / 3 / 5 / 10 日涨跌幅。akshare 的“序号”列不输出。列顺序：代码 / 名称 / 市场 / 收盘价 / 涨跌幅 / 买方机构数 / 卖方机构数 / 机构买入总额 / 机构卖出总额 / 机构买入净额 / 市场总成交额 / 机构净买额占总成交额比 / 换手率 / 流通市值 / 上榜原因 / 上榜日期 / 上榜后1日 / 上榜后2日 / 上榜后3日 / 上榜后5日 / 上榜后10日。
+`df_billboard_institution_em` 的列对齐上游同类接口，并在“名称”后加“市场”，末尾加上榜后 1 / 2 / 3 / 5 / 10 日涨跌幅。上游的“序号”列不输出。列顺序：代码 / 名称 / 市场 / 收盘价 / 涨跌幅 / 买方机构数 / 卖方机构数 / 机构买入总额 / 机构卖出总额 / 机构买入净额 / 市场总成交额 / 机构净买额占总成交额比 / 换手率 / 流通市值 / 上榜原因 / 上榜日期 / 上榜后1日 / 上榜后2日 / 上榜后3日 / 上榜后5日 / 上榜后10日。
 
 ## 接口示例（领域模型）
 
@@ -94,7 +94,7 @@ BillboardInstitutionTrade(code='688836', name='宇树科技', market='sh', trade
 BillboardInstitutionTrade(code='688836', name='宇树科技', market='sh', trade_date='2026-10-26', reason='有价格涨跌幅限制的日换手率达到30%的前五只证券', close=672.0, change_pct=7.6923, buy_institutions=2, sell_institutions=0, institution_buy=249064990.53, institution_sell=0.0, institution_net_buy=249064990.53, turnover=7464759700.0, net_buy_ratio=3.336543981851, turnover_rate=37.7152, float_market_cap=20219000000.0, change_after_1d=-4.76785714, change_after_2d=3.55654762, change_after_3d=-1.43005952, change_after_5d=-1.46279762, change_after_10d=6.54761905)
 ```
 
-## 接口示例（`DataFrame`，akshare 风格中文列名）
+## 接口示例（`DataFrame`，上游常用中文列名）
 
 ```python
 from em import df_billboard_institution_em

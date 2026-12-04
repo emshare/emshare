@@ -12,7 +12,7 @@
 
 ## 描述
 
-按上榜日期区间取各营业部的买入 / 卖出个股数、买卖合计与当日交易的上榜股票，一家营业部一个上榜日一行。对应 akshare `stock_lhb_hyyyb_em`（`RPT_OPERATEDEPT_ACTIVE`）。走数据中心报表，单页最多 500 条，本接口自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](./billboard_detail_em.md)。
+按上榜日期区间取各营业部的买入 / 卖出个股数、买卖合计与当日交易的上榜股票，一家营业部一个上榜日一行。对应上游同类接口。走数据中心报表，单页最多 500 条，本接口自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](./billboard_detail_em.md)。
 
 ## 日期规则
 
@@ -27,7 +27,7 @@
 - `stock_codes` 由上游 `BUY_STOCK`（`600127.SH 600261.SH`）去掉市场后缀得到，与 `stocks` 的简称一一对应。
 - **同一营业部代码同一上榜日可能有两行**：上游对个别营业部给出金额、个股数相同，只有名称与股票列表不同的两行（实测 2026-11-11 有 `10025080`、`10564259` 两家）。两行都保留；按营业部代码汇总金额时要先去重。
 - 金额单位为元。`branch_code` 可传给 `billboard_branch_trades_em` 取该营业部的买卖明细。
-- 排序同 akshare：总买卖净额、上榜日倒序，营业部代码升序；末尾补营业部名称，上述同代码的两行翻页顺序也稳定。
+- 排序与上游一致：总买卖净额、上榜日倒序，营业部代码升序；末尾补营业部名称，上述同代码的两行翻页顺序也稳定。
 - 实测 2026-11-11 共 200 行。
 
 ## 输入参数 `BillboardBranchActiveQuery`
@@ -61,7 +61,7 @@
 
 ## DataFrame 列
 
-`df_billboard_branch_active_em` 的列对齐 akshare `stock_lhb_hyyyb_em`，末尾加“营业部代码”“买入股票代码”。“买入股票”“买入股票代码”两列沿用 akshare 的列名，对应模型的 `stocks` / `stock_codes`，同样含只卖出的股票。akshare 的“序号”列不输出。列顺序：营业部名称 / 上榜日 / 买入个股数 / 卖出个股数 / 买入总金额 / 卖出总金额 / 总买卖净额 / 买入股票 / 营业部代码 / 买入股票代码。
+`df_billboard_branch_active_em` 的列对齐上游同类接口，末尾加“营业部代码”“买入股票代码”。“买入股票”“买入股票代码”两列沿用 上游的列名，对应模型的 `stocks` / `stock_codes`，同样含只卖出的股票。上游的“序号”列不输出。列顺序：营业部名称 / 上榜日 / 买入个股数 / 卖出个股数 / 买入总金额 / 卖出总金额 / 总买卖净额 / 买入股票 / 营业部代码 / 买入股票代码。
 
 ## 接口示例（领域模型）
 
@@ -83,7 +83,7 @@ BillboardBranchActive(branch_code='10025080', branch_name='国泰海通证券股
 BillboardBranchActive(branch_code='10025080', branch_name='国泰海通证券股份有限公司上海长宁区江苏路证券营业部', trade_date='2026-11-11', buy_stock_count=9, sell_stock_count=6, buy=557573650.72, sell=423612037.62, net_buy=133961613.1, stocks='胜通能源 阿尔特 肯特股份 瑞迪智驱', stock_codes=('001331', '300825', '301591', '301596'))
 ```
 
-## 接口示例（`DataFrame`，akshare 风格中文列名）
+## 接口示例（`DataFrame`，上游常用中文列名）
 
 ```python
 from em import df_billboard_branch_active_em

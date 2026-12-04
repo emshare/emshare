@@ -19,7 +19,7 @@ from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import EarningsForecast
 from em.domain.queries import EarningsForecastQuery
 
-# 排序对齐 akshare（公告日期、代码倒序）；一家公司每项预测指标一行，末尾补指标代码，
+# 排序对齐上游（公告日期、代码倒序）；一家公司每项预测指标一行，末尾补指标代码，
 # （代码, 指标）唯一，翻页顺序稳定；指标代码不映射但一并请求（上游对拼错的返回列报 9501）
 EARNINGS_FORECAST = ReportSpec(
     report="RPT_PUBLIC_OP_NEWPREDICT",

@@ -195,7 +195,7 @@ def test_detail_identical_trades_are_all_kept() -> None:
 def test_detail_other_security_types(name: str, code: str, market: str) -> None:
     (e,) = _items(name)
     assert (e.code, e.market) == (code, market)
-    # 收盘价、涨跌幅、折溢率上游都有（akshare 对非 A 股直接丢掉）
+    # 收盘价、涨跌幅、折溢率上游都有（上游 对非 A 股直接丢掉）
     assert e.close is not None and e.change_pct is not None
     assert e.premium_rate == pytest.approx(100 * (e.price / e.close - 1))
     # 没有流通市值占比和之后 N 日涨跌幅
@@ -365,7 +365,7 @@ def test_detail_request_per_security_type(security_type: str, code: str) -> None
 
 
 def test_detail_request_sort_is_unique() -> None:
-    # akshare 只按代码排序，翻页会重复和丢行；补日期与 DAILY_RANK 后（代码, 日期, 序号）唯一
+    # 上游 只按代码排序，翻页会重复和丢行；补日期与 DAILY_RANK 后（代码, 日期, 序号）唯一
     params = block_trade_detail_request(BlockTradeDetailQuery("20261112")).params()
     assert (params["sortColumns"], params["sortTypes"]) == (
         "SECURITY_CODE,TRADE_DATE,DAILY_RANK",
@@ -468,7 +468,7 @@ def test_period_values_match_config() -> None:
 
 
 def test_branch_active_latest_day_is_zero_not_minus_one() -> None:
-    # akshare 的“当前交易日”传 N_DATE=-1，实测查不到任何行；上游的“最新”是 0
+    # 上游的“当前交易日”传 N_DATE=-1，实测查不到任何行；上游的“最新”是 0
     request = block_trade_branch_active_request(BlockTradeBranchActiveQuery("1d"))
     assert request.filter == '(N_DATE="0")'
 

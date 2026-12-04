@@ -61,7 +61,7 @@ def _fx() -> dict:
 
 
 @pytest.mark.parametrize("name", ["detail_page", "empty", "query_error", "param_error", "latest"])
-def test_upstream_answers_pass_protocol_check(name: str) -> None:
+def test_上游_answers_pass_protocol_check(name: str) -> None:
     # 查无数据与查询写错都是正常答复：判失败会拉黑好 IP 并换 IP 重试到耗尽
     assert _is_valid_datacenter(json.dumps(_fx()[name]))
 

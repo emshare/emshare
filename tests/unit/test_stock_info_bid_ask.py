@@ -40,7 +40,7 @@ def _fx() -> dict:
 # ---------------------------------------------------------------- stock_info_em
 
 
-def test_stock_info_maps_akshare_items() -> None:
+def test_stock_info_maps_上游_items() -> None:
     info = to_stock_info(_fx()["info"]["1.600519"], "sh")
     assert (info.code, info.name, info.market) == ("600519", "贵州茅台", "sh")
     assert info.industry == "白酒Ⅱ"

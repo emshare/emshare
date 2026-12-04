@@ -22,7 +22,7 @@ from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import BillboardBranchTrade
 from em.domain.queries import BillboardBranchTradesQuery
 
-# 排序对齐 akshare（交易日期倒序，股票代码升序）。同股同日多个上榜原因为多条记录，
+# 排序对齐上游（交易日期倒序，股票代码升序）。同股同日多个上榜原因为多条记录，
 # 本报表没有 TRADE_ID，末尾补上榜原因保证翻页顺序稳定
 BILLBOARD_BRANCH_TRADES = ReportSpec(
     report="RPT_OPERATEDEPT_TRADE_DETAILSNEW",

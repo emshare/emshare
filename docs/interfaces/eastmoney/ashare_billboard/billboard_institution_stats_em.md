@@ -12,7 +12,7 @@
 
 ## 描述
 
-按统计周期取有机构席位参与的股票，一只股票一行：上榜次数、机构席位的买入 / 卖出次数与金额、机构净买额、近 1 / 3 / 6 个月与近 1 年涨跌幅。对应 akshare `stock_lhb_jgstatistic_em`（`RPT_ORGANIZATION_SEATNEW`）。走数据中心报表，单页最多 500 条，本接口自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](./billboard_detail_em.md)。
+按统计周期取有机构席位参与的股票，一只股票一行：上榜次数、机构席位的买入 / 卖出次数与金额、机构净买额、近 1 / 3 / 6 个月与近 1 年涨跌幅。对应上游同类接口。走数据中心报表，单页最多 500 条，本接口自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](./billboard_detail_em.md)。
 
 ## 统计周期
 
@@ -26,7 +26,7 @@
 - 金额单位为元，涨跌幅单位为 %。
 - `billboard_times` 可能小于 `billboard_stock_stats_em` 里同一只股票的上榜次数（实测 2026-11-13 近一月 000530：本接口 23 次，个股上榜统计 24 次），推测本报表只统计有机构席位参与的上榜。
 - `market` 由上游 `SECUCODE` 后缀得出，可连同 `code` 直接传给 `stock_kline_em`。
-- 排序同 akshare：上榜次数倒序，代码升序。
+- 排序与上游一致：上榜次数倒序，代码升序。
 - 实测 2026-11-13：近一月 487 只。
 
 ## 输入参数 `BillboardInstitutionStatsQuery`
@@ -65,7 +65,7 @@
 
 ## DataFrame 列
 
-`df_billboard_institution_stats_em` 的列对齐 akshare `stock_lhb_jgstatistic_em`，并在“名称”后加“市场”。akshare 的“序号”列不输出。列顺序：代码 / 名称 / 市场 / 收盘价 / 涨跌幅 / 龙虎榜成交金额 / 上榜次数 / 机构买入额 / 机构买入次数 / 机构卖出额 / 机构卖出次数 / 机构净买额 / 近1个月涨跌幅 / 近3个月涨跌幅 / 近6个月涨跌幅 / 近1年涨跌幅。
+`df_billboard_institution_stats_em` 的列对齐上游同类接口，并在“名称”后加“市场”。上游的“序号”列不输出。列顺序：代码 / 名称 / 市场 / 收盘价 / 涨跌幅 / 龙虎榜成交金额 / 上榜次数 / 机构买入额 / 机构买入次数 / 机构卖出额 / 机构卖出次数 / 机构净买额 / 近1个月涨跌幅 / 近3个月涨跌幅 / 近6个月涨跌幅 / 近1年涨跌幅。
 
 ## 接口示例（领域模型）
 
@@ -87,7 +87,7 @@ BillboardInstitutionStats(code='000530', name='冰山冷热', market='sz', close
 BillboardInstitutionStats(code='301052', name='果麦文化', market='sz', close=48.96, change_pct=20.0, billboard_turnover=6146602729.62, billboard_times=21, institution_buy=2185070139.21, institution_buy_times=94, institution_sell=2338431970.51, institution_sell_times=96, institution_net_buy=-153361831.3, change_1mo=92.83182355, change_3mo=95.99679744, change_6mo=44.51003542, change_1y=12.67378454)
 ```
 
-## 接口示例（`DataFrame`，akshare 风格中文列名）
+## 接口示例（`DataFrame`，上游常用中文列名）
 
 ```python
 from em import df_billboard_institution_stats_em

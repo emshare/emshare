@@ -13,7 +13,7 @@
 
 ## 描述
 
-按基金类型抓取场内基金实时行情列表，返回代码、名称、市场、最新价、IOPV 实时估值、折价率、涨跌额、涨跌幅、成交量、成交额、开盘价、最高价、最低价、昨收、换手率、流通市值、总市值。走 `pushguest` 游客主机的 `clist` 接口。对应 akshare `fund_etf_spot_em` / `fund_lof_spot_em`：
+按基金类型抓取场内基金实时行情列表，返回代码、名称、市场、最新价、IOPV 实时估值、折价率、涨跌额、涨跌幅、成交量、成交额、开盘价、最高价、最低价、昨收、换手率、流通市值、总市值。走 `pushguest` 游客主机的 `clist` 接口。对应上游同类接口：
 
 | `fund_type` | 范围 | 上游 `fs` | 实测 total（2026-11-06） |
 | --- | --- | --- | --- |
@@ -21,8 +21,8 @@
 | `lof` | LOF | `b:MK0404,b:MK0405,b:MK0406,b:MK0407` | 389 |
 | `all` | ETF + LOF | 两者拼接 | 2055 |
 
-- akshare 的 ETF 走 `push2delay` 主机、LOF 走 `push2`；实测 `pushguest` 返回同样的 total 与数据，本接口统一走游客主机。
-- 列取 akshare 两个接口的共有列，再加 ETF 的 IOPV 与折价率。akshare ETF 版另有资金流、委比、内外盘、买一卖一、最新份额等列，本接口未包含。
+- 上游的 ETF 走 `push2delay` 主机、LOF 走 `push2`；实测 `pushguest` 返回同样的 total 与数据，本接口统一走游客主机。
+- 列取 上游 两个接口的共有列，再加 ETF 的 IOPV 与折价率。上游 ETF 版另有资金流、委比、内外盘、买一卖一、最新份额等列，本接口未包含。
 
 **字段倍数（实测 `fltt=1` 与 `fltt=2` 逐字段对照确认）：**
 
@@ -47,7 +47,7 @@
 
 ## 与 K 线接口衔接
 
-`code` 连同 `market`（`sh` / `sz`）可直接传给 `stock_kline_em` 取基金 K 线，覆盖 akshare `fund_etf_hist_em` / `fund_lof_hist_em` 的日 / 周 / 月及 5–60 分钟周期：
+`code` 连同 `market`（`sh` / `sz`）可直接传给 `stock_kline_em` 取基金 K 线，覆盖上游同类接口的日 / 周 / 月及 5–60 分钟周期：
 
 ```python
 from em import fund_list_em, stock_kline_em
@@ -119,7 +119,7 @@ FundQuote(code='513310', name='中韩半导体ETF华泰柏瑞', market='sh', pri
 FundQuote(code='501018', name='南方原油LOF', market='sh', price=2.062, iopv=None, discount_rate=-1.74, change_pct=2.84, change=0.057, volume=5558582.0, turnover=1159949824.0, open=2.083, high=2.12, low=2.059, pre_close=2.005, turnover_rate=83.86, float_market_cap=1366745166.0, total_market_cap=1366745166.0)
 ```
 
-## 接口示例（`DataFrame`，akshare 风格中文列名）
+## 接口示例（`DataFrame`，上游常用中文列名）
 
 ```python
 from em import df_fund_list_em

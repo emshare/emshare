@@ -1153,18 +1153,6 @@ def _prose_fields(token: str) -> list[str]:
     return []
 
 
-def _is_akshare_reference(prose: str, token: str) -> bool:
-    """token 所在段落都提到 akshare 时，视为 akshare 函数名而非 em 接口。"""
-    positions = [match.start() for match in re.finditer(re.escape(token), prose)]
-    for position in positions:
-        start = prose.rfind("\n\n", 0, position) + 2
-        end = prose.find("\n\n", position)
-        paragraph = prose[start : end if end >= 0 else len(prose)]
-        if "akshare" not in paragraph.lower():
-            return False
-    return bool(positions)
-
-
 def _normalize_prose(text: str) -> str:
     return re.sub(r"[\s`*]", "", text)
 
@@ -1243,11 +1231,7 @@ def check_prose(text: str, info: dict[str, Any], module: Path, doc: Path) -> lis
             and token not in source_text
         ):
             errors.append(f"{doc}: 描述主机 {token!r} 不在渠道配置或源码中")
-        if (
-            _PROSE_IFACE_RE.fullmatch(token)
-            and token not in known_interfaces
-            and not _is_akshare_reference(prose, token)
-        ):
+        if _PROSE_IFACE_RE.fullmatch(token) and token not in known_interfaces:
             errors.append(f"{doc}: 描述接口 {token!r} 不在 catalog 中")
         if (
             _PROSE_ERROR_RE.fullmatch(token)
@@ -1280,9 +1264,6 @@ def check_prose(text: str, info: dict[str, Any], module: Path, doc: Path) -> lis
     doc_pages = {int(value) for value in _PROSE_PAGE_RE.findall(prose)}
     if meta_pages and doc_pages - meta_pages:
         errors.append(f"{doc}: 描述每页条数与溯源限量不一致")
-
-    if "akshare" not in prose.lower():
-        errors.append(f"{doc}: ## 描述 未声明 akshare 对应关系（无对应用写“无 akshare 对应”）")
     return errors
 
 

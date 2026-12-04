@@ -21,7 +21,7 @@ from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import BillboardBranchActive
 from em.domain.queries import BillboardBranchActiveQuery
 
-# 排序对齐 akshare（总买卖净额、上榜日倒序，营业部代码升序）。上游对同一营业部代码、同一上榜日
+# 排序对齐上游（总买卖净额、上榜日倒序，营业部代码升序）。上游对同一营业部代码、同一上榜日
 # 会给出金额相同、名称不同的两行（实测 10025080），末尾补营业部名称保证翻页顺序稳定
 BILLBOARD_BRANCH_ACTIVE = ReportSpec(
     report="RPT_OPERATEDEPT_ACTIVE",

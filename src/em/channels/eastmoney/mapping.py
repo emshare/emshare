@@ -531,7 +531,7 @@ def to_stock_bid_ask(data: dict[str, Any], market: str | None = None) -> StockBi
     """把 stock/get（默认字段集）映射为 ``StockBidAsk``。
 
     价格类字段（含五档价格）按 ``10 ** f59`` 还原；量比放大 100 倍；成交量、外盘、五档挂单量
-    单位为手（原值，akshare 乘 100 换成股），成交额为原值。无涨跌幅限制时涨跌停价为 ``"-"`` → None。
+    单位为手（原值，上游 乘 100 换成股），成交额为原值。无涨跌幅限制时涨跌停价为 ``"-"`` → None。
     """
     item = data.get("data") or {}
     factor = _price_factor(item, "f59")

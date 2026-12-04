@@ -26,7 +26,7 @@ def _flagged(flag: str) -> str:
     """按 A 股各段加标志筛选。
 
     实测标志与 f:!2 叠加会让筛选失效（返回 5.8 万条），故不带 f:!2；
-    按段限定是为了只留 A 股：akshare 的 ``m:0+f:4,m:1+f:4`` 会混入 B 股与三板代码（386 条 vs 197 条）。
+    按段限定是为了只留 A 股：上游的 ``m:0+f:4,m:1+f:4`` 会混入 B 股与三板代码（386 条 vs 197 条）。
     """
     return ",".join(f"{seg}+f:{flag}" for seg in _A_SEGMENTS)
 

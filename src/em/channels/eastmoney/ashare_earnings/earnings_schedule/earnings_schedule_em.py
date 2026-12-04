@@ -18,7 +18,7 @@ from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import EarningsSchedule
 from em.domain.queries import EarningsScheduleQuery
 
-# 排序对齐 akshare（首次预约时间、代码升序）；报告期内一家公司一行，代码即唯一键
+# 排序对齐上游（首次预约时间、代码升序）；报告期内一家公司一行，代码即唯一键
 EARNINGS_SCHEDULE = ReportSpec(
     report="RPT_PUBLIC_BS_APPOIN",
     model=EarningsSchedule,

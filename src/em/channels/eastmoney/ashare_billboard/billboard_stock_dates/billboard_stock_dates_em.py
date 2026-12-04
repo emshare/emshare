@@ -18,7 +18,7 @@ from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import BillboardStockDate
 from em.domain.queries import BillboardStockDatesQuery
 
-# 排序对齐 akshare（上榜日倒序）；一个上榜日一行
+# 排序对齐上游（上榜日倒序）；一个上榜日一行
 BILLBOARD_STOCK_DATES = ReportSpec(
     report="RPT_LHB_BOARDDATE",
     model=BillboardStockDate,

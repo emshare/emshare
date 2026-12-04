@@ -12,7 +12,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "emshare contributors" }]
-keywords = ["quote", "stock", "akshare", "行情"]
+keywords = ["quote", "stock", "行情"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",

@@ -19,7 +19,7 @@ from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import IncomeStatement
 from em.domain.queries import IncomeStatementQuery
 
-# 排序对齐 akshare（公告日期、代码倒序）；报告期内一家公司一行，代码即唯一键
+# 排序对齐上游（公告日期、代码倒序）；报告期内一家公司一行，代码即唯一键
 INCOME_STATEMENT = ReportSpec(
     report="RPT_DMSK_FN_INCOME",
     model=IncomeStatement,

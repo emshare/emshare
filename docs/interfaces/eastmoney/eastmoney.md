@@ -194,7 +194,7 @@ from em import (
 
 ## 接口检索
 
-对齐 akshare 的离线接口自省能力，检索完全在本地进行，不发起网络请求。核心函数返回 `list[dict]` / `dict`（不依赖 pandas）；`search_df` / `list_categories_df` 为 DataFrame 包装（需 pandas）。
+对齐上游的离线接口自省能力，检索完全在本地进行，不发起网络请求。核心函数返回 `list[dict]` / `dict`（不依赖 pandas）；`search_df` / `list_categories_df` 为 DataFrame 包装（需 pandas）。
 
 ```python
 import em
@@ -213,7 +213,7 @@ print(em.list_categories())
 # [{'类目': 'billboard', '接口数': 10}, {'类目': 'block_trade', '接口数': 6}, {'类目': 'board', '接口数': 2}, {'类目': 'changes', '接口数': 2}, {'类目': 'earnings', '接口数': 4}, {'类目': 'financial_statements', '接口数': 3}, {'类目': 'fund', '接口数': 1}, {'类目': 'fund_flow', '接口数': 2}, {'类目': 'hk', '接口数': 1}, {'类目': 'index', '接口数': 1}, {'类目': 'kline', '接口数': 2}, {'类目': 'market', '接口数': 1}, {'类目': 'pool', '接口数': 1}, {'类目': 'stock', '接口数': 2}, {'类目': 'trends', '接口数': 1}]
 ```
 
-DataFrame 版（需 pandas，对齐 akshare `print(ak.search(...))` 体验）：
+DataFrame 版（需 pandas，对齐上游同类接口 体验）：
 
 ```python
 print(em.search_df("板块 资金流"))

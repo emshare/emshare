@@ -81,7 +81,7 @@ def test_board_columns_and_values() -> None:
     assert len(df) == 3
     row = df.iloc[0]
     assert (row["板块代码"], row["板块名称"]) == ("BK0596", "融资融券")
-    assert row["主力净流入"] == -50364710912.0  # 元（akshare 原样输出万元）
+    assert row["主力净流入"] == -50364710912.0  # 元（上游 原样输出万元）
     assert row["板块异动最频繁个股及所属类型-市场"] == "bj"
     assert row["板块异动最频繁个股及所属类型-异动类型"] == "大笔卖出"
     counts = row["板块具体异动类型列表及出现次数"]

@@ -12,22 +12,22 @@
 
 ## 描述
 
-按股池类型和交易日一次取回整池股票。走 `push2ex` 主机（与行情 `push2` 不同的域名，同样经代理路由按 host 独立决策），响应同为 `rc=0` 的 JSON，传输层协议校验无需特判。一个接口用 `pool_type` 覆盖 akshare 的 6 个股池接口：
+按股池类型和交易日一次取回整池股票。走 `push2ex` 主机（与行情 `push2` 不同的域名，同样经代理路由按 host 独立决策），响应同为 `rc=0` 的 JSON，传输层协议校验无需特判。一个接口用 `pool_type` 覆盖上游的 6 个股池接口：
 
-| `pool_type` | 股池 | 对应 akshare | 上游路径 | 实测数量（2026-11-06） |
-| --- | --- | --- | --- | --- |
-| `limit_up`（默认） | 涨停股池 | `stock_zt_pool_em` | `/getTopicZTPool` | 32 |
-| `prev_limit_up` | 昨日涨停股池 | `stock_zt_pool_previous_em` | `/getYesterdayZTPool` | 84 |
-| `strong` | 强势股池 | `stock_zt_pool_strong_em` | `/getTopicQSPool` | 151 |
-| `sub_new` | 次新股池 | `stock_zt_pool_sub_new_em` | `/getTopicCXPooll` | 161 |
-| `broken` | 炸板股池 | `stock_zt_pool_zbgc_em` | `/getTopicZBPool` | 14 |
-| `limit_down` | 跌停股池 | `stock_zt_pool_dtgc_em` | `/getTopicDTPool` | 15 |
+| `pool_type` | 股池 | 上游路径 | 实测数量（2026-11-06） |
+| --- | --- | --- | --- |
+| `limit_up`（默认） | 涨停股池 | `/getTopicZTPool` | 32 |
+| `prev_limit_up` | 昨日涨停股池 | `/getYesterdayZTPool` | 84 |
+| `strong` | 强势股池 | `/getTopicQSPool` | 151 |
+| `sub_new` | 次新股池 | `/getTopicCXPooll` | 161 |
+| `broken` | 炸板股池 | `/getTopicZBPool` | 14 |
+| `limit_down` | 跌停股池 | `/getTopicDTPool` | 15 |
 
 次新股池路径末尾的双 `l` 是上游原样拼写。
 
-## 日期规则（实测，与 akshare 的说法不同）
+## 日期规则（实测，与上游的说法不同）
 
-- **只保留最近约 15 个交易日。** 2026-11-07 实测 10-19 到 11-06 有数据，10-16 及更早全部为空，6 个股池都一样。akshare 只对炸板、跌停股池限制 30 天，实际窗口更短，且对所有股池都生效。超出窗口不报错，只返回空池。
+- **只保留最近约 15 个交易日。** 2026-11-07 实测 10-19 到 11-06 有数据，10-16 及更早全部为空，6 个股池都一样。上游只对炸板、跌停股池限制 30 天，实际窗口更短，且对所有股池都生效。超出窗口不报错，只返回空池。
 - **上游的 `qdate` 不是数据日期。** 无论请求哪天，`qdate` 都返回最近交易日。数据实际属于哪天要按下表判断，本接口已算好放在 `LimitPoolPage.date`：
 
 | 请求日期 | 返回数据 | `page.date` |
@@ -64,7 +64,7 @@
 | `pool_type` | `str` | — | 规范化后的股池类型 |
 | `date` | `str` | — | 数据实际所属交易日 YYYY-MM-DD（规则见上） |
 | `total` | `int` | — | 池内股票数（上游 tc） |
-| `items` | `tuple[LimitPoolStock, ...]` | — | 整池股票，按各股池默认排序（同 akshare） |
+| `items` | `tuple[LimitPoolStock, ...]` | — | 整池股票，按各股池默认排序（与上游一致） |
 
 `LimitPoolStock` 字段：
 
@@ -107,7 +107,7 @@
 
 ## DataFrame 列
 
-`df_stock_limit_pool_em` 只输出该股池适用的列，列名与顺序对齐 akshare 对应接口，并在“名称”后加“市场”；涨停统计拆成“涨停统计-天数”“涨停统计-板数”两列。跌停股池的 `seal_fund` 列名为“封单资金”，其余股池为“封板资金”。各股池的列见 `src/em/application/dataframe.py` 中的 `LIMIT_POOL_FIELDS_BY_TYPE`。
+`df_stock_limit_pool_em` 只输出该股池适用的列，列名与顺序对齐上游对应接口，并在“名称”后加“市场”；涨停统计拆成“涨停统计-天数”“涨停统计-板数”两列。跌停股池的 `seal_fund` 列名为“封单资金”，其余股池为“封板资金”。各股池的列见 `src/em/application/dataframe.py` 中的 `LIMIT_POOL_FIELDS_BY_TYPE`。
 
 ## 接口示例（领域模型 `LimitPoolPage`）
 
@@ -129,7 +129,7 @@ LimitPoolStock(code='002578', name='闽发铝业', market='sz', price=5.01, chan
 LimitPoolStock(code='601599', name='浙文影业', market='sh', price=5.08, change_pct=9.956709861755371, turnover=1295102704.0, float_market_cap=5895555661.24, total_market_cap=5895555635.84, turnover_rate=21.97380256652832, industry='纺织制造', stat_days=5, stat_limit_ups=5, limit_up_price=None, seal_fund=169470679.0, first_seal_time='09:25:01', last_seal_time='10:07:58', broken_count=1, limit_up_streak=5, prev_seal_time=None, prev_limit_up_streak=None, amplitude=None, speed=None, volume_ratio=None, new_high=None, reason=None, open_days=None, open_date=None, listing_date=None, pe=None, board_turnover=None, limit_down_streak=None, open_count=None)
 ```
 
-## 接口示例（`DataFrame`，akshare 风格中文列名）
+## 接口示例（`DataFrame`，上游常用中文列名）
 
 ```python
 from em import df_stock_limit_pool_em

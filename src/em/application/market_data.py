@@ -628,7 +628,7 @@ def df_board_constituent_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``board_constituent_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``board_constituent_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_dataframe(board_constituent_em(query, settings), columns)
 
 
@@ -637,7 +637,7 @@ def df_stock_list_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``stock_list_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``stock_list_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_dataframe(stock_list_em(query, settings), columns)
 
 
@@ -647,7 +647,7 @@ def df_stock_list_all_em(
     workers: int = _DEFAULT_FETCH_WORKERS,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``stock_list_all_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``stock_list_all_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_dataframe(
         stock_list_all_em(settings=settings, max_rounds=max_rounds, workers=workers), columns
     )
@@ -668,7 +668,7 @@ def df_stock_kline_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``stock_kline_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``stock_kline_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_kline_dataframe(stock_kline_em(query, settings), columns)
 
 
@@ -706,7 +706,7 @@ def df_stock_fund_flow_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``stock_fund_flow_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``stock_fund_flow_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_fund_flow_dataframe(stock_fund_flow_em(query, settings), columns)
 
 
@@ -725,7 +725,7 @@ def df_board_fund_flow_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``board_fund_flow_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``board_fund_flow_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_board_fund_flow_dataframe(board_fund_flow_em(query, settings), columns)
 
 
@@ -744,7 +744,7 @@ def df_board_kline_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``board_kline_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``board_kline_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_kline_dataframe(board_kline_em(query, settings), columns)
 
 
@@ -763,7 +763,7 @@ def df_board_industry_list_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``board_industry_list_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``board_industry_list_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_board_list_dataframe(board_industry_list_em(query, settings), columns)
 
 
@@ -782,7 +782,7 @@ def df_index_list_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``index_list_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``index_list_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_index_list_dataframe(index_list_em(query, settings), columns)
 
 
@@ -801,7 +801,7 @@ def df_hk_stock_list_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``hk_stock_list_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``hk_stock_list_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_hk_stock_list_dataframe(hk_stock_list_em(query, settings), columns)
 
 
@@ -820,7 +820,7 @@ def df_fund_list_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``fund_list_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``fund_list_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_fund_list_dataframe(fund_list_em(query, settings), columns)
 
 
@@ -839,7 +839,7 @@ def df_stock_limit_pool_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``stock_limit_pool_em`` 的 DataFrame 版（只含该股池适用的列，akshare 风格中文列名）。"""
+    """``stock_limit_pool_em`` 的 DataFrame 版（只含该股池适用的列，上游常用风格中文列名）。"""
     return to_limit_pool_dataframe(stock_limit_pool_em(query, settings), columns)
 
 
@@ -856,7 +856,7 @@ def stock_info_em(
 def df_stock_info_em(
     query: StockInfoQuery | None = None, settings: Settings | None = None
 ) -> pd.DataFrame:
-    """``stock_info_em`` 的 DataFrame 版（akshare 风格 ``item`` / ``value`` 纵表）。"""
+    """``stock_info_em`` 的 DataFrame 版（上游常用风格 ``item`` / ``value`` 纵表）。"""
     return to_stock_info_dataframe(stock_info_em(query, settings))
 
 
@@ -873,7 +873,7 @@ def stock_bid_ask_em(
 def df_stock_bid_ask_em(
     query: StockBidAskQuery | None = None, settings: Settings | None = None
 ) -> pd.DataFrame:
-    """``stock_bid_ask_em`` 的 DataFrame 版（akshare 风格 ``item`` / ``value`` 纵表）。"""
+    """``stock_bid_ask_em`` 的 DataFrame 版（上游常用风格 ``item`` / ``value`` 纵表）。"""
     return to_stock_bid_ask_dataframe(stock_bid_ask_em(query, settings))
 
 
@@ -892,7 +892,7 @@ def df_stock_changes_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``stock_changes_em`` 的 DataFrame 版（akshare 风格中文列名，数量 / 金额只在大笔买卖等四类有）。"""
+    """``stock_changes_em`` 的 DataFrame 版（上游常用风格中文列名，数量 / 金额只在大笔买卖等四类有）。"""
     return to_stock_changes_dataframe(stock_changes_em(query, settings), columns)
 
 
@@ -911,7 +911,7 @@ def df_board_changes_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``board_changes_em`` 的 DataFrame 版（akshare 风格中文列名，主力净流入单位元）。"""
+    """``board_changes_em`` 的 DataFrame 版（上游常用风格中文列名，主力净流入单位元）。"""
     return to_board_changes_dataframe(board_changes_em(query, settings), columns)
 
 
@@ -929,7 +929,7 @@ def df_billboard_detail_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``billboard_detail_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``billboard_detail_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_billboard_detail_dataframe(billboard_detail_em(query, settings), columns)
 
 
@@ -947,7 +947,7 @@ def df_billboard_stock_stats_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``billboard_stock_stats_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``billboard_stock_stats_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_billboard_stock_stats_dataframe(billboard_stock_stats_em(query, settings), columns)
 
 
@@ -965,7 +965,7 @@ def df_billboard_institution_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``billboard_institution_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``billboard_institution_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_billboard_institution_dataframe(billboard_institution_em(query, settings), columns)
 
 
@@ -983,7 +983,7 @@ def df_billboard_institution_stats_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``billboard_institution_stats_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``billboard_institution_stats_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_billboard_institution_stats_dataframe(
         billboard_institution_stats_em(query, settings), columns
     )
@@ -1003,7 +1003,7 @@ def df_billboard_branch_active_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``billboard_branch_active_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``billboard_branch_active_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_billboard_branch_active_dataframe(
         billboard_branch_active_em(query, settings), columns
     )
@@ -1023,7 +1023,7 @@ def df_billboard_branch_rank_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``billboard_branch_rank_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``billboard_branch_rank_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_billboard_branch_rank_dataframe(billboard_branch_rank_em(query, settings), columns)
 
 
@@ -1041,7 +1041,7 @@ def df_billboard_branch_stats_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``billboard_branch_stats_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``billboard_branch_stats_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_billboard_branch_stats_dataframe(billboard_branch_stats_em(query, settings), columns)
 
 
@@ -1058,7 +1058,7 @@ def df_billboard_branch_trades_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``billboard_branch_trades_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``billboard_branch_trades_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_billboard_branch_trades_dataframe(
         billboard_branch_trades_em(query, settings), columns
     )
@@ -1077,7 +1077,7 @@ def df_billboard_stock_dates_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``billboard_stock_dates_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``billboard_stock_dates_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_billboard_stock_dates_dataframe(billboard_stock_dates_em(query, settings), columns)
 
 
@@ -1094,7 +1094,7 @@ def df_billboard_stock_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``billboard_stock_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``billboard_stock_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_billboard_stock_dataframe(billboard_stock_em(query, settings), columns)
 
 
@@ -1112,7 +1112,7 @@ def df_block_trade_market_daily_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``block_trade_market_daily_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``block_trade_market_daily_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_block_trade_market_daily_dataframe(
         block_trade_market_daily_em(query, settings), columns
     )
@@ -1132,7 +1132,7 @@ def df_block_trade_detail_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``block_trade_detail_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``block_trade_detail_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_block_trade_detail_dataframe(block_trade_detail_em(query, settings), columns)
 
 
@@ -1150,7 +1150,7 @@ def df_block_trade_stock_daily_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``block_trade_stock_daily_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``block_trade_stock_daily_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_block_trade_stock_daily_dataframe(
         block_trade_stock_daily_em(query, settings), columns
     )
@@ -1170,7 +1170,7 @@ def df_block_trade_stock_stats_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``block_trade_stock_stats_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``block_trade_stock_stats_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_block_trade_stock_stats_dataframe(
         block_trade_stock_stats_em(query, settings), columns
     )
@@ -1190,7 +1190,7 @@ def df_block_trade_branch_active_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``block_trade_branch_active_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``block_trade_branch_active_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_block_trade_branch_active_dataframe(
         block_trade_branch_active_em(query, settings), columns
     )
@@ -1210,7 +1210,7 @@ def df_block_trade_branch_rank_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``block_trade_branch_rank_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``block_trade_branch_rank_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_block_trade_branch_rank_dataframe(
         block_trade_branch_rank_em(query, settings), columns
     )
@@ -1414,5 +1414,5 @@ def df_stock_notices_em(
     settings: Settings | None = None,
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """``stock_notices_em`` 的 DataFrame 版（akshare 风格中文列名）。"""
+    """``stock_notices_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_stock_notices_dataframe(stock_notices_em(query, settings), columns)

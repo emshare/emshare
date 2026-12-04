@@ -207,7 +207,7 @@ def test_report_pages_expose_compact_container_fields(name: str, item_type: str)
         "income_statement_em",
     ],
 )
-def test_report_fields_expose_upstream_sources(name: str) -> None:
+def test_report_fields_expose_上游_sources(name: str) -> None:
     outputs = interface_info(name)["outputs"]
     assert outputs
     assert all(field["source"] for field in outputs)

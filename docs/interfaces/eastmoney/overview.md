@@ -356,7 +356,7 @@ from em import to_dataframe
 df = to_dataframe(page, columns=None)
 ```
 
-## 接口检索（离线，不触网，对齐 akshare）
+## 接口检索（离线，不触网，对齐上游）
 
 核心函数返回 `list[dict]` / `dict`，不依赖 pandas；`*_df` 为 DataFrame 包装。
 

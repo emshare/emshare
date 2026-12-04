@@ -39,7 +39,7 @@ class ReplayClient:
         return body
 
 
-def test_history_requests_only_columns_in_live_upstream_schema() -> None:
+def test_history_requests_only_columns_in_live_上游_schema() -> None:
     schema = _case("flow_history_schema")["calls"][0]["payload"]["result"]["data"][0]
     request = replace(
         stock_connect_request(

@@ -12,7 +12,7 @@
 
 ## 描述
 
-按统计周期取全部上过榜的股票，一只股票一行：上榜次数、龙虎榜买卖合计、机构席位买卖合计、近 1 / 3 / 6 个月与近 1 年涨跌幅。对应 akshare `stock_lhb_stock_statistic_em`（`RPT_BILLBOARD_TRADEALL`）。走数据中心报表，单页最多 500 条，本接口自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](./billboard_detail_em.md)。
+按统计周期取全部上过榜的股票，一只股票一行：上榜次数、龙虎榜买卖合计、机构席位买卖合计、近 1 / 3 / 6 个月与近 1 年涨跌幅。对应上游同类接口。走数据中心报表，单页最多 500 条，本接口自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](./billboard_detail_em.md)。
 
 ## 统计周期
 
@@ -26,7 +26,7 @@
 - `market` 由上游 `SECUCODE` 后缀得出（`000530.SZ` → `sz`），可连同 `code` 直接传给 `stock_kline_em`。
 - `close` / `change_pct` 是最近上榜日（`latest_date`）当天的收盘价与涨跌幅，不是最新交易日的（实测 2026-11-13 抽 3 只最近上榜日较早的股票，与当日龙虎榜详情一致）。
 - `institution_buy_times` / `institution_sell_times` 是机构席位出现的次数，不是机构家数。
-- 排序同 akshare：上榜次数、最近上榜日倒序，代码升序。
+- 排序与上游一致：上榜次数、最近上榜日倒序，代码升序。
 - 实测 2026-11-13：近一月 653 只。
 
 ## 输入参数 `BillboardStockStatsQuery`
@@ -69,7 +69,7 @@
 
 ## DataFrame 列
 
-`df_billboard_stock_stats_em` 的列对齐 akshare `stock_lhb_stock_statistic_em`，并在“名称”后加“市场”。akshare 的“序号”列不输出。列顺序：代码 / 名称 / 市场 / 最近上榜日 / 收盘价 / 涨跌幅 / 上榜次数 / 龙虎榜净买额 / 龙虎榜买入额 / 龙虎榜卖出额 / 龙虎榜总成交额 / 买方机构次数 / 卖方机构次数 / 机构买入净额 / 机构买入总额 / 机构卖出总额 / 近1个月涨跌幅 / 近3个月涨跌幅 / 近6个月涨跌幅 / 近1年涨跌幅。
+`df_billboard_stock_stats_em` 的列对齐上游同类接口，并在“名称”后加“市场”。上游的“序号”列不输出。列顺序：代码 / 名称 / 市场 / 最近上榜日 / 收盘价 / 涨跌幅 / 上榜次数 / 龙虎榜净买额 / 龙虎榜买入额 / 龙虎榜卖出额 / 龙虎榜总成交额 / 买方机构次数 / 卖方机构次数 / 机构买入净额 / 机构买入总额 / 机构卖出总额 / 近1个月涨跌幅 / 近3个月涨跌幅 / 近6个月涨跌幅 / 近1年涨跌幅。
 
 ## 接口示例（领域模型）
 
@@ -91,7 +91,7 @@ BillboardStockStats(code='000530', name='冰山冷热', market='sz', latest_date
 BillboardStockStats(code='002343', name='慈文传媒', market='sz', latest_date='2026-11-11', close=9.7, change_pct=3.9657, billboard_times=21, net_buy=-85747416.19, buy=4193107871.61, sell=4278855287.8, billboard_turnover=8471963159.41, institution_buy_times=67, institution_sell_times=63, institution_net_buy=105522595.57, institution_buy=1845692205.0, institution_sell=1740169609.43, change_1mo=59.53947368, change_3mo=85.46845124, change_6mo=53.48101266, change_1y=19.75308642)
 ```
 
-## 接口示例（`DataFrame`，akshare 风格中文列名）
+## 接口示例（`DataFrame`，上游常用中文列名）
 
 ```python
 from em import df_billboard_stock_stats_em

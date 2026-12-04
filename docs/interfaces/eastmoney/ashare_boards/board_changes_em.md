@@ -13,7 +13,7 @@
 
 ## 描述
 
-一次取回最近一个交易日全部有异动的板块（行业 / 概念 / 地域等，2026-11-06 共 1052 个），按异动总次数倒序；每个板块的各类异动次数也按次数倒序。走 `push2ex` 主机的 `getAllBKChanges`（与盘口异动、涨跌停股池同主机、同 `ut`），响应同为 `rc=0` 的 JSON，传输层协议校验无需特判。对应 akshare `stock_board_change_em`，无参数。
+一次取回最近一个交易日全部有异动的板块（行业 / 概念 / 地域等，2026-11-06 共 1052 个），按异动总次数倒序；每个板块的各类异动次数也按次数倒序。走 `push2ex` 主机的 `getAllBKChanges`（与盘口异动、涨跌停股池同主机、同 `ut`），响应同为 `rc=0` 的 JSON，传输层协议校验无需特判。对应上游同类接口，无参数。
 
 ## 数据范围（实测）
 
@@ -22,21 +22,21 @@
 
 ## 字段处理
 
-- **主力净流入 `zjl` 单位是万元**（东财页面表头即“主力净流入(万元)”），本接口乘以 10000 换算成元。实测 BK1036 / BK0477 / BK0596 三个板块与 `board_fund_flow_em` 当日主力净额的比值都正好是 10000。akshare 原样输出万元。
+- **主力净流入 `zjl` 单位是万元**（东财页面表头即“主力净流入(万元)”），本接口乘以 10000 换算成元。实测 BK1036 / BK0477 / BK0596 三个板块与 `board_fund_flow_em` 当日主力净额的比值都正好是 10000。上游原样输出万元。
 - 涨跌幅 `u` 是字符串（`"-1.99"`），单位 %，转成 float。
 - **异动最频繁个股 `ms`**：`c` 代码、`n` 名称、`m` 市场前缀、`t` 该股所属异动类型。`m` 为 1 是 `sh`，为 0 是 `sz`；北交所按代码段识别为 `bj`。
-- **东财未公开的 6 种类型（8217–8222）**：上游的各类异动次数 `ydl` 与最频繁个股的类型里都会出现，但东财页面与 akshare 都没有名字，页面直接过滤掉。11-06 实测：
+- **东财未公开的 6 种类型（8217–8222）**：上游的各类异动次数 `ydl` 与最频繁个股的类型里都会出现，但东财页面与上游 都没有名字，页面直接过滤掉。11-06 实测：
   - 未公开类型占全部异动次数的 23.4%；
   - 1052 个板块中有 174 个的最频繁个股是未公开类型，`top_stock_change_type` 为 `None`；
   - 10 个板块只有未公开类型的异动，`type_counts` 为空（东财页面把这些板块整行隐藏，本接口保留，`total` 与条数一致）。
 - `change_count` 是上游 `ct` 原值，等于全部类型（含未公开）次数之和；`type_counts` 只列 22 种已知类型，所以两者之和可能对不上。
 
-## 与 akshare 的差异
+## 与上游的差异
 
-- **akshare 的“买卖方向”列是错的**：它把 `ms.m`（市场前缀）当成买卖方向（0 大笔买入 / 1 大笔卖出）。如 BK0596 的最频繁个股 N森峰 实际类型是大笔卖出（`t=8194`），akshare 因 `m=0` 显示成“大笔买入”。本接口改为输出该股的异动类型与市场。
-- akshare 主力净流入是万元，本接口是元。
-- akshare 不输出板块代码；本接口保留 `code`，可直接传给 `board_kline_em` / `board_fund_flow_em` 等板块接口。
-- akshare 的“板块具体异动类型列表及出现次数”是上游原始的 `[{'t': 8202, 'ct': 1903}, ...]`；本接口领域模型为 `ChangeTypeCount`（英文类型），DataFrame 为 `{中文类型: 次数}` 字典。
+- **上游的“买卖方向”列是错的**：它把 `ms.m`（市场前缀）当成买卖方向（0 大笔买入 / 1 大笔卖出）。如 BK0596 的最频繁个股 N森峰 实际类型是大笔卖出（`t=8194`），上游 因 `m=0` 显示成“大笔买入”。本接口改为输出该股的异动类型与市场。
+- 上游 主力净流入是万元，本接口是元。
+- 上游不输出板块代码；本接口保留 `code`，可直接传给 `board_kline_em` / `board_fund_flow_em` 等板块接口。
+- 上游的“板块具体异动类型列表及出现次数”是上游原始的 `[{'t': 8202, 'ct': 1903}, ...]`；本接口领域模型为 `ChangeTypeCount`（英文类型），DataFrame 为 `{中文类型: 次数}` 字典。
 
 ## 输入参数 `BoardChangesQuery`
 
@@ -70,7 +70,7 @@
 
 ## DataFrame 列
 
-`df_board_changes_em` 的列为 板块代码 / 板块名称 / 涨跌幅 / 主力净流入 / 板块异动总次数 / 板块异动最频繁个股及所属类型-股票代码 / -股票名称 / -市场 / -异动类型 / 板块具体异动类型列表及出现次数。列名沿用 akshare，“-买卖方向”换成“-市场”与“-异动类型”两列（见上）；最后一列是 `{中文类型: 次数}` 字典，顺序同上游。
+`df_board_changes_em` 的列为 板块代码 / 板块名称 / 涨跌幅 / 主力净流入 / 板块异动总次数 / 板块异动最频繁个股及所属类型-股票代码 / -股票名称 / -市场 / -异动类型 / 板块具体异动类型列表及出现次数。列名沿用 上游，“-买卖方向”换成“-市场”与“-异动类型”两列（见上）；最后一列是 `{中文类型: 次数}` 字典，顺序同上游。
 
 ## 接口示例（领域模型 `BoardChangesPage`）
 
@@ -91,7 +91,7 @@ BoardChange(code='BK0596', name='融资融券', change_pct=-1.99, main_net_inflo
 BoardChange(code='BK0804', name='深股通', change_pct=-2.04, main_net_inflow=-30347259904.0, change_count=5779, top_stock_code='301697', top_stock_name='贝特利', top_stock_market='sz', top_stock_change_type='big_buy', type_counts=(ChangeTypeCount(change_type='open_below_ma5', count=905), ChangeTypeCount(change_type='quick_rebound', count=800), ChangeTypeCount(change_type='big_buy', count=496), ChangeTypeCount(change_type='big_bid', count=428), ChangeTypeCount(change_type='big_sell', count=361), ChangeTypeCount(change_type='rocket_launch', count=237), ChangeTypeCount(change_type='high_dive', count=206), ChangeTypeCount(change_type='auction_down', count=196), ChangeTypeCount(change_type='big_ask', count=163), ChangeTypeCount(change_type='accelerated_drop', count=140), ChangeTypeCount(change_type='gap_down', count=65), ChangeTypeCount(change_type='new_high_60d', count=59), ChangeTypeCount(change_type='limit_down_sealed', count=58), ChangeTypeCount(change_type='big_drop_60d', count=55), ChangeTypeCount(change_type='limit_down_opened', count=53), ChangeTypeCount(change_type='big_rise_60d', count=47), ChangeTypeCount(change_type='limit_up_sealed', count=42), ChangeTypeCount(change_type='limit_up_opened', count=30), ChangeTypeCount(change_type='new_low_60d', count=23), ChangeTypeCount(change_type='gap_up', count=3)))
 ```
 
-## 接口示例（`DataFrame`，akshare 风格中文列名）
+## 接口示例（`DataFrame`，上游常用中文列名）
 
 ```python
 from em import df_board_changes_em

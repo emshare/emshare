@@ -12,7 +12,7 @@
 
 ## 描述
 
-一个交易日一行：沪深京 A 股大宗交易的成交总额、溢价 / 折价成交额及占比，以及当日上证指数。对应 akshare `stock_dzjy_sctj`（`PRT_BLOCKTRADE_MARKET_STA`，上游报表名就是 `PRT` 开头）。akshare 没有参数、一次取全部历史；本接口另可按日期区间取。走数据中心报表，本接口按每页 500 条自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](../ashare_billboard/billboard_detail_em.md)。
+一个交易日一行：沪深京 A 股大宗交易的成交总额、溢价 / 折价成交额及占比，以及当日上证指数。对应上游同类接口（`PRT_BLOCKTRADE_MARKET_STA`，上游报表名就是 `PRT` 开头）。上游没有参数、一次取全部历史；本接口另可按日期区间取。走数据中心报表，本接口按每页 500 条自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](../ashare_billboard/billboard_detail_em.md)。
 
 ## 日期规则
 
@@ -28,7 +28,7 @@
 - 金额单位为元。两个占比单位为 %：溢价 / 折价成交额 ÷ 成交总额。
 - `sh_index` 是上证指数收盘点位：上游列名 `SZ_INDEX` 的 SZ 是“上证”的拼音首字母，不是深证；上游以字符串给出，已转成数值。实测与每日明细里沪市股票的指数收盘列（`INDEX_CLOSE`）逐日相等。
 - **当天的数据收盘后陆续入库**：实测 2026-11-13 当天，16:31 查到 A 股 30 笔、成交总额 2.85 亿元；17:48 再查是 49 笔，19:04 查到成交总额 4.90 亿元，到 20:48 没有再变。当天的数据晚些再取才完整。
-- 排序同 akshare：交易日期倒序。
+- 排序与上游一致：交易日期倒序。
 
 ## 输入参数 `BlockTradeMarketDailyQuery`
 
@@ -59,7 +59,7 @@
 
 ## DataFrame 列
 
-`df_block_trade_market_daily_em` 的列对齐 akshare `stock_dzjy_sctj`。akshare 的“序号”列不输出。列顺序：交易日期 / 上证指数 / 上证指数涨跌幅 / 大宗交易成交总额 / 溢价成交总额 / 溢价成交总额占比 / 折价成交总额 / 折价成交总额占比。
+`df_block_trade_market_daily_em` 的列对齐上游同类接口。上游的“序号”列不输出。列顺序：交易日期 / 上证指数 / 上证指数涨跌幅 / 大宗交易成交总额 / 溢价成交总额 / 溢价成交总额占比 / 折价成交总额 / 折价成交总额占比。
 
 ## 接口示例（领域模型）
 
@@ -81,7 +81,7 @@ BlockTradeMarketDaily(trade_date='2026-11-12', sh_index=3655.8295, sh_index_chan
 BlockTradeMarketDaily(trade_date='2026-11-11', sh_index=3680.6428, sh_index_change_pct=0.461806137936, amount=2072442200.0, premium_amount=591500300.0, premium_ratio=28.541220594717, discount_amount=832705900.0, discount_ratio=40.179933606834)
 ```
 
-## 接口示例（`DataFrame`，akshare 风格中文列名）
+## 接口示例（`DataFrame`，上游常用中文列名）
 
 ```python
 from em import df_block_trade_market_daily_em

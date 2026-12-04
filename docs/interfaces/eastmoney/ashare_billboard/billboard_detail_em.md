@@ -12,7 +12,7 @@
 
 ## 描述
 
-按上榜日期区间一次取回全部上榜记录。走数据中心（`datacenter-web` 的 `RPT_DAILYBILLBOARD_DETAILSNEW` 报表），对应 akshare `stock_lhb_detail_em`。数据中心单页最多 500 条，本接口自动翻完全部页（首页定总页数，其余页并发取），返回 `ReportPage`。
+按上榜日期区间一次取回全部上榜记录。走数据中心（`datacenter-web` 的 `RPT_DAILYBILLBOARD_DETAILSNEW` 报表），对应上游同类接口。数据中心单页最多 500 条，本接口自动翻完全部页（首页定总页数，其余页并发取），返回 `ReportPage`。
 
 数据中心报表的公共处理（本批龙虎榜、大宗交易、业绩财报接口都一样）：
 
@@ -34,7 +34,7 @@
 - 金额单位为元，涨跌幅、换手率、两个占比单位为 %（占比 = 龙虎榜净买额或成交额 / 市场总成交额）。
 - `market` 由上游 `SECUCODE` 后缀得出（`000525.SZ` → `sz`），可连同 `code` 直接传给 `stock_kline_em`。
 - 上榜后 N 日涨跌幅（`change_after_*`）未到期时为 `None`，如 11-09 抓取时 11-06 上榜的只有 1 日有值。
-- 排序同 akshare：代码升序、上榜日倒序；末尾补 `TRADE_ID`，同股同日多条时翻页顺序也稳定。
+- 排序与上游一致：代码升序、上榜日倒序；末尾补 `TRADE_ID`，同股同日多条时翻页顺序也稳定。
 
 ## 输入参数 `BillboardDetailQuery`
 
@@ -78,7 +78,7 @@
 
 ## DataFrame 列
 
-`df_billboard_detail_em` 的列对齐 akshare `stock_lhb_detail_em`，并在“名称”后加“市场”：代码 / 名称 / 市场 / 上榜日 / 解读 / 收盘价 / 涨跌幅 / 龙虎榜净买额 / 龙虎榜买入额 / 龙虎榜卖出额 / 龙虎榜成交额 / 市场总成交额 / 净买额占总成交比 / 成交额占总成交比 / 换手率 / 流通市值 / 上榜原因 / 上榜后1日 / 上榜后2日 / 上榜后5日 / 上榜后10日。akshare 的“序号”列不输出。
+`df_billboard_detail_em` 的列对齐上游同类接口，并在“名称”后加“市场”：代码 / 名称 / 市场 / 上榜日 / 解读 / 收盘价 / 涨跌幅 / 龙虎榜净买额 / 龙虎榜买入额 / 龙虎榜卖出额 / 龙虎榜成交额 / 市场总成交额 / 净买额占总成交比 / 成交额占总成交比 / 换手率 / 流通市值 / 上榜原因 / 上榜后1日 / 上榜后2日 / 上榜后5日 / 上榜后10日。上游的“序号”列不输出。
 
 ## 接口示例（领域模型）
 
@@ -100,7 +100,7 @@ BillboardEntry(code='000525', name='红太阳', market='sz', trade_date='2026-11
 BillboardEntry(code='000530', name='冰山冷热', market='sz', trade_date='2026-11-06', reason='日换手率达到20%的前5只证券', interpretation='2家机构卖出，成功率18.37%', close=8.7, change_pct=-3.7611, net_buy=-27359349.0, buy=126251727.43, sell=153611076.43, billboard_turnover=279862803.86, turnover=1623302557.0, net_buy_ratio=-1.68541279517, billboard_turnover_ratio=17.240335306143, turnover_rate=30.0962, float_market_cap=5629150507.5, change_after_1d=10.0, change_after_2d=None, change_after_5d=None, change_after_10d=None)
 ```
 
-## 接口示例（`DataFrame`，akshare 风格中文列名）
+## 接口示例（`DataFrame`，上游常用中文列名）
 
 ```python
 from em import df_billboard_detail_em

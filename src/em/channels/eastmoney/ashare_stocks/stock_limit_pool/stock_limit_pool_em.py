@@ -13,7 +13,7 @@ from em.channels.eastmoney import config
 from em.channels.eastmoney.request import LimitPoolRequest
 from em.domain.queries import LimitPoolQuery
 
-# pool_type -> (上游路径, 排序)，对齐 akshare stock_zt_pool_*_em。
+# pool_type -> (上游路径, 排序)，对齐上游同类接口*_em。
 # 次新股池路径 getTopicCXPooll 末尾的双 l 是上游原样拼写，不是笔误
 LIMIT_POOL_ENDPOINTS = {
     "limit_up": ("/getTopicZTPool", "fbt:asc"),  # 涨停股池

@@ -24,7 +24,7 @@ from em.domain.queries import BlockTradeBranchActiveQuery
 
 # 只统计 A 股（实测各周期的买卖次数、金额与每日明细里 A 股部分逐家一致）。金额上游给万元，统一成元。
 # STOCK_DETAILS 是逗号分隔的“代码|简称”，确实只含买入的股票（实测各周期逐家一致），只卖出的营业部为 null。
-# 排序对齐 akshare（买入次数、买入金额倒序）；只卖出的营业部两列都是 0（实测近 30 日 691 家里 288 家
+# 排序对齐上游（买入次数、买入金额倒序）；只卖出的营业部两列都是 0（实测近 30 日 691 家里 288 家
 # 并列），末尾补营业部代码保证翻页顺序稳定。周期内一家营业部一行
 BLOCK_TRADE_BRANCH_ACTIVE = ReportSpec(
     report="RPT_BLOCKTRADE_OPERATEDEPTSTATISTICS",

@@ -18,7 +18,7 @@ from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import BillboardBranchRank
 from em.domain.queries import BillboardBranchRankQuery
 
-# 排序对齐 akshare（上榜后 1 天买入次数倒序，营业部代码升序）；周期内一家营业部一行
+# 排序对齐上游（上榜后 1 天买入次数倒序，营业部代码升序）；周期内一家营业部一行
 BILLBOARD_BRANCH_RANK = ReportSpec(
     report="RPT_RATEDEPT_RETURNT_RANKING",
     model=BillboardBranchRank,

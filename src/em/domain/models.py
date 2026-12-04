@@ -118,7 +118,7 @@ class BoardFundFlow:
     """单日板块资金流（行业 / 概念 / 地域）。净额单位为元，占比单位为 %。
 
     与个股 ``FundFlow`` 的差异：板块口径不含收盘价 / 涨跌幅
-    （上游 ``f62``/``f63`` 为板块指数点位 / 涨跌幅，东财页面与 akshare
+    （上游 ``f62``/``f63`` 为板块指数点位 / 涨跌幅，东财页面与上游
     ``stock_sector_fund_flow_hist`` 均不展示，故字段集为 11 个）。
     """
 
@@ -323,7 +323,7 @@ class LimitPoolPage:
 
 @dataclass(frozen=True)
 class StockInfo:
-    """个股基本信息（对齐 akshare stock_individual_info_em）。"""
+    """个股基本信息（对齐上游同类接口）。"""
 
     code: str
     name: str

@@ -16,7 +16,7 @@
 
 板块是指数，复权对其无意义：实测 `fqt=0` 与 `fqt=1` 返回完全一致，因此本接口不提供 `adjust` 参数，固定按不复权（`fqt=0`）请求，返回的 `KlineSeries.adjust` 恒为 `none`。
 
-对应 akshare：`stock_board_industry_hist_em` / `stock_board_concept_hist_em`（日 / 周 / 月）与 `stock_board_industry_hist_min_em` / `stock_board_concept_hist_min_em` 的 5 到 60 分钟周期；1 分钟周期 akshare 走 `trends2`，本接口不含。
+对应上游同类接口（日 / 周 / 月与 5 到 60 分钟周期；1 分钟周期走上游 `trends2`，本接口不含）。
 
 ## 限量
 
@@ -85,7 +85,7 @@ Kline(date='2026-11-03', open=26004.69, close=26262.51, high=26458.25, low=26004
 Kline(date='2026-11-04', open=26215.58, close=25992.65, high=26280.32, low=25831.6, volume=24280978.0, amount=49053755462.0, amplitude=1.71, change_pct=-1.03, change=-269.86, turnover_rate=2.58)
 ```
 
-## 接口示例（`DataFrame`，akshare 风格中文列名）
+## 接口示例（`DataFrame`，上游常用中文列名）
 
 ```python
 from em import df_board_kline_em

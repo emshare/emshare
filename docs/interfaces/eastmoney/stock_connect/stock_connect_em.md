@@ -15,7 +15,7 @@
 
 ## 描述
 
-查询沪深港通历史资金流、当日资金流快照、每日个股持股、每日机构统计、个股持股历史和个股机构持股明细。数据来自东方财富数据中心，对应 akshare 的沪深港通系列接口；按 dataset 和 market 选择报表，返回动态字段 `DataRecordPage`，自动翻完全部页。
+查询沪深港通历史资金流、当日资金流快照、每日个股持股、每日机构统计、个股持股历史和个股机构持股明细。数据来自东方财富数据中心，对应上游同类接口；按 dataset 和 market 选择报表，返回动态字段 `DataRecordPage`，自动翻完全部页。
 
 ## dataset 与条件
 
@@ -72,7 +72,7 @@ DataFrame 默认使用同序英文领域字段，`columns={"code": "代码"}` �
 
 ### flow_history
 
-报表：`RPT_MUTUAL_DEAL_HISTORY`。金额列保持上游百万元口径，未转换为 AkShare 的亿元或万亿元。本表不提供 `BOARD_TYPE`、`MUTUAL_TYPE_NAME`、`FUNDS_DIRECTION`、`INDEX_NAME`，这些字段仅在 `flow_summary` 输出；请求本表的不存在字段会被上游以 `9501` 拒绝。
+报表：`RPT_MUTUAL_DEAL_HISTORY`。金额列保持上游百万元口径，未转换为上游的亿元或万亿元。本表不提供 `BOARD_TYPE`、`MUTUAL_TYPE_NAME`、`FUNDS_DIRECTION`、`INDEX_NAME`，这些字段仅在 `flow_summary` 输出；请求本表的不存在字段会被上游以 `9501` 拒绝。
 
 | 领域字段 | 上游列 | 单位 | 含义 |
 | --- | --- | --- | --- |

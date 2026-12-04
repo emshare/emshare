@@ -25,7 +25,7 @@ from em.domain.queries import BlockTradeStockDailyQuery
 
 # 只有 A 股（实测与每日明细里 A 股的（代码, 日期）集合完全一致）。成交总量、成交总额上游给万股、
 # 万元（两位小数），统一成股、元；折溢率上游给比例，统一成 %。
-# 排序对齐 akshare（成交总额 / 流通市值倒序）；末尾补日期倒序、代码升序，（代码, 日期）唯一，
+# 排序对齐上游（成交总额 / 流通市值倒序）；末尾补日期倒序、代码升序，（代码, 日期）唯一，
 # 占比并列时翻页顺序也稳定
 BLOCK_TRADE_STOCK_DAILY = ReportSpec(
     report="RPT_BLOCKTRADE_STA",

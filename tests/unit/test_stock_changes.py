@@ -23,7 +23,7 @@ from em.domain.models import StockChange, StockChangesPage
 from em.domain.queries import StockChangesQuery
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "eastmoney" / "push2ex_changes.json"
-# 东财页面（changes_index.js）的 22 种类型及顺序，akshare stock_changes_em 同
+# 东财页面（changes_index.js）的 22 种类型及顺序，上游同类接口 同
 PAGE_TYPE_CODES = [8201, 8202, 8193, 4, 32, 64, 8207, 8209, 8211, 8213, 8215,
                    8204, 8203, 8194, 8, 16, 128, 8208, 8210, 8212, 8214, 8216]  # fmt: skip
 TRADE_TYPES = {"big_buy", "big_sell", "big_bid", "big_ask"}

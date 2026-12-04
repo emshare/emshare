@@ -10,11 +10,11 @@
 
 - <https://quote.eastmoney.com/sz000001.html#fullScreenChart>
 
-优先填写东方财富对应页面；找不到明确页面时，到 [akshare 仓库](https://github.com/akfamily/akshare) 搜索接口名，填具体文档链接，不要填仓库首页。
+优先填写东方财富对应页面；找不到明确页面时，填写该接口的具体文档链接，不要填仓库首页。
 
 ## 描述
 
-<说明用 dataset 选择报表；统一返回页结构、自动翻页、错误处理与已知上游限制。必须显式写“对应 akshare `xxx`”，没有对应时写“无 akshare 对应”。>
+<说明用 dataset 选择报表；统一返回页结构、自动翻页、错误处理与已知上游限制。>
 
 描述里用反引号点名的代码事实会被 `pytest tests/guards` 校验：`fNN` 字段、`RPT_*` 报表、主机名、`*_em` 接口名、异常类、`klt=` / `fqt=` / `rc=` 与上游错误码必须能在 config、接口源码、catalog 或 `em.core.errors` 中找到锚点。`## dataset 与条件` 的 dataset 集合必须与 `DATASETS` 一致。
 

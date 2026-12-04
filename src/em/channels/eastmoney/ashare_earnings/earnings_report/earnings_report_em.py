@@ -19,7 +19,7 @@ from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import EarningsReport
 from em.domain.queries import EarningsReportQuery
 
-# 排序对齐 akshare（最新公告日期、代码倒序）；报告期内一家公司一行，代码即唯一键
+# 排序对齐上游（最新公告日期、代码倒序）；报告期内一家公司一行，代码即唯一键
 EARNINGS_REPORT = ReportSpec(
     report="RPT_LICO_FN_CPD",
     model=EarningsReport,

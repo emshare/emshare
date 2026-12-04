@@ -10,8 +10,8 @@ from em.channels.eastmoney import config
 from em.channels.eastmoney.request import ClistRequest
 from em.domain.queries import FundListQuery
 
-# 东财板块编码（对齐 akshare fund_etf_spot_em / fund_lof_spot_em）。
-# akshare 的 ETF 走 push2delay 主机；实测 pushguest 返回同样的 total（ETF 1666 / LOF 389）
+# 东财板块编码（对齐上游同类接口）。
+# 上游的 ETF 走 push2delay 主机；实测 pushguest 返回同样的 total（ETF 1666 / LOF 389）
 _ETF_FS = "b:MK0021,b:MK0022,b:MK0023,b:MK0024,b:MK0827"
 _LOF_FS = "b:MK0404,b:MK0405,b:MK0406,b:MK0407"
 

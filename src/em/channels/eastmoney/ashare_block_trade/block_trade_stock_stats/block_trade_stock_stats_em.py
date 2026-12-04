@@ -24,7 +24,7 @@ from em.domain.models import BlockTradeStockStats
 from em.domain.queries import BlockTradeStockStatsQuery
 
 # 总成交额上游给万元，统一成元；折溢率上游给比例，统一成 %。
-# 排序对齐 akshare（成交笔数倒序、代码倒序）；周期内一只股票一行，代码即唯一键
+# 排序对齐上游（成交笔数倒序、代码倒序）；周期内一只股票一行，代码即唯一键
 BLOCK_TRADE_STOCK_STATS = ReportSpec(
     report="RPT_BLOCKTRADE_ACSTA",
     model=BlockTradeStockStats,

@@ -10,7 +10,7 @@ from em.channels.eastmoney import config
 from em.channels.eastmoney.request import ClistRequest
 from em.domain.queries import IndexListQuery
 
-# series -> fs（对齐 akshare stock_zh_index_spot_em 的 symbol）。
+# series -> fs（对齐上游同类接口 的 symbol）。
 # 北证指数（如 899050 北证50）只出现在 main 里，不在 sh / sz / csi 任一系列中
 INDEX_SERIES_FS = {
     "main": "b:MK0010",  # 沪深重要指数

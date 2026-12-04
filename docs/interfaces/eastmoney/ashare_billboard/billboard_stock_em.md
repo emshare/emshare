@@ -12,7 +12,7 @@
 
 ## 描述
 
-取一只股票某个上榜日买入金额最大的前 5 家营业部（`side="buy"`）或卖出金额最大的前 5 家营业部（`side="sell"`）。对应 akshare `stock_lhb_stock_detail_em`（`RPT_BILLBOARD_DAILYDETAILSBUY` / `RPT_BILLBOARD_DAILYDETAILSSELL`，两张报表列相同）。走数据中心报表，单页最多 500 条，本接口自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](./billboard_detail_em.md)。
+取一只股票某个上榜日买入金额最大的前 5 家营业部（`side="buy"`）或卖出金额最大的前 5 家营业部（`side="sell"`）。对应上游同类接口（`RPT_BILLBOARD_DAILYDETAILSBUY` / `RPT_BILLBOARD_DAILYDETAILSSELL`，两张报表列相同）。走数据中心报表，单页最多 500 条，本接口自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](./billboard_detail_em.md)。
 
 ## 参数规则
 
@@ -67,7 +67,7 @@
 
 ## DataFrame 列
 
-`df_billboard_stock_em` 的列对齐 akshare `stock_lhb_stock_detail_em`，末尾加营业部代码、代码、市场、上榜日、收盘价、涨跌幅、总成交额。akshare 的“序号”列不输出。列顺序：交易营业部名称 / 买入金额 / 买入金额-占总成交比例 / 卖出金额 / 卖出金额-占总成交比例 / 净额 / 类型 / 营业部代码 / 代码 / 市场 / 上榜日 / 收盘价 / 涨跌幅 / 总成交额。
+`df_billboard_stock_em` 的列对齐上游同类接口，末尾加营业部代码、代码、市场、上榜日、收盘价、涨跌幅、总成交额。上游的“序号”列不输出。列顺序：交易营业部名称 / 买入金额 / 买入金额-占总成交比例 / 卖出金额 / 卖出金额-占总成交比例 / 净额 / 类型 / 营业部代码 / 代码 / 市场 / 上榜日 / 收盘价 / 涨跌幅 / 总成交额。
 
 ## 接口示例（领域模型）
 
@@ -88,7 +88,7 @@ BillboardSeat(code='000530', market='sz', trade_date='2026-11-02', reason='日�
 BillboardSeat(code='000530', market='sz', trade_date='2026-11-02', reason='日涨幅偏离值达到7%的前5只证券', branch_code='0', branch_name='机构专用', buy=44938927.19, buy_ratio=2.4895052228, sell=33441581.08, sell_ratio=1.8525807348, net_buy=11497346.11, close=8.71, change_pct=9.9747, turnover=1805134883.0)
 ```
 
-## 接口示例（`DataFrame`，akshare 风格中文列名）
+## 接口示例（`DataFrame`，上游常用中文列名）
 
 ```python
 from em import df_billboard_stock_em

@@ -8,7 +8,7 @@
 数据中心报表（龙虎榜、大宗交易、业绩与财报等）返回 ``ReportPage``，
 股东、质押、沪深港通返回动态字段 ``DataRecordPage``，公告返回 ``ReportPage[StockNotice]``，均已翻完全部页），
 ``df_*_em`` 返回 pandas DataFrame（需 pandas）。
-``search`` / ``interface_info`` / ``list_categories`` 提供离线接口检索（对齐 akshare）。
+``search`` / ``interface_info`` / ``list_categories`` 提供离线接口检索（对齐上游）。
 ``resolve_code`` / ``resolve_board`` 提供中文名→代码解析（东财搜索接口，单请求）；
 ``*_by_name`` 为面向自然语言的便捷层（先 resolve 再调 ``*_em``，供 LLM/Agent 场景）。
 PyPI 发行名为 ``emshare``，导入名保持 ``em``（``pip install emshare`` → ``import em``）。

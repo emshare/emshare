@@ -18,7 +18,7 @@ from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import BillboardBranchStats
 from em.domain.queries import BillboardBranchStatsQuery
 
-# 排序对齐 akshare（龙虎榜成交金额倒序，营业部代码升序）；周期内一家营业部一行
+# 排序对齐上游（龙虎榜成交金额倒序，营业部代码升序）；周期内一家营业部一行
 BILLBOARD_BRANCH_STATS = ReportSpec(
     report="RPT_OPERATEDEPT_LIST_STATISTICS",
     model=BillboardBranchStats,

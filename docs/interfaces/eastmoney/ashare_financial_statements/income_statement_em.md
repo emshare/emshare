@@ -12,14 +12,14 @@
 
 ## 描述
 
-按报告期取各公司的营业总收入、营业总支出及各项费用、营业利润、利润总额、净利润、扣非净利润及同比。对应 akshare `stock_lrb_em`（`RPT_DMSK_FN_INCOME`）。走数据中心报表，本接口按每页 500 条自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](../ashare_billboard/billboard_detail_em.md)。
+按报告期取各公司的营业总收入、营业总支出及各项费用、营业利润、利润总额、净利润、扣非净利润及同比。对应上游同类接口。走数据中心报表，本接口按每页 500 条自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](../ashare_billboard/billboard_detail_em.md)。
 
 ## 参数规则
 
 - `report_date` 报告期为 `YYYYMMDD`，必须是季末（`0331` 一季报 / `0630` 中报 / `0930` 三季报 / `1231` 年报）；格式不对或不是季末在本地直接抛 `ValueError`。
 - **`report_date` 留空**：取北京时间今天之前最近的季末（2026-11-14 取到的是 2026-09-30），不发额外请求。季末当天取的是上一个季末：当天还没有公司披露。
 - `scope` 市场范围：`all`（默认，沪深京全部）/ `sh` / `sz` / `bj` / `kc` 科创板 / `cy` 创业板 / `st` 风险警示，取值同 `stock_list_em`（没有 `new`）；未知值回退 `all`。`sh` + `sz` + `bj` 的条数之和等于 `all`（实测）。
-- **只取 A 股与存托凭证**（上游 `SECURITY_TYPE_CODE` 为 `058001001` / `058001008`）。三大报表上游本来就只有这两类。akshare 默认排除北交所、资产负债表另有北交所专用函数；本接口默认含北交所，单取用 `scope="bj"`。
+- **只取 A 股与存托凭证**（上游 `SECURITY_TYPE_CODE` 为 `058001001` / `058001008`）。三大报表上游本来就只有这两类。上游 默认排除北交所、资产负债表另有北交所专用函数；本接口默认含北交所，单取用 `scope="bj"`。
 - 还没有公司披露的报告期返回 `total=0` 的空结果（实测 2026-11-14 取 2026-12-31 的三大报表为空）。
 
 ## 字段处理
@@ -34,8 +34,8 @@
 - `net_fee_income_yoy`（手续费及佣金净收入同比）各期全为 `None`；`surrenders`（退保金）、`claims_expense`（赔付支出）近年全为 `None`，2020 年报及以前 5 家保险公司有值。
 - 金额单位为元。`market` 由上游 `SECUCODE` 后缀得出，可连同 `code` 直接传给 `stock_kline_em`。
 - `notice_date` 是公告日期；有更正公告时是最新一次的日期。
-- 排序同 akshare：公告日期、代码倒序；报告期内一家公司一行。
-- 可取的报告期早于 akshare 文档说的 2010 年一季报（实测资产负债表 2009-12-31 有 2528 家），越早家数越少。
+- 排序与上游一致：公告日期、代码倒序；报告期内一家公司一行。
+- 可取的报告期早于 上游 文档说的 2010 年一季报（实测资产负债表 2009-12-31 有 2528 家），越早家数越少。
 
 ## 输入参数 `IncomeStatementQuery`
 
@@ -94,7 +94,7 @@
 
 ## DataFrame 列
 
-`df_income_statement_em` 的中文列名：akshare 有的列沿用其列名，并在“股票简称”后加“市场”；其余字段按同样的写法补上，顺序同模型字段。akshare 的“序号”列不输出。列顺序：股票代码 / 股票简称 / 市场 / 所处行业 / 报告期 / 公告日期 / 净利润 / 净利润同比 / 扣非净利润 / 扣非净利润同比 / 营业总收入 / 营业总收入同比 / 营业总支出-营业支出 / 营业总支出-营业支出同比 / 营业总支出-营业成本 / 营业总支出-销售费用 / 营业总支出-管理费用 / 营业总支出-财务费用 / 营业总支出-税金及附加 / 营业总支出-营业总支出 / 营业总支出-营业总支出同比 / 营业利润 / 营业利润同比 / 利润总额 / 所得税 / 金融-营业收入 / 金融-利息净收入 / 金融-利息净收入同比 / 金融-手续费及佣金净收入 / 金融-手续费及佣金净收入同比 / 银行-业务及管理费 / 保险-已赚保费 / 保险-已赚保费同比 / 保险-投资收益 / 保险-退保金 / 保险-赔付支出。
+`df_income_statement_em` 的中文列名：上游 有的列沿用其列名，并在“股票简称”后加“市场”；其余字段按同样的写法补上，顺序同模型字段。上游的“序号”列不输出。列顺序：股票代码 / 股票简称 / 市场 / 所处行业 / 报告期 / 公告日期 / 净利润 / 净利润同比 / 扣非净利润 / 扣非净利润同比 / 营业总收入 / 营业总收入同比 / 营业总支出-营业支出 / 营业总支出-营业支出同比 / 营业总支出-营业成本 / 营业总支出-销售费用 / 营业总支出-管理费用 / 营业总支出-财务费用 / 营业总支出-税金及附加 / 营业总支出-营业总支出 / 营业总支出-营业总支出同比 / 营业利润 / 营业利润同比 / 利润总额 / 所得税 / 金融-营业收入 / 金融-利息净收入 / 金融-利息净收入同比 / 金融-手续费及佣金净收入 / 金融-手续费及佣金净收入同比 / 银行-业务及管理费 / 保险-已赚保费 / 保险-已赚保费同比 / 保险-投资收益 / 保险-退保金 / 保险-赔付支出。
 
 ## 接口示例（领域模型）
 
@@ -115,7 +115,7 @@ total: 1
 IncomeStatement(code='600519', name='贵州茅台', market='sh', industry='白酒Ⅱ', report_date='2026-09-30', notice_date='2026-10-31', net_profit=64467425981.95, net_profit_yoy=-0.25, deducted_net_profit=64324824599.18, deducted_net_profit_yoy=-0.55007489361, revenue=133283652508.95, revenue_yoy=1.8179466483, operating_expense=13645718932.9, operating_expense_yoy=22.0113823863, operating_cost=13645718932.9, selling_expense=4830628836.78, admin_expense=5322622377.82, finance_expense=-366975810.84, taxes_and_surcharges=20776015728.76, total_operating_cost=44486918820.21, total_operating_cost_yoy=7.3884840081, operating_profit=88979846257.79, operating_profit_yoy=-0.569728515847, total_profit=89017661971.63, income_tax=22300518753.59, operating_income=None, net_interest_income=2181868749.25, net_interest_income_yoy=None, net_fee_income=-216201.81, net_fee_income_yoy=None, business_admin_expense=None, earned_premiums=None, earned_premiums_yoy=None, investment_income=None, surrenders=None, claims_expense=None)
 ```
 
-## 接口示例（`DataFrame`，akshare 风格中文列名）
+## 接口示例（`DataFrame`，上游常用中文列名）
 
 ```python
 from em import df_income_statement_em

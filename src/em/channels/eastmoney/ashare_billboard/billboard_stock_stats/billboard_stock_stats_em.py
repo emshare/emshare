@@ -20,7 +20,7 @@ from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import BillboardStockStats
 from em.domain.queries import BillboardStockStatsQuery
 
-# 排序对齐 akshare（上榜次数、最近上榜日倒序，代码升序）；周期内一只股票一行，代码即唯一键
+# 排序对齐上游（上榜次数、最近上榜日倒序，代码升序）；周期内一只股票一行，代码即唯一键
 BILLBOARD_STOCK_STATS = ReportSpec(
     report="RPT_BILLBOARD_TRADEALL",
     model=BillboardStockStats,

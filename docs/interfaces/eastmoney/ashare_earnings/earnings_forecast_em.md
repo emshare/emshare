@@ -12,7 +12,7 @@
 
 ## 描述
 
-按报告期取各公司的预测指标、预测数值上下限、业绩变动幅度、预告类型与变动原因。对应 akshare `stock_yjyg_em`（`RPT_PUBLIC_OP_NEWPREDICT`）。走数据中心报表，本接口按每页 500 条自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](../ashare_billboard/billboard_detail_em.md)。
+按报告期取各公司的预测指标、预测数值上下限、业绩变动幅度、预告类型与变动原因。对应上游同类接口。走数据中心报表，本接口按每页 500 条自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](../ashare_billboard/billboard_detail_em.md)。
 
 ## 参数规则
 
@@ -29,7 +29,7 @@
 - `forecast_value` 是上下限的均值，`change_pct` 是同比变动幅度上下限的均值；只给了文字、没有数值区间的预告这些为 `None`（实测 2025 年报 13 行）。
 - `forecast_type`：预增 / 预减 / 略增 / 略减 / 扭亏 / 首亏 / 续亏 / 续盈 / 减亏 / 增亏 / 不确定。
 - 同一家公司各指标的 `reason`（变动原因）绝大多数是同一段文字（实测 2025 年报有多项指标的 2917 家里 2907 家）。
-- 排序同 akshare：公告日期、代码倒序；末尾补指标代码，（代码, 指标）唯一，翻页顺序稳定。
+- 排序与上游一致：公告日期、代码倒序；末尾补指标代码，（代码, 指标）唯一，翻页顺序稳定。
 
 ## 输入参数 `EarningsForecastQuery`
 
@@ -68,7 +68,7 @@
 
 ## DataFrame 列
 
-`df_earnings_forecast_em` 的中文列名：akshare 有的列沿用其列名，并在“股票简称”后加“市场”；其余字段按同样的写法补上，顺序同模型字段。akshare 的“序号”列不输出。列顺序：股票代码 / 股票简称 / 市场 / 报告期 / 公告日期 / 预测指标 / 业绩变动 / 预测数值 / 预测下限 / 预测上限 / 业绩变动幅度 / 变动幅度下限 / 变动幅度上限 / 业绩变动原因 / 预告类型 / 上年同期值。
+`df_earnings_forecast_em` 的中文列名：上游 有的列沿用其列名，并在“股票简称”后加“市场”；其余字段按同样的写法补上，顺序同模型字段。上游的“序号”列不输出。列顺序：股票代码 / 股票简称 / 市场 / 报告期 / 公告日期 / 预测指标 / 业绩变动 / 预测数值 / 预测下限 / 预测上限 / 业绩变动幅度 / 变动幅度下限 / 变动幅度上限 / 业绩变动原因 / 预告类型 / 上年同期值。
 
 ## 接口示例（领域模型）
 
@@ -90,7 +90,7 @@ EarningsForecast(code='603378', name='*ST亚士', market='sh', report_date='2025
 EarningsForecast(code='603378', name='*ST亚士', market='sh', report_date='2025-12-31', notice_date='2026-04-29', indicator='扣除非经常性损益后的净利润', summary='预计2025年1-12月扣除非经常性损益后的净利润亏损:134,500万元至138,500万元。', forecast_value=-1365000000.0, lower=-1385000000.0, upper=-1345000000.0, change_pct=-281.69, change_pct_lower=-287.28, change_pct_upper=-276.1, reason='报告期内,受房地产和建筑行业持续疲软和订单大幅下滑影响,公司营业收入下滑,毛利率下降。此外,公司按照《企业会计准则》,基于谨慎性原则,对出现减值迹象的固定资产、在建工程、应收账款等资产计提减值准备,对前期确认的递延所得税资产予以冲回。综合以上因素,导致公司年度利润出现亏损。', forecast_type='增亏', prev_year=-357617900.0)
 ```
 
-## 接口示例（`DataFrame`，akshare 风格中文列名）
+## 接口示例（`DataFrame`，上游常用中文列名）
 
 ```python
 from em import df_earnings_forecast_em

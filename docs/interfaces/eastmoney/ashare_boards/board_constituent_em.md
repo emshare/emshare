@@ -12,7 +12,7 @@
 
 ## 描述
 
-按板块代码抓取成分股列表，返回最新价、涨跌幅、涨跌额、主力净流入（按所选周期）、成交额、换手率。对应 akshare 的板块成分股接口（`stock_board_industry_cons_em` / `stock_board_concept_cons_em`）。`period` 决定排序字段与 `main_net_inflow` 取值周期：`day`→`f62`（当日）、`5d`→`f164`（5 日）、`10d`→`f174`（10 日）。价格 / 涨跌幅 / 换手率在上游为放大 100 倍的整数（`fltt=1`），映射层已还原为浮点。
+按板块代码抓取成分股列表，返回最新价、涨跌幅、涨跌额、主力净流入（按所选周期）、成交额、换手率。对应上游同类接口。`period` 决定排序字段与 `main_net_inflow` 取值周期：`day`→`f62`（当日）、`5d`→`f164`（5 日）、`10d`→`f174`（10 日）。价格 / 涨跌幅 / 换手率在上游为放大 100 倍的整数（`fltt=1`），映射层已还原为浮点。
 
 ## 限量
 
@@ -69,7 +69,7 @@ Quote(code='600887', name='伊利股份', price=27.3, change_pct=0.22, change=0.
 Quote(code='600059', name='古越龙山', price=12.27, change_pct=10.04, change=1.12, main_net_inflow=221431789.0, turnover=1093331572.0, turnover_rate=9.87)
 ```
 
-## 接口示例（`DataFrame`，akshare 风格中文列名）
+## 接口示例（`DataFrame`，上游常用中文列名）
 
 ```python
 from em import df_board_constituent_em

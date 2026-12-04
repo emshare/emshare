@@ -12,7 +12,7 @@
 
 ## 描述
 
-取一家营业部的上榜买卖记录：股票、买入 / 卖出金额、净额、上榜原因、之后 1 ~ 30 日涨跌幅。对应 akshare `stock_lhb_yyb_detail_em`（`RPT_OPERATEDEPT_TRADE_DETAILSNEW`）；akshare 只能取全部历史，本接口另可按日期区间筛选。走数据中心报表，单页最多 500 条，本接口自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](./billboard_detail_em.md)。
+取一家营业部的上榜买卖记录：股票、买入 / 卖出金额、净额、上榜原因、之后 1 ~ 30 日涨跌幅。对应上游同类接口；上游只能取全部历史，本接口另可按日期区间筛选。走数据中心报表，单页最多 500 条，本接口自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](./billboard_detail_em.md)。
 
 ## 日期规则
 
@@ -28,7 +28,7 @@
 - **同一只股票同一天可能有多条记录**：因多个原因上榜时，每个原因一条。按条直接相加会重复计算。
 - 金额单位为元，涨跌幅单位为 %。`change_after_*` 未到期时为 `None`。
 - `market` 由上游 `SECUCODE` 后缀得出，可连同 `code` 直接传给 `stock_kline_em`。
-- 排序同 akshare：交易日期倒序，股票代码升序。本报表没有 `TRADE_ID`，末尾补上榜原因（`EXPLANATION`），同股同日多条时翻页顺序也稳定。
+- 排序与上游一致：交易日期倒序，股票代码升序。本报表没有 `TRADE_ID`，末尾补上榜原因（`EXPLANATION`），同股同日多条时翻页顺序也稳定。
 
 ## 输入参数 `BillboardBranchTradesQuery`
 
@@ -71,7 +71,7 @@
 
 ## DataFrame 列
 
-`df_billboard_branch_trades_em` 的列对齐 akshare `stock_lhb_yyb_detail_em`，并在“股票名称”后加“市场”。akshare 的“序号”列不输出。列顺序：营业部代码 / 营业部名称 / 营业部简称 / 交易日期 / 股票代码 / 股票名称 / 市场 / 涨跌幅 / 买入金额 / 卖出金额 / 净额 / 上榜原因 / 1日后涨跌幅 / 2日后涨跌幅 / 3日后涨跌幅 / 5日后涨跌幅 / 10日后涨跌幅 / 20日后涨跌幅 / 30日后涨跌幅。
+`df_billboard_branch_trades_em` 的列对齐上游同类接口，并在“股票名称”后加“市场”。上游的“序号”列不输出。列顺序：营业部代码 / 营业部名称 / 营业部简称 / 交易日期 / 股票代码 / 股票名称 / 市场 / 涨跌幅 / 买入金额 / 卖出金额 / 净额 / 上榜原因 / 1日后涨跌幅 / 2日后涨跌幅 / 3日后涨跌幅 / 5日后涨跌幅 / 10日后涨跌幅 / 20日后涨跌幅 / 30日后涨跌幅。
 
 ## 接口示例（领域模型）
 
@@ -92,7 +92,7 @@ total: 1
 BillboardBranchTrade(branch_code='10188715', branch_name='东方证券股份有限公司上海普陀区云岭东路证券营业部', branch_short_name='东方证券上海普陀区云岭东路证券营业部', trade_date='2026-10-30', code='603131', name='上海沪工', market='sh', change_pct=10.0313, buy=None, sell=5265000.0, net_buy=-5265000.0, reason='有价格涨跌幅限制的日收盘价格涨幅偏离值达到7%的前五只证券', change_after_1d=-1.42450142, change_after_2d=-11.28205128, change_after_3d=-5.64102564, change_after_5d=-7.97720798, change_after_10d=None, change_after_20d=None, change_after_30d=None)
 ```
 
-## 接口示例（`DataFrame`，akshare 风格中文列名）
+## 接口示例（`DataFrame`，上游常用中文列名）
 
 ```python
 from em import df_billboard_branch_trades_em

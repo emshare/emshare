@@ -18,7 +18,7 @@ def _sample() -> HkStockListPage:
     )
 
 
-def test_default_chinese_columns_match_akshare_order() -> None:
+def test_default_chinese_columns_match_上游_order() -> None:
     df = to_hk_stock_list_dataframe(_sample())
     assert list(df.columns) == [
         "代码",

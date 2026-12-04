@@ -10,12 +10,12 @@ from em.channels.eastmoney import config
 from em.channels.eastmoney.request import StockChangesRequest
 from em.domain.queries import StockChangesQuery
 
-# 英文 change_type -> 上游 type（22 种，顺序同东财页面与 akshare）
+# 英文 change_type -> 上游 type（22 种，顺序同东财页面与上游）
 STOCK_CHANGE_TYPES = config.CHANGE_TYPE_CODES
 
 
 def normalize_change_type(change_type: str) -> str:
-    """把异动类型规范为已知值；未知类型回退大笔买入（akshare 默认值）。"""
+    """把异动类型规范为已知值；未知类型回退大笔买入（上游 默认值）。"""
     return change_type if change_type in STOCK_CHANGE_TYPES else "big_buy"
 
 

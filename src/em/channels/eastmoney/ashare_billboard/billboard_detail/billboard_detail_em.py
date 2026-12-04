@@ -20,7 +20,7 @@ from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import BillboardEntry
 from em.domain.queries import BillboardDetailQuery
 
-# 排序对齐 akshare（代码升序、日期倒序）；TRADE_ID 是每条上榜记录的唯一号，补在最后保证翻页顺序稳定
+# 排序对齐上游（代码升序、日期倒序）；TRADE_ID 是每条上榜记录的唯一号，补在最后保证翻页顺序稳定
 BILLBOARD_DETAIL = ReportSpec(
     report="RPT_DAILYBILLBOARD_DETAILSNEW",
     model=BillboardEntry,

@@ -12,7 +12,7 @@
 
 ## 描述
 
-按统计周期取各营业部买入的股票在上榜后 1 / 2 / 3 / 5 / 10 天的买入次数、平均涨幅与上涨概率，一家营业部一行。对应 akshare `stock_lhb_yybph_em`（`RPT_RATEDEPT_RETURNT_RANKING`）。走数据中心报表，单页最多 500 条，本接口自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](./billboard_detail_em.md)。
+按统计周期取各营业部买入的股票在上榜后 1 / 2 / 3 / 5 / 10 天的买入次数、平均涨幅与上涨概率，一家营业部一行。对应上游同类接口。走数据中心报表，单页最多 500 条，本接口自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](./billboard_detail_em.md)。
 
 ## 统计周期
 
@@ -25,7 +25,7 @@
 - 平均涨幅、上涨概率单位为 %。
 - 各档的买入次数随天数递减（实测 2026-11-13 近一月 995 家无一例外），推测上榜后还没满 N 天的买入不计入 N 天档。
 - `branch_code` 可传给 `billboard_branch_trades_em` 取该营业部的买卖明细。
-- 排序同 akshare：上榜后 1 天买入次数倒序，营业部代码升序。
+- 排序与上游一致：上榜后 1 天买入次数倒序，营业部代码升序。
 - 实测 2026-11-13：近一月 995 家，近一年 4661 家。
 
 ## 输入参数 `BillboardBranchRankQuery`
@@ -65,7 +65,7 @@
 
 ## DataFrame 列
 
-`df_billboard_branch_rank_em` 的列对齐 akshare `stock_lhb_yybph_em`，末尾加“营业部代码”。akshare 的“序号”列不输出。列顺序：营业部名称 / 上榜后1天-买入次数 / 上榜后1天-平均涨幅 / 上榜后1天-上涨概率 / 上榜后2天-买入次数 / 上榜后2天-平均涨幅 / 上榜后2天-上涨概率 / 上榜后3天-买入次数 / 上榜后3天-平均涨幅 / 上榜后3天-上涨概率 / 上榜后5天-买入次数 / 上榜后5天-平均涨幅 / 上榜后5天-上涨概率 / 上榜后10天-买入次数 / 上榜后10天-平均涨幅 / 上榜后10天-上涨概率 / 营业部代码。
+`df_billboard_branch_rank_em` 的列对齐上游同类接口，末尾加“营业部代码”。上游的“序号”列不输出。列顺序：营业部名称 / 上榜后1天-买入次数 / 上榜后1天-平均涨幅 / 上榜后1天-上涨概率 / 上榜后2天-买入次数 / 上榜后2天-平均涨幅 / 上榜后2天-上涨概率 / 上榜后3天-买入次数 / 上榜后3天-平均涨幅 / 上榜后3天-上涨概率 / 上榜后5天-买入次数 / 上榜后5天-平均涨幅 / 上榜后5天-上涨概率 / 上榜后10天-买入次数 / 上榜后10天-平均涨幅 / 上榜后10天-上涨概率 / 营业部代码。
 
 ## 接口示例（领域模型）
 
@@ -87,7 +87,7 @@ BillboardBranchRank(branch_code='10004865', branch_name='国泰海通', buy_time
 BillboardBranchRank(branch_code='10634757', branch_name='深股通专用', buy_times_1d=334, avg_change_1d=0.00177276979, rise_prob_1d=46.706586826347, buy_times_2d=322, avg_change_2d=-0.691904748851, rise_prob_2d=42.236024844721, buy_times_3d=309, avg_change_3d=-1.491421326796, rise_prob_3d=43.36569579288, buy_times_5d=280, avg_change_5d=-2.700790859643, rise_prob_5d=35.0, buy_times_10d=193, avg_change_10d=-6.282595432798, rise_prob_10d=33.160621761658)
 ```
 
-## 接口示例（`DataFrame`，akshare 风格中文列名）
+## 接口示例（`DataFrame`，上游常用中文列名）
 
 ```python
 from em import df_billboard_branch_rank_em

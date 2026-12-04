@@ -15,7 +15,7 @@
 
 ## 描述
 
-查询股东户数、十大股东、十大流通股东、股东变动、持股分析、持股统计和股东协同。数据来自东方财富数据中心，对应 akshare 的股东户数与股东持股系列接口；按 dataset 选择报表，宽字段结果以 `DataRecordPage.fields` 和 `DataRecord.values` 返回，应用层自动翻完全部页。
+查询股东户数、十大股东、十大流通股东、股东变动、持股分析、持股统计和股东协同。数据来自东方财富数据中心，对应上游同类接口；按 dataset 选择报表，宽字段结果以 `DataRecordPage.fields` 和 `DataRecord.values` 返回，应用层自动翻完全部页。
 
 ## dataset 与条件
 
