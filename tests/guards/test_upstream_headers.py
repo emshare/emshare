@@ -30,6 +30,12 @@ _MODULES = {
     "src/em/channels/eastmoney/ashare_notices/stock_notice/stock_notice_em.py": (
         "docs/interfaces/eastmoney/ashare_notices/stock_notices_em.md"
     ),
+    "src/em/channels/eastmoney/ashare_stocks/stock_info/stock_info_em.py": (
+        "docs/interfaces/eastmoney/ashare_stocks/stock_info_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_stocks/stock_bid_ask/stock_bid_ask_em.py": (
+        "docs/interfaces/eastmoney/ashare_stocks/stock_bid_ask_em.md"
+    ),
 }
 _HEADER_PREFIXES = ("目标地址：", "字段样本：", "限量：", "最近人工校验：")
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")

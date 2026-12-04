@@ -1,4 +1,10 @@
-"""个股五档盘口（push2 stock/get，默认字段集）。"""
+"""个股五档盘口（push2 stock/get，默认字段集）。
+
+目标地址：https://quote.eastmoney.com/sz000001.html
+字段样本：tests/fixtures/eastmoney/stock_get.json（bid_ask 案例）
+限量：单次只查一只股票，每次调用只发一个请求，无分页
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney import config
 from em.channels.eastmoney.ashare_stocks.stock_info.stock_info_em import normalize_market

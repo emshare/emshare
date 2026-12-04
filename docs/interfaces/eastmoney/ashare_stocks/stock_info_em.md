@@ -31,49 +31,63 @@
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
-| `code` | `str` | 否 | `"000001"` | 股票代码 |
-| `market` | `str` | 否 | `"sz"` | 市场：`sz` 深市 / `sh` 沪市 / `bj` 北交所，未知回退 `sz` |
+| `code` | `str` | 否 | `"000001"` | 股票代码，如 000001 |
+| `market` | `str` | 否 | `"sz"` | 市场：sz 深市 / sh 沪市 / bj 北交所，未知回退 sz |
 
 ## 输出参数 `StockInfo`
 
 | 名称 | 类型 | 单位 | 描述 |
 | --- | --- | --- | --- |
-| `code` | `str` | — | 股票代码（`f57`） |
-| `name` | `str` | — | 股票简称（`f58`） |
+| `code` | `str` | — | 股票代码（f57） |
+| `name` | `str` | — | 股票简称（f58） |
 | `market` | `str \| None` | — | 市场（规范化后的查询值） |
-| `industry` | `str \| None` | — | 所属行业（`f127`） |
-| `listing_date` | `str \| None` | — | 上市日期 `YYYY-MM-DD`（`f189`） |
-| `price` | `float \| None` | 元 | 最新价（`f43`） |
-| `total_shares` | `float \| None` | 股 | 总股本（`f84`） |
-| `float_shares` | `float \| None` | 股 | 流通股（`f85`） |
-| `total_market_cap` | `float \| None` | 元 | 总市值（`f116`） |
-| `float_market_cap` | `float \| None` | 元 | 流通市值（`f117`） |
+| `industry` | `str \| None` | — | 所属行业（f127） |
+| `listing_date` | `str \| None` | — | 上市日期 YYYY-MM-DD（f189） |
+| `price` | `float \| None` | 元 | 最新价（f43） |
+| `total_shares` | `float \| None` | 股 | 总股本（f84） |
+| `float_shares` | `float \| None` | 股 | 流通股（f85） |
+| `total_market_cap` | `float \| None` | 元 | 总市值（f116） |
+| `float_market_cap` | `float \| None` | 元 | 流通市值（f117） |
 
-## 接口示例
+## 接口示例（领域模型）
 
 ```python
-from em import stock_info_em, df_stock_info_em
+from em import stock_info_em
 from em.domain.queries import StockInfoQuery
 
 info = stock_info_em(StockInfoQuery(code="600519", market="sh"))
 print(info.name, info.industry, info.listing_date, info.total_market_cap)
-df = df_stock_info_em(StockInfoQuery(code="920085", market="bj"))  # item / value 纵表
 ```
 
-## 数据示例
+## 数据示例（领域模型）
 
 ```
 StockInfo(code='600519', name='贵州茅台', market='sh', industry='白酒Ⅱ', listing_date='2001-08-27', price=1453.0, total_shares=1250081601.0, float_shares=1250081601.0, total_market_cap=1816368566253.0, float_market_cap=1816368566253.0)
+```
 
-   item         value
-0  股票代码        920085
-1  股票简称           N森峰
-2    市场            bj
-3    最新         39.25
-4   总股本    76000000.0
-5   流通股    18623829.0
-6   总市值  2983000000.0
-7  流通市值  730985288.25
-8    行业         自动化设备
-9  上市时间    2026-11-06
+## 接口示例（DataFrame）
+
+```python
+from em import df_stock_info_em
+from em.domain.queries import StockInfoQuery
+
+df = df_stock_info_em(StockInfoQuery(code="600519", market="sh"))
+```
+
+`df_stock_info_em` 输出 item / value 纵表。
+
+## 数据示例（DataFrame）
+
+```
+   item            value
+0  股票代码           600519
+1  股票简称             贵州茅台
+2    市场               sh
+3    最新           1453.0
+4   总股本     1250081601.0
+5   流通股     1250081601.0
+6   总市值  1816368566253.0
+7  流通市值  1816368566253.0
+8    行业              白酒Ⅱ
+9  上市时间       2001-08-27
 ```

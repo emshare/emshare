@@ -57,6 +57,14 @@ _DOC_REGISTRY = {
         "src/em/channels/eastmoney/ashare_notices/stock_notice/stock_notice_em.py",
         "docs/interfaces/eastmoney/ashare_notices/stock_notices_em.md",
     ),
+    "stock_info_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_info/stock_info_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_info_em.md",
+    ),
+    "stock_bid_ask_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_bid_ask/stock_bid_ask_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_bid_ask_em.md",
+    ),
 }
 
 
@@ -319,6 +327,24 @@ def _code_block(body: str) -> re.Match[str] | None:
     return re.search(r"```python\n(.*?)\n```", body, re.S)
 
 
+def _example_span(text: str, kind: str) -> re.Match[str] | None:
+    """定位领域模型或 DataFrame 示例章节，兼容存量文档的章节后缀。"""
+    for match in re.finditer(r"^(## 接口示例[^\n]*\n)(.*?)(?=^## |\Z)", text, re.M | re.S):
+        has_dataframe = "DataFrame" in match.group(1)
+        if (kind == "DataFrame") == has_dataframe:
+            return match
+    return None
+
+
+def _data_example_span(text: str, kind: str) -> re.Match[str] | None:
+    """定位与示例一一对应的数据示例章节。"""
+    for match in re.finditer(r"^(## 数据示例[^\n]*\n)(.*?)(?=^## |\Z)", text, re.M | re.S):
+        has_dataframe = "DataFrame" in match.group(1)
+        if (kind == "DataFrame") == has_dataframe:
+            return match
+    return None
+
+
 def _replace_section(text: str, heading: str, lines: list[str]) -> str:
     match = _section_span(text, heading)
     if match is None:
@@ -341,14 +367,14 @@ def _replace_table(text: str, heading: str, rows: list[str]) -> str:
     return text[: match.start(2)] + new_body + text[match.end(2) :]
 
 
-def _replace_code(text: str, heading: str, lines: list[str]) -> str:
-    match = _section_span(text, heading)
+def _replace_example(text: str, kind: str, lines: list[str]) -> str:
+    match = _example_span(text, kind)
     if match is None:
-        raise ValueError(f"找不到章节 ## {heading}")
+        raise ValueError(f"找不到 {kind} 示例章节")
     body = match.group(2)
     found = _code_block(body)
     if found is None:
-        raise ValueError(f"章节 ## {heading} 没有 python 代码块")
+        raise ValueError(f"{kind} 示例章节没有 python 代码块")
     new_body = body[: found.start(1)] + "\n".join(lines) + body[found.end(1) :]
     return text[: match.start(2)] + new_body + text[match.end(2) :]
 
@@ -360,8 +386,8 @@ def sync_doc(text: str, info: dict[str, Any], meta: dict[str, str]) -> str:
     text = _replace_section(text, "目标地址", render_targets(meta))
     text = _replace_table(text, "输入参数", render_input_table(info))
     text = _replace_table(text, "输出参数", render_output_table(info, unified))
-    text = _replace_code(text, "接口示例（领域模型）", render_domain_example(info))
-    text = _replace_code(text, "接口示例（DataFrame）", render_dataframe_example(info))
+    text = _replace_example(text, "领域模型", render_domain_example(info))
+    text = _replace_example(text, "DataFrame", render_dataframe_example(info))
     for dataset in DATASETS.get(name, ()):
         text = sync_field_table(text, dataset)
     return text
@@ -387,13 +413,22 @@ def check_doc(info: dict[str, Any], module: Path, doc: Path) -> list[str]:
     if output_table is None or output_table[2] != render_output_table(info, unified):
         errors.append(f"{doc}: 输出参数表与 catalog 不一致")
 
-    for heading, expected in (
-        ("接口示例（领域模型）", render_domain_example(info)),
-        ("接口示例（DataFrame）", render_dataframe_example(info)),
+    for kind, expected in (
+        ("领域模型", render_domain_example(info)),
+        ("DataFrame", render_dataframe_example(info)),
     ):
-        block = _code_block(_section(text, heading) or "")
+        example = _example_span(text, kind)
+        block = _code_block(example.group(2)) if example else None
         if block is None or block.group(1) != "\n".join(expected):
-            errors.append(f"{doc}: ## {heading} 与 catalog 不一致")
+            errors.append(f"{doc}: {kind}示例代码与 catalog 不一致")
+        data_example = _data_example_span(text, kind)
+        if (
+            example is None
+            or data_example is None
+            or "```" not in data_example.group(2)
+            or data_example.start() < example.end()
+        ):
+            errors.append(f"{doc}: 缺少与{kind}示例一一对应的数据示例")
 
     for token in re.findall(r"每页 \d+ 条", meta["限量"]):
         if token not in text:

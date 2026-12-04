@@ -141,11 +141,12 @@ def test_check_detects_input_drift(tmp_path: Path) -> None:
     assert any("输入参数" in error for error in errors)
 
 
-def test_sync_doc_is_idempotent() -> None:
-    doc = ROOT / "docs/interfaces/eastmoney/ashare_shareholders/shareholder_data_em.md"
-    text = doc.read_text(encoding="utf-8")
-    info = interface_info("shareholder_data_em")
-    assert tool.sync_doc(text, info, tool.provenance(MODULE)) == text
+@pytest.mark.parametrize("name", sorted(tool._DOC_REGISTRY))
+def test_sync_doc_is_idempotent(name: str) -> None:
+    module_relative, doc_relative = tool._DOC_REGISTRY[name]
+    text = (ROOT / doc_relative).read_text(encoding="utf-8")
+    info = interface_info(name)
+    assert tool.sync_doc(text, info, tool.provenance(ROOT / module_relative)) == text
 
 
 def test_sync_doc_restores_mechanical_sections() -> None:
@@ -196,6 +197,18 @@ def test_check_detects_report_drift(tmp_path: Path) -> None:
     assert any("报表明细" in error for error in errors)
 
 
+def test_check_detects_missing_paired_data_example(tmp_path: Path) -> None:
+    module_relative, doc_relative = tool._DOC_REGISTRY["stock_info_em"]
+    source = ROOT / doc_relative
+    doc = tmp_path / "paired.md"
+    doc.write_text(
+        source.read_text(encoding="utf-8").replace("## 数据示例（DataFrame）", "## 其他示例"),
+        encoding="utf-8",
+    )
+    errors = tool.check_doc(interface_info("stock_info_em"), ROOT / module_relative, doc)
+    assert any("一一对应" in error for error in errors)
+
+
 def test_check_detects_example_drift(tmp_path: Path) -> None:
     source = ROOT / "docs/interfaces/eastmoney/ashare_shareholders/shareholder_data_em.md"
     doc = tmp_path / "example.md"
@@ -206,4 +219,4 @@ def test_check_detects_example_drift(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     errors = tool.check_doc(interface_info("shareholder_data_em"), MODULE, doc)
-    assert any("接口示例（领域模型）" in error for error in errors)
+    assert any("领域模型示例" in error for error in errors)
