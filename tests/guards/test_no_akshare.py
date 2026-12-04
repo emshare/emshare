@@ -10,7 +10,7 @@ import subprocess
 from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-_BRAND = "akshare"
+_BRAND = "ak" + "share"
 # .gitignore 必须写明本地研究资料的文件模式，是唯一例外。
 _EXEMPT = {".gitignore"}
 
@@ -45,5 +45,5 @@ def test_no_brand_name_in_tracked_files() -> None:
 
 
 def test_guard_detects_brand_name() -> None:
-    sample = "示例 " + "AKShare" + " 说明"
+    sample = "示例 " + "AK" + "Share" + " 说明"
     assert _BRAND in sample.lower()
