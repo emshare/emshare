@@ -39,11 +39,11 @@
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
-| `dataset` | `str` | 否 | `"holdings"` | `count` / `holdings` / `free_holdings` / `holder_change` / `holder_analysis` / `holder_statistics` / `holder_teamwork` |
-| `report_date` | `str \| None` | 否 | `None` | 报告期 `YYYYMMDD`；留空时 `count` 取各股最新，其他有报告期的报表取最新报告期 |
-| `code` | `str \| None` | 否 | `None` | 股票代码；支持 `count` / `holdings` / `free_holdings` / `holder_analysis` |
-| `holder_type` | `str` | 否 | `"个人"` | 股东类型过滤；仅 `holdings` / `holder_teamwork` 使用 |
-| `change_type` | `str` | 否 | `"新进"` | 持股变动过滤；仅 `holdings` 使用：新进 / 增加 / 不变 / 减少 |
+| `dataset` | `str` | 否 | `"holdings"` | count / holdings / free_holdings / holder_change / holder_analysis / holder_statistics / holder_teamwork |
+| `report_date` | `str \| None` | 否 | `None` | 报告期 YYYYMMDD，持股报表一般使用季末；留空时 count 取各股最新，其他报表取最新报告期；holder_teamwork 不使用 |
+| `code` | `str \| None` | 否 | `None` | 股票代码；支持 holdings、free_holdings、holder_analysis、count |
+| `holder_type` | `str` | 否 | `"个人"` | 股东类型过滤，仅 holdings / holder_teamwork 使用 |
+| `change_type` | `str` | 否 | `"新进"` | 持股变动过滤，仅 holdings 使用：新进 / 增加 / 不变 / 减少 |
 
 ## 输出参数 `DataRecordPage`
 
@@ -51,7 +51,7 @@
 | --- | --- | --- |
 | `fields` | `tuple[str, ...]` | 当前 dataset 的领域字段顺序 |
 | `total` | `int` | 上游记录总数 |
-| `items` | `tuple[DataRecord, ...]` | 翻完全部页的记录，保留上游排序；每项可用 `as_dict()` 读取 |
+| `items` | `tuple[DataRecord, ...]` | 翻完全部页的记录，保留上游排序；每项可用 as_dict() 读取 |
 
 默认每页 500 条，查无数据时 `total=0`、`items=()`，仍保留 `fields`。
 
@@ -61,7 +61,7 @@ DataFrame 默认使用上表英文领域字段，顺序与 `fields` 一致；`co
 
 ## 字段映射
 
-<!-- 字段表由 `tools/gen_interface_doc.py --sync-fields` 从 DATASETS 生成 -->
+<!-- 字段表由 `tools/gen_interface_doc.py --sync` 从 DATASETS 生成 -->
 
 股数、金额保持上游原值；下表明确标出已知单位。`holder_statistics` 的涨幅列保留上游统计值，未声明百分比缩放，不能直接与 `holder_analysis` 的涨跌幅混用。原始股票列表不拆分。
 

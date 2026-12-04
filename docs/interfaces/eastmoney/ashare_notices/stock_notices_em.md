@@ -26,14 +26,14 @@
 | --- | --- | --- | --- | --- |
 | `code` | `str \| None` | 否 | `None` | 6 位 A 股代码；留空查询市场公告 |
 | `notice_type` | `str` | 否 | `"全部"` | 全部 / 财务报告 / 融资公告 / 风险提示 / 信息变更 / 重大事项 / 资产重组 / 持股变动 |
-| `start_date` | `str \| None` | 否 | `None` | 起始日期 `YYYYMMDD`；两端留空取最近一天，只给起始取到今天 |
-| `end_date` | `str \| None` | 否 | `None` | 结束日期 `YYYYMMDD`；两端留空取最近一天，只给结束取当天 |
+| `start_date` | `str \| None` | 否 | `None` | 起始日期 YYYYMMDD；两端留空取最近一天，只给起始取到北京时间今天 |
+| `end_date` | `str \| None` | 否 | `None` | 结束日期 YYYYMMDD；两端留空取最近一天，只给结束只取那一天，范围包含两端 |
 
 ## 输出参数 `ReportPage[StockNotice]`
 
 | 名称 | 类型 | 描述 |
 | --- | --- | --- |
-| `total` | `int` | 本次日期范围内上游 `total_hits` |
+| `total` | `int` | 本次日期范围内上游 total_hits |
 | `items` | `tuple[StockNotice, ...]` | 解析后的公告元组，按上游顺序合并 |
 
 每页 100 条；有明确日期时首页只取一次，再取第 2 页至末页；日期都留空时先多取一次用于确定最近公告日。零条结果不继续翻页，恰好 100 条不额外请求第 2 页。
@@ -46,7 +46,7 @@
 
 ## 字段映射
 
-<!-- 字段表由 `tools/gen_interface_doc.py --sync-fields` 从 DATASETS 生成 -->
+<!-- 字段表由 `tools/gen_interface_doc.py --sync` 从 DATASETS 生成 -->
 
 ### notices
 
@@ -65,8 +65,7 @@
 from em import stock_notices_em
 from em.domain.queries import StockNoticeQuery
 
-page = stock_notices_em(StockNoticeQuery(code="600519", start_date="20260101", end_date="20261231"))
-print(page.total)
+page = stock_notices_em(StockNoticeQuery(code="600519", start_date="20260101"))
 for notice in page.items[:3]:
     print(notice.notice_date, notice.title, notice.url)
 ```
@@ -83,7 +82,7 @@ StockNotice(code='600519', name='贵州茅台', title='贵州茅台:贵州茅台
 from em import df_stock_notices_em
 from em.domain.queries import StockNoticeQuery
 
-df = df_stock_notices_em(StockNoticeQuery(code="600519"))
+df = df_stock_notices_em(StockNoticeQuery(code="600519", start_date="20260101"))
 ```
 
 ## 数据示例（DataFrame）

@@ -34,10 +34,10 @@
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
-| `dataset` | `str` | 否 | `"ratio"` | `profile` / `ratio` / `details` / `industry` / `institutions` |
-| `date` | `str \| None` | 否 | `None` | `ratio` 的交易日 `YYYYMMDD`；留空取最近交易日 |
-| `code` | `str \| None` | 否 | `None` | 股票代码，`details` / `ratio` 可用；`details` 未给时取最近公告日 |
-| `institution_type` | `str` | 否 | `"securities"` | `institutions` 的机构类型：`bank` / `securities` |
+| `dataset` | `str` | 否 | `"ratio"` | profile / ratio / details / industry / institutions |
+| `date` | `str \| None` | 否 | `None` | ratio 的交易日 YYYYMMDD；留空取最近交易日 |
+| `code` | `str \| None` | 否 | `None` | 股票代码，details / ratio 可用；details 未给 code 时取最近公告日 |
+| `institution_type` | `str` | 否 | `"securities"` | institutions 的机构类型：bank / securities |
 
 ## 输出参数 `DataRecordPage`
 
@@ -45,7 +45,7 @@
 | --- | --- | --- |
 | `fields` | `tuple[str, ...]` | 当前 dataset 的领域字段顺序 |
 | `total` | `int` | 上游记录总数 |
-| `items` | `tuple[DataRecord, ...]` | 全部记录，保留上游排序；每项可用 `as_dict()` 读取 |
+| `items` | `tuple[DataRecord, ...]` | 翻完全部页的记录，保留上游排序；每项可用 as_dict() 读取 |
 
 默认每页 500 条，查无数据时返回空 `items` 并保留 `fields`。
 
@@ -57,7 +57,7 @@ DataFrame 默认使用同序英文领域字段，可通过 `columns={"code": "�
 
 ## 字段映射
 
-<!-- 字段表由 `tools/gen_interface_doc.py --sync-fields` 从 DATASETS 生成 -->
+<!-- 字段表由 `tools/gen_interface_doc.py --sync` 从 DATASETS 生成 -->
 
 ### profile
 

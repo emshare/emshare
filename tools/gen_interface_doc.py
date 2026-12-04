@@ -1,12 +1,15 @@
-"""按 catalog 与模块溯源生成接口文档骨架（第 2 步 MVP）。
+"""按 catalog、模块溯源与 DATASETS 生成并校验接口文档的机械章节。
 
-只生成机械章节：接口名称、目标地址、限量、输入/输出参数表、示例骨架。
-描述、DataFrame 列名、多 dataset 字段映射和数据示例仍由人工补全。
+第 4 步「完整生成模式」：目标地址、输入/输出参数表、字段映射表、领域模型与
+DataFrame 示例代码全部由代码元数据渲染。``--sync`` 原地重写这些块，``--check``
+按字节比对，CI 守卫复用同一逻辑；描述、dataset 条件、参数规则、DataFrame 列
+说明和数据示例仍由人工维护。
 
 安全约束：
 
-- 默认只打印到 stdout，必须显式 ``--write`` 才落盘；
-- 目标文档已存在时拒绝覆盖；
+- 生成草稿默认只打印到 stdout，必须显式 ``--write`` 才落盘；
+- 目标草稿已存在时拒绝覆盖；
+- ``--sync`` 不带 ``--write`` 时只做 dry-run；
 - 模块 docstring 缺少 ``目标地址 / 字段样本 / 限量 / 最近人工校验`` 四行头时直接报错；
 - 默认草稿写到 ``.arts/interface_docs/<接口>.md``，不直接进入正式文档目录。
 
@@ -37,7 +40,6 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 _DEFAULT_DRAFT_DIR = _REPO_ROOT / ".arts" / "interface_docs"
 _HEADER_PREFIXES = ("目标地址：", "字段样本：", "限量：", "最近人工校验：")
 _QUERY_RE = re.compile(r"from em\.domain\.queries import (\w+)")
-_PAGE_NAMES = frozenset({"total", "items"})
 _DOC_REGISTRY = {
     "shareholder_data_em": (
         "src/em/channels/eastmoney/ashare_shareholders/shareholder_data/shareholder_data_em.py",
@@ -101,7 +103,12 @@ def _query_name(info: dict[str, Any]) -> str:
     return match.group(1) if match else "Query"
 
 
-def _input_table(info: dict[str, Any]) -> str:
+def render_targets(meta: dict[str, str]) -> list[str]:
+    """由溯源四行头渲染目标地址列表。"""
+    return [f"- <{url}>" for url in meta["目标地址"].split()]
+
+
+def render_input_table(info: dict[str, Any]) -> list[str]:
     rows = [
         "| 名称 | 类型 | 必填 | 默认值 | 描述 |",
         "| --- | --- | --- | --- | --- |",
@@ -112,20 +119,58 @@ def _input_table(info: dict[str, Any]) -> str:
             f"| `{_cell(item['name'])}` | `{_cell(item['type'])}` | {required} | "
             f"`{_cell(item['default'])}` | {_cell(item['desc'])} |"
         )
-    return "\n".join(rows)
+    return rows
 
 
-def _output_table(info: dict[str, Any]) -> str:
-    rows = [
-        "| 名称 | 类型 | 单位 | 描述 |",
-        "| --- | --- | --- | --- |",
-    ]
-    for item in info["outputs"]:
-        rows.append(
-            f"| `{_cell(item['name'])}` | `{_cell(item['type'])}` | "
-            f"{_cell(item['unit'])} | {_cell(item['desc'])} |"
+def render_output_table(info: dict[str, Any], unified: bool) -> list[str]:
+    """渲染输出参数表；统一查询接口的页模型按模板使用三列。"""
+    if unified:
+        rows = ["| 名称 | 类型 | 描述 |", "| --- | --- | --- |"]
+        rows.extend(
+            f"| `{_cell(item['name'])}` | `{_cell(item['type'])}` | {_cell(item['desc'])} |"
+            for item in info["outputs"]
         )
-    return "\n".join(rows)
+        return rows
+    rows = ["| 名称 | 类型 | 单位 | 描述 |", "| --- | --- | --- | --- |"]
+    rows.extend(
+        f"| `{_cell(item['name'])}` | `{_cell(item['type'])}` | "
+        f"{_cell(item['unit'])} | {_cell(item['desc'])} |"
+        for item in info["outputs"]
+    )
+    return rows
+
+
+def render_domain_example(info: dict[str, Any]) -> list[str]:
+    return str(info["example"]).split("\n")
+
+
+def render_dataframe_example(info: dict[str, Any]) -> list[str]:
+    """由领域模型示例复用完整调用表达式，渲染 DataFrame 示例。"""
+    variant = info.get("dataframe_variant")
+    if not variant:
+        return ["# 本接口没有 DataFrame 版本。"]
+    name = str(info["name"])
+    example = str(info["example"])
+    start = example.find(f"{name}(")
+    if start < 0:
+        raise ValueError(f"接口 {name} 的示例中没有可复用的调用")
+    depth = 0
+    for index in range(start, len(example)):
+        if example[index] == "(":
+            depth += 1
+        elif example[index] == ")":
+            depth -= 1
+            if depth == 0:
+                call = example[start : index + 1]
+                break
+    else:
+        raise ValueError(f"接口 {name} 的示例调用括号不完整")
+    return [
+        f"from em import {variant}",
+        f"from em.domain.queries import {_query_name(info)}",
+        "",
+        *("df = " + variant + call[len(name) :]).split("\n"),
+    ]
 
 
 def build_doc(info: dict[str, Any], module: Path) -> str:
@@ -134,14 +179,7 @@ def build_doc(info: dict[str, Any], module: Path) -> str:
     name = str(info["name"])
     df_variant = info.get("dataframe_variant")
     query = _query_name(info)
-    df_line = (
-        f"from em import {df_variant}\n"
-        f"from em.domain.queries import {query}\n\n"
-        f"# TODO: 按实际参数构造 {query}\n"
-        f"df = {df_variant}({query}())\n"
-        if df_variant
-        else "# TODO: 本接口没有 DataFrame 版本。\n"
-    )
+    unified = bool(DATASETS.get(name))
     lines = [
         "<!-- 本文件由 tools/gen_interface_doc.py 生成骨架：请补全 TODO 后按手工文档审查。 -->",
         "",
@@ -155,7 +193,7 @@ def build_doc(info: dict[str, Any], module: Path) -> str:
         "",
         "## 目标地址",
         "",
-        f"- <{meta['目标地址']}>",
+        *render_targets(meta),
         "",
         "## 描述",
         "",
@@ -167,11 +205,11 @@ def build_doc(info: dict[str, Any], module: Path) -> str:
         "",
         f"## 输入参数 `{query}`",
         "",
-        _input_table(info),
+        *render_input_table(info),
         "",
         "## 输出参数",
         "",
-        _output_table(info),
+        *render_output_table(info, unified),
         "",
         "## DataFrame 列",
         "",
@@ -180,7 +218,7 @@ def build_doc(info: dict[str, Any], module: Path) -> str:
         "## 接口示例（领域模型）",
         "",
         "```python",
-        str(info["example"]),
+        *render_domain_example(info),
         "```",
         "",
         "## 数据示例（领域模型）",
@@ -192,7 +230,7 @@ def build_doc(info: dict[str, Any], module: Path) -> str:
         "## 接口示例（DataFrame）",
         "",
         "```python",
-        df_line.rstrip(),
+        *render_dataframe_example(info),
         "```",
         "",
         "## 数据示例（DataFrame）",
@@ -219,6 +257,11 @@ def render_field_table(dataset: Dataset) -> list[str]:
         for field in dataset.fields
     )
     return lines
+
+
+def _dataset_section(text: str, dataset: str) -> str | None:
+    match = re.search(rf"^### {re.escape(dataset)}\n(.*?)(?=^### |^## |\Z)", text, re.M | re.S)
+    return match.group(1) if match else None
 
 
 def _field_table_lines(text: str, dataset: str) -> list[str] | None:
@@ -252,64 +295,134 @@ def sync_field_table(text: str, dataset: Dataset) -> str:
     return text[: match.start()] + body[:table_start] + table + text[match.end() :]
 
 
+def _section_span(text: str, heading: str) -> re.Match[str] | None:
+    return re.search(rf"^(## {re.escape(heading)}[^\n]*\n)(.*?)(?=^## |\Z)", text, re.M | re.S)
+
+
 def _section(text: str, heading: str) -> str | None:
-    match = re.search(rf"^## {heading}[^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
-    return match.group(1) if match else None
+    match = _section_span(text, heading)
+    return match.group(2) if match else None
 
 
-def _table_names(section: str | None) -> list[str]:
-    if section is None:
-        return []
-    return re.findall(r"^\|\s*`([^`]+)`\s*\|", section, re.M)
+def _table_block(body: str) -> tuple[int, int, list[str]] | None:
+    lines = body.split("\n")
+    start = next((i for i, line in enumerate(lines) if line.startswith("|")), None)
+    if start is None:
+        return None
+    end = start
+    while end < len(lines) and lines[end].startswith("|"):
+        end += 1
+    return start, end, [line.rstrip() for line in lines[start:end]]
+
+
+def _code_block(body: str) -> re.Match[str] | None:
+    return re.search(r"```python\n(.*?)\n```", body, re.S)
+
+
+def _replace_section(text: str, heading: str, lines: list[str]) -> str:
+    match = _section_span(text, heading)
+    if match is None:
+        raise ValueError(f"找不到章节 ## {heading}")
+    body = "\n" + "\n".join(lines) + "\n\n"
+    return text[: match.start(2)] + body + text[match.end(2) :]
+
+
+def _replace_table(text: str, heading: str, rows: list[str]) -> str:
+    match = _section_span(text, heading)
+    if match is None:
+        raise ValueError(f"找不到章节 ## {heading}")
+    body = match.group(2)
+    found = _table_block(body)
+    if found is None:
+        raise ValueError(f"章节 ## {heading} 没有表格")
+    start, end, _ = found
+    lines = body.split("\n")
+    new_body = "\n".join(lines[:start] + rows + lines[end:])
+    return text[: match.start(2)] + new_body + text[match.end(2) :]
+
+
+def _replace_code(text: str, heading: str, lines: list[str]) -> str:
+    match = _section_span(text, heading)
+    if match is None:
+        raise ValueError(f"找不到章节 ## {heading}")
+    body = match.group(2)
+    found = _code_block(body)
+    if found is None:
+        raise ValueError(f"章节 ## {heading} 没有 python 代码块")
+    new_body = body[: found.start(1)] + "\n".join(lines) + body[found.end(1) :]
+    return text[: match.start(2)] + new_body + text[match.end(2) :]
+
+
+def sync_doc(text: str, info: dict[str, Any], meta: dict[str, str]) -> str:
+    """把一篇文档的全部机械章节重写为代码元数据。"""
+    name = str(info["name"])
+    unified = bool(DATASETS.get(name))
+    text = _replace_section(text, "目标地址", render_targets(meta))
+    text = _replace_table(text, "输入参数", render_input_table(info))
+    text = _replace_table(text, "输出参数", render_output_table(info, unified))
+    text = _replace_code(text, "接口示例（领域模型）", render_domain_example(info))
+    text = _replace_code(text, "接口示例（DataFrame）", render_dataframe_example(info))
+    for dataset in DATASETS.get(name, ()):
+        text = sync_field_table(text, dataset)
+    return text
 
 
 def check_doc(info: dict[str, Any], module: Path, doc: Path) -> list[str]:
-    """校验现有文档的机械章节是否与 catalog 和模块溯源一致。"""
+    """按字节校验文档机械章节是否与代码元数据一致。"""
     text = doc.read_text(encoding="utf-8")
     meta = provenance(module)
+    name = str(info["name"])
+    unified = bool(DATASETS.get(name))
     errors: list[str] = []
 
-    target = _section(text, "目标地址")
-    if target is None or meta["目标地址"] not in target:
-        errors.append(f"{doc}: ## 目标地址 未包含 {meta['目标地址']}")
+    expected_target = "\n" + "\n".join(render_targets(meta)) + "\n\n"
+    if _section(text, "目标地址") != expected_target:
+        errors.append(f"{doc}: ## 目标地址 与溯源四行头不一致")
 
-    input_section = _section(text, "输入参数")
-    input_names = _table_names(input_section)
-    expected_inputs = [str(item["name"]) for item in info["inputs"]]
-    if input_names != expected_inputs:
-        errors.append(f"{doc}: 输入参数 {input_names} != catalog {expected_inputs}")
+    input_table = _table_block(_section(text, "输入参数") or "")
+    if input_table is None or input_table[2] != render_input_table(info):
+        errors.append(f"{doc}: 输入参数表与 catalog 不一致")
 
-    output_names = _table_names(_section(text, "输出参数"))
-    expected_outputs = [str(item["name"]) for item in info["outputs"]]
-    if output_names != expected_outputs and set(output_names) != _PAGE_NAMES:
-        errors.append(
-            f"{doc}: 输出参数 {output_names} 既不等于 catalog {expected_outputs}，也不是分页字段"
-        )
+    output_table = _table_block(_section(text, "输出参数") or "")
+    if output_table is None or output_table[2] != render_output_table(info, unified):
+        errors.append(f"{doc}: 输出参数表与 catalog 不一致")
+
+    for heading, expected in (
+        ("接口示例（领域模型）", render_domain_example(info)),
+        ("接口示例（DataFrame）", render_dataframe_example(info)),
+    ):
+        block = _code_block(_section(text, heading) or "")
+        if block is None or block.group(1) != "\n".join(expected):
+            errors.append(f"{doc}: ## {heading} 与 catalog 不一致")
 
     for token in re.findall(r"每页 \d+ 条", meta["限量"]):
         if token not in text:
             errors.append(f"{doc}: 缺少限量口径 {token!r}")
 
-    for dataset in DATASETS.get(str(info["name"]), ()):
+    for dataset in DATASETS.get(name, ()):
         actual = _field_table_lines(text, dataset.name)
         expected = render_field_table(dataset)
         if actual != expected:
             errors.append(f"{doc}: dataset {dataset.name!r} 字段表与 DATASETS 不一致")
+        if dataset.report:
+            section = (_dataset_section(text, dataset.name) or "").replace("`", "")
+            missing = [name for name in dataset.report.split("/") if name.strip() not in section]
+            if missing:
+                errors.append(f"{doc}: dataset {dataset.name!r} 报表明细与 DATASETS 不一致")
     return errors
 
 
 def sync_registry(write: bool) -> int:
-    """把注册表内文档的字段表同步为 DATASETS 元数据。"""
+    """把注册表内文档的机械章节同步为代码元数据。"""
     changed = 0
-    for name, (_module, doc_relative) in _DOC_REGISTRY.items():
-        datasets = DATASETS.get(name)
-        if not datasets:
-            continue
+    for name, (module_relative, doc_relative) in _DOC_REGISTRY.items():
         path = _REPO_ROOT / doc_relative
         original = path.read_text(encoding="utf-8")
-        text = original
-        for dataset in datasets:
-            text = sync_field_table(text, dataset)
+        text = sync_doc(
+            original,
+            interface_info(name),
+            provenance(_REPO_ROOT / module_relative),
+        )
         if text == original:
             print(f"已同步 {doc_relative}")
             continue
@@ -319,7 +432,7 @@ def sync_registry(write: bool) -> int:
             print(f"已更新 {doc_relative}")
         else:
             print(f"待更新 {doc_relative}（加 --write 落盘）")
-    print(f"字段表检查完成：{len(_DOC_REGISTRY)} 个接口，变更 {changed} 个")
+    print(f"机械章节检查完成：{len(_DOC_REGISTRY)} 个接口，变更 {changed} 个")
     return 0
 
 
@@ -355,15 +468,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="校验现有文档的机械章节")
     parser.add_argument("--all", action="store_true", help="配合 --check 校验注册表中的全部文档")
     parser.add_argument(
-        "--sync-fields",
+        "--sync",
         action="store_true",
-        help="用 DATASETS 元数据同步注册表内文档的字段表；默认 dry-run",
+        help="同步注册表内文档的全部机械章节；默认 dry-run",
     )
     args = parser.parse_args(argv)
 
-    if args.sync_fields:
+    if args.sync:
         if args.check:
-            print("--sync-fields 不能与 --check 同时使用", file=sys.stderr)
+            print("--sync 不能与 --check 同时使用", file=sys.stderr)
             return 2
         return sync_registry(args.write)
 

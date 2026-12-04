@@ -84,11 +84,16 @@ def test_target_address_is_http_and_matches_doc(relative: str) -> None:
     line = next(
         line for line in _trailer_lines(_REPO_ROOT / relative) if line.startswith("目标地址：")
     )
-    url = _value(line, "目标地址：")
-    assert url.startswith(("http://", "https://")), f"{relative} 的目标地址不是 http(s)：{url!r}"
+    urls = _value(line, "目标地址：").split()
+    assert urls, f"{relative} 的目标地址为空"
+    for url in urls:
+        assert url.startswith(("http://", "https://")), (
+            f"{relative} 的目标地址不是 http(s)：{url!r}"
+        )
     doc_urls = _doc_target_urls(_REPO_ROOT / _MODULES[relative])
-    assert url in doc_urls, (
-        f"{relative} 的目标地址 {url!r} 不在文档 {_MODULES[relative]} 的 ## 目标地址 中：{doc_urls}"
+    missing = [url for url in urls if url not in doc_urls]
+    assert not missing, (
+        f"{relative} 的目标地址 {missing} 不在文档 {_MODULES[relative]} 的 ## 目标地址 中：{doc_urls}"
     )
 
 

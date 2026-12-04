@@ -823,15 +823,16 @@ _CASH_FLOW_STATEMENT_FIELDS = (
 _DATA_RECORD_PAGE_FIELDS = (
     ("fields", "tuple[str, ...]", "—", "当前 dataset 的领域字段顺序"),
     ("total", "int", "—", "上游记录总数"),
-    ("items", "tuple[DataRecord, ...]", "—", "按 fields 对齐的动态记录"),
+    (
+        "items",
+        "tuple[DataRecord, ...]",
+        "—",
+        "翻完全部页的记录，保留上游排序；每项可用 as_dict() 读取",
+    ),
 )
 _NOTICE_PAGE_FIELDS = (
-    ("code", "str", "—", "证券代码"),
-    ("name", "str | None", "—", "证券简称"),
-    ("title", "str", "—", "公告标题"),
-    ("notice_type", "str | None", "—", "公告类型"),
-    ("notice_date", "str | None", "—", "公告日期 YYYY-MM-DD"),
-    ("url", "str", "—", "公告详情地址"),
+    ("total", "int", "—", "本次日期范围内上游 total_hits"),
+    ("items", "tuple[StockNotice, ...]", "—", "解析后的公告元组，按上游顺序合并"),
 )
 
 
@@ -1902,9 +1903,9 @@ _INTERFACES: tuple[Interface, ...] = (
         example=(
             "from em import shareholder_data_em\n"
             "from em.domain.queries import ShareholderQuery\n\n"
-            'page = shareholder_data_em(ShareholderQuery(dataset="count", report_date="20260930"))\n'
+            'page = shareholder_data_em(ShareholderQuery(dataset="count", code="600519"))\n'
             "print(page.fields, page.total)\n"
-            "for row in page.items[:3]:\n    print(row.as_dict())"
+            "print(page.items[0].as_dict())"
         ),
         dataframe_variant="df_shareholder_data_em",
     ),
@@ -1947,8 +1948,9 @@ _INTERFACES: tuple[Interface, ...] = (
         example=(
             "from em import pledge_data_em\n"
             "from em.domain.queries import PledgeQuery\n\n"
-            'page = pledge_data_em(PledgeQuery(dataset="ratio", date="20261127"))\n'
-            "print(page.fields, page.total)"
+            'page = pledge_data_em(PledgeQuery(dataset="ratio", date="20261127", code="600370"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
         ),
         dataframe_variant="df_pledge_data_em",
     ),
@@ -1985,8 +1987,14 @@ _INTERFACES: tuple[Interface, ...] = (
         example=(
             "from em import stock_connect_em\n"
             "from em.domain.queries import StockConnectQuery\n\n"
-            'page = stock_connect_em(StockConnectQuery(dataset="flow_history", market="north"))\n'
-            "print(page.fields, page.total)"
+            "page = stock_connect_em(\n"
+            "    StockConnectQuery(\n"
+            '        dataset="individual_history", code="002008", '
+            'start_date="20240812", end_date="20240816"\n'
+            "    )\n"
+            ")\n"
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
         ),
         dataframe_variant="df_stock_connect_em",
     ),
@@ -1996,7 +2004,7 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="沪深京 A 股公告索引，可按公告类型、代码和日期范围过滤并返回详情链接；日期留空取最近一天",
         documented=True,
         inputs=(
-            Param("code", "str | None", False, "None", "股票代码；留空查询市场公告"),
+            Param("code", "str | None", False, "None", "6 位 A 股代码；留空查询市场公告"),
             Param(
                 "notice_type",
                 "str",

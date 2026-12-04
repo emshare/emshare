@@ -45,11 +45,11 @@
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
-| `dataset` | `str` | 否 | `"flow_history"` | `flow_history` / `flow_summary` / `daily_holdings` / `institution_statistics` / `individual_history` / `individual_detail` |
-| `market` | `str` | 否 | `"north"` | `north` / `south` / `sh` / `sz`；`flow_history` 另支持 `hk_sh` / `hk_sz` |
-| `code` | `str \| None` | 否 | `None` | 个股代码；`individual_history` / `individual_detail` 必填，格式见上 |
-| `start_date` | `str \| None` | 否 | `None` | 起始日期 `YYYYMMDD`；两端留空不限制日期 |
-| `end_date` | `str \| None` | 否 | `None` | 结束日期 `YYYYMMDD`；只给结束取当天 |
+| `dataset` | `str` | 否 | `"flow_history"` | flow_history / flow_summary / daily_holdings / institution_statistics / individual_history / individual_detail；flow_summary 为全市场当日快照，不按 market、code、日期范围过滤 |
+| `market` | `str` | 否 | `"north"` | north / south / sh / sz；flow_history 另支持 hk_sh / hk_sz；individual_history 按代码区分 A 股和港股 |
+| `code` | `str \| None` | 否 | `None` | 股票代码；individual_history / individual_detail 必填 |
+| `start_date` | `str \| None` | 否 | `None` | 起始日期 YYYYMMDD；两端留空不限制日期，只给起始取到北京时间今天 |
+| `end_date` | `str \| None` | 否 | `None` | 结束日期 YYYYMMDD；只给结束日期时只取那一天，范围包含两端 |
 
 ## 输出参数 `DataRecordPage`
 
@@ -57,7 +57,7 @@
 | --- | --- | --- |
 | `fields` | `tuple[str, ...]` | 当前 dataset 的领域字段顺序 |
 | `total` | `int` | 上游记录总数 |
-| `items` | `tuple[DataRecord, ...]` | 全部记录，保留上游排序；每项可用 `as_dict()` 读取 |
+| `items` | `tuple[DataRecord, ...]` | 翻完全部页的记录，保留上游排序；每项可用 as_dict() 读取 |
 
 汇总每页 2000 条，每日持股每页 1000 条，其他每页 500 条。空结果仍保留 `fields`。
 
@@ -67,7 +67,7 @@ DataFrame 默认使用同序英文领域字段，`columns={"code": "代码"}` �
 
 ## 字段映射
 
-<!-- 字段表由 `tools/gen_interface_doc.py --sync-fields` 从 DATASETS 生成 -->
+<!-- 字段表由 `tools/gen_interface_doc.py --sync` 从 DATASETS 生成 -->
 
 ### flow_history
 

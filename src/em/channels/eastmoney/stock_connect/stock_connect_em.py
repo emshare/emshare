@@ -1,6 +1,6 @@
 """沪深港通持股与资金流（东方财富数据中心）。
 
-目标地址：https://data.eastmoney.com/hsgt/
+目标地址：https://data.eastmoney.com/hsgt/ https://data.eastmoney.com/hsgtcg/
 字段样本：tests/fixtures/eastmoney/unified_reports_comprehensive.json（connect_* 案例）
 限量：汇总每页 2000 条，每日持股每页 1000 条，其他每页 500 条；自动翻完全部页
 最近人工校验：2026-12-04
