@@ -4,7 +4,7 @@
 
 ## 接口名称
 
-`stock_bid_ask_em` / `df_stock_bid_ask_em`：个股五档盘口与当日行情快照
+`stock_bid_ask_em` / `df_stock_bid_ask_em`：个股五档盘口与行情快照
 
 ## 目标地址
 

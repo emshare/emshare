@@ -32,11 +32,12 @@ import json
 import re
 import sys
 from dataclasses import replace
+from functools import cache
 from pathlib import Path
 from typing import Any
 
 from em.application import dataframe as dataframe_module
-from em.application.catalog import interface_info
+from em.application.catalog import _INTERFACES, interface_info
 from em.application.dataframe import (
     to_board_changes_dataframe,
     to_board_fund_flow_dataframe,
@@ -56,6 +57,7 @@ from em.application.dataframe import (
     to_trend_dataframe,
 )
 from em.application.dataset_fields import DATASETS, Dataset
+from em.channels.eastmoney import config as em_config
 from em.channels.eastmoney.ashare_notices.stock_notice.stock_notice_em import stock_notice_request
 from em.channels.eastmoney.ashare_pledge.pledge_data.pledge_data_em import pledge_request
 from em.channels.eastmoney.ashare_shareholders.shareholder_data.shareholder_data_em import (
@@ -80,6 +82,7 @@ from em.channels.eastmoney.mapping import (
 )
 from em.channels.eastmoney.source import EastMoneySource
 from em.channels.eastmoney.stock_connect.stock_connect_em import stock_connect_request
+from em.core import errors as em_errors
 from em.core.errors import EmError
 from em.domain.models import DataRecordPage, ReportPage
 from em.domain.queries import PledgeQuery, ShareholderQuery, StockConnectQuery, StockNoticeQuery
@@ -1036,6 +1039,253 @@ def sync_doc(text: str, info: dict[str, Any], meta: dict[str, str]) -> str:
     return text
 
 
+# ---------------------------------------------------------------- 描述锚点校验
+
+_PROSE_CELL_RE = re.compile(r"`([^`\n]+)`")
+_PROSE_FIELD_RE = re.compile(r"f\d+")
+_PROSE_REPORT_RE = re.compile(r"RPT_[A-Z0-9_]+")
+_PROSE_IFACE_RE = re.compile(r"[a-z][a-z0-9_]*_em")
+_PROSE_ERROR_RE = re.compile(r"[A-Z][A-Za-z0-9_]*Error")
+_PROSE_KLT_RE = re.compile(r"klt=(\d+)")
+_PROSE_FQT_RE = re.compile(r"fqt=(\d+)")
+_PROSE_RC_RE = re.compile(r"rc=(\d+)")
+_PROSE_CODE_RE = re.compile(r"(?:上游\s*)?code\s*(\d{3,4})(?!\d)|[（(](\d{3,4})[：:]")
+_PROSE_PAGE_RE = re.compile(r"每页 (\d+) 条")
+_BUILTIN_ERRORS = frozenset(
+    {
+        "AttributeError",
+        "ImportError",
+        "IndexError",
+        "KeyError",
+        "OSError",
+        "RuntimeError",
+        "TimeoutError",
+        "TypeError",
+        "ValueError",
+    }
+)
+
+
+@cache
+def _module_ast(module: Path) -> ast.Module:
+    return ast.parse(module.read_text(encoding="utf-8"))
+
+
+def _field_tokens(value: str) -> set[str]:
+    return {item.strip() for item in value.split(",") if _PROSE_FIELD_RE.fullmatch(item.strip())}
+
+
+def _field_anchors(info: dict[str, Any], source_text: str) -> set[str]:
+    """描述里可引用的字段名：config 字段常量、接口源码与输出字段的上游列。"""
+    anchors: set[str] = set(_PROSE_FIELD_RE.findall(source_text))
+    for value in vars(em_config).values():
+        if isinstance(value, str):
+            anchors |= _field_tokens(value)
+        elif isinstance(value, dict):
+            for item in value.values():
+                if isinstance(item, str):
+                    anchors |= _field_tokens(item)
+    for field in (*info.get("outputs", ()), *info.get("container_fields", ())):
+        source = (field.get("source") or "").strip()
+        if _PROSE_FIELD_RE.fullmatch(source):
+            anchors.add(source)
+    return anchors
+
+
+@cache
+def _interface_source_text(module: Path) -> str:
+    """接口模块、同目录文件与公共数据中心模块的源码，用于锚定报表代码与注释。"""
+    files = list(module.parent.glob("*.py"))
+    root = _REPO_ROOT / "src" / "em" / "channels" / "eastmoney"
+    files.extend([root / "datacenter.py", root / "request.py"])
+    return "\n".join(path.read_text(encoding="utf-8") for path in files if path.is_file())
+
+
+@cache
+def _known_interface_tokens() -> frozenset[str]:
+    return frozenset(
+        token for itf in _INTERFACES for token in (itf.name, itf.dataframe_variant) if token
+    )
+
+
+@cache
+def _known_errors() -> frozenset[str]:
+    return frozenset(name for name in dir(em_errors) if name.endswith("Error"))
+
+
+@cache
+def _host_urls() -> frozenset[str]:
+    return frozenset(
+        value
+        for name, value in vars(em_config).items()
+        if name.endswith("_HOST") and isinstance(value, str)
+    )
+
+
+def _prose_region(text: str) -> str:
+    """人工描述区域：``## 描述`` 到 ``## 输入参数`` 之前的所有内容。"""
+    start = text.find("## 描述")
+    if start < 0:
+        return ""
+    end = text.find("## 输入参数", start)
+    return text[start : end if end >= 0 else len(text)]
+
+
+def _int_anchors(module: Path) -> set[int]:
+    """描述里可引用的整数事实：config 常量、错误码与接口模块内的整数字面量。"""
+    anchors = {value for value in vars(em_config).values() if isinstance(value, int)}
+    anchors |= set(em_config.STOCK_NOT_FOUND_RCS)
+    anchors |= {em_config.DATACENTER_OK, em_config.DATACENTER_EMPTY}
+    anchors |= set(em_config.DATACENTER_QUERY_ERRORS)
+    anchors |= {
+        node.value
+        for node in ast.walk(_module_ast(module))
+        if isinstance(node, ast.Constant) and isinstance(node.value, int)
+    }
+    return anchors
+
+
+def _prose_fields(token: str) -> list[str]:
+    """把 token 展开成字段名：单个 fNN 或逗号分隔的 fNN 串。"""
+    parts = [part.strip() for part in token.split(",")]
+    if all(_PROSE_FIELD_RE.fullmatch(part) for part in parts):
+        return parts
+    return []
+
+
+def _is_akshare_reference(prose: str, token: str) -> bool:
+    """token 所在段落都提到 akshare 时，视为 akshare 函数名而非 em 接口。"""
+    positions = [match.start() for match in re.finditer(re.escape(token), prose)]
+    for position in positions:
+        start = prose.rfind("\n\n", 0, position) + 2
+        end = prose.find("\n\n", position)
+        paragraph = prose[start : end if end >= 0 else len(prose)]
+        if "akshare" not in paragraph.lower():
+            return False
+    return bool(positions)
+
+
+def _normalize_prose(text: str) -> str:
+    return re.sub(r"[\s`*]", "", text)
+
+
+def _check_name_section(text: str, info: dict[str, Any], doc: Path) -> list[str]:
+    body = (_section(text, "接口名称") or "").strip()
+    first_line = body.split("\n", 1)[0]
+    tokens = _PROSE_CELL_RE.findall(first_line)
+    errors: list[str] = []
+    if not tokens or tokens[0] != info["name"]:
+        errors.append(f"{doc}: ## 接口名称 首个接口名与 catalog 不一致")
+    df_variant = info.get("dataframe_variant")
+    if df_variant and (len(tokens) < 2 or tokens[1] != df_variant):
+        errors.append(f"{doc}: ## 接口名称 DataFrame 变体与 catalog 不一致")
+    desc = first_line.split("：", 1)[-1] if "：" in first_line else first_line
+    doc_head = _normalize_prose(desc).split("（", 1)[0]
+    catalog_head = _normalize_prose(info["desc"]).split("（", 1)[0]
+    if not doc_head or not (doc_head in catalog_head or catalog_head in doc_head):
+        errors.append(f"{doc}: ## 接口名称 描述与 catalog 不一致")
+    return errors
+
+
+def _check_dataset_conditions(text: str, info: dict[str, Any], doc: Path) -> list[str]:
+    datasets = info.get("datasets") or []
+    if not datasets:
+        return []
+    body = _section(text, "dataset 与条件")
+    if body is None:
+        if len(datasets) > 1:
+            return [f"{doc}: 缺少 ## dataset 与条件 章节"]
+        return []
+    rows = [line for line in body.split("\n") if line.startswith("|")]
+    names: list[str] = []
+    conditions: list[str] = []
+    for row in rows[2:]:
+        cells = [cell.strip() for cell in row.strip("|").split("|")]
+        if not cells:
+            continue
+        names.append(cells[0].strip("`"))
+        conditions.extend(cells[1:])
+    errors: list[str] = []
+    expected = {dataset["name"] for dataset in datasets}
+    if set(names) != expected:
+        errors.append(f"{doc}: ## dataset 与条件 的 dataset 集合与 DATASETS 不一致")
+    inputs = {param["name"] for param in info["inputs"]}
+    for cell in conditions:
+        for token in _PROSE_CELL_RE.findall(cell):
+            field = token.split("=", 1)[0]
+            if "=" in token and field not in inputs:
+                errors.append(f"{doc}: dataset 条件 {field!r} 不在输入参数中")
+    return errors
+
+
+def check_prose(text: str, info: dict[str, Any], module: Path, doc: Path) -> list[str]:
+    """校验人工描述里点名的代码事实是否仍与实现一致。"""
+    prose = _prose_region(text)
+    if not prose:
+        return [f"{doc}: 缺少 ## 描述 章节"]
+    errors = _check_name_section(text, info, doc)
+    errors.extend(_check_dataset_conditions(text, info, doc))
+
+    source_text = _interface_source_text(module)
+    fields = _field_anchors(info, source_text)
+    default_fields = "fields=None" in source_text
+    hosts = _host_urls()
+    known_interfaces = _known_interface_tokens()
+    known_errors = _known_errors() | _BUILTIN_ERRORS
+
+    for token in set(_PROSE_CELL_RE.findall(prose)):
+        for field in _prose_fields(token):
+            if field not in fields and not default_fields:
+                errors.append(f"{doc}: 描述字段 {field} 不在代码字段锚点中")
+        if (
+            token.startswith(("push", "datacenter-", "np-"))
+            and not any(token in host for host in hosts)
+            and token not in source_text
+        ):
+            errors.append(f"{doc}: 描述主机 {token!r} 不在渠道配置或源码中")
+        if (
+            _PROSE_IFACE_RE.fullmatch(token)
+            and token not in known_interfaces
+            and not _is_akshare_reference(prose, token)
+        ):
+            errors.append(f"{doc}: 描述接口 {token!r} 不在 catalog 中")
+        if (
+            _PROSE_ERROR_RE.fullmatch(token)
+            and token not in known_errors
+            and token not in source_text
+        ):
+            errors.append(f"{doc}: 描述异常 {token!r} 不在 em 异常层级中")
+
+    for token in set(_PROSE_REPORT_RE.findall(prose)):
+        if token not in source_text:
+            errors.append(f"{doc}: 描述报表 {token!r} 不在接口源码中")
+
+    for value in _PROSE_KLT_RE.findall(prose):
+        if int(value) not in set(em_config.KLT_PERIODS.values()):
+            errors.append(f"{doc}: 描述 klt={value} 不在周期映射中")
+    for value in _PROSE_FQT_RE.findall(prose):
+        if int(value) not in set(em_config.FQT_ADJUSTS.values()):
+            errors.append(f"{doc}: 描述 fqt={value} 不在复权映射中")
+
+    int_anchors = _int_anchors(module)
+    for value in _PROSE_RC_RE.findall(prose):
+        if int(value) not in int_anchors:
+            errors.append(f"{doc}: 描述 rc={value} 不在错误码常量中")
+    for left, right in _PROSE_CODE_RE.findall(prose):
+        value = int(left or right)
+        if value not in int_anchors:
+            errors.append(f"{doc}: 描述错误码 {value} 不在常量中")
+
+    meta_pages = {int(value) for value in _PROSE_PAGE_RE.findall(provenance(module)["限量"])}
+    doc_pages = {int(value) for value in _PROSE_PAGE_RE.findall(prose)}
+    if meta_pages and doc_pages - meta_pages:
+        errors.append(f"{doc}: 描述每页条数与溯源限量不一致")
+
+    if "akshare" not in prose.lower():
+        errors.append(f"{doc}: ## 描述 未声明 akshare 对应关系（无对应用写“无 akshare 对应”）")
+    return errors
+
+
 def check_doc(info: dict[str, Any], module: Path, doc: Path) -> list[str]:
     """按字节校验文档机械章节是否与代码元数据一致。"""
     text = doc.read_text(encoding="utf-8")
@@ -1102,6 +1352,7 @@ def check_doc(info: dict[str, Any], module: Path, doc: Path) -> list[str]:
             missing = [name for name in dataset.report.split("/") if name.strip() not in section]
             if missing:
                 errors.append(f"{doc}: dataset {dataset.name!r} 报表明细与 DATASETS 不一致")
+    errors.extend(check_prose(text, info, module, doc))
     return errors
 
 

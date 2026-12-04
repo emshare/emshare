@@ -4,7 +4,7 @@
 
 ## 接口名称
 
-`stock_connect_em` / `df_stock_connect_em`
+`stock_connect_em` / `df_stock_connect_em`：沪深港通历史资金流、每日个股持股、机构统计与个股持股明细；由 dataset 和 market 选择口径
 
 接口以 `dataset` 覆盖沪深港通资金流、持股排行和机构明细，日期范围和分页由统一数据中心入口处理。返回 `DataRecordPage`，字段由 `page.fields` 给出。
 
@@ -15,7 +15,7 @@
 
 ## 描述
 
-查询沪深港通历史资金流、当日资金流快照、每日个股持股、每日机构统计、个股持股历史和个股机构持股明细。数据来自东方财富数据中心；按 dataset 和 market 选择报表，返回动态字段 `DataRecordPage`，自动翻完全部页。
+查询沪深港通历史资金流、当日资金流快照、每日个股持股、每日机构统计、个股持股历史和个股机构持股明细。数据来自东方财富数据中心，对应 akshare 的沪深港通系列接口；按 dataset 和 market 选择报表，返回动态字段 `DataRecordPage`，自动翻完全部页。
 
 ## dataset 与条件
 
@@ -26,6 +26,7 @@
 | `daily_holdings` | 每日个股持股 | `north` / `south` / `sh` / `sz` |
 | `institution_statistics` | 每日机构统计 | `north` / `south` / `sh` / `sz` |
 | `individual_history` | 指定个股持股历史 | `code` 必填，A 股或港股代码 |
+| `individual_history_hk` | 港股通个股持股历史 | `code` 必填，5 位港股代码 |
 | `individual_detail` | 指定个股机构持股明细 | `code` 必填 |
 
 ## 参数与日期规则

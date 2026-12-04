@@ -4,7 +4,7 @@
 
 ## 接口名称
 
-`shareholder_data_em` / `df_shareholder_data_em`
+`shareholder_data_em` / `df_shareholder_data_em`：股东户数、十大股东/流通股东及股东变动、分析、统计、协同数据；由 dataset 选择报表，报告期留空取最新
 
 接口通过 `ShareholderQuery.dataset` 选择股东报表，复用数据中心的请求、分页和重试逻辑。返回 `DataRecordPage`；`fields` 给出本次查询的稳定领域字段顺序，`items` 中每条 `DataRecord` 可用 `as_dict()` 转为字典。
 

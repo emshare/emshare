@@ -4,7 +4,7 @@
 
 ## 接口名称
 
-`pledge_data_em` / `df_pledge_data_em`
+`pledge_data_em` / `df_pledge_data_em`：股权质押市场概况、上市公司质押比例、明细、行业和机构分布；由 dataset 选择报表，日期留空取最近交易日
 
 `PledgeQuery.dataset` 选择质押报表，返回 `DataRecordPage`。`fields` 是稳定领域字段顺序，DataFrame 版按该顺序输出列。
 
@@ -14,7 +14,7 @@
 
 ## 描述
 
-查询股权质押市场概况、上市公司质押比例、重要股东质押明细、行业统计和质押机构分布。数据来自东方财富数据中心，按 dataset 选择报表；返回动态字段 `DataRecordPage`，自动翻完全部页。
+查询股权质押市场概况、上市公司质押比例、重要股东质押明细、行业统计和质押机构分布。数据来自东方财富数据中心，对应 akshare 的股权质押系列接口；按 dataset 选择报表；返回动态字段 `DataRecordPage`，自动翻完全部页。
 
 ## dataset 与条件
 
