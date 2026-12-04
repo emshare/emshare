@@ -65,6 +65,22 @@ _DOC_REGISTRY = {
         "src/em/channels/eastmoney/ashare_stocks/stock_bid_ask/stock_bid_ask_em.py",
         "docs/interfaces/eastmoney/ashare_stocks/stock_bid_ask_em.md",
     ),
+    "stock_trends_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_trends/stock_trends_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_trends_em.md",
+    ),
+    "board_constituent_em": (
+        "src/em/channels/eastmoney/ashare_boards/board_constituent/board_constituent_em.py",
+        "docs/interfaces/eastmoney/ashare_boards/board_constituent_em.md",
+    ),
+    "index_list_em": (
+        "src/em/channels/eastmoney/ashare_indices/index_list/index_list_em.py",
+        "docs/interfaces/eastmoney/ashare_indices/index_list_em.md",
+    ),
+    "fund_list_em": (
+        "src/em/channels/eastmoney/fund_market/fund_list/fund_list_em.py",
+        "docs/interfaces/eastmoney/fund_market/fund_list_em.md",
+    ),
 }
 
 
@@ -130,6 +146,25 @@ def render_input_table(info: dict[str, Any]) -> list[str]:
     return rows
 
 
+def _classic_rows(fields: Any) -> list[str]:
+    rows = ["| 名称 | 类型 | 单位 | 描述 |", "| --- | --- | --- | --- |"]
+    rows.extend(
+        f"| `{_cell(item['name'])}` | `{_cell(item['type'])}` | "
+        f"{_cell(item['unit'])} | {_cell(item['desc'])} |"
+        for item in fields
+    )
+    return rows
+
+
+def _item_type(container_fields: Any) -> str:
+    for item in container_fields:
+        if item["name"] == "items":
+            match = re.search(r"tuple\[(\w+)", str(item["type"]))
+            if match:
+                return match.group(1)
+    raise ValueError("container_fields 缺少 items 字段")
+
+
 def render_output_table(info: dict[str, Any], unified: bool) -> list[str]:
     """渲染输出参数表；统一查询接口的页模型按模板使用三列。"""
     if unified:
@@ -139,13 +174,21 @@ def render_output_table(info: dict[str, Any], unified: bool) -> list[str]:
             for item in info["outputs"]
         )
         return rows
-    rows = ["| 名称 | 类型 | 单位 | 描述 |", "| --- | --- | --- | --- |"]
-    rows.extend(
-        f"| `{_cell(item['name'])}` | `{_cell(item['type'])}` | "
-        f"{_cell(item['unit'])} | {_cell(item['desc'])} |"
-        for item in info["outputs"]
-    )
-    return rows
+    return _classic_rows(info["outputs"])
+
+
+def render_output_block(info: dict[str, Any], unified: bool) -> list[str]:
+    """渲染输出章节：有 container_fields 时先页模型、再条目字段。"""
+    container = info.get("container_fields") or ()
+    if not container:
+        return render_output_table(info, unified)
+    return [
+        *_classic_rows(container),
+        "",
+        f"`{_item_type(container)}` 字段：",
+        "",
+        *_classic_rows(info["outputs"]),
+    ]
 
 
 def render_domain_example(info: dict[str, Any]) -> list[str]:
@@ -217,7 +260,7 @@ def build_doc(info: dict[str, Any], module: Path) -> str:
         "",
         "## 输出参数",
         "",
-        *render_output_table(info, unified),
+        *render_output_block(info, unified),
         "",
         "## DataFrame 列",
         "",
@@ -323,6 +366,13 @@ def _table_block(body: str) -> tuple[int, int, list[str]] | None:
     return start, end, [line.rstrip() for line in lines[start:end]]
 
 
+def _table_span(body: str) -> tuple[int, int] | None:
+    """返回章节内第一张表到最后一行的范围，覆盖页模型与条目字段两张表。"""
+    lines = body.split("\n")
+    starts = [i for i, line in enumerate(lines) if line.startswith("|")]
+    return (starts[0], starts[-1]) if starts else None
+
+
 def _code_block(body: str) -> re.Match[str] | None:
     return re.search(r"```python\n(.*?)\n```", body, re.S)
 
@@ -367,6 +417,21 @@ def _replace_table(text: str, heading: str, rows: list[str]) -> str:
     return text[: match.start(2)] + new_body + text[match.end(2) :]
 
 
+def _replace_output(text: str, info: dict[str, Any], unified: bool) -> str:
+    match = _section_span(text, "输出参数")
+    if match is None:
+        raise ValueError("找不到章节 ## 输出参数")
+    body = match.group(2)
+    span = _table_span(body)
+    if span is None:
+        raise ValueError("章节 ## 输出参数 没有表格")
+    lines = body.split("\n")
+    new_body = "\n".join(
+        lines[: span[0]] + render_output_block(info, unified) + lines[span[1] + 1 :]
+    )
+    return text[: match.start(2)] + new_body + text[match.end(2) :]
+
+
 def _replace_example(text: str, kind: str, lines: list[str]) -> str:
     match = _example_span(text, kind)
     if match is None:
@@ -385,7 +450,7 @@ def sync_doc(text: str, info: dict[str, Any], meta: dict[str, str]) -> str:
     unified = bool(DATASETS.get(name))
     text = _replace_section(text, "目标地址", render_targets(meta))
     text = _replace_table(text, "输入参数", render_input_table(info))
-    text = _replace_table(text, "输出参数", render_output_table(info, unified))
+    text = _replace_output(text, info, unified)
     text = _replace_example(text, "领域模型", render_domain_example(info))
     text = _replace_example(text, "DataFrame", render_dataframe_example(info))
     for dataset in DATASETS.get(name, ()):
@@ -409,8 +474,12 @@ def check_doc(info: dict[str, Any], module: Path, doc: Path) -> list[str]:
     if input_table is None or input_table[2] != render_input_table(info):
         errors.append(f"{doc}: 输入参数表与 catalog 不一致")
 
-    output_table = _table_block(_section(text, "输出参数") or "")
-    if output_table is None or output_table[2] != render_output_table(info, unified):
+    output_body = _section(text, "输出参数") or ""
+    span = _table_span(output_body)
+    actual_output = (
+        [line.rstrip() for line in output_body.split("\n")[span[0] : span[1] + 1]] if span else None
+    )
+    if actual_output != render_output_block(info, unified):
         errors.append(f"{doc}: 输出参数表与 catalog 不一致")
 
     for kind, expected in (

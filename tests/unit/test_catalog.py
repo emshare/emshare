@@ -123,7 +123,33 @@ def test_interface_info_trends() -> None:
     assert info["dataframe_variant"] == "df_stock_trends_em"
     assert len(info["inputs"]) == 5
     assert any(f["name"] == "avg_price" for f in info["outputs"])
+    assert [f["name"] for f in info["container_fields"]] == [
+        "code",
+        "name",
+        "pre_close",
+        "pre_price",
+        "ndays",
+        "items",
+    ]
     assert "stock_trends_em(" in info["example"]
+
+
+@pytest.mark.parametrize(
+    ("name", "item_type"),
+    [
+        ("board_constituent_em", "Quote"),
+        ("index_list_em", "IndexQuote"),
+        ("fund_list_em", "FundQuote"),
+    ],
+)
+def test_page_interfaces_expose_container_fields(name: str, item_type: str) -> None:
+    container = interface_info(name)["container_fields"]
+    assert [field["name"] for field in container] == ["total", "items"]
+    assert item_type in container[-1]["type"]
+
+
+def test_single_object_interfaces_hide_container_fields() -> None:
+    assert "container_fields" not in interface_info("stock_info_em")
 
 
 def test_interface_info_fund_flow() -> None:

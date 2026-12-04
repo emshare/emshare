@@ -54,8 +54,8 @@ print(series.name)  # 上证指数
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
-| `series` | `str` | 否 | `"main"` | 指数系列：`main` 沪深重要指数 / `sh` 上证系列 / `sz` 深证系列 / `csi` 中证系列，未知回退 `main` |
-| `sort` | `str` | 否 | `"f3"` | 排序字段（上游 `f*` 字段名） |
+| `series` | `str` | 否 | `"main"` | 指数系列：main 沪深重要指数 / sh 上证系列 / sz 深证系列 / csi 中证系列，未知回退 main |
+| `sort` | `str` | 否 | `"f3"` | 排序字段（上游 f* 字段名） |
 | `page` | `int` | 否 | `1` | 页码，从 1 起 |
 | `size` | `int` | 否 | `20` | 每页条数，上游上限 100 |
 
@@ -72,18 +72,18 @@ print(series.name)  # 上证指数
 | --- | --- | --- | --- |
 | `code` | `str` | — | 指数代码 |
 | `name` | `str` | — | 指数名称 |
-| `market` | `str \| None` | — | 市场：`sh` / `sz` / `bj` / `csi`（`f13` + 代码段） |
-| `price` | `float \| None` | 点 | 最新点位（`f2`） |
-| `change_pct` | `float \| None` | % | 涨跌幅（`f3`） |
-| `change` | `float \| None` | 点 | 涨跌额（`f4`） |
-| `volume` | `float \| None` | 手 | 成交量（`f5`） |
-| `turnover` | `float \| None` | 元 | 成交额（`f6`） |
-| `amplitude` | `float \| None` | % | 振幅（`f7`） |
-| `high` | `float \| None` | 点 | 最高（`f15`） |
-| `low` | `float \| None` | 点 | 最低（`f16`） |
-| `open` | `float \| None` | 点 | 今开（`f17`） |
-| `pre_close` | `float \| None` | 点 | 昨收（`f18`） |
-| `volume_ratio` | `float \| None` | — | 量比（`f10`） |
+| `market` | `str \| None` | — | 市场：sh / sz / bj / csi（f13 + 代码段） |
+| `price` | `float \| None` | 点 | 最新点位（f2） |
+| `change_pct` | `float \| None` | % | 涨跌幅（f3） |
+| `change` | `float \| None` | 点 | 涨跌额（f4） |
+| `volume` | `float \| None` | 手 | 成交量（f5） |
+| `turnover` | `float \| None` | 元 | 成交额（f6） |
+| `amplitude` | `float \| None` | % | 振幅（f7） |
+| `high` | `float \| None` | 点 | 最高（f15） |
+| `low` | `float \| None` | 点 | 最低（f16） |
+| `open` | `float \| None` | 点 | 今开（f17） |
+| `pre_close` | `float \| None` | 点 | 昨收（f18） |
+| `volume_ratio` | `float \| None` | — | 量比（f10） |
 
 ## 接口示例（领域模型 `IndexListPage`）
 
@@ -112,7 +112,7 @@ IndexQuote(code='399106', name='深证综指', market='sz', price=2134.88, chang
 from em import df_index_list_em
 from em.domain.queries import IndexListQuery
 
-df = df_index_list_em(IndexListQuery(series="main", sort="f6", size=4))
+df = df_index_list_em(IndexListQuery(series="main", sort="f6", size=3))
 ```
 
 ## 数据示例（`DataFrame`）

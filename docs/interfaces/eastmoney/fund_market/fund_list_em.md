@@ -64,8 +64,8 @@ print(series.name, series.items[-1].close)
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
-| `fund_type` | `str` | 否 | `"etf"` | 基金类型：`etf` / `lof` / `all`（ETF + LOF），未知回退 `etf` |
-| `sort` | `str` | 否 | `"f3"` | 排序字段（上游 `f*` 字段名） |
+| `fund_type` | `str` | 否 | `"etf"` | 基金类型：etf / lof / all（ETF + LOF），未知回退 etf |
+| `sort` | `str` | 否 | `"f3"` | 排序字段（上游 f* 字段名） |
 | `page` | `int` | 否 | `1` | 页码，从 1 起 |
 | `size` | `int` | 否 | `20` | 每页条数，上游上限 100 |
 
@@ -82,21 +82,21 @@ print(series.name, series.items[-1].close)
 | --- | --- | --- | --- |
 | `code` | `str` | — | 基金代码 |
 | `name` | `str` | — | 基金简称 |
-| `market` | `str \| None` | — | 市场：`sh` / `sz`（`f13` 前缀 1 / 0） |
-| `price` | `float \| None` | 元 | 最新价（`f2`） |
-| `iopv` | `float \| None` | 元 | IOPV 实时估值（`f441`，LOF 与货币 ETF 为 `None`） |
-| `discount_rate` | `float \| None` | % | 基金折价率（`f402`，负值表示溢价） |
-| `change_pct` | `float \| None` | % | 涨跌幅（`f3`） |
-| `change` | `float \| None` | 元 | 涨跌额（`f4`） |
-| `volume` | `float \| None` | 手 | 成交量（`f5`） |
-| `turnover` | `float \| None` | 元 | 成交额（`f6`） |
-| `open` | `float \| None` | 元 | 开盘价（`f17`） |
-| `high` | `float \| None` | 元 | 最高价（`f15`） |
-| `low` | `float \| None` | 元 | 最低价（`f16`） |
-| `pre_close` | `float \| None` | 元 | 昨收（`f18`） |
-| `turnover_rate` | `float \| None` | % | 换手率（`f8`） |
-| `float_market_cap` | `float \| None` | 元 | 流通市值（`f21`） |
-| `total_market_cap` | `float \| None` | 元 | 总市值（`f20`） |
+| `market` | `str \| None` | — | 市场：sh / sz（f13 前缀 1 / 0） |
+| `price` | `float \| None` | 元 | 最新价（f2） |
+| `iopv` | `float \| None` | 元 | IOPV 实时估值（f441，LOF 与货币 ETF 为 None） |
+| `discount_rate` | `float \| None` | % | 基金折价率（f402，负值表示溢价） |
+| `change_pct` | `float \| None` | % | 涨跌幅（f3） |
+| `change` | `float \| None` | 元 | 涨跌额（f4） |
+| `volume` | `float \| None` | 手 | 成交量（f5） |
+| `turnover` | `float \| None` | 元 | 成交额（f6） |
+| `open` | `float \| None` | 元 | 开盘价（f17） |
+| `high` | `float \| None` | 元 | 最高价（f15） |
+| `low` | `float \| None` | 元 | 最低价（f16） |
+| `pre_close` | `float \| None` | 元 | 昨收（f18） |
+| `turnover_rate` | `float \| None` | % | 换手率（f8） |
+| `float_market_cap` | `float \| None` | 元 | 流通市值（f21） |
+| `total_market_cap` | `float \| None` | 元 | 总市值（f20） |
 
 ## 接口示例（领域模型 `FundListPage`）
 
@@ -125,7 +125,7 @@ FundQuote(code='159915', name='创业板ETF易方达', market='sz', price=2.48, 
 from em import df_fund_list_em
 from em.domain.queries import FundListQuery
 
-df = df_fund_list_em(FundListQuery(fund_type="lof", sort="f6", size=3))
+df = df_fund_list_em(FundListQuery(fund_type="etf", sort="f6", size=3))
 ```
 
 ## 数据示例（`DataFrame`）

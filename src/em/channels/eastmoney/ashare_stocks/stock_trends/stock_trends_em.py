@@ -1,4 +1,10 @@
-"""个股 / 指数分时行情（trends2，ndays 日分时）。"""
+"""个股 / 指数分时行情（trends2，ndays 日分时）。
+
+目标地址：https://quote.eastmoney.com/sz000001.html#fullScreenChart
+字段样本：tests/fixtures/eastmoney/trends_intraday.json（trends 案例）
+限量：单次返回 ndays 日全部分时点，无分页
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney import config
 from em.channels.eastmoney.request import TrendsRequest

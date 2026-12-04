@@ -43,6 +43,13 @@ def test_build_doc_contains_mechanical_sections() -> None:
     assert "TODO：填入真实响应片段。" in content
 
 
+def test_output_block_renders_container_and_item_tables() -> None:
+    block = tool.render_output_block(interface_info("stock_trends_em"), unified=False)
+    assert "`Trend` 字段：" in block
+    assert any(line.startswith("| `code` | `str` | — | 证券代码 |") for line in block)
+    assert any(line.startswith("| `time` | `str` | — |") for line in block)
+
+
 def test_missing_provenance_is_rejected(tmp_path: Path) -> None:
     module = tmp_path / "missing.py"
     module.write_text('"""没有溯源头的模块。"""\n', encoding="utf-8")

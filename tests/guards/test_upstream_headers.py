@@ -36,6 +36,18 @@ _MODULES = {
     "src/em/channels/eastmoney/ashare_stocks/stock_bid_ask/stock_bid_ask_em.py": (
         "docs/interfaces/eastmoney/ashare_stocks/stock_bid_ask_em.md"
     ),
+    "src/em/channels/eastmoney/ashare_stocks/stock_trends/stock_trends_em.py": (
+        "docs/interfaces/eastmoney/ashare_stocks/stock_trends_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_boards/board_constituent/board_constituent_em.py": (
+        "docs/interfaces/eastmoney/ashare_boards/board_constituent_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_indices/index_list/index_list_em.py": (
+        "docs/interfaces/eastmoney/ashare_indices/index_list_em.md"
+    ),
+    "src/em/channels/eastmoney/fund_market/fund_list/fund_list_em.py": (
+        "docs/interfaces/eastmoney/fund_market/fund_list_em.md"
+    ),
 }
 _HEADER_PREFIXES = ("目标地址：", "字段样本：", "限量：", "最近人工校验：")
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")

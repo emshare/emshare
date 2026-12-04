@@ -114,18 +114,18 @@ _BOARD_LIST_FIELDS = (
 _INDEX_LIST_FIELDS = (
     ("code", "str", "—", "指数代码"),
     ("name", "str", "—", "指数名称"),
-    ("market", "str | None", "—", "市场：sh / sz / bj / csi，与 code 一起才能唯一定位指数"),
-    ("price", "float | None", "点", "最新点位"),
-    ("change_pct", "float | None", "%", "涨跌幅"),
-    ("change", "float | None", "点", "涨跌额"),
-    ("volume", "float | None", "手", "成交量"),
-    ("turnover", "float | None", "元", "成交额"),
-    ("amplitude", "float | None", "%", "振幅"),
-    ("high", "float | None", "点", "最高"),
-    ("low", "float | None", "点", "最低"),
-    ("open", "float | None", "点", "今开"),
-    ("pre_close", "float | None", "点", "昨收"),
-    ("volume_ratio", "float | None", "—", "量比"),
+    ("market", "str | None", "—", "市场：sh / sz / bj / csi（f13 + 代码段）"),
+    ("price", "float | None", "点", "最新点位（f2）"),
+    ("change_pct", "float | None", "%", "涨跌幅（f3）"),
+    ("change", "float | None", "点", "涨跌额（f4）"),
+    ("volume", "float | None", "手", "成交量（f5）"),
+    ("turnover", "float | None", "元", "成交额（f6）"),
+    ("amplitude", "float | None", "%", "振幅（f7）"),
+    ("high", "float | None", "点", "最高（f15）"),
+    ("low", "float | None", "点", "最低（f16）"),
+    ("open", "float | None", "点", "今开（f17）"),
+    ("pre_close", "float | None", "点", "昨收（f18）"),
+    ("volume_ratio", "float | None", "—", "量比（f10）"),
 )
 
 _HK_STOCK_LIST_FIELDS = (
@@ -259,21 +259,21 @@ _BOARD_CHANGES_FIELDS = (
 _FUND_LIST_FIELDS = (
     ("code", "str", "—", "基金代码"),
     ("name", "str", "—", "基金简称"),
-    ("market", "str | None", "—", "市场：sh / sz，可连同 code 传给 stock_kline_em"),
-    ("price", "float | None", "元", "最新价"),
-    ("iopv", "float | None", "元", "IOPV 实时估值（仅 ETF 有）"),
-    ("discount_rate", "float | None", "%", "基金折价率，负值表示溢价"),
-    ("change_pct", "float | None", "%", "涨跌幅"),
-    ("change", "float | None", "元", "涨跌额"),
-    ("volume", "float | None", "手", "成交量"),
-    ("turnover", "float | None", "元", "成交额"),
-    ("open", "float | None", "元", "开盘价"),
-    ("high", "float | None", "元", "最高价"),
-    ("low", "float | None", "元", "最低价"),
-    ("pre_close", "float | None", "元", "昨收"),
-    ("turnover_rate", "float | None", "%", "换手率"),
-    ("float_market_cap", "float | None", "元", "流通市值"),
-    ("total_market_cap", "float | None", "元", "总市值"),
+    ("market", "str | None", "—", "市场：sh / sz（f13 前缀 1 / 0）"),
+    ("price", "float | None", "元", "最新价（f2）"),
+    ("iopv", "float | None", "元", "IOPV 实时估值（f441，LOF 与货币 ETF 为 None）"),
+    ("discount_rate", "float | None", "%", "基金折价率（f402，负值表示溢价）"),
+    ("change_pct", "float | None", "%", "涨跌幅（f3）"),
+    ("change", "float | None", "元", "涨跌额（f4）"),
+    ("volume", "float | None", "手", "成交量（f5）"),
+    ("turnover", "float | None", "元", "成交额（f6）"),
+    ("open", "float | None", "元", "开盘价（f17）"),
+    ("high", "float | None", "元", "最高价（f15）"),
+    ("low", "float | None", "元", "最低价（f16）"),
+    ("pre_close", "float | None", "元", "昨收（f18）"),
+    ("turnover_rate", "float | None", "%", "换手率（f8）"),
+    ("float_market_cap", "float | None", "元", "流通市值（f21）"),
+    ("total_market_cap", "float | None", "元", "总市值（f20）"),
 )
 
 
@@ -845,6 +845,28 @@ _NOTICE_PAGE_FIELDS = (
     ("items", "tuple[StockNotice, ...]", "—", "解析后的公告元组，按上游顺序合并"),
 )
 
+# page / series 接口的顶层返回模型；条目字段仍放在 ``outputs``，避免影响字段检索。
+_QUOTE_PAGE_FIELDS = (
+    ("total", "int", "—", "全量条数"),
+    ("items", "tuple[Quote, ...]", "—", "本页记录"),
+)
+_TREND_SERIES_FIELDS = (
+    ("code", "str", "—", "证券代码"),
+    ("name", "str", "—", "证券简称"),
+    ("pre_close", "float | None", "元", "昨收"),
+    ("pre_price", "float | None", "元", "昨结算 / 盘前价"),
+    ("ndays", "int", "—", "分时天数"),
+    ("items", "tuple[Trend, ...]", "—", "分时点序列，按时间升序"),
+)
+_INDEX_LIST_PAGE_FIELDS = (
+    ("total", "int", "—", "该系列指数总数"),
+    ("items", "tuple[IndexQuote, ...]", "—", "本页指数"),
+)
+_FUND_LIST_PAGE_FIELDS = (
+    ("total", "int", "—", "该类型基金总数"),
+    ("items", "tuple[FundQuote, ...]", "—", "本页基金"),
+)
+
 
 @dataclass(frozen=True)
 class Param:
@@ -873,6 +895,7 @@ class Interface:
     outputs: tuple[Field, ...]
     example: str
     dataframe_variant: str | None = None
+    container_fields: tuple[Field, ...] = ()
 
 
 # 数据中心报表接口的公共参数说明
@@ -959,6 +982,7 @@ _INTERFACES: tuple[Interface, ...] = (
             Param("size", "int", False, "8", "每页条数，上游上限 50"),
         ),
         outputs=tuple(Field(*f) for f in _QUOTE_FIELDS),
+        container_fields=tuple(Field(*f) for f in _QUOTE_PAGE_FIELDS),
         example=(
             "from em import board_constituent_em\n"
             "from em.domain.queries import BoardQuery\n"
@@ -1057,6 +1081,7 @@ _INTERFACES: tuple[Interface, ...] = (
             Param("iscca", "int", False, "0", "是否含成交额累计"),
         ),
         outputs=tuple(Field(*f) for f in _TREND_FIELDS),
+        container_fields=tuple(Field(*f) for f in _TREND_SERIES_FIELDS),
         example=(
             "from em import stock_trends_em\n"
             "from em.domain.queries import TrendQuery\n"
@@ -1191,11 +1216,12 @@ _INTERFACES: tuple[Interface, ...] = (
             Param("size", "int", False, "20", "每页条数，上游上限 100"),
         ),
         outputs=tuple(Field(*f) for f in _INDEX_LIST_FIELDS),
+        container_fields=tuple(Field(*f) for f in _INDEX_LIST_PAGE_FIELDS),
         example=(
             "from em import index_list_em\n"
             "from em.domain.queries import IndexListQuery\n"
             "\n"
-            'page = index_list_em(IndexListQuery(series="main", size=5))\n'
+            'page = index_list_em(IndexListQuery(series="main", sort="f6", size=3))\n'
             "print(page.total)\n"
             "for i in page.items:\n"
             "    print(i.code, i.market, i.name, i.price, i.change_pct)"
@@ -1249,11 +1275,12 @@ _INTERFACES: tuple[Interface, ...] = (
             Param("size", "int", False, "20", "每页条数，上游上限 100"),
         ),
         outputs=tuple(Field(*f) for f in _FUND_LIST_FIELDS),
+        container_fields=tuple(Field(*f) for f in _FUND_LIST_PAGE_FIELDS),
         example=(
             "from em import fund_list_em\n"
             "from em.domain.queries import FundListQuery\n"
             "\n"
-            'page = fund_list_em(FundListQuery(fund_type="etf", sort="f6", size=5))\n'
+            'page = fund_list_em(FundListQuery(fund_type="etf", sort="f6", size=3))\n'
             "print(page.total)\n"
             "for q in page.items:\n"
             "    print(q.code, q.market, q.name, q.price, q.iopv, q.discount_rate)"
@@ -2151,6 +2178,9 @@ def interface_info(name: str) -> dict[str, Any]:
     for itf in _INTERFACES:
         if itf.name == name:
             info = asdict(itf)
+            container_fields = info.pop("container_fields", ())
+            if container_fields:
+                info["container_fields"] = container_fields
             datasets = DATASETS.get(itf.name)
             if datasets:
                 info["datasets"] = [asdict(dataset) for dataset in datasets]

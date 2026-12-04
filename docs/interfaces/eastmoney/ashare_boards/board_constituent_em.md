@@ -24,8 +24,8 @@
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
-| `board` | `str` | 否 | `"BK0438"` | 板块代码（如 `BK0438` 白酒） |
-| `period` | `str` | 否 | `"10d"` | 资金流周期：`day` / `5d` / `10d`，未知值回退 `10d` |
+| `board` | `str` | 否 | `"BK0438"` | 板块代码（如 BK0438 白酒） |
+| `period` | `str` | 否 | `"10d"` | 资金流周期：day/5d/10d，未知值回退 10d |
 | `page` | `int` | 否 | `1` | 页码，从 1 起 |
 | `size` | `int` | 否 | `8` | 每页条数，上游上限 50 |
 
@@ -45,7 +45,7 @@
 | `price` | `float \| None` | 元 | 最新价 |
 | `change_pct` | `float \| None` | % | 涨跌幅 |
 | `change` | `float \| None` | 元 | 涨跌额 |
-| `main_net_inflow` | `float \| None` | 元 | 主力净流入（按 `period` 周期） |
+| `main_net_inflow` | `float \| None` | 元 | 主力净流入（按 period 周期） |
 | `turnover` | `float \| None` | 元 | 成交额 |
 | `turnover_rate` | `float \| None` | % | 换手率 |
 

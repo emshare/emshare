@@ -1,4 +1,10 @@
-"""指数列表（clist 游客接口，pushguest），按指数系列筛选。"""
+"""指数列表（clist 游客接口，pushguest），按指数系列筛选。
+
+目标地址：https://quote.eastmoney.com/center/gridlist.html#index_sz
+字段样本：tests/fixtures/eastmoney/clist_index.json（index 案例）
+限量：单页最多 100 条，全量需翻页
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney import config
 from em.channels.eastmoney.request import ClistRequest
