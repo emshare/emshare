@@ -48,7 +48,7 @@
 
 | 名称 | 类型 | 描述 |
 | --- | --- | --- |
-| `total` | `int` | 上游报告的条数，通常等于 `len(items)` |
+| `total` | `int` | 上游报告的条数，通常等于 len(items) |
 | `items` | `tuple[IncomeStatement, ...]` | 全部记录，保持上游排序 |
 
 `IncomeStatement` 字段：
@@ -104,8 +104,8 @@ from em.domain.queries import IncomeStatementQuery
 
 page = income_statement_em(IncomeStatementQuery("20260930"))
 print(page.total)
-for item in page.items[:2]:
-    print(item)
+for r in page.items[:5]:
+    print(r.code, r.name, r.revenue, r.operating_profit, r.net_profit, r.net_profit_yoy)
 ```
 
 ## 数据示例（领域模型）

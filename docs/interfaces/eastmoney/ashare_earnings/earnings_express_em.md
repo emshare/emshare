@@ -40,7 +40,7 @@
 
 | 名称 | 类型 | 描述 |
 | --- | --- | --- |
-| `total` | `int` | 上游报告的条数，通常等于 `len(items)` |
+| `total` | `int` | 上游报告的条数，通常等于 len(items) |
 | `items` | `tuple[EarningsExpress, ...]` | 全部记录，保持上游排序 |
 
 `EarningsExpress` 字段：
@@ -78,8 +78,8 @@ from em.domain.queries import EarningsExpressQuery
 
 page = earnings_express_em(EarningsExpressQuery("20251231"))
 print(page.total)
-for item in page.items[:2]:
-    print(item)
+for r in page.items[:5]:
+    print(r.code, r.name, r.revenue, r.net_profit, r.net_profit_yoy, r.notice_date)
 ```
 
 ## 数据示例（领域模型）

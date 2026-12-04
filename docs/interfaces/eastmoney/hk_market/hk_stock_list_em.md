@@ -52,8 +52,8 @@ series = stock_kline_em(KlineQuery(code=q.code, market="hk", period="day", adjus
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
-| `scope` | `str` | 否 | `"all"` | 范围：`all` 主板 + 创业板 / `main` 主板 / `gem` 创业板，未知回退 `all` |
-| `sort` | `str` | 否 | `"f3"` | 排序字段（上游 `f*` 字段名） |
+| `scope` | `str` | 否 | `"all"` | 范围：all 主板 + 创业板 / main 主板 / gem 创业板，未知回退 all |
+| `sort` | `str` | 否 | `"f3"` | 排序字段（上游 f* 字段名） |
 | `page` | `int` | 否 | `1` | 页码，从 1 起 |
 | `size` | `int` | 否 | `20` | 每页条数，上游上限 100 |
 
@@ -77,7 +77,7 @@ series = stock_kline_em(KlineQuery(code=q.code, market="hk", period="day", adjus
 | `high` | `float \| None` | 港元 | 最高（`f15`） |
 | `low` | `float \| None` | 港元 | 最低（`f16`） |
 | `pre_close` | `float \| None` | 港元 | 昨收（`f18`） |
-| `volume` | `float \| None` | 股 | 成交量（`f5`） |
+| `volume` | `float \| None` | 股 | 成交量（单位股，不是手）（`f5`） |
 | `turnover` | `float \| None` | 港元 | 成交额（`f6`） |
 
 ## 接口示例（领域模型 `HkStockListPage`）

@@ -24,8 +24,8 @@
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
-| `code` | `str` | 否 | `"000001"` | 证券代码，如 `000001` |
-| `market` | `str` | 否 | `"sz"` | 市场：`sz` 深市 / `sh` 沪市 / `bj` 北交所，未知回退 `sz` |
+| `code` | `str` | 否 | `"000001"` | 证券代码，如 000001 |
+| `market` | `str` | 否 | `"sz"` | 市场：sz 深市 / sh 沪市 / bj 北交所 |
 
 ## 输出参数 `FundFlowSeries`
 
@@ -40,19 +40,19 @@
 
 | 名称 | 类型 | 单位 | 描述 |
 | --- | --- | --- | --- |
-| `date` | `str` | — | 交易日期 `YYYY-MM-DD` |
-| `main_net_inflow` | `float \| None` | 元 | 主力净流入-净额（`f52 = 大单 + 超大单`） |
-| `small_net_inflow` | `float \| None` | 元 | 小单净流入-净额（`f53`） |
-| `medium_net_inflow` | `float \| None` | 元 | 中单净流入-净额（`f54`） |
-| `large_net_inflow` | `float \| None` | 元 | 大单净流入-净额（`f55`） |
-| `xlarge_net_inflow` | `float \| None` | 元 | 超大单净流入-净额（`f56`） |
-| `main_net_pct` | `float \| None` | % | 主力净流入-净占比（`f57`） |
-| `small_net_pct` | `float \| None` | % | 小单净流入-净占比（`f58`） |
-| `medium_net_pct` | `float \| None` | % | 中单净流入-净占比（`f59`） |
-| `large_net_pct` | `float \| None` | % | 大单净流入-净占比（`f60`） |
-| `xlarge_net_pct` | `float \| None` | % | 超大单净流入-净占比（`f61`） |
-| `close` | `float \| None` | 元 | 收盘价（`f62`） |
-| `change_pct` | `float \| None` | % | 涨跌幅（`f63`） |
+| `date` | `str` | — | 交易日期 YYYY-MM-DD |
+| `close` | `float \| None` | 元 | 收盘价（f62） |
+| `change_pct` | `float \| None` | % | 涨跌幅（f63） |
+| `main_net_inflow` | `float \| None` | 元 | 主力净流入-净额（f52 = 大单 + 超大单） |
+| `main_net_pct` | `float \| None` | % | 主力净流入-净占比（f57） |
+| `xlarge_net_inflow` | `float \| None` | 元 | 超大单净流入-净额（f56） |
+| `xlarge_net_pct` | `float \| None` | % | 超大单净流入-净占比（f61） |
+| `large_net_inflow` | `float \| None` | 元 | 大单净流入-净额（f55） |
+| `large_net_pct` | `float \| None` | % | 大单净流入-净占比（f60） |
+| `medium_net_inflow` | `float \| None` | 元 | 中单净流入-净额（f54） |
+| `medium_net_pct` | `float \| None` | % | 中单净流入-净占比（f59） |
+| `small_net_inflow` | `float \| None` | 元 | 小单净流入-净额（f53） |
+| `small_net_pct` | `float \| None` | % | 小单净流入-净占比（f58） |
 
 ## 接口示例（领域模型 `FundFlowSeries`）
 
@@ -61,9 +61,9 @@ from em import stock_fund_flow_em
 from em.domain.queries import FundFlowQuery
 
 series = stock_fund_flow_em(FundFlowQuery(code="000001", market="sz"))
-print(series.code, series.name, series.market, len(series.items))
+print(series.code, series.name, len(series.items))
 for f in series.items[-3:]:
-    print(f.date, f.main_net_inflow, f.main_net_pct, f.close)
+    print(f.date, f.main_net_inflow, f.main_net_pct)
 ```
 
 ## 数据示例（领域模型）

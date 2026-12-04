@@ -54,25 +54,25 @@
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
-| `pool_type` | `str` | 否 | `"limit_up"` | 股池，见上表，未知回退 `limit_up` |
-| `date` | `str \| None` | 否 | `None` | 交易日 `YYYYMMDD`，留空取最近交易日 |
+| `pool_type` | `str` | 否 | `"limit_up"` | 股池：limit_up 涨停 / prev_limit_up 昨日涨停 / strong 强势 / sub_new 次新 / broken 炸板 / limit_down 跌停，未知回退 limit_up |
+| `date` | `str \| None` | 否 | `None` | 交易日 YYYYMMDD，留空取最近交易日；上游只保留约 15 个交易日 |
 
 ## 输出参数 `LimitPoolPage`
 
 | 名称 | 类型 | 单位 | 描述 |
 | --- | --- | --- | --- |
 | `pool_type` | `str` | — | 规范化后的股池类型 |
-| `date` | `str` | — | 数据实际所属交易日 `YYYY-MM-DD`（规则见上） |
-| `total` | `int` | — | 池内股票数（上游 `tc`） |
+| `date` | `str` | — | 数据实际所属交易日 YYYY-MM-DD（规则见上） |
+| `total` | `int` | — | 池内股票数（上游 tc） |
 | `items` | `tuple[LimitPoolStock, ...]` | — | 整池股票，按各股池默认排序（同 akshare） |
 
-`LimitPoolStock` 字段（6 个股池共用；前 10 个各股池都有，其余为专属字段，不适用时为 `None`）：
+`LimitPoolStock` 字段：
 
 | 名称 | 类型 | 单位 | 适用股池 | 描述 |
 | --- | --- | --- | --- | --- |
 | `code` | `str` | — | 全部 | 股票代码（`c`） |
 | `name` | `str` | — | 全部 | 股票简称（`n`） |
-| `market` | `str \| None` | — | 全部 | `sh` / `sz` / `bj` |
+| `market` | `str \| None` | — | 全部 | 市场：sh / sz / bj，可连同 code 传给 stock_kline_em |
 | `price` | `float \| None` | 元 | 全部 | 最新价（`p`） |
 | `change_pct` | `float \| None` | % | 全部 | 涨跌幅（`zdp`） |
 | `turnover` | `float \| None` | 元 | 全部 | 成交额（`amount`） |
@@ -80,27 +80,30 @@
 | `total_market_cap` | `float \| None` | 元 | 全部 | 总市值（`tshare`） |
 | `turnover_rate` | `float \| None` | % | 全部 | 换手率（`hs`） |
 | `industry` | `str \| None` | — | 全部 | 所属行业（`hybk`） |
-| `stat_days` / `stat_limit_ups` | `int \| None` | 天 / 次 | 除跌停外 | 涨停统计（`zttj.days` / `zttj.ct`） |
-| `limit_up_price` | `float \| None` | 元 | 昨日涨停 / 强势 / 次新 / 炸板 | 涨停价（`ztp`） |
-| `seal_fund` | `float \| None` | 元 | 涨停 / 跌停 | 封板资金 / 封单资金（`fund`） |
-| `first_seal_time` | `str \| None` | — | 涨停 / 炸板 | 首次封板时间（`fbt`） |
-| `last_seal_time` | `str \| None` | — | 涨停 / 跌停 | 最后封板时间（`lbt`） |
-| `broken_count` | `int \| None` | 次 | 涨停 / 炸板 | 炸板次数（`zbc`） |
-| `limit_up_streak` | `int \| None` | 板 | 涨停 | 连板数（`lbc`） |
-| `prev_seal_time` | `str \| None` | — | 昨日涨停 | 昨日封板时间（`yfbt`） |
-| `prev_limit_up_streak` | `int \| None` | 板 | 昨日涨停 | 昨日连板数（`ylbc`） |
-| `amplitude` | `float \| None` | % | 昨日涨停 / 炸板 | 振幅（`zf`） |
-| `speed` | `float \| None` | % | 昨日涨停 / 强势 / 炸板 | 涨速（`zs`） |
-| `volume_ratio` | `float \| None` | — | 强势 | 量比（`lb`） |
-| `new_high` | `bool \| None` | — | 强势 / 次新 | 是否 60 日新高（`nh`） |
-| `reason` | `str \| None` | — | 强势 | 入选理由（`cc`） |
-| `open_days` | `int \| None` | 天 | 次新 | 开板几日（`ods`） |
-| `open_date` | `str \| None` | — | 次新 | 开板日期（`od`） |
-| `listing_date` | `str \| None` | — | 次新 | 上市日期（`ipod`） |
-| `pe` | `float \| None` | — | 跌停 | 动态市盈率（`pe`） |
-| `board_turnover` | `float \| None` | 元 | 跌停 | 板上成交额（`fba`） |
-| `limit_down_streak` | `int \| None` | 天 | 跌停 | 连续跌停（`days`） |
-| `open_count` | `int \| None` | 次 | 跌停 | 开板次数（`oc`） |
+| `stat_days` | `int \| None` | 天 | 除跌停外 | 涨停统计：统计天数（`zttj.days`） |
+| `stat_limit_ups` | `int \| None` | 次 | 除跌停外 | 涨停统计：涨停次数（`zttj.ct`） |
+| `limit_up_price` | `float \| None` | 元 | 昨日涨停 / 强势 / 次新 / 炸板 | 涨停价（昨日涨停/强势/次新/炸板）（`ztp`） |
+| `seal_fund` | `float \| None` | 元 | 涨停 / 跌停 | 封板资金（涨停）/ 封单资金（跌停）（`fund`） |
+| `first_seal_time` | `str \| None` | — | 涨停 / 炸板 | 首次封板时间 HH:MM:SS（涨停/炸板）（`fbt`） |
+| `last_seal_time` | `str \| None` | — | 涨停 / 跌停 | 最后封板时间 HH:MM:SS（涨停/跌停）（`lbt`） |
+| `broken_count` | `int \| None` | 次 | 涨停 / 炸板 | 炸板次数（涨停/炸板）（`zbc`） |
+| `limit_up_streak` | `int \| None` | 板 | 涨停 | 连板数（涨停）（`lbc`） |
+| `prev_seal_time` | `str \| None` | — | 昨日涨停 | 昨日封板时间（昨日涨停）（`yfbt`） |
+| `prev_limit_up_streak` | `int \| None` | 板 | 昨日涨停 | 昨日连板数（昨日涨停）（`ylbc`） |
+| `amplitude` | `float \| None` | % | 昨日涨停 / 炸板 | 振幅（昨日涨停/炸板）（`zf`） |
+| `speed` | `float \| None` | % | 昨日涨停 / 强势 / 炸板 | 涨速（昨日涨停/强势/炸板）（`zs`） |
+| `volume_ratio` | `float \| None` | — | 强势 | 量比（强势）（`lb`） |
+| `new_high` | `bool \| None` | — | 强势 / 次新 | 是否 60 日新高（强势/次新）（`nh`） |
+| `reason` | `str \| None` | — | 强势 | 入选理由（强势）（`cc`） |
+| `open_days` | `int \| None` | 天 | 次新 | 开板几日（次新）（`ods`） |
+| `open_date` | `str \| None` | — | 次新 | 开板日期 YYYY-MM-DD（次新）（`od`） |
+| `listing_date` | `str \| None` | — | 次新 | 上市日期 YYYY-MM-DD（次新）（`ipod`） |
+| `pe` | `float \| None` | — | 跌停 | 动态市盈率（跌停）（`pe`） |
+| `board_turnover` | `float \| None` | 元 | 跌停 | 板上成交额（跌停）（`fba`） |
+| `limit_down_streak` | `int \| None` | 天 | 跌停 | 连续跌停（跌停）（`days`） |
+| `open_count` | `int \| None` | 次 | 跌停 | 开板次数（跌停）（`oc`） |
+
+前 10 个字段各股池都有；其余为专属字段，不适用当前股池时为 `None`。
 
 ## DataFrame 列
 
@@ -114,7 +117,7 @@ from em.domain.queries import LimitPoolQuery
 
 page = stock_limit_pool_em(LimitPoolQuery(pool_type="limit_up", date="20261106"))
 print(page.date, page.total)
-for s in page.items[:2]:
+for s in page.items[:5]:
     print(s.code, s.name, s.limit_up_streak, s.first_seal_time, s.seal_fund)
 ```
 

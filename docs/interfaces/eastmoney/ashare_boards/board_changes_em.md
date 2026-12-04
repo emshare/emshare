@@ -8,7 +8,7 @@
 
 ## 目标地址
 
-- <https://quote.eastmoney.com/changes/>（当日异动板块监控）
+- <https://quote.eastmoney.com/changes/>
 - <https://quote.eastmoney.com/changes/boardlist.html>
 
 ## 描述
@@ -40,31 +40,31 @@
 
 ## 输入参数 `BoardChangesQuery`
 
-无参数（上游没有可选参数，保留查询句柄是为了与其他 `*_em(query, settings)` 签名一致）。
+无参数（上游没有可选参数，保留查询句柄是为了与其他接口签名一致）。
 
 ## 输出参数 `BoardChangesPage`
 
 | 名称 | 类型 | 单位 | 描述 |
 | --- | --- | --- | --- |
-| `date` | `str` | — | 数据日期 `YYYY-MM-DD`（`dt`） |
-| `time` | `str` | — | 数据时间 `HH:MM:SS`（`dt`） |
-| `total` | `int` | — | 有异动的板块数（`tc`） |
+| `date` | `str` | — | 数据日期 YYYY-MM-DD（dt） |
+| `time` | `str` | — | 数据时间 HH:MM:SS（dt） |
+| `total` | `int` | — | 有异动的板块数（tc） |
 | `items` | `tuple[BoardChange, ...]` | — | 全部板块，按异动总次数倒序 |
 
 `BoardChange` 字段：
 
 | 名称 | 类型 | 单位 | 描述 |
 | --- | --- | --- | --- |
-| `code` | `str` | — | 板块代码（`c`） |
+| `code` | `str` | — | 板块代码，可传给 board_kline_em 等板块接口（`c`） |
 | `name` | `str` | — | 板块名称（`n`） |
 | `change_pct` | `float \| None` | % | 板块涨跌幅（`u`） |
-| `main_net_inflow` | `float \| None` | 元 | 主力净流入（`zjl` × 10000） |
-| `change_count` | `int \| None` | 次 | 板块异动总次数（`ct`，含未公开类型） |
+| `main_net_inflow` | `float \| None` | 元 | 主力净流入（上游单位万元，已换算）（`zjl`） |
+| `change_count` | `int \| None` | 次 | 板块异动总次数（含未公开类型）（`ct`） |
 | `top_stock_code` | `str \| None` | — | 异动最频繁个股：代码（`ms.c`） |
 | `top_stock_name` | `str \| None` | — | 异动最频繁个股：名称（`ms.n`） |
-| `top_stock_market` | `str \| None` | — | 异动最频繁个股：`sh` / `sz` / `bj`（`ms.m`） |
-| `top_stock_change_type` | `str \| None` | — | 异动最频繁个股：所属异动类型（`ms.t`，未公开类型为 `None`） |
-| `type_counts` | `tuple[ChangeTypeCount, ...]` | — | 各类异动次数（`ydl`），只含 22 种已知类型，按次数倒序 |
+| `top_stock_market` | `str \| None` | — | 异动最频繁个股：sh / sz / bj（`ms.m`） |
+| `top_stock_change_type` | `str \| None` | — | 异动最频繁个股：所属异动类型（未公开类型为 None）（`ms.t`） |
+| `type_counts` | `tuple[ChangeTypeCount, ...]` | 次 | 各类异动次数（change_type / count），只含 22 种已知类型（`ydl`） |
 
 `ChangeTypeCount` 字段：`change_type`（`str`，英文类型，取值见 [stock_changes_em.md](../ashare_stocks/stock_changes_em.md)）、`count`（`int`，次数）。
 
@@ -79,8 +79,8 @@ from em import board_changes_em
 
 page = board_changes_em()
 print(page.date, page.time, page.total)
-for b in page.items[:1]:
-    print(b)
+for b in page.items[:5]:
+    print(b.code, b.name, b.change_count, b.top_stock_name, b.type_counts[:3])
 ```
 
 ## 数据示例（领域模型）

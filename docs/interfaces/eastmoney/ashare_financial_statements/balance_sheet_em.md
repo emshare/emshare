@@ -46,7 +46,7 @@
 
 | 名称 | 类型 | 描述 |
 | --- | --- | --- |
-| `total` | `int` | 上游报告的条数，通常等于 `len(items)` |
+| `total` | `int` | 上游报告的条数，通常等于 len(items) |
 | `items` | `tuple[BalanceSheet, ...]` | 全部记录，保持上游排序 |
 
 `BalanceSheet` 字段：
@@ -115,8 +115,8 @@ from em.domain.queries import BalanceSheetQuery
 
 page = balance_sheet_em(BalanceSheetQuery("20260930"))
 print(page.total)
-for item in page.items[:2]:
-    print(item)
+for r in page.items[:5]:
+    print(r.code, r.name, r.total_assets, r.total_liabilities, r.debt_asset_ratio)
 ```
 
 ## 数据示例（领域模型）

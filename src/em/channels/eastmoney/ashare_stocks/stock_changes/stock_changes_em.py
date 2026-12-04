@@ -1,4 +1,10 @@
-"""盘口异动（push2ex getAllStockChanges），按异动类型一次取最近交易日的全部记录。"""
+"""盘口异动（push2ex getAllStockChanges），按异动类型一次取最近交易日的全部记录。
+
+目标地址：https://quote.eastmoney.com/changes/
+字段样本：tests/fixtures/eastmoney/push2ex_changes.json（个股异动案例）
+限量：单次返回最近交易日全部记录，无分页
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney import config
 from em.channels.eastmoney.request import StockChangesRequest

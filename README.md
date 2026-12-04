@@ -67,7 +67,7 @@ kline_by_name("贵州茅台")  # 不知道代码时按名称取 K 线
 | 业绩与财报 | `earnings_report_em` / `earnings_express_em` / `earnings_forecast_em` / `earnings_schedule_em`、`balance_sheet_em` / `income_statement_em` / `cash_flow_statement_em` |
 | 数据中心统一查询 | `shareholder_data_em` 股东、`pledge_data_em` 股权质押、`stock_connect_em` 沪深港通、`stock_notices_em` A 股公告 |
 
-共 43 个接口，各有对应的 `df_` 版本。不必记名字，包内自带离线检索：
+共 44 个接口，各有对应的 `df_` 版本。不必记名字，包内自带离线检索：
 
 ```python
 import em

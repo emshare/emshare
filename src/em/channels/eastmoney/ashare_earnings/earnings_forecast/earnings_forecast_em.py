@@ -1,4 +1,10 @@
-"""业绩预告（数据中心 RPT_PUBLIC_OP_NEWPREDICT），按报告期取各公司的业绩预告，一家公司每项预测指标一行。"""
+"""业绩预告（数据中心 RPT_PUBLIC_OP_NEWPREDICT），按报告期取各公司的业绩预告，一家公司每项预测指标一行。
+
+目标地址：https://data.eastmoney.com/bbsj/202512/yjyg.html
+字段样本：tests/fixtures/eastmoney/datacenter_financials.json（forecast 案例）
+限量：数据中心单页最多 500 条，自动翻完全部页
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney.datacenter import (
     Column,

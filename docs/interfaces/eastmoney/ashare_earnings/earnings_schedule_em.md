@@ -40,7 +40,7 @@
 
 | 名称 | 类型 | 描述 |
 | --- | --- | --- |
-| `total` | `int` | 上游报告的条数，通常等于 `len(items)` |
+| `total` | `int` | 上游报告的条数，通常等于 len(items) |
 | `items` | `tuple[EarningsSchedule, ...]` | 全部记录，保持上游排序 |
 
 `EarningsSchedule` 字段：
@@ -70,8 +70,8 @@ from em.domain.queries import EarningsScheduleQuery
 
 page = earnings_schedule_em(EarningsScheduleQuery("20260930"))
 print(page.total)
-for item in page.items[:2]:
-    print(item)
+for r in page.items[:5]:
+    print(r.code, r.name, r.first_appoint_date, r.appoint_date, r.actual_date)
 ```
 
 ## 数据示例（领域模型）

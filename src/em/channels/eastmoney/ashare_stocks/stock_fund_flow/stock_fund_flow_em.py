@@ -1,4 +1,10 @@
-"""个股历史资金流（fflow/daykline，日线）。"""
+"""个股历史资金流（fflow/daykline，日线）。
+
+目标地址：https://data.eastmoney.com/zjlx/000001.html
+字段样本：tests/fixtures/eastmoney/fund_flow_daily.json（个股资金流案例）
+限量：单次返回全部历史资金流，无分页
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney import config
 from em.channels.eastmoney.request import FundFlowRequest

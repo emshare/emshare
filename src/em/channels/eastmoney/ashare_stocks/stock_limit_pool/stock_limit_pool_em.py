@@ -1,4 +1,10 @@
-"""涨跌停股池（push2ex），按股池类型与交易日取整池。"""
+"""涨跌停股池（push2ex），按股池类型与交易日取整池。
+
+目标地址：https://quote.eastmoney.com/ztb/detail#type=ztgc
+字段样本：tests/fixtures/eastmoney/push2ex_limit_pool.json（六个股池案例）
+限量：单次返回整池，无分页
+最近人工校验：2026-12-04
+"""
 
 import re
 from datetime import datetime, timedelta, timezone

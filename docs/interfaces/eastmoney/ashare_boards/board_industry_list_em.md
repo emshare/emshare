@@ -33,9 +33,9 @@
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
-| `board_type` | `str` | 否 | `"industry"` | 板块类型：`industry` 行业 / `concept` 概念 / `region` 地域，未知回退 `industry` |
-| `level` | `str` | 否 | `"1"` | 行业分级：`1` 一级 / `2` 二级 / `3` 三级 / `all` 全级别，仅 `industry` 有效，未知回退 `1` |
-| `sort` | `str` | 否 | `"f3"` | 排序字段（上游 `f*` 字段名） |
+| `board_type` | `str` | 否 | `"industry"` | 板块类型：industry 行业 / concept 概念 / region 地域，未知回退 industry |
+| `level` | `str` | 否 | `"1"` | 行业分级：1 一级 / 2 二级 / 3 三级 / all 全级别，仅 industry 有效，未知回退 1 |
+| `sort` | `str` | 否 | `"f3"` | 排序字段（上游 f* 字段名） |
 | `page` | `int` | 否 | `1` | 页码，从 1 起 |
 | `size` | `int` | 否 | `20` | 每页条数，上游上限 100 |
 
@@ -68,7 +68,7 @@ from em.domain.queries import BoardListQuery
 page = board_industry_list_em(BoardListQuery(board_type="industry", level="1", size=5))
 print(page.total)
 for b in page.items:
-    print(b.code, b.name, b.change_pct, b.up_count, b.down_count, b.leader_name)
+    print(b.code, b.name, b.change_pct, b.up_count, b.down_count)
 ```
 
 ## 数据示例（领域模型）
@@ -85,7 +85,7 @@ Board(code='BK0438', name='食品饮料', price=1234.56, change_pct=-1.50, chang
 from em import df_board_industry_list_em
 from em.domain.queries import BoardListQuery
 
-df = df_board_industry_list_em(BoardListQuery(board_type="concept", size=5))
+df = df_board_industry_list_em(BoardListQuery(board_type="industry", level="1", size=5))
 ```
 
 ## 数据示例（`DataFrame`）

@@ -23,7 +23,7 @@ def test_search_by_keyword() -> None:
 
 def test_search_market_by_keyword() -> None:
     rows = search("全市场 A股")
-    assert rows and rows[0]["接口名"] == "stock_list_em"
+    assert [row["接口名"] for row in rows[:2]] == ["stock_list_all_em", "stock_list_em"]
 
 
 def test_search_kline_by_keyword() -> None:
@@ -198,12 +198,30 @@ def test_report_pages_expose_compact_container_fields(name: str, item_type: str)
         "block_trade_detail_em",
         "block_trade_stock_stats_em",
         "block_trade_branch_rank_em",
+        "earnings_express_em",
+        "earnings_forecast_em",
+        "earnings_report_em",
+        "earnings_schedule_em",
+        "balance_sheet_em",
+        "cash_flow_statement_em",
+        "income_statement_em",
     ],
 )
 def test_report_fields_expose_upstream_sources(name: str) -> None:
     outputs = interface_info(name)["outputs"]
     assert outputs
     assert all(field["source"] for field in outputs)
+
+
+def test_changes_fields_expose_partial_sources() -> None:
+    board = {
+        field["name"]: field["source"] for field in interface_info("board_changes_em")["outputs"]
+    }
+    assert board["code"] == "c" and board["type_counts"] == "ydl"
+    stock = {
+        field["name"]: field["source"] for field in interface_info("stock_changes_em")["outputs"]
+    }
+    assert stock["time"] == "tm" and stock["info"] == "i" and stock["price"] == ""
 
 
 def test_stock_info_fields_expose_source_metadata() -> None:
@@ -213,6 +231,36 @@ def test_stock_info_fields_expose_source_metadata() -> None:
     assert by_name["code"] == "f57"
     assert by_name["total_market_cap"] == "f116"
     assert by_name["market"] == ""
+
+
+def test_stock_list_exposes_page_container_and_none_inflow() -> None:
+    info = interface_info("stock_list_em")
+    assert [field["name"] for field in info["container_fields"]] == ["total", "items"]
+    inflow = next(field for field in info["outputs"] if field["name"] == "main_net_inflow")
+    assert "恒为 None" in inflow["desc"]
+
+
+def test_stock_list_all_is_in_catalog() -> None:
+    info = interface_info("stock_list_all_em")
+    assert info["dataframe_variant"] == "df_stock_list_all_em"
+    assert [field["name"] for field in info["container_fields"]] == ["total", "items"]
+    assert info["container_fields"][1]["desc"] == "全市场并集，按 code 升序"
+    inflow = next(field for field in info["outputs"] if field["name"] == "main_net_inflow")
+    assert "恒为 None" in inflow["desc"]
+
+
+def test_limit_pool_exposes_scope_metadata() -> None:
+    info = interface_info("stock_limit_pool_em")
+    assert [field["name"] for field in info["container_fields"]] == [
+        "pool_type",
+        "date",
+        "total",
+        "items",
+    ]
+    by_name = {field["name"]: field for field in info["outputs"]}
+    assert by_name["code"]["scope"] == "全部"
+    assert by_name["stat_days"]["scope"] == "除跌停外"
+    assert by_name["limit_up_streak"]["scope"] == "涨停"
 
 
 def test_single_object_interfaces_hide_container_fields() -> None:
@@ -275,7 +323,7 @@ def test_list_categories() -> None:
         {"类目": "hk", "接口数": 1},
         {"类目": "index", "接口数": 1},
         {"类目": "kline", "接口数": 2},
-        {"类目": "market", "接口数": 1},
+        {"类目": "market", "接口数": 2},
         {"类目": "notice", "接口数": 1},
         {"类目": "pledge", "接口数": 1},
         {"类目": "pool", "接口数": 1},

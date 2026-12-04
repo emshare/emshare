@@ -42,7 +42,7 @@
 
 | 名称 | 类型 | 描述 |
 | --- | --- | --- |
-| `total` | `int` | 上游报告的条数，通常等于 `len(items)` |
+| `total` | `int` | 上游报告的条数，通常等于 len(items) |
 | `items` | `tuple[EarningsForecast, ...]` | 全部记录，保持上游排序 |
 
 `EarningsForecast` 字段：
@@ -78,8 +78,8 @@ from em.domain.queries import EarningsForecastQuery
 
 page = earnings_forecast_em(EarningsForecastQuery("20251231"))
 print(page.total)
-for item in page.items[:2]:
-    print(item)
+for r in page.items[:5]:
+    print(r.code, r.name, r.indicator, r.forecast_type, r.lower, r.upper)
 ```
 
 ## 数据示例（领域模型）

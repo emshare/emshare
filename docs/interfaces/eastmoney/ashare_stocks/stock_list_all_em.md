@@ -8,7 +8,7 @@
 
 ## 目标地址
 
-- <https://quote.eastmoney.com/center/gridlist.html#hs_a_board>（同 [`stock_list_em`](stock_list_em.md) 的 `pushguest` 游客 clist 接口）
+- <https://quote.eastmoney.com/center/gridlist.html#hs_a_board>
 
 ## 描述
 
@@ -32,14 +32,30 @@
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
-| `query` | `MarketQuery` | 否 | `None` | 只有 `scope` 生效（范围见 [`stock_list_em`](stock_list_em.md)，默认 `all`）；`sort` 被忽略（内部固定 `f12`），`page`/`size` 由内部接管 |
-| `settings` | `Settings` | 否 | `None` | 留空从环境变量读取 |
+| `query` | `MarketQuery \| None` | 否 | `None` | 只有 scope 生效（范围同 stock_list_em，默认 all）；sort 被忽略（内部固定 f12），page/size 由内部接管 |
+| `settings` | `Settings \| None` | 否 | `None` | 留空从环境变量读取 |
 | `max_rounds` | `int` | 否 | `5` | 补漏轮上限（定向重抓轮数） |
 | `workers` | `int` | 否 | `5` | 翻页并发线程数（≥1） |
 
 ## 输出参数 `QuotePage`
 
-同 [`stock_list_em`](stock_list_em.md)，但 `items` 为全市场并集且按 `code` 升序；`total` 为上游快照总数。
+| 名称 | 类型 | 单位 | 描述 |
+| --- | --- | --- | --- |
+| `total` | `int` | — | 上游快照总数 |
+| `items` | `tuple[Quote, ...]` | — | 全市场并集，按 code 升序 |
+
+`Quote` 字段：
+
+| 名称 | 类型 | 单位 | 描述 |
+| --- | --- | --- | --- |
+| `code` | `str` | — | 证券代码 |
+| `name` | `str` | — | 证券简称 |
+| `price` | `float \| None` | 元 | 最新价 |
+| `change_pct` | `float \| None` | % | 涨跌幅 |
+| `change` | `float \| None` | 元 | 涨跌额 |
+| `main_net_inflow` | `float \| None` | 元 | 主力净流入（全市场接口不返回，恒为 None） |
+| `turnover` | `float \| None` | 元 | 成交额 |
+| `turnover_rate` | `float \| None` | % | 换手率 |
 
 ## 接口示例（领域模型 `QuotePage`）
 

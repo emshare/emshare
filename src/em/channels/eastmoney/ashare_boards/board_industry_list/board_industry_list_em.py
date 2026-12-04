@@ -5,6 +5,11 @@ fs 编码：
   - 行业全级别：``m:90+t:2+f:!50``（``level="all"``，含一/二/三级共 496 个）
   - 概念：``m:90+t:3+f:!50``（无分级）
   - 地域：``m:90+t:1+f:!50``（无分级）
+
+目标地址：https://quote.eastmoney.com/center/gridlist.html#industry_board
+字段样本：tests/fixtures/eastmoney/clist_board_industry.json（板块列表案例）
+限量：单页最多 100 条，全量需翻页
+最近人工校验：2026-12-04
 """
 
 from em.channels.eastmoney import config

@@ -1,4 +1,10 @@
-"""利润表（数据中心 RPT_DMSK_FN_INCOME），按报告期取各公司的数据，一家公司一行。"""
+"""利润表（数据中心 RPT_DMSK_FN_INCOME），按报告期取各公司的数据，一家公司一行。
+
+目标地址：https://data.eastmoney.com/bbsj/202609/lrb.html
+字段样本：tests/fixtures/eastmoney/datacenter_financials.json（income 案例）
+限量：数据中心单页最多 500 条，自动翻完全部页
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney.datacenter import (
     Column,

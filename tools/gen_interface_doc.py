@@ -153,6 +153,70 @@ _DOC_REGISTRY = {
         "src/em/channels/eastmoney/ashare_block_trade/block_trade_branch_rank/block_trade_branch_rank_em.py",
         "docs/interfaces/eastmoney/ashare_block_trade/block_trade_branch_rank_em.md",
     ),
+    "board_changes_em": (
+        "src/em/channels/eastmoney/ashare_boards/board_changes/board_changes_em.py",
+        "docs/interfaces/eastmoney/ashare_boards/board_changes_em.md",
+    ),
+    "board_fund_flow_em": (
+        "src/em/channels/eastmoney/ashare_boards/board_fund_flow/board_fund_flow_em.py",
+        "docs/interfaces/eastmoney/ashare_boards/board_fund_flow_em.md",
+    ),
+    "board_industry_list_em": (
+        "src/em/channels/eastmoney/ashare_boards/board_industry_list/board_industry_list_em.py",
+        "docs/interfaces/eastmoney/ashare_boards/board_industry_list_em.md",
+    ),
+    "earnings_express_em": (
+        "src/em/channels/eastmoney/ashare_earnings/earnings_express/earnings_express_em.py",
+        "docs/interfaces/eastmoney/ashare_earnings/earnings_express_em.md",
+    ),
+    "earnings_forecast_em": (
+        "src/em/channels/eastmoney/ashare_earnings/earnings_forecast/earnings_forecast_em.py",
+        "docs/interfaces/eastmoney/ashare_earnings/earnings_forecast_em.md",
+    ),
+    "earnings_report_em": (
+        "src/em/channels/eastmoney/ashare_earnings/earnings_report/earnings_report_em.py",
+        "docs/interfaces/eastmoney/ashare_earnings/earnings_report_em.md",
+    ),
+    "earnings_schedule_em": (
+        "src/em/channels/eastmoney/ashare_earnings/earnings_schedule/earnings_schedule_em.py",
+        "docs/interfaces/eastmoney/ashare_earnings/earnings_schedule_em.md",
+    ),
+    "balance_sheet_em": (
+        "src/em/channels/eastmoney/ashare_financial_statements/balance_sheet/balance_sheet_em.py",
+        "docs/interfaces/eastmoney/ashare_financial_statements/balance_sheet_em.md",
+    ),
+    "cash_flow_statement_em": (
+        "src/em/channels/eastmoney/ashare_financial_statements/cash_flow_statement/cash_flow_statement_em.py",
+        "docs/interfaces/eastmoney/ashare_financial_statements/cash_flow_statement_em.md",
+    ),
+    "income_statement_em": (
+        "src/em/channels/eastmoney/ashare_financial_statements/income_statement/income_statement_em.py",
+        "docs/interfaces/eastmoney/ashare_financial_statements/income_statement_em.md",
+    ),
+    "stock_changes_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_changes/stock_changes_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_changes_em.md",
+    ),
+    "stock_fund_flow_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_fund_flow/stock_fund_flow_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_fund_flow_em.md",
+    ),
+    "hk_stock_list_em": (
+        "src/em/channels/eastmoney/hk_market/hk_stock_list/hk_stock_list_em.py",
+        "docs/interfaces/eastmoney/hk_market/hk_stock_list_em.md",
+    ),
+    "stock_list_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_list/stock_list_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_list_em.md",
+    ),
+    "stock_limit_pool_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_limit_pool/stock_limit_pool_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_limit_pool_em.md",
+    ),
+    "stock_list_all_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_list/stock_list_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_list_all_em.md",
+    ),
 }
 
 
@@ -218,6 +282,12 @@ def render_input_table(info: dict[str, Any]) -> list[str]:
     return rows
 
 
+def render_input_block(info: dict[str, Any]) -> list[str]:
+    if info["inputs"]:
+        return render_input_table(info)
+    return ["无参数（上游没有可选参数，保留查询句柄是为了与其他接口签名一致）。"]
+
+
 def _field_desc(item: dict[str, Any]) -> str:
     desc = _cell(item["desc"])
     source = _cell(item.get("source") or "")
@@ -231,6 +301,14 @@ def _classic_rows(fields: Any, compact: bool = False) -> list[str]:
         rows = ["| 名称 | 类型 | 描述 |", "| --- | --- | --- |"]
         rows.extend(
             f"| `{_cell(item['name'])}` | `{_cell(item['type'])}` | {_field_desc(item)} |"
+            for item in fields
+        )
+        return rows
+    if any(item.get("scope") for item in fields):
+        rows = ["| 名称 | 类型 | 单位 | 适用股池 | 描述 |", "| --- | --- | --- | --- | --- |"]
+        rows.extend(
+            f"| `{_cell(item['name'])}` | `{_cell(item['type'])}` | {_cell(item['unit'])} | "
+            f"{_cell(item.get('scope') or '')} | {_field_desc(item)} |"
             for item in fields
         )
         return rows
@@ -303,12 +381,12 @@ def render_dataframe_example(info: dict[str, Any]) -> list[str]:
                 break
     else:
         raise ValueError(f"接口 {name} 的示例调用括号不完整")
-    return [
-        f"from em import {variant}",
-        f"from em.domain.queries import {_query_name(info)}",
-        "",
-        *("df = " + variant + call[len(name) :]).split("\n"),
-    ]
+    lines = [f"from em import {variant}"]
+    query = _query_name(info)
+    if "from em.domain.queries import" in example and query in call:
+        lines.append(f"from em.domain.queries import {query}")
+    lines.extend(["", *("df = " + variant + call[len(name) :]).split("\n")])
+    return lines
 
 
 def build_doc(info: dict[str, Any], module: Path) -> str:
@@ -343,7 +421,7 @@ def build_doc(info: dict[str, Any], module: Path) -> str:
         "",
         f"## 输入参数 `{query}`",
         "",
-        *render_input_table(info),
+        *render_input_block(info),
         "",
         "## 输出参数",
         "",
@@ -536,7 +614,10 @@ def sync_doc(text: str, info: dict[str, Any], meta: dict[str, str]) -> str:
     name = str(info["name"])
     unified = bool(DATASETS.get(name))
     text = _replace_section(text, "目标地址", render_targets(meta))
-    text = _replace_table(text, "输入参数", render_input_table(info))
+    if info["inputs"]:
+        text = _replace_table(text, "输入参数", render_input_block(info))
+    else:
+        text = _replace_section(text, "输入参数", render_input_block(info))
     text = _replace_output(text, info, unified)
     text = _replace_example(text, "领域模型", render_domain_example(info))
     text = _replace_example(text, "DataFrame", render_dataframe_example(info))
@@ -557,9 +638,14 @@ def check_doc(info: dict[str, Any], module: Path, doc: Path) -> list[str]:
     if _section(text, "目标地址") != expected_target:
         errors.append(f"{doc}: ## 目标地址 与溯源四行头不一致")
 
-    input_table = _table_block(_section(text, "输入参数") or "")
-    if input_table is None or input_table[2] != render_input_table(info):
-        errors.append(f"{doc}: 输入参数表与 catalog 不一致")
+    if info["inputs"]:
+        input_table = _table_block(_section(text, "输入参数") or "")
+        if input_table is None or input_table[2] != render_input_block(info):
+            errors.append(f"{doc}: 输入参数表与 catalog 不一致")
+    else:
+        expected_input = "\n" + "\n".join(render_input_block(info)) + "\n\n"
+        if _section(text, "输入参数") != expected_input:
+            errors.append(f"{doc}: 输入参数说明与 catalog 不一致")
 
     output_body = _section(text, "输出参数") or ""
     span = _table_span(output_body)

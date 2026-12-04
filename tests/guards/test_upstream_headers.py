@@ -102,6 +102,51 @@ _MODULES = {
     "src/em/channels/eastmoney/ashare_block_trade/block_trade_branch_rank/block_trade_branch_rank_em.py": (
         "docs/interfaces/eastmoney/ashare_block_trade/block_trade_branch_rank_em.md"
     ),
+    "src/em/channels/eastmoney/ashare_boards/board_changes/board_changes_em.py": (
+        "docs/interfaces/eastmoney/ashare_boards/board_changes_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_boards/board_fund_flow/board_fund_flow_em.py": (
+        "docs/interfaces/eastmoney/ashare_boards/board_fund_flow_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_boards/board_industry_list/board_industry_list_em.py": (
+        "docs/interfaces/eastmoney/ashare_boards/board_industry_list_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_earnings/earnings_express/earnings_express_em.py": (
+        "docs/interfaces/eastmoney/ashare_earnings/earnings_express_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_earnings/earnings_forecast/earnings_forecast_em.py": (
+        "docs/interfaces/eastmoney/ashare_earnings/earnings_forecast_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_earnings/earnings_report/earnings_report_em.py": (
+        "docs/interfaces/eastmoney/ashare_earnings/earnings_report_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_earnings/earnings_schedule/earnings_schedule_em.py": (
+        "docs/interfaces/eastmoney/ashare_earnings/earnings_schedule_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_financial_statements/balance_sheet/balance_sheet_em.py": (
+        "docs/interfaces/eastmoney/ashare_financial_statements/balance_sheet_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_financial_statements/cash_flow_statement/cash_flow_statement_em.py": (
+        "docs/interfaces/eastmoney/ashare_financial_statements/cash_flow_statement_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_financial_statements/income_statement/income_statement_em.py": (
+        "docs/interfaces/eastmoney/ashare_financial_statements/income_statement_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_stocks/stock_changes/stock_changes_em.py": (
+        "docs/interfaces/eastmoney/ashare_stocks/stock_changes_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_stocks/stock_fund_flow/stock_fund_flow_em.py": (
+        "docs/interfaces/eastmoney/ashare_stocks/stock_fund_flow_em.md"
+    ),
+    "src/em/channels/eastmoney/hk_market/hk_stock_list/hk_stock_list_em.py": (
+        "docs/interfaces/eastmoney/hk_market/hk_stock_list_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_stocks/stock_list/stock_list_em.py": (
+        "docs/interfaces/eastmoney/ashare_stocks/stock_list_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_stocks/stock_limit_pool/stock_limit_pool_em.py": (
+        "docs/interfaces/eastmoney/ashare_stocks/stock_limit_pool_em.md"
+    ),
 }
 _HEADER_PREFIXES = ("目标地址：", "字段样本：", "限量：", "最近人工校验：")
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")

@@ -70,30 +70,30 @@
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
-| `change_type` | `str` | 否 | `"big_buy"` | 异动类型，见上表，未知回退 `big_buy` |
+| `change_type` | `str` | 否 | `"big_buy"` | 异动类型，22 种：rocket_launch 火箭发射 / quick_rebound 快速反弹 / big_buy 大笔买入 / limit_up_sealed 封涨停板 / limit_down_opened 打开跌停板 / big_bid 有大买盘 / auction_up 竞价上涨 / open_above_ma5 高开5日线 / gap_up 向上缺口 / new_high_60d 60日新高 / big_rise_60d 60日大幅上涨 / accelerated_drop 加速下跌 / high_dive 高台跳水 / big_sell 大笔卖出 / limit_down_sealed 封跌停板 / limit_up_opened 打开涨停板 / big_ask 有大卖盘 / auction_down 竞价下跌 / open_below_ma5 低开5日线 / gap_down 向下缺口 / new_low_60d 60日新低 / big_drop_60d 60日大幅下跌，未知回退 big_buy |
 
 ## 输出参数 `StockChangesPage`
 
 | 名称 | 类型 | 单位 | 描述 |
 | --- | --- | --- | --- |
 | `change_type` | `str` | — | 规范化后的异动类型 |
-| `total` | `int` | — | 该类异动的记录数（上游 `tc`） |
+| `total` | `int` | — | 该类异动的记录数（上游 tc） |
 | `items` | `tuple[StockChange, ...]` | — | 全部记录，按时间倒序 |
 
 `StockChange` 字段：
 
 | 名称 | 类型 | 单位 | 描述 |
 | --- | --- | --- | --- |
-| `time` | `str` | — | 异动时间 `HH:MM:SS`（`tm`） |
+| `time` | `str` | — | 异动时间 HH:MM:SS（上游不给日期，属于最近一个交易日）（`tm`） |
 | `code` | `str` | — | 股票代码（`c`） |
 | `name` | `str` | — | 股票简称（`n`） |
-| `market` | `str \| None` | — | `sh` / `sz` / `bj` |
-| `change_type` | `str \| None` | — | 异动类型（`t`，英文） |
+| `market` | `str \| None` | — | 市场：sh / sz / bj，可连同 code 传给 stock_kline_em |
+| `change_type` | `str \| None` | — | 异动类型（英文，如 big_buy）（`t`） |
 | `price` | `float \| None` | 元 | 异动时的价格（大笔买卖为成交价） |
 | `change_pct` | `float \| None` | % | 异动时的涨跌幅 |
-| `volume` | `float \| None` | 股 | 成交量 / 挂单量，仅成交类 4 种 |
-| `amount` | `float \| None` | 元 | 成交额 / 挂单金额，仅成交类 4 种 |
-| `info` | `str \| None` | — | 上游原始相关信息（`i`） |
+| `volume` | `float \| None` | 股 | 成交量 / 挂单量（仅大笔买入卖出、有大买盘卖盘） |
+| `amount` | `float \| None` | 元 | 成交额 / 挂单金额（仅大笔买入卖出、有大买盘卖盘） |
+| `info` | `str \| None` | — | 上游原始相关信息（逗号分隔，各类型格式不同）（`i`） |
 
 ## DataFrame 列
 
@@ -106,9 +106,9 @@ from em import stock_changes_em
 from em.domain.queries import StockChangesQuery
 
 page = stock_changes_em(StockChangesQuery(change_type="big_buy"))
-print(page.change_type, page.total)
-for c in page.items[:2]:
-    print(c)
+print(page.total)
+for c in page.items[:5]:
+    print(c.time, c.code, c.name, c.price, c.volume, c.amount)
 ```
 
 ## 数据示例（领域模型）

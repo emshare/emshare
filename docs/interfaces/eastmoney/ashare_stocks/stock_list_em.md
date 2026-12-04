@@ -44,14 +44,30 @@
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
-| `sort` | `str` | 否 | `"f3"` | 排序字段（上游 `f*` 字段名） |
+| `sort` | `str` | 否 | `"f3"` | 排序字段（上游 f* 字段名） |
 | `page` | `int` | 否 | `1` | 页码，从 1 起 |
 | `size` | `int` | 否 | `20` | 每页条数，上游上限 50 |
-| `scope` | `str` | 否 | `"all"` | 范围：`all` / `sh` / `sz` / `bj` / `kc` / `cy` / `new` / `st`，见上表，未知回退 `all` |
+| `scope` | `str` | 否 | `"all"` | 范围：all 全部 / sh 沪市 / sz 深市 / bj 北交所 / kc 科创板 / cy 创业板 / new 新股 / st 风险警示，未知回退 all |
 
 ## 输出参数 `QuotePage`
 
-同 `board_constituent_em`，但 `main_net_inflow` 恒为 `None`。
+| 名称 | 类型 | 单位 | 描述 |
+| --- | --- | --- | --- |
+| `total` | `int` | — | 全量条数 |
+| `items` | `tuple[Quote, ...]` | — | 本页记录 |
+
+`Quote` 字段：
+
+| 名称 | 类型 | 单位 | 描述 |
+| --- | --- | --- | --- |
+| `code` | `str` | — | 证券代码 |
+| `name` | `str` | — | 证券简称 |
+| `price` | `float \| None` | 元 | 最新价 |
+| `change_pct` | `float \| None` | % | 涨跌幅 |
+| `change` | `float \| None` | 元 | 涨跌额 |
+| `main_net_inflow` | `float \| None` | 元 | 主力净流入（全市场接口不返回，恒为 None） |
+| `turnover` | `float \| None` | 元 | 成交额 |
+| `turnover_rate` | `float \| None` | % | 换手率 |
 
 ## 接口示例（领域模型 `QuotePage`）
 

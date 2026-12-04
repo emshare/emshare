@@ -50,10 +50,26 @@ def test_output_block_renders_container_and_item_tables() -> None:
     assert any(line.startswith("| `time` | `str` | — |") for line in block)
 
 
+def test_no_param_input_block_has_no_table() -> None:
+    block = tool.render_input_block(interface_info("board_changes_em"))
+    assert len(block) == 1 and "无参数" in block[0]
+
+
+def test_dataframe_example_omits_query_import_when_unused() -> None:
+    lines = tool.render_dataframe_example(interface_info("board_changes_em"))
+    assert not any("from em.domain.queries" in line for line in lines)
+
+
 def test_output_block_renders_source_annotations() -> None:
     block = tool.render_output_block(interface_info("block_trade_detail_em"), unified=False)
     assert any("证券代码（`SECURITY_CODE`）" in line for line in block)
     assert any("成交价（`DEAL_PRICE`）" in line for line in block)
+
+
+def test_output_block_renders_scope_column() -> None:
+    block = tool.render_output_block(interface_info("stock_limit_pool_em"), unified=False)
+    assert "| 名称 | 类型 | 单位 | 适用股池 | 描述 |" in block
+    assert any("`stat_days`" in line and "除跌停外" in line for line in block)
 
 
 def test_compact_output_block_renders_three_column_page_table() -> None:

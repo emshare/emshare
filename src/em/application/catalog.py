@@ -29,6 +29,16 @@ _QUOTE_FIELDS = (
     ("turnover_rate", "float | None", "%", "换手率"),
 )
 
+_STOCK_LIST_FIELDS = tuple(
+    (
+        name,
+        typ,
+        unit,
+        "主力净流入（全市场接口不返回，恒为 None）" if name == "main_net_inflow" else desc,
+    )
+    for name, typ, unit, desc in _QUOTE_FIELDS
+)
+
 _KLINE_FIELDS = (
     ("date", "str", "—", "交易日期/时间（日/周/月为 YYYY-MM-DD；分钟级为 YYYY-MM-DD HH:MM）"),
     ("open", "float | None", "元", "开盘价"),
@@ -850,6 +860,10 @@ _QUOTE_PAGE_FIELDS = (
     ("total", "int", "—", "全量条数"),
     ("items", "tuple[Quote, ...]", "—", "本页记录"),
 )
+_STOCK_LIST_ALL_PAGE_FIELDS = (
+    ("total", "int", "—", "上游快照总数"),
+    ("items", "tuple[Quote, ...]", "—", "全市场并集，按 code 升序"),
+)
 _TREND_SERIES_FIELDS = (
     ("code", "str", "—", "证券代码"),
     ("name", "str", "—", "证券简称"),
@@ -880,6 +894,38 @@ _BOARD_KLINE_SERIES_FIELDS = (
     ("adjust", "str", "—", "恒为 none"),
     ("items", "tuple[Kline, ...]", "—", "K 线序列，按日期升序"),
 )
+_BOARD_CHANGES_CONTAINER_FIELDS = (
+    ("date", "str", "—", "数据日期 YYYY-MM-DD（dt）"),
+    ("time", "str", "—", "数据时间 HH:MM:SS（dt）"),
+    ("total", "int", "—", "有异动的板块数（tc）"),
+    ("items", "tuple[BoardChange, ...]", "—", "全部板块，按异动总次数倒序"),
+)
+_BOARD_FUND_FLOW_SERIES_FIELDS = (
+    ("code", "str", "—", "板块代码"),
+    ("name", "str", "—", "板块名称"),
+    ("items", "tuple[BoardFundFlow, ...]", "—", "资金流序列，按日期升序"),
+)
+_STOCK_CHANGES_CONTAINER_FIELDS = (
+    ("change_type", "str", "—", "规范化后的异动类型"),
+    ("total", "int", "—", "该类异动的记录数（上游 tc）"),
+    ("items", "tuple[StockChange, ...]", "—", "全部记录，按时间倒序"),
+)
+_STOCK_FUND_FLOW_SERIES_FIELDS = (
+    ("code", "str", "—", "证券代码"),
+    ("name", "str", "—", "证券简称"),
+    ("market", "str", "—", "实际生效市场（规范化后）"),
+    ("items", "tuple[FundFlow, ...]", "—", "资金流序列，按日期升序"),
+)
+_HK_STOCK_PAGE_FIELDS = (
+    ("total", "int", "—", "该范围港股总数"),
+    ("items", "tuple[HkQuote, ...]", "—", "本页港股"),
+)
+_LIMIT_POOL_PAGE_FIELDS = (
+    ("pool_type", "str", "—", "规范化后的股池类型"),
+    ("date", "str", "—", "数据实际所属交易日 YYYY-MM-DD（规则见上）"),
+    ("total", "int", "—", "池内股票数（上游 tc）"),
+    ("items", "tuple[LimitPoolStock, ...]", "—", "整池股票，按各股池默认排序（同 akshare）"),
+)
 
 
 @dataclass(frozen=True)
@@ -898,6 +944,7 @@ class Field:
     unit: str
     desc: str
     source: str = ""
+    scope: str = ""
 
 
 # 与 ``outputs`` 同序的上游列名；空字符串表示该字段没有单一上游列。
@@ -1198,18 +1245,341 @@ _FIELD_SOURCES: dict[str, tuple[str, ...]] = {
         "D20_AVERAGE_INCREASE",
         "D20_RISE_PROBABILITY",
     ),
+    "stock_limit_pool_em": (
+        "c",
+        "n",
+        "",
+        "p",
+        "zdp",
+        "amount",
+        "ltsz",
+        "tshare",
+        "hs",
+        "hybk",
+        "zttj.days",
+        "zttj.ct",
+        "ztp",
+        "fund",
+        "fbt",
+        "lbt",
+        "zbc",
+        "lbc",
+        "yfbt",
+        "ylbc",
+        "zf",
+        "zs",
+        "lb",
+        "nh",
+        "cc",
+        "ods",
+        "od",
+        "ipod",
+        "pe",
+        "fba",
+        "days",
+        "oc",
+    ),
+    "hk_stock_list_em": (
+        "",
+        "",
+        "f2",
+        "f3",
+        "f4",
+        "f17",
+        "f15",
+        "f16",
+        "f18",
+        "f5",
+        "f6",
+    ),
+    "board_changes_em": (
+        "c",
+        "n",
+        "u",
+        "zjl",
+        "ct",
+        "ms.c",
+        "ms.n",
+        "ms.m",
+        "ms.t",
+        "ydl",
+    ),
+    "stock_changes_em": (
+        "tm",
+        "c",
+        "n",
+        "",
+        "t",
+        "",
+        "",
+        "",
+        "",
+        "i",
+    ),
+    "earnings_express_em": (
+        "SECURITY_CODE",
+        "SECURITY_NAME_ABBR",
+        "SECUCODE",
+        "REPORT_DATE",
+        "BASIC_EPS",
+        "TOTAL_OPERATE_INCOME",
+        "TOTAL_OPERATE_INCOME_SQ",
+        "YSTZ",
+        "DJDYSHZ",
+        "PARENT_NETPROFIT",
+        "PARENT_NETPROFIT_SQ",
+        "JLRTBZCL",
+        "DJDJLHZ",
+        "PARENT_BVPS",
+        "WEIGHTAVG_ROE",
+        "PUBLISHNAME",
+        "NOTICE_DATE",
+        "UPDATE_DATE",
+    ),
+    "earnings_forecast_em": (
+        "SECURITY_CODE",
+        "SECURITY_NAME_ABBR",
+        "SECUCODE",
+        "REPORT_DATE",
+        "NOTICE_DATE",
+        "PREDICT_FINANCE",
+        "PREDICT_CONTENT",
+        "FORECAST_JZ",
+        "PREDICT_AMT_LOWER",
+        "PREDICT_AMT_UPPER",
+        "INCREASE_JZ",
+        "ADD_AMP_LOWER",
+        "ADD_AMP_UPPER",
+        "CHANGE_REASON_EXPLAIN",
+        "PREDICT_TYPE",
+        "PREYEAR_SAME_PERIOD",
+    ),
+    "earnings_report_em": (
+        "SECURITY_CODE",
+        "SECURITY_NAME_ABBR",
+        "SECUCODE",
+        "REPORTDATE",
+        "BASIC_EPS",
+        "DEDUCT_BASIC_EPS",
+        "TOTAL_OPERATE_INCOME",
+        "YSTZ",
+        "YSHZ",
+        "PARENT_NETPROFIT",
+        "SJLTZ",
+        "SJLHZ",
+        "BPS",
+        "WEIGHTAVG_ROE",
+        "MGJYXJJE",
+        "XSMLL",
+        "ASSIGNDSCRPT",
+        "ZXGXL",
+        "PUBLISHNAME",
+        "NOTICE_DATE",
+        "UPDATE_DATE",
+    ),
+    "earnings_schedule_em": (
+        "SECURITY_CODE",
+        "SECURITY_NAME_ABBR",
+        "SECUCODE",
+        "REPORT_DATE",
+        "FIRST_APPOINT_DATE",
+        "FIRST_CHANGE_DATE",
+        "SECOND_CHANGE_DATE",
+        "THIRD_CHANGE_DATE",
+        "APPOINT_PUBLISH_DATE",
+        "ACTUAL_PUBLISH_DATE",
+    ),
+    "balance_sheet_em": (
+        "SECURITY_CODE",
+        "SECURITY_NAME_ABBR",
+        "SECUCODE",
+        "INDUSTRY_NAME",
+        "REPORT_DATE",
+        "NOTICE_DATE",
+        "MONETARYFUNDS",
+        "MONETARYFUNDS_RATIO",
+        "ACCOUNTS_RECE",
+        "ACCOUNTS_RECE_RATIO",
+        "INVENTORY",
+        "INVENTORY_RATIO",
+        "FIXED_ASSET",
+        "TOTAL_ASSETS",
+        "TOTAL_ASSETS_RATIO",
+        "ACCOUNTS_PAYABLE",
+        "ACCOUNTS_PAYABLE_RATIO",
+        "ADVANCE_RECEIVABLES",
+        "ADVANCE_RECEIVABLES_RATIO",
+        "TOTAL_LIABILITIES",
+        "TOTAL_LIAB_RATIO",
+        "DEBT_ASSET_RATIO",
+        "CURRENT_RATIO",
+        "TOTAL_EQUITY",
+        "TOTAL_EQUITY_RATIO",
+        "CASH_DEPOSIT_PBC",
+        "CDP_RATIO",
+        "LOAN_ADVANCE",
+        "LOAN_ADVANCE_RATIO",
+        "AVAILABLE_SALE_FINASSET",
+        "ASF_RATIO",
+        "LOAN_PBC",
+        "LOAN_PBC_RATIO",
+        "ACCEPT_DEPOSIT",
+        "ACCEPT_DEPOSIT_RATIO",
+        "SELL_REPO_FINASSET",
+        "SRF_RATIO",
+        "SETTLE_EXCESS_RESERVE",
+        "SER_RATIO",
+        "BORROW_FUND",
+        "BORROW_FUND_RATIO",
+        "AGENT_TRADE_SECURITY",
+        "ATS_RATIO",
+        "PREMIUM_RECE",
+        "PREMIUM_RECE_RATIO",
+        "SHORT_LOAN",
+        "SHORT_LOAN_RATIO",
+        "ADVANCE_PREMIUM",
+        "ADVANCE_PREMIUM_RATIO",
+    ),
+    "cash_flow_statement_em": (
+        "SECURITY_CODE",
+        "SECURITY_NAME_ABBR",
+        "SECUCODE",
+        "INDUSTRY_NAME",
+        "REPORT_DATE",
+        "NOTICE_DATE",
+        "CCE_ADD",
+        "CCE_ADD_RATIO",
+        "NETCASH_OPERATE",
+        "NETCASH_OPERATE_RATIO",
+        "SALES_SERVICES",
+        "SALES_SERVICES_RATIO",
+        "PAY_STAFF_CASH",
+        "PSC_RATIO",
+        "NETCASH_INVEST",
+        "NETCASH_INVEST_RATIO",
+        "RECEIVE_INVEST_INCOME",
+        "RII_RATIO",
+        "CONSTRUCT_LONG_ASSET",
+        "CLA_RATIO",
+        "NETCASH_FINANCE",
+        "NETCASH_FINANCE_RATIO",
+        "CUSTOMER_DEPOSIT_ADD",
+        "CDA_RATIO",
+        "DEPOSIT_IOFI_OTHER",
+        "DIO_RATIO",
+        "LOAN_ADVANCE_ADD",
+        "LAA_RATIO",
+        "RECEIVE_INTEREST_COMMISSION",
+        "RIC_RATIO",
+        "INVEST_PAY_CASH",
+        "IPC_RATIO",
+        "BEGIN_CCE",
+        "BEGIN_CCE_RATIO",
+        "END_CCE",
+        "END_CCE_RATIO",
+        "RECEIVE_ORIGIC_PREMIUM",
+        "ROP_RATIO",
+        "PAY_ORIGIC_COMPENSATE",
+        "POC_RATIO",
+    ),
+    "income_statement_em": (
+        "SECURITY_CODE",
+        "SECURITY_NAME_ABBR",
+        "SECUCODE",
+        "INDUSTRY_NAME",
+        "REPORT_DATE",
+        "NOTICE_DATE",
+        "PARENT_NETPROFIT",
+        "PARENT_NETPROFIT_RATIO",
+        "DEDUCT_PARENT_NETPROFIT",
+        "DPN_RATIO",
+        "TOTAL_OPERATE_INCOME",
+        "TOI_RATIO",
+        "OPERATE_EXPENSE",
+        "OPERATE_EXPENSE_RATIO",
+        "OPERATE_COST",
+        "SALE_EXPENSE",
+        "MANAGE_EXPENSE",
+        "FINANCE_EXPENSE",
+        "OPERATE_TAX_ADD",
+        "TOTAL_OPERATE_COST",
+        "TOE_RATIO",
+        "OPERATE_PROFIT",
+        "OPERATE_PROFIT_RATIO",
+        "TOTAL_PROFIT",
+        "INCOME_TAX",
+        "OPERATE_INCOME",
+        "INTEREST_NI",
+        "INTEREST_NI_RATIO",
+        "FEE_COMMISSION_NI",
+        "FCN_RATIO",
+        "MANAGE_EXPENSE_BANK",
+        "EARNED_PREMIUM",
+        "EARNED_PREMIUM_RATIO",
+        "INVEST_INCOME",
+        "SURRENDER_VALUE",
+        "COMPENSATE_EXPENSE",
+    ),
+}
+
+
+_FIELD_SCOPES: dict[str, tuple[str, ...]] = {
+    "stock_limit_pool_em": (
+        "全部",
+        "全部",
+        "全部",
+        "全部",
+        "全部",
+        "全部",
+        "全部",
+        "全部",
+        "全部",
+        "全部",
+        "除跌停外",
+        "除跌停外",
+        "昨日涨停 / 强势 / 次新 / 炸板",
+        "涨停 / 跌停",
+        "涨停 / 炸板",
+        "涨停 / 跌停",
+        "涨停 / 炸板",
+        "涨停",
+        "昨日涨停",
+        "昨日涨停",
+        "昨日涨停 / 炸板",
+        "昨日涨停 / 强势 / 炸板",
+        "强势",
+        "强势 / 次新",
+        "强势",
+        "次新",
+        "次新",
+        "次新",
+        "跌停",
+        "跌停",
+        "跌停",
+        "跌停",
+    ),
 }
 
 
 def _fields_with_sources(name: str, fields: tuple[tuple[str, ...], ...]) -> tuple[Field, ...]:
     sources = _FIELD_SOURCES.get(name, ())
-    if not sources:
+    scopes = _FIELD_SCOPES.get(name, ())
+    if not sources and not scopes:
         return tuple(Field(*field) for field in fields)
-    if len(sources) != len(fields):
-        raise ValueError(f"{name} 的字段数与 source 元数据不一致")
+    if len(sources) != len(fields) or (scopes and len(scopes) != len(fields)):
+        raise ValueError(f"{name} 的字段数与 source/scope 元数据不一致")
+    sources = sources or ("",) * len(fields)
+    scopes = scopes or ("",) * len(fields)
     return tuple(
-        Field(name=field[0], type=field[1], unit=field[2], desc=field[3], source=source)
-        for field, source in zip(fields, sources, strict=True)
+        Field(
+            name=field[0],
+            type=field[1],
+            unit=field[2],
+            desc=field[3],
+            source=source,
+            scope=scope,
+        )
+        for field, source, scope in zip(fields, sources, scopes, strict=True)
     )
 
 
@@ -1354,7 +1724,8 @@ _INTERFACES: tuple[Interface, ...] = (
                 "new 新股 / st 风险警示，未知回退 all",
             ),
         ),
-        outputs=tuple(Field(*f) for f in _QUOTE_FIELDS),
+        outputs=tuple(Field(*f) for f in _STOCK_LIST_FIELDS),
+        container_fields=tuple(Field(*f) for f in _QUOTE_PAGE_FIELDS),
         example=(
             "from em import stock_list_em\n"
             "from em.domain.queries import MarketQuery\n"
@@ -1362,9 +1733,41 @@ _INTERFACES: tuple[Interface, ...] = (
             'page = stock_list_em(MarketQuery(sort="f3", size=3))\n'
             "print(page.total)\n"
             "for q in page.items:\n"
-            "    print(q.code, q.name, q.price, q.change_pct)"
+            "    print(q.code, q.name, q.price, q.change_pct)\n"
+            "\n"
+            'kc = stock_list_em(MarketQuery(scope="kc", size=3))  # 只看科创板'
         ),
         dataframe_variant="df_stock_list_em",
+    ),
+    Interface(
+        name="stock_list_all_em",
+        category="market",
+        desc="沪深京 A 股全市场快照（补漏后返回完整并集，按代码升序）",
+        documented=True,
+        inputs=(
+            Param(
+                "query",
+                "MarketQuery | None",
+                False,
+                "None",
+                "只有 scope 生效（范围同 stock_list_em，默认 all）；sort 被忽略（内部固定 f12），"
+                "page/size 由内部接管",
+            ),
+            Param("settings", "Settings | None", False, "None", "留空从环境变量读取"),
+            Param("max_rounds", "int", False, "5", "补漏轮上限（定向重抓轮数）"),
+            Param("workers", "int", False, "5", "翻页并发线程数（≥1）"),
+        ),
+        outputs=tuple(Field(*f) for f in _STOCK_LIST_FIELDS),
+        container_fields=tuple(Field(*f) for f in _STOCK_LIST_ALL_PAGE_FIELDS),
+        example=(
+            "from em import stock_list_all_em\n"
+            "from em.domain.queries import MarketQuery\n\n"
+            "page = stock_list_all_em()  # 默认 5 并发、至多 5 轮补漏\n"
+            'kc = stock_list_all_em(MarketQuery(scope="kc"))  # 只拉科创板全量\n'
+            "print(page.total, len(page.items))  # 5580 5580\n"
+            "assert [q.code for q in page.items] == sorted(q.code for q in page.items)"
+        ),
+        dataframe_variant="df_stock_list_all_em",
     ),
     Interface(
         name="stock_kline_em",
@@ -1446,6 +1849,7 @@ _INTERFACES: tuple[Interface, ...] = (
             Param("market", "str", False, '"sz"', "市场：sz 深市 / sh 沪市 / bj 北交所"),
         ),
         outputs=tuple(Field(*f) for f in _FUND_FLOW_FIELDS),
+        container_fields=tuple(Field(*f) for f in _STOCK_FUND_FLOW_SERIES_FIELDS),
         example=(
             "from em import stock_fund_flow_em\n"
             "from em.domain.queries import FundFlowQuery\n"
@@ -1464,6 +1868,7 @@ _INTERFACES: tuple[Interface, ...] = (
         documented=True,
         inputs=(Param("board", "str", False, '"BK0438"', "板块代码（如 BK0438 食品饮料）"),),
         outputs=tuple(Field(*f) for f in _BOARD_FUND_FLOW_FIELDS),
+        container_fields=tuple(Field(*f) for f in _BOARD_FUND_FLOW_SERIES_FIELDS),
         example=(
             "from em import board_fund_flow_em\n"
             "from em.domain.queries import BoardFundFlowQuery\n"
@@ -1591,12 +1996,13 @@ _INTERFACES: tuple[Interface, ...] = (
             Param("page", "int", False, "1", "页码，从 1 起"),
             Param("size", "int", False, "20", "每页条数，上游上限 100"),
         ),
-        outputs=tuple(Field(*f) for f in _HK_STOCK_LIST_FIELDS),
+        outputs=_fields_with_sources("hk_stock_list_em", _HK_STOCK_LIST_FIELDS),
+        container_fields=tuple(Field(*f) for f in _HK_STOCK_PAGE_FIELDS),
         example=(
             "from em import hk_stock_list_em\n"
             "from em.domain.queries import HkStockListQuery\n"
             "\n"
-            'page = hk_stock_list_em(HkStockListQuery(scope="main", sort="f6", size=5))\n'
+            'page = hk_stock_list_em(HkStockListQuery(scope="main", sort="f6", size=3))\n'
             "print(page.total)\n"
             "for q in page.items:\n"
             "    print(q.code, q.name, q.price, q.change_pct)"
@@ -1655,12 +2061,13 @@ _INTERFACES: tuple[Interface, ...] = (
                 "交易日 YYYYMMDD，留空取最近交易日；上游只保留约 15 个交易日",
             ),
         ),
-        outputs=tuple(Field(*f) for f in _LIMIT_POOL_FIELDS),
+        outputs=_fields_with_sources("stock_limit_pool_em", _LIMIT_POOL_FIELDS),
+        container_fields=tuple(Field(*f) for f in _LIMIT_POOL_PAGE_FIELDS),
         example=(
             "from em import stock_limit_pool_em\n"
             "from em.domain.queries import LimitPoolQuery\n"
             "\n"
-            'page = stock_limit_pool_em(LimitPoolQuery(pool_type="limit_up"))\n'
+            'page = stock_limit_pool_em(LimitPoolQuery(pool_type="limit_up", date="20261106"))\n'
             "print(page.date, page.total)\n"
             "for s in page.items[:5]:\n"
             "    print(s.code, s.name, s.limit_up_streak, s.first_seal_time, s.seal_fund)"
@@ -1733,7 +2140,8 @@ _INTERFACES: tuple[Interface, ...] = (
                 "big_drop_60d 60日大幅下跌，未知回退 big_buy",
             ),
         ),
-        outputs=tuple(Field(*f) for f in _STOCK_CHANGES_FIELDS),
+        outputs=_fields_with_sources("stock_changes_em", _STOCK_CHANGES_FIELDS),
+        container_fields=tuple(Field(*f) for f in _STOCK_CHANGES_CONTAINER_FIELDS),
         example=(
             "from em import stock_changes_em\n"
             "from em.domain.queries import StockChangesQuery\n"
@@ -1751,7 +2159,8 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="板块异动（当日有异动的板块：异动总次数、异动最频繁个股、各类异动次数、主力净流入）",
         documented=True,
         inputs=(),
-        outputs=tuple(Field(*f) for f in _BOARD_CHANGES_FIELDS),
+        outputs=_fields_with_sources("board_changes_em", _BOARD_CHANGES_FIELDS),
+        container_fields=tuple(Field(*f) for f in _BOARD_CHANGES_CONTAINER_FIELDS),
         example=(
             "from em import board_changes_em\n"
             "\n"
@@ -2157,7 +2566,9 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="业绩报告（按报告期取各公司的每股收益、营业总收入、净利润及同比环比、净资产收益率、销售毛利率）",
         documented=True,
         inputs=_REPORT_PERIOD_PARAMS,
-        outputs=tuple(Field(*f) for f in _EARNINGS_REPORT_FIELDS),
+        outputs=_fields_with_sources("earnings_report_em", _EARNINGS_REPORT_FIELDS),
+        container_fields=_report_page_fields("EarningsReport"),
+        compact_container=True,
         example=(
             "from em import earnings_report_em\n"
             "from em.domain.queries import EarningsReportQuery\n"
@@ -2175,12 +2586,14 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="业绩快报（按报告期取发布了快报的公司的营业收入、净利润及去年同期、同比环比、每股净资产）",
         documented=True,
         inputs=_REPORT_PERIOD_PARAMS,
-        outputs=tuple(Field(*f) for f in _EARNINGS_EXPRESS_FIELDS),
+        outputs=_fields_with_sources("earnings_express_em", _EARNINGS_EXPRESS_FIELDS),
+        container_fields=_report_page_fields("EarningsExpress"),
+        compact_container=True,
         example=(
             "from em import earnings_express_em\n"
             "from em.domain.queries import EarningsExpressQuery\n"
             "\n"
-            'page = earnings_express_em(EarningsExpressQuery("20260930"))\n'
+            'page = earnings_express_em(EarningsExpressQuery("20251231"))\n'
             "print(page.total)\n"
             "for r in page.items[:5]:\n"
             "    print(r.code, r.name, r.revenue, r.net_profit, r.net_profit_yoy, r.notice_date)"
@@ -2193,12 +2606,14 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="业绩预告（按报告期取各公司的预测指标、预测数值上下限、业绩变动幅度、预告类型与变动原因）",
         documented=True,
         inputs=_REPORT_PERIOD_PARAMS,
-        outputs=tuple(Field(*f) for f in _EARNINGS_FORECAST_FIELDS),
+        outputs=_fields_with_sources("earnings_forecast_em", _EARNINGS_FORECAST_FIELDS),
+        container_fields=_report_page_fields("EarningsForecast"),
+        compact_container=True,
         example=(
             "from em import earnings_forecast_em\n"
             "from em.domain.queries import EarningsForecastQuery\n"
             "\n"
-            'page = earnings_forecast_em(EarningsForecastQuery("20260930"))\n'
+            'page = earnings_forecast_em(EarningsForecastQuery("20251231"))\n'
             "print(page.total)\n"
             "for r in page.items[:5]:\n"
             "    print(r.code, r.name, r.indicator, r.forecast_type, r.lower, r.upper)"
@@ -2211,7 +2626,9 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="预约披露时间（按报告期取各公司定期报告的首次预约、历次变更与实际披露日期）",
         documented=True,
         inputs=_REPORT_PERIOD_PARAMS,
-        outputs=tuple(Field(*f) for f in _EARNINGS_SCHEDULE_FIELDS),
+        outputs=_fields_with_sources("earnings_schedule_em", _EARNINGS_SCHEDULE_FIELDS),
+        container_fields=_report_page_fields("EarningsSchedule"),
+        compact_container=True,
         example=(
             "from em import earnings_schedule_em\n"
             "from em.domain.queries import EarningsScheduleQuery\n"
@@ -2229,7 +2646,9 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="资产负债表（按报告期取各公司的货币资金、应收账款、存货、总资产、总负债、股东权益及同比、资产负债率）",
         documented=True,
         inputs=_REPORT_PERIOD_PARAMS,
-        outputs=tuple(Field(*f) for f in _BALANCE_SHEET_FIELDS),
+        outputs=_fields_with_sources("balance_sheet_em", _BALANCE_SHEET_FIELDS),
+        container_fields=_report_page_fields("BalanceSheet"),
+        compact_container=True,
         example=(
             "from em import balance_sheet_em\n"
             "from em.domain.queries import BalanceSheetQuery\n"
@@ -2247,7 +2666,9 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="利润表（按报告期取各公司的营业总收入、营业总支出及各项费用、营业利润、利润总额、净利润、扣非净利润及同比）",
         documented=True,
         inputs=_REPORT_PERIOD_PARAMS,
-        outputs=tuple(Field(*f) for f in _INCOME_STATEMENT_FIELDS),
+        outputs=_fields_with_sources("income_statement_em", _INCOME_STATEMENT_FIELDS),
+        container_fields=_report_page_fields("IncomeStatement"),
+        compact_container=True,
         example=(
             "from em import income_statement_em\n"
             "from em.domain.queries import IncomeStatementQuery\n"
@@ -2265,7 +2686,9 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="现金流量表（按报告期取各公司的经营、投资、筹资活动现金流量净额及其净现金流占比、净现金流及同比）",
         documented=True,
         inputs=_REPORT_PERIOD_PARAMS,
-        outputs=tuple(Field(*f) for f in _CASH_FLOW_STATEMENT_FIELDS),
+        outputs=_fields_with_sources("cash_flow_statement_em", _CASH_FLOW_STATEMENT_FIELDS),
+        container_fields=_report_page_fields("CashFlowStatement"),
+        compact_container=True,
         example=(
             "from em import cash_flow_statement_em\n"
             "from em.domain.queries import CashFlowStatementQuery\n"

@@ -26,7 +26,7 @@ def _load_tool() -> ModuleType:
 
 def test_registry_is_not_vacuous() -> None:
     tool = _load_tool()
-    assert len(tool._DOC_REGISTRY) >= 28
+    assert len(tool._DOC_REGISTRY) >= 44
     for module, doc in tool._DOC_REGISTRY.values():
         assert (_REPO_ROOT / module).is_file()
         assert (_REPO_ROOT / doc).is_file()
