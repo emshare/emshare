@@ -1,4 +1,10 @@
-"""股权质押数据（东方财富数据中心）。"""
+"""股权质押数据（东方财富数据中心）。
+
+目标地址：https://data.eastmoney.com/gpzy/
+字段样本：tests/fixtures/eastmoney/unified_reports_comprehensive.json（pledge_* 案例）
+限量：每页 500 条，自动翻完全部页；ratio 留空日期取最近交易日，details 未给 code 时取最近公告日
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney.datacenter import (
     Column,

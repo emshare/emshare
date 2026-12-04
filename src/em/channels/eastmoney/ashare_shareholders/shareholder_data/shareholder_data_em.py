@@ -1,4 +1,10 @@
-"""A 股股东、持股与股东户数（东方财富数据中心）。"""
+"""A 股股东、持股与股东户数（东方财富数据中心）。
+
+目标地址：https://data.eastmoney.com/gdhs/
+字段样本：tests/fixtures/eastmoney/unified_reports_comprehensive.json（shareholder_* 案例）
+限量：每页 500 条，自动翻完全部页；有报告期的报表留空时取该报表最新报告期
+最近人工校验：2026-12-04
+"""
 
 from em.channels.eastmoney.datacenter import (
     Column,
