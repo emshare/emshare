@@ -2,6 +2,16 @@
 
 版本号遵循语义化版本。PyPI 发行名为 `emshare`，导入名为 `em`。
 
+## [Unreleased]
+
+- 修复股东 `holdings` 在默认每页 500 条时被上游以 9701 拒绝的问题：该报表改为每页 50 条；取最新报告期时不再带股东类型/变动类型过滤，避免回退到多年前的记录。
+- 修复股东 `holder_analysis` 报告期留空时因 filter 缺少 `END_DATE` 被上游以 9501 拒绝的问题。
+- 股东查询新增 `limit`：`holder_change` / `holder_statistics` 未显式指定时默认只取前 10000 条，`holder_teamwork` 默认前 5000 条；`0` 表示不限制，其他数据集默认不限制。
+- 数据中心 9701 改为 `UpstreamBusyError`：不归咎代理出口，无备用出口时快速失败，中间重试日志降为 debug，最终只保留一条 warning。
+- 补充沪深港通北向披露截止说明：北向个股持股/机构统计上游最新约到 2024-08-16 / 2024-09-30，之后日期返回空或 0 条不代表接口故障。
+- 命令行新增 `shareholder` / `pledge` / `connect` / `notices` 四个预设，支持 `--dataset`、`--report-date`、`--connect-market`、`--notice-type`、`--limit` 等参数。
+- 命令行新增 `--version`；`individual_history_hk` 从 dataset 元数据拆为字段分支，`interface_info` 不再把它列为可查询 dataset。
+
 ## [0.1.3] - 2026-12-04
 
 - 新增股东、股权质押、沪深港通、A 股公告四个统一查询入口及 `df_*` 版本；有报告期/日期的报表留空时取最新报告期、交易日或最近一天。

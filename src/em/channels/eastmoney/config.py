@@ -170,14 +170,23 @@ DATACENTER_HOST = "https://datacenter-web.eastmoney.com"
 DATACENTER_PATH = "/api/data/v1/get"
 # 单页上限：pageSize 传 5000 / 50000 也只返回 500 条（实测），全量要翻页。上限因报表而异：龙虎榜详情、
 # 大宗交易市场统计是 500；大宗交易每日明细、每日统计实测 2026-11-13 传 5000 能一页取回 5000 条。
-# 目前所有报表统一按 500 翻页
+# 默认每页 500；RPT_DMSK_HOLDERS 实测 pageSize=51 即返回 9701，单独按 50 翻页
 DATACENTER_PAGE_SIZE = 500
+# RPT_DMSK_HOLDERS 实测 pageSize=51 即返回 9701，股东持股明细单独按 50 翻页
+SHAREHOLDER_HOLDINGS_PAGE_SIZE = 50
+# 全市场聚合类股东报表数据量很大：未显式指定 limit 时只取前 N 条，0 表示不限制
+SHAREHOLDER_DEFAULT_LIMITS = {
+    "holder_change": 10000,
+    "holder_statistics": 10000,
+    "holder_teamwork": 5000,
+}
 # 返回码（实测）：0 成功；9201 查无数据（过滤后为空、页号越界）。查询写错的两种：9501（报表 / 列名 /
 # 排序列不存在、日期格式不对）、200（参数类型不对，如页码不是整数；这种 code 是字符串 "200"）——
-# 换 IP 也一样，不重试。9701 服务器繁忙与其余未知码按渠道异常换 IP 重试
+# 换 IP 也一样，不重试。9701 服务器繁忙单独归为上游繁忙：不归咎出口，无备用出口时快速失败
 DATACENTER_OK = 0
 DATACENTER_EMPTY = 9201
 DATACENTER_QUERY_ERRORS = (9501, 200)
+DATACENTER_BUSY = 9701
 # 单页 500 行，响应体实测几十到几百 KB（龙虎榜详情 22 列 347KB、全部列 572KB），与全量 K 线同量级，读预算同 K 线
 DATACENTER_READ_TIMEOUT_SEC = KLINE_READ_TIMEOUT_SEC
 # 市场范围 -> TRADE_MARKET_CODE 过滤（取值同 stock_list_em 的 scope；实测 2026-09-30 资产负债表

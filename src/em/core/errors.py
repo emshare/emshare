@@ -116,6 +116,14 @@ class InvalidContentError(ChannelError):
     retryable = True
 
 
+class UpstreamBusyError(InvalidContentError):
+    """数据中心返回 9701 服务器繁忙：上游繁忙，不是代理劫持或查询参数错误。
+
+    保留 ``InvalidContentError`` 的兼容性，但传输层会单独处理：不把 9701 归咎于出口，
+    没有备用出口时只尝试一次，有备用出口时最多尝试两次，避免无意义地刷重试日志。
+    """
+
+
 class HttpStatusError(ChannelError):
     """上游返回非预期状态码：5xx 与 403/429 可重试，其余 4xx 不可。"""
 

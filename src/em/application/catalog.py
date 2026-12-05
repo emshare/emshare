@@ -2741,6 +2741,13 @@ _INTERFACES: tuple[Interface, ...] = (
                 '"新进"',
                 "持股变动过滤，仅 holdings 使用：新进 / 增加 / 不变 / 减少",
             ),
+            Param(
+                "limit",
+                "int | None",
+                False,
+                "None",
+                "最多返回条数；None 时 holder_change / holder_statistics 默认 10000 条、holder_teamwork 默认 5000 条，其他数据集不限制；0 表示不限制",
+            ),
         ),
         outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
         example=(
@@ -2991,7 +2998,12 @@ def interface_info(name: str) -> dict[str, Any]:
                 info["compact_container"] = True
             datasets = DATASETS.get(itf.name)
             if datasets:
-                info["datasets"] = [asdict(dataset) for dataset in datasets]
+                info["datasets"] = [
+                    asdict(dataset) for dataset in datasets if dataset.kind == "dataset"
+                ]
+                branches = [asdict(dataset) for dataset in datasets if dataset.kind != "dataset"]
+                if branches:
+                    info["field_branches"] = branches
             return info
     candidates = [itf.name for itf, _ in _rank(name, list(_INTERFACES))[:3]]
     hint = "、".join(candidates) if candidates else "无"

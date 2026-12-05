@@ -2,6 +2,7 @@
 
 import pytest
 
+from em import __version__
 from em.application.hints import is_egress_failure
 from em.cli import (
     _fmt_amount,
@@ -21,11 +22,15 @@ from em.core.errors import (
 from em.domain.models import (
     BoardFundFlow,
     BoardFundFlowSeries,
+    DataRecord,
+    DataRecordPage,
     FundFlow,
     FundFlowSeries,
     Kline,
     Quote,
     QuotePage,
+    ReportPage,
+    StockNotice,
 )
 from em.domain.queries import MarketQuery
 
@@ -177,6 +182,13 @@ def test_empty_items_default() -> None:
     assert parts == [("末 20 条", ())]
 
 
+def test_main_version_prints_package_version(capsys) -> None:
+    with pytest.raises(SystemExit) as exc:
+        main(["--version"])
+    assert exc.value.code == 0
+    assert capsys.readouterr().out.strip() == f"emshare {__version__}"
+
+
 def test_main_em_error_returns_1_without_traceback(monkeypatch, capsys) -> None:
     def boom(_query):
         raise NetworkError("连接被断开")
@@ -305,6 +317,239 @@ def test_main_boardchanges_renders_time_and_top_types(monkeypatch, capsys) -> No
     assert "-503.65亿" in out
     assert "最频繁:N森峰(-)" in out
     assert "前三类:快速反弹1903 / 大笔买入984" in out
+
+
+def test_main_shareholder_passes_query_and_renders(monkeypatch, capsys) -> None:
+    from em.domain.queries import ShareholderQuery
+
+    seen: list[ShareholderQuery] = []
+
+    def fake_shareholder(query: ShareholderQuery) -> DataRecordPage:
+        seen.append(query)
+        return DataRecordPage(
+            fields=("code", "name", "holder_name"),
+            total=1,
+            items=(
+                DataRecord(("code", "name", "holder_name"), ("600519", "贵州茅台", "测试股东")),
+            ),
+        )
+
+    monkeypatch.setattr("em.cli.shareholder_data_em", fake_shareholder)
+    assert (
+        main(
+            [
+                "--preset",
+                "shareholder",
+                "--dataset",
+                "holdings",
+                "--code",
+                "600519",
+                "--report-date",
+                "20260930",
+                "--holder-type",
+                "基金",
+                "--holder-change-type",
+                "增加",
+                "--limit",
+                "5",
+                "--head",
+                "3",
+            ]
+        )
+        == 0
+    )
+    query = seen[0]
+    assert (
+        query.dataset,
+        query.report_date,
+        query.code,
+        query.holder_type,
+        query.change_type,
+        query.limit,
+    ) == ("holdings", "20260930", "600519", "基金", "增加", 5)
+    out = capsys.readouterr().out
+    assert "股东 holdings 共 1 条" in out
+    assert "code:600519" in out and "测试股东" in out
+
+
+def test_main_pledge_passes_query_and_renders(monkeypatch, capsys) -> None:
+    from em.domain.queries import PledgeQuery
+
+    seen: list[PledgeQuery] = []
+
+    def fake_pledge(query: PledgeQuery) -> DataRecordPage:
+        seen.append(query)
+        return DataRecordPage(
+            fields=("code", "name"),
+            total=1,
+            items=(DataRecord(("code", "name"), ("600370", "*ST三房")),),
+        )
+
+    monkeypatch.setattr("em.cli.pledge_data_em", fake_pledge)
+    assert (
+        main(
+            [
+                "--preset",
+                "pledge",
+                "--dataset",
+                "institutions",
+                "--institution-type",
+                "bank",
+                "--code",
+                "600370",
+                "--date",
+                "20261127",
+            ]
+        )
+        == 0
+    )
+    query = seen[0]
+    assert (query.dataset, query.institution_type, query.code, query.date) == (
+        "institutions",
+        "bank",
+        "600370",
+        "20261127",
+    )
+    out = capsys.readouterr().out
+    assert "股权质押 institutions 共 1 条" in out
+    assert "600370" in out
+
+
+def test_main_connect_passes_query_and_renders(monkeypatch, capsys) -> None:
+    from em.domain.queries import StockConnectQuery
+
+    seen: list[StockConnectQuery] = []
+
+    def fake_connect(query: StockConnectQuery) -> DataRecordPage:
+        seen.append(query)
+        return DataRecordPage(
+            fields=("trade_date", "code", "shares"),
+            total=1,
+            items=(DataRecord(("trade_date", "code", "shares"), ("2026-11-27", "00700", 1.0)),),
+        )
+
+    monkeypatch.setattr("em.cli.stock_connect_em", fake_connect)
+    assert (
+        main(
+            [
+                "--preset",
+                "connect",
+                "--dataset",
+                "individual_history",
+                "--connect-market",
+                "south",
+                "--code",
+                "00700",
+                "--start-date",
+                "20261101",
+                "--end-date",
+                "20261127",
+            ]
+        )
+        == 0
+    )
+    query = seen[0]
+    assert (
+        query.dataset,
+        query.market,
+        query.code,
+        query.start_date,
+        query.end_date,
+    ) == ("individual_history", "south", "00700", "20261101", "20261127")
+    out = capsys.readouterr().out
+    assert "沪深港通 individual_history（south） 共 1 条" in out
+    assert "00700" in out
+
+
+def test_main_notices_passes_query_and_renders(monkeypatch, capsys) -> None:
+    from em.domain.queries import StockNoticeQuery
+
+    seen: list[StockNoticeQuery] = []
+    notice = StockNotice(
+        code="600519",
+        name="贵州茅台",
+        title="贵州茅台:测试公告",
+        notice_type="财务报告",
+        notice_date="2026-11-28",
+        url="https://data.eastmoney.com/notices/detail/600519/AN1.html",
+    )
+
+    def fake_notices(query: StockNoticeQuery) -> ReportPage[StockNotice]:
+        seen.append(query)
+        return ReportPage(total=1, items=(notice,))
+
+    monkeypatch.setattr("em.cli.stock_notices_em", fake_notices)
+    assert (
+        main(
+            [
+                "--preset",
+                "notices",
+                "--code",
+                "600519",
+                "--notice-type",
+                "财务报告",
+                "--start-date",
+                "20261101",
+                "--end-date",
+                "20261204",
+                "--head",
+                "5",
+            ]
+        )
+        == 0
+    )
+    query = seen[0]
+    assert (query.code, query.notice_type, query.start_date, query.end_date) == (
+        "600519",
+        "财务报告",
+        "20261101",
+        "20261204",
+    )
+    out = capsys.readouterr().out
+    assert "A 股公告 共 1 条" in out
+    assert "贵州茅台:测试公告" in out
+    assert "AN1.html" in out
+
+
+@pytest.mark.parametrize(
+    "argv, message",
+    [
+        (["--preset", "pledge", "--dataset", "holdings"], "不适用于 pledge"),
+        (["--preset", "notices", "--limit", "5"], "--limit 仅 shareholder"),
+        (["--preset", "connect", "--dataset", "individual_history"], "需要 --code"),
+        (
+            ["--preset", "connect", "--dataset", "daily_holdings", "--connect-market", "hk_sh"],
+            "仅 flow_history",
+        ),
+        (["--preset", "shareholder", "--limit", "-1"], "不能为负数"),
+        (["--preset", "shareholder", "--report-date", "2026-11-01"], "YYYYMMDD"),
+        (["--preset", "notices", "--code", "60051"], "6 位 A 股代码"),
+        (
+            ["--preset", "connect", "--dataset", "individual_detail", "--code", "00700"],
+            "6 位 A 股代码",
+        ),
+    ],
+)
+def test_main_rejects_invalid_new_preset_arguments(argv, message, capsys) -> None:
+    with pytest.raises(SystemExit) as exc:
+        main(argv)
+    assert exc.value.code == 2
+    assert message in capsys.readouterr().err
+
+
+def test_main_kline_still_defaults_code(monkeypatch) -> None:
+    from em.domain.models import KlineSeries
+    from em.domain.queries import KlineQuery
+
+    seen: list[KlineQuery] = []
+
+    def fake_kline(query: KlineQuery) -> KlineSeries:
+        seen.append(query)
+        return KlineSeries(code=query.code, name="x", period="day", adjust="qfq", items=())
+
+    monkeypatch.setattr("em.cli.stock_kline_em", fake_kline)
+    assert main(["--preset", "kline"]) == 0
+    assert seen[0].code == "000001"
 
 
 class _FakeSettings:

@@ -41,8 +41,12 @@ from em.channels.eastmoney.datacenter import (
     to_report_chunk,
 )
 from em.channels.eastmoney.request import DatacenterRequest
-from em.channels.eastmoney.source import EastMoneySource, _is_valid_datacenter
-from em.core.errors import InvalidContentError, QueryRejectedError
+from em.channels.eastmoney.source import (
+    EastMoneySource,
+    _is_valid_datacenter,
+    _validate_datacenter,
+)
+from em.core.errors import InvalidContentError, QueryRejectedError, UpstreamBusyError
 from em.core.proxy import ProxyPool, ProxyRouter, ProxySettings
 from em.core.resilience import RetryPolicy
 from em.core.transport import HttpClient
@@ -83,6 +87,11 @@ def test_busy_unknown_and_hijacked_fail_protocol_check(text_: str) -> None:
 def test_is_answer_rejects_non_dict() -> None:
     assert not is_answer(None)
     assert not is_answer([1, 2])
+
+
+def test_datacenter_validator_marks_9701_as_upstream_busy() -> None:
+    with pytest.raises(UpstreamBusyError, match="9701"):
+        _validate_datacenter(json.dumps(BUSY))
 
 
 # ---------------------------------------------------------------- 单页解析
@@ -163,6 +172,27 @@ def test_latest_lookup_and_on_day() -> None:
     assert pinned.filter == "(TRADE_MARKET_CODE=\"069001017\")(TRADE_DATE='2026-11-06')"
     assert pinned.latest_of == ""
     assert pinned.with_page(3).params()["pageNumber"] == "3"
+
+
+def test_latest_lookup_can_use_a_different_filter() -> None:
+    request = _request(
+        filter="(HOLDER_NEWTYPE=\"个人\")(END_DATE='2026-09-30')",
+        latest_of="END_DATE",
+        latest_filter='(SECURITY_CODE="600519")',
+    )
+    assert request.latest_lookup().params()["filter"] == '(SECURITY_CODE="600519")'
+    assert request.on_day("2026-09-30").filter == (
+        "(HOLDER_NEWTYPE=\"个人\")(END_DATE='2026-09-30')(END_DATE='2026-09-30')"
+    )
+
+
+def test_max_items_stops_extra_pages_and_truncates() -> None:
+    client = _PagedClient(
+        {1: _page(["a", "b"], 5, 3), 2: _page(["c", "d"], 5, 3), 3: _page(["e"], 5, 3)}
+    )
+    page = fetch_report(client, _request(page_size=2, max_items=3))  # type: ignore[arg-type]
+    assert (page.total, page.items) == (5, ("a", "b", "c"))
+    assert sorted(int(call["pageNumber"]) for call in client.calls) == [1, 2]
 
 
 # ---------------------------------------------------------------- 字段换算与查询条件
@@ -417,8 +447,21 @@ def test_answers_do_not_burn_proxies_through_real_transport(name: str) -> None:
     assert router._pool.stats()["ip_failures"] == 0
 
 
-def test_busy_is_retried_through_real_transport() -> None:
-    client, session, _ = _real_client(BUSY)
-    with pytest.raises(InvalidContentError):
+def test_busy_is_retried_at_most_twice_with_rotation() -> None:
+    client, session, router = _real_client(BUSY)
+    with pytest.raises(UpstreamBusyError, match="9701"):
         EastMoneySource(client).fetch_report_page(_request())  # type: ignore[arg-type]
-    assert session.get.call_count == 4  # 1 次 + 3 次换 IP 重试
+    assert session.get.call_count == 2  # 初试 + 1 次重试，不再耗尽 max_retries
+    assert router._pool.stats()["ip_failures"] == 0  # 9701 不归咎出口
+
+
+def test_busy_fails_fast_without_rotation() -> None:
+    ps = ProxySettings(api="http://x", num=1, ttl_sec=30, mode="never")
+    router = ProxyRouter(ProxyPool(ps, MagicMock(spec=requests.Session)), ps)
+    session = MagicMock(spec=requests.Session)
+    session.get.return_value = MagicMock(status_code=200, text=json.dumps(BUSY))
+    client = HttpClient(session, router, RetryPolicy(max_retries=3), timeout_sec=5)
+
+    with pytest.raises(UpstreamBusyError, match="9701"):
+        EastMoneySource(client).fetch_report_page(_request())  # type: ignore[arg-type]
+    assert session.get.call_count == 1  # 无备用出口，直接快速失败

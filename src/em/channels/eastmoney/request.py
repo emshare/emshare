@@ -228,7 +228,9 @@ class DatacenterRequest(Generic[T]):
     ``columns`` 只列要用到的列（单页体积可降一个数量级），并包含 ``filter`` 用到的列：上游对
     拼错的过滤字段静默忽略、返回整张表，而拼错的返回列会报 9501，借此把上游改名暴露出来。
     ``latest_of`` 非空表示查询没给日期：先取该日期列的最新值（``latest_lookup``），
-    再用 ``on_day`` 过滤到那一天。``distinct`` 为 True 时整行去重（只对已知会重复返回同一行的报表打开）。
+    再用 ``on_day`` 过滤到那一天；``latest_filter`` 可替换取最新值时的过滤条件
+    （例如排除只用于结果过滤的股东类型）；``max_items`` 为最多返回条数，0 表示不限制。
+    ``distinct`` 为 True 时整行去重（只对已知会重复返回同一行的报表打开）。
     """
 
     report: str
@@ -240,6 +242,8 @@ class DatacenterRequest(Generic[T]):
     key_columns: tuple[str, ...] = ()
     result_fields: tuple[str, ...] = ()
     latest_of: str = ""
+    latest_filter: str | None = None
+    max_items: int = 0
     distinct: bool = False
     page: int = 1
     page_size: int = config.DATACENTER_PAGE_SIZE
@@ -274,12 +278,16 @@ class DatacenterRequest(Generic[T]):
         return replace(self, page=page)
 
     def latest_lookup(self) -> "DatacenterRequest[str | None]":
-        """取 ``latest_of`` 列的最新值：只请求该列，按它倒序取 1 行，过滤条件同本请求。"""
+        """取 ``latest_of`` 列的最新值：只请求该列，按它倒序取 1 行，过滤条件同本请求。
+
+        ``latest_filter`` 非 None 时用它代替 ``filter``：部分报表要求日期过滤必须存在，
+        或取最新报告期时不能带上结果页才用的股东类型过滤。
+        """
         return DatacenterRequest(
             report=self.report,
             columns=(self.latest_of,),
             mapper=functools.partial(_day_of, self.latest_of),
-            filter=self.filter,
+            filter=self.latest_filter if self.latest_filter is not None else self.filter,
             sort_columns=(self.latest_of,),
             sort_types=(-1,),
             page_size=1,
@@ -293,6 +301,7 @@ class DatacenterRequest(Generic[T]):
             filter=f"{self.filter}({self.latest_of}='{day}')",
             columns=unique_columns(self.columns, (self.latest_of,)),
             latest_of="",
+            latest_filter=None,
         )
 
 

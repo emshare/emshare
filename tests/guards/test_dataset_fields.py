@@ -49,6 +49,13 @@ def test_guard_is_not_vacuous() -> None:
     assert sum(len(datasets) for datasets in DATASETS.values()) >= 20
 
 
+def test_dataset_kind_is_known() -> None:
+    assert {dataset.kind for datasets in DATASETS.values() for dataset in datasets} <= {
+        "dataset",
+        "branch",
+    }
+
+
 @pytest.mark.parametrize("name", sorted(DATASETS))
 def test_docs_match_dataset_metadata(name: str) -> None:
     documented = _doc_datasets(_REPO_ROOT / _DOCS[name])
@@ -84,9 +91,18 @@ def test_split_units_and_descriptions() -> None:
 def test_interface_info_exposes_datasets(name: str) -> None:
     info = interface_info(name)
     assert [dataset["name"] for dataset in info["datasets"]] == [
-        dataset.name for dataset in DATASETS[name]
+        dataset.name for dataset in DATASETS[name] if dataset.kind == "dataset"
+    ]
+    assert [branch["name"] for branch in info.get("field_branches", [])] == [
+        dataset.name for dataset in DATASETS[name] if dataset.kind != "dataset"
     ]
 
 
 def test_non_dataset_interface_has_no_dataset_key() -> None:
     assert "datasets" not in interface_info("board_constituent_em")
+
+
+def test_individual_history_hk_is_a_field_branch() -> None:
+    info = interface_info("stock_connect_em")
+    assert "individual_history_hk" not in [dataset["name"] for dataset in info["datasets"]]
+    assert [branch["name"] for branch in info["field_branches"]] == ["individual_history_hk"]

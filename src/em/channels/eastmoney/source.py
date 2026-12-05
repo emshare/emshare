@@ -1,5 +1,6 @@
 """东财列表取数来源：请求 -> 传输 -> 映射，返回领域模型。"""
 
+import logging
 from collections.abc import Callable
 from typing import Any, TypeVar
 
@@ -7,6 +8,7 @@ from em.channels.eastmoney import config
 from em.channels.eastmoney.datacenter import (
     ReportChunk,
     is_answer,
+    is_busy,
     is_query_error,
     to_report_chunk,
 )
@@ -41,7 +43,7 @@ from em.channels.eastmoney.request import (
     StockGetRequest,
     TrendsRequest,
 )
-from em.core.errors import QueryRejectedError, SecurityNotFoundError
+from em.core.errors import QueryRejectedError, SecurityNotFoundError, UpstreamBusyError
 from em.core.transport import HttpClient
 from em.domain.models import (
     BoardChangesPage,
@@ -62,6 +64,8 @@ from em.domain.models import (
 )
 
 T = TypeVar("T")
+
+log = logging.getLogger(__name__)
 
 
 def _is_valid_payload(text: str) -> bool:
@@ -117,6 +121,14 @@ def _is_valid_datacenter(text: str) -> bool:
     9201 查无数据与 9501 / 200 查询写错若按失败处理，会把好 IP 拉黑并换 IP 重试到耗尽。
     """
     return is_answer(parse_jsonp(text))
+
+
+def _validate_datacenter(text: str) -> bool:
+    """数据中心传输层校验：9701 单独抛 ``UpstreamBusyError``，其余非法响应仍返回 False。"""
+    data = parse_jsonp(text)
+    if is_busy(data):
+        raise UpstreamBusyError("数据中心返回 9701 服务器繁忙")
+    return is_answer(data)
 
 
 def _is_valid_notice(text: str) -> bool:
@@ -192,10 +204,17 @@ class EastMoneySource:
 
     def fetch_report_page(self, request: DatacenterRequest[T]) -> ReportChunk[T]:
         """数据中心报表的一页（翻页由上层驱动）。查询写错（9501 / 200）抛 ``QueryRejectedError``：
-        换 IP 也一样，不重试、不拉黑出口；查无数据（9201）返回空页。"""
-        data = _fetch_json(
-            self._client, request, config.DATACENTER_READ_TIMEOUT_SEC, _is_valid_datacenter
-        )
+        换 IP 也一样，不重试、不拉黑出口；查无数据（9201）返回空页。
+        9701 抛 ``UpstreamBusyError``，由传输层按出口情况决定是否短暂重试。"""
+        try:
+            data = _fetch_json(
+                self._client, request, config.DATACENTER_READ_TIMEOUT_SEC, _validate_datacenter
+            )
+        except UpstreamBusyError:
+            log.warning("数据中心报表 %s 上游繁忙（9701 服务器繁忙）", request.report)
+            raise UpstreamBusyError(
+                f"数据中心报表 {request.report} 上游繁忙（9701 服务器繁忙），请稍后重试"
+            ) from None
         if is_query_error(data):
             raise QueryRejectedError(
                 f"数据中心拒绝了查询（报表 {request.report}）："

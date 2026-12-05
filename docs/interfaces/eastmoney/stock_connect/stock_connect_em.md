@@ -26,8 +26,9 @@
 | `daily_holdings` | 每日个股持股 | `north` / `south` / `sh` / `sz` |
 | `institution_statistics` | 每日机构统计 | `north` / `south` / `sh` / `sz` |
 | `individual_history` | 指定个股持股历史 | `code` 必填，A 股或港股代码 |
-| `individual_history_hk` | 港股通个股持股历史 | `code` 必填，5 位港股代码 |
 | `individual_detail` | 指定个股机构持股明细 | `code` 必填 |
+
+`individual_history_hk` 不是可传入的 dataset 值，只是 `individual_history` 港股代码分支的字段表标识；直接传该值会报 `ValueError`。
 
 ## 参数与日期规则
 
@@ -40,7 +41,9 @@
 - 只给结束：仅取结束日期当天。
 - 日期格式、日历日期或范围倒置在本地抛 `ValueError`。
 
-`flow_summary` 返回全市场当日快照，不按 `market`、`code`、日期范围过滤（日期参数仍会校验）。其余 dataset 使用上述日期规则。每日持股的 `sh` / `sz` 对应 `MUTUAL_TYPE="001"` / `"003"`；机构统计对应 `MARKET_TYPE="001"` / `"003"`。北向每日持股当前上游返回 9701，接口不会把该错误当作空结果；上游恢复后仍按历史披露数据返回。
+`flow_summary` 返回全市场当日快照，不按 `market`、`code`、日期范围过滤（日期参数仍会校验）。其余 dataset 使用上述日期规则。每日持股的 `sh` / `sz` 对应 `MUTUAL_TYPE="001"` / `"003"`；机构统计对应 `MARKET_TYPE="001"` / `"003"`。北向每日持股当前上游返回 9701，接口抛 `UpstreamBusyError`，不会把该错误当作空结果；上游恢复后仍按历史披露数据返回。
+
+**北向披露截止**：`individual_history` 的 A 股分支上游最新到 2024-08-16；`institution_statistics` 的 north / sh / sz 上游最新到 2024-09-30；南向仍持续更新。查询更晚日期会得到空结果或 0 条，不是接口故障。`flow_history` 北向在披露调整后的金额字段为 null 或 0，不能据此判断当日无成交。
 
 ## 输入参数 `StockConnectQuery`
 

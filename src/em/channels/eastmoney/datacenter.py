@@ -197,11 +197,14 @@ def record_request(
     page_size: int = config.DATACENTER_PAGE_SIZE,
     quote_columns: str = "",
     latest_of: str = "",
+    latest_filter: str | None = None,
+    max_items: int = 0,
 ) -> DatacenterRequest[DataRecord]:
     """构造有序记录请求。
 
     ``computed_columns`` 使用上游分号后的计算列语法；``derived_columns`` 由 quoteColumns 提供。
     ``required_columns`` 补充计算依赖、不公开输出的上游列；``latest_of`` 指定日期留空时先取该列最新值。
+    ``latest_filter`` 覆盖“取最新值”那一步的过滤条件；``max_items`` 最多返回的条数（0 表示不限制）。
     """
 
     output_columns = (*columns, *computed_columns, *derived_columns)
@@ -231,6 +234,8 @@ def record_request(
         quote_columns=quote_columns,
         computed_columns=unique_columns(*(column.sources() for column in computed_columns)),
         latest_of=latest_of,
+        latest_filter=latest_filter,
+        max_items=max_items,
     )
 
 
@@ -356,6 +361,11 @@ def _code(data: dict[str, Any]) -> int | None:
     if isinstance(value, str) and value.strip().isdigit():
         return int(value)
     return None
+
+
+def is_busy(data: Any) -> bool:
+    """上游 9701 服务器繁忙：单独识别，避免被当作代理劫持页反复换 IP。"""
+    return isinstance(data, dict) and _code(data) == config.DATACENTER_BUSY
 
 
 def is_answer(data: Any) -> bool:

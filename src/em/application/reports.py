@@ -9,13 +9,13 @@ import logging
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
-from typing import TypeVar
+from typing import Any, TypeVar
 
 from em.application import registry
 from em.application.pagination import PageRetryGuard
 from em.channels.eastmoney.datacenter import ReportChunk
 from em.channels.eastmoney.request import DatacenterRequest, NoticeRequest
-from em.core.errors import ChannelError
+from em.core.errors import ChannelError, UpstreamBusyError
 from em.core.transport import HttpClient
 from em.domain.models import DataRecord, DataRecordPage, ReportPage, StockNotice
 
@@ -56,7 +56,7 @@ def fetch_report(client: HttpClient, request: DatacenterRequest[T]) -> ReportPag
         totals = {c.total for c in chunks if c.pages}
         rows = sum(len(c.items) for c in chunks)
         total = chunks[0].total
-        if len(totals) <= 1 and rows == total:
+        if len(totals) <= 1 and (request.max_items > 0 or rows == total):
             break
         if attempt < _ROUND_ATTEMPTS:
             log.info(
@@ -72,7 +72,17 @@ def fetch_report(client: HttpClient, request: DatacenterRequest[T]) -> ReportPag
                 total,
                 rows,
             )
-    return _merge(chunks, request.distinct)
+    page = _merge(chunks, request.distinct)
+    if request.max_items > 0:
+        page = ReportPage(total=page.total, items=page.items[: request.max_items])
+    return page
+
+
+def _page_limit(request: DatacenterRequest[Any]) -> int | None:
+    """按 ``max_items`` 计算最多翻到第几页；None 表示不限制。"""
+    if request.max_items <= 0:
+        return None
+    return max(1, (request.max_items + request.page_size - 1) // request.page_size)
 
 
 def _fetch_round(
@@ -83,12 +93,14 @@ def _fetch_round(
     """取一轮：首页定总页数，其余页并发取；返回按页号排列的各页。"""
     retry_guard = PageRetryGuard()
     first = _fetch_page(source, request, retry_guard)
-    if first.pages <= 1:
+    page_limit = _page_limit(request)
+    if first.pages <= 1 or (page_limit is not None and page_limit <= 1):
         return [first]
+    last_page = min(first.pages, page_limit) if page_limit is not None else first.pages
     workers = _effective_workers(
-        REPORT_FETCH_WORKERS, client.available_proxies(request.url()), first.pages - 1
+        REPORT_FETCH_WORKERS, client.available_proxies(request.url()), last_page - 1
     )
-    pages = range(2, first.pages + 1)
+    pages = range(2, last_page + 1)
     with ThreadPoolExecutor(max_workers=workers) as pool:
         rest = list(
             pool.map(lambda page: _fetch_page(source, request.with_page(page), retry_guard), pages)
@@ -105,7 +117,7 @@ def _fetch_page(
             with retry_guard.attempt():
                 return source.fetch_report_page(request)
         except ChannelError as exc:
-            if not exc.retryable or attempt == _PAGE_ATTEMPTS:
+            if isinstance(exc, UpstreamBusyError) or not exc.retryable or attempt == _PAGE_ATTEMPTS:
                 raise
             log.info(
                 "报表 %s 第 %d 页失败，%.1fs 后重取",

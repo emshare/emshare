@@ -24,6 +24,7 @@ from em.core.errors import (
     ProxyConnectError,
     ProxyUnavailableError,
     RemoteDisconnectError,
+    UpstreamBusyError,
     UpstreamReadTimeout,
 )
 from em.core.fixed_proxy import FixedProxyRouter
@@ -164,6 +165,7 @@ class HttpClient:
         reuse = False  # 软失败（读超时）后沿用同一出口重试：省一次握手，也避免误判淘汰
         reuse_budget = 1  # 每个出口只复用一次，第二次软失败即换 IP
         same_egress_failures = 0
+        busy_failures = 0
         for attempt in range(self._policy.max_retries + 1):
             budget.remaining()
             minimum = sum(
@@ -211,6 +213,25 @@ class HttpClient:
                 self._router.report_result(host, proxy, success=True)
                 return text
             except ChannelError as exc:
+                if isinstance(exc, UpstreamBusyError):
+                    # 9701 是上游报表繁忙，不是出口质量问题：不淘汰 IP、不触发代理路由切换。
+                    self._record_timing(proxy, wait, time.monotonic() - t1, failed=True)
+                    last_exc = exc
+                    busy_failures += 1
+                    busy_limit = 2 if self._router.can_rotate else 1
+                    if busy_failures >= busy_limit:
+                        break
+                    log.debug(
+                        "请求失败(%s): 上游繁忙，重试 [%d/%d]",
+                        type(exc).__name__,
+                        busy_failures,
+                        busy_limit,
+                    )
+                    delay = sleep_backoff(self._policy, attempt, exc)
+                    if delay > 0:
+                        with self._timing_lock:
+                            self._timing["backoff_sec"] += delay
+                    continue
                 if isinstance(exc, ProxyUnavailableError):
                     with self._timing_lock:
                         self._timing["proxy_wait_sec"] += wait
@@ -284,7 +305,7 @@ class HttpClient:
                     self._timing["backoff_sec"] += delay
         if last_exc is None:
             raise RuntimeError("未执行请求（max_retries < 0）")
-        if self._exhausted_hint is not None:
+        if self._exhausted_hint is not None and not isinstance(last_exc, UpstreamBusyError):
             last_exc.hint = self._exhausted_hint(host, last_exc)
         raise last_exc
 

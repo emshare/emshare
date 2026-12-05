@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from typing import TypeVar
 
+from em import __version__
 from em.application import hints
 from em.application.dataframe import CHANGE_TYPE_LABELS_ZH
 from em.application.market_data import (
@@ -19,14 +20,18 @@ from em.application.market_data import (
     fund_list_em,
     hk_stock_list_em,
     index_list_em,
+    pledge_data_em,
+    shareholder_data_em,
     stock_bid_ask_em,
     stock_changes_em,
+    stock_connect_em,
     stock_fund_flow_em,
     stock_info_em,
     stock_kline_em,
     stock_limit_pool_em,
     stock_list_all_em,
     stock_list_em,
+    stock_notices_em,
     stock_trends_em,
 )
 from em.channels.eastmoney.ashare_indices.index_list import INDEX_SERIES_FS
@@ -42,6 +47,7 @@ from em.channels.eastmoney.config import (
     KLINE_MARKET_IDS,
     KLT_PERIODS,
     MARKET_IDS,
+    NOTICE_TYPE_CODES,
 )
 from em.channels.eastmoney.datacenter import date_span
 from em.channels.eastmoney.fund_market.fund_list import FUND_TYPE_FS
@@ -53,6 +59,7 @@ from em.domain.models import (
     BoardChangesPage,
     BoardFundFlowSeries,
     BoardListPage,
+    DataRecordPage,
     FundFlowSeries,
     FundListPage,
     HkStockListPage,
@@ -67,6 +74,7 @@ from em.domain.models import (
     StockBidAsk,
     StockChangesPage,
     StockInfo,
+    StockNotice,
     TrendSeries,
 )
 from em.domain.queries import (
@@ -83,9 +91,13 @@ from em.domain.queries import (
     KlineQuery,
     LimitPoolQuery,
     MarketQuery,
+    PledgeQuery,
+    ShareholderQuery,
     StockBidAskQuery,
     StockChangesQuery,
+    StockConnectQuery,
     StockInfoQuery,
+    StockNoticeQuery,
     TrendQuery,
 )
 
@@ -473,6 +485,54 @@ def _render_report(
     print("-" * 110)
 
 
+def _data_record_line(fields: tuple[str, ...], values: tuple[object, ...]) -> str:
+    cells: list[str] = []
+    for field, value in zip(fields, values, strict=True):
+        text = "-" if value is None else str(value)
+        if len(text) > 40:
+            text = text[:37] + "..."
+        cells.append(f"{field}:{text}")
+    return "  " + "  ".join(cells)
+
+
+def _render_data_records(
+    title: str,
+    page: DataRecordPage,
+    head: int | None = None,
+    tail: int | None = None,
+) -> None:
+    """统一报表的宽字段结果：默认展示前 20 条，超长字段截断，保留 head/tail 切片。"""
+    if head is None and tail is None:
+        head = 20
+    parts = _select_slices(page.items, head, tail)
+    print(f"\n✅ {title} 共 {page.total} 条，本次返回 {len(page.items)} 条")
+    print("字段：" + " / ".join(page.fields))
+    print("-" * 110)
+    for label, shown in parts:
+        if len(parts) > 1:
+            print(f"—— {label} ——")
+        for record in shown:
+            print(_data_record_line(page.fields, record.values))
+    print("-" * 110)
+
+
+def _render_notices(page: ReportPage[StockNotice], head: int | None) -> None:
+    """公告列表：标题和详情链接分两行显示，默认展示前 20 条。"""
+    shown = _head_slice(page.items, head)
+    print(f"\n✅ A 股公告 共 {page.total} 条，展示 {len(shown)} 条")
+    print("-" * 110)
+    for notice in shown:
+        title = notice.title
+        if len(title) > 60:
+            title = title[:57] + "..."
+        print(
+            f"  {notice.notice_date or '-':<10} {notice.code:<6} {notice.name or '-':<8}"
+            f" {notice.notice_type or '-':<8} {title}"
+        )
+        print(f"    {notice.url}")
+    print("-" * 110)
+
+
 _BILLBOARD_DETAIL_COLUMNS: tuple[_ReportColumn, ...] = (
     ("trade_date", "上榜日", ""),
     ("code", "代码", ""),
@@ -487,9 +547,34 @@ _BILLBOARD_DETAIL_COLUMNS: tuple[_ReportColumn, ...] = (
 # 这些预设的 secid 只认沪深京（csi / hk 仅 K 线支持）
 _SZ_SH_BJ_PRESETS = ("trends", "fundflow", "stockinfo", "bidask")
 
+# 新接口 preset 可用 dataset；--dataset 留空时由 main 取各预设默认值
+_PRESET_DATASETS = {
+    "shareholder": (
+        "count",
+        "holdings",
+        "free_holdings",
+        "holder_change",
+        "holder_analysis",
+        "holder_statistics",
+        "holder_teamwork",
+    ),
+    "pledge": ("profile", "ratio", "details", "industry", "institutions"),
+    "connect": (
+        "flow_history",
+        "flow_summary",
+        "daily_holdings",
+        "institution_statistics",
+        "individual_history",
+        "individual_detail",
+    ),
+}
+
 
 def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="东方财富行情抓取（动态代理 + 自动重试）")
+    ap.add_argument(
+        "--version", action="version", version=f"emshare {__version__}", help="显示版本号并退出"
+    )
     ap.add_argument(
         "--preset",
         choices=[
@@ -511,6 +596,10 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
             "changes",
             "boardchanges",
             "billboard",
+            "shareholder",
+            "pledge",
+            "connect",
+            "notices",
         ],
         default="board",
         help="接口预设",
@@ -528,14 +617,67 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         help="盘口异动类型（changes 预设），如 big_buy 大笔买入 / rocket_launch 火箭发射，共 22 种",
     )
     ap.add_argument(
-        "--date", default=None, help="交易日 YYYYMMDD（limitpool 预设，留空取最近交易日）"
+        "--dataset",
+        default=None,
+        help=(
+            "数据集（shareholder / pledge / connect 预设）：shareholder 默认 holdings，"
+            "pledge 默认 ratio，connect 默认 flow_history"
+        ),
+    )
+    ap.add_argument(
+        "--report-date",
+        default=None,
+        help="报告期 YYYYMMDD（shareholder 预设，留空取最新报告期）",
+    )
+    ap.add_argument(
+        "--holder-type", default="个人", help="股东类型（shareholder holdings / holder_teamwork）"
+    )
+    ap.add_argument(
+        "--holder-change-type",
+        choices=["新进", "增加", "不变", "减少"],
+        default="新进",
+        help="持股变动类型（shareholder holdings）",
+    )
+    ap.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        help=(
+            "最多返回条数（shareholder 预设；holder_change / holder_statistics 留空默认 10000，"
+            "holder_teamwork 留空默认 5000，0 表示不限制）"
+        ),
+    )
+    ap.add_argument(
+        "--institution-type",
+        choices=["bank", "securities"],
+        default="securities",
+        help="质押机构类型（pledge institutions 预设）：bank / securities",
+    )
+    ap.add_argument(
+        "--connect-market",
+        choices=["north", "south", "sh", "sz", "hk_sh", "hk_sz"],
+        default="north",
+        help="沪深港通市场（connect 预设）；flow_history 另支持 hk_sh / hk_sz",
+    )
+    ap.add_argument(
+        "--notice-type",
+        choices=list(NOTICE_TYPE_CODES),
+        default="全部",
+        help="公告类型（notices 预设）：全部 / 财务报告 / 融资公告 / 风险提示 / 信息变更 / 重大事项 / 资产重组 / 持股变动",
+    )
+    ap.add_argument(
+        "--date",
+        default=None,
+        help="交易日 YYYYMMDD（limitpool / pledge 预设；留空取最近交易日）",
     )
     ap.add_argument(
         "--start-date",
         default=None,
-        help="起始日期 YYYYMMDD（billboard 预设；起止都留空取最近一个有数据的交易日）",
+        help="起始日期 YYYYMMDD（billboard / connect / notices 预设；留空按各接口规则）",
     )
-    ap.add_argument("--end-date", default=None, help="结束日期 YYYYMMDD（billboard 预设）")
+    ap.add_argument(
+        "--end-date", default=None, help="结束日期 YYYYMMDD（billboard / connect / notices 预设）"
+    )
     ap.add_argument(
         "--fund-type",
         choices=list(FUND_TYPE_FS),
@@ -575,7 +717,12 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         help="A 股范围（market/market-all 预设）：沪/深/北/科创/创业/新股/ST",
     )
     ap.add_argument(
-        "--code", default="000001", help="证券代码（kline/trends/fundflow/stockinfo/bidask 预设）"
+        "--code",
+        default=None,
+        help=(
+            "证券代码；kline/trends/fundflow/stockinfo/bidask 留空默认 000001，"
+            "shareholder / pledge / connect / notices 留空则不按代码过滤"
+        ),
     )
     ap.add_argument(
         "--market",
@@ -599,15 +746,18 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         default=None,
         help=(
             "展示前 N 条（kline/boardkline/fundflow/market-all/limitpool/changes/boardchanges/"
-            "billboard 等报表预设，0=全部；changes/boardchanges 与报表预设不指定时展示前 20 条；"
-            "可与 --tail 同时使用）"
+            "billboard/shareholder/pledge/connect/notices 等预设，0=全部；"
+            "changes/boardchanges 与报表预设不指定时展示前 20 条；可与 --tail 同时使用）"
         ),
     )
     ap.add_argument(
         "--tail",
         type=int,
         default=None,
-        help="展示末 N 条（kline/boardkline/fundflow/market-all 预设，0=全部，可与 --head 同时使用）",
+        help=(
+            "展示末 N 条（kline/boardkline/fundflow/market-all/shareholder/pledge/connect 预设，"
+            "0=全部，可与 --head 同时使用）"
+        ),
     )
     ap.add_argument("--pn", type=int, default=1, help="页码")
     ap.add_argument(
@@ -625,6 +775,49 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
             resolve_date(args.date)
         except ValueError as exc:
             ap.error(str(exc))
+    if args.preset == "pledge" and args.date:
+        try:
+            date_span(args.date, args.date)
+        except ValueError as exc:
+            ap.error(str(exc))
+    if args.report_date:
+        if args.preset != "shareholder":
+            ap.error("--report-date 仅 shareholder 预设支持")
+        try:
+            date_span(args.report_date, args.report_date)
+        except ValueError as exc:
+            ap.error(str(exc))
+    if args.limit is not None:
+        if args.preset != "shareholder":
+            ap.error("--limit 仅 shareholder 预设支持")
+        if args.limit < 0:
+            ap.error("--limit 不能为负数")
+    if args.dataset is not None:
+        allowed = _PRESET_DATASETS.get(args.preset)
+        if allowed is None:
+            ap.error("--dataset 仅 shareholder / pledge / connect 预设支持")
+        if args.dataset not in allowed:
+            ap.error(f"--dataset {args.dataset} 不适用于 {args.preset} 预设")
+    if args.preset == "connect":
+        dataset = args.dataset or "flow_history"
+        if dataset in {"individual_history", "individual_detail"} and not args.code:
+            ap.error(f"--dataset {dataset} 需要 --code")
+        if args.connect_market in {"hk_sh", "hk_sz"} and dataset != "flow_history":
+            ap.error("--connect-market hk_sh / hk_sz 仅 flow_history 支持")
+        if (
+            args.code
+            and dataset == "individual_history"
+            and (not args.code.isdigit() or len(args.code) not in {5, 6})
+        ):
+            ap.error("--dataset individual_history 的 --code 必须是 5 位港股或 6 位 A 股代码")
+        if (
+            args.code
+            and dataset == "individual_detail"
+            and (not args.code.isdigit() or len(args.code) != 6)
+        ):
+            ap.error("--dataset individual_detail 的 --code 必须是 6 位 A 股代码")
+    if args.preset == "notices" and args.code and (not args.code.isdigit() or len(args.code) != 6):
+        ap.error("notices 预设的 --code 必须是 6 位 A 股代码")
     try:
         date_span(args.start_date, args.end_date)
     except ValueError as exc:
@@ -675,6 +868,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.init_env:
         return _init_env()
     try:
+        code = args.code or "000001"
         if args.preset == "market":
             page = stock_list_em(
                 MarketQuery(sort=args.sort, page=args.pn, size=args.pz or 20, scope=args.scope)
@@ -687,18 +881,16 @@ def main(argv: list[str] | None = None) -> int:
             )
         elif args.preset == "kline":
             series = stock_kline_em(
-                KlineQuery(
-                    code=args.code, market=args.market, period=args.period, adjust=args.adjust
-                )
+                KlineQuery(code=code, market=args.market, period=args.period, adjust=args.adjust)
             )
             _render_kline(series, head=args.head, tail=args.tail)
         elif args.preset == "trends":
             trend_series = stock_trends_em(
-                TrendQuery(code=args.code, market=args.market, ndays=args.ndays)
+                TrendQuery(code=code, market=args.market, ndays=args.ndays)
             )
             _render_trend(trend_series, tail=args.tail)
         elif args.preset == "fundflow":
-            flow_series = stock_fund_flow_em(FundFlowQuery(code=args.code, market=args.market))
+            flow_series = stock_fund_flow_em(FundFlowQuery(code=code, market=args.market))
             _render_fund_flow(flow_series, head=args.head, tail=args.tail)
         elif args.preset == "boardflow":
             board_flow = board_fund_flow_em(BoardFundFlowQuery(board=args.board))
@@ -742,9 +934,9 @@ def main(argv: list[str] | None = None) -> int:
             )
             _render_limit_pool(pool_page, head=args.head)
         elif args.preset == "stockinfo":
-            _render_stock_info(stock_info_em(StockInfoQuery(code=args.code, market=args.market)))
+            _render_stock_info(stock_info_em(StockInfoQuery(code=code, market=args.market)))
         elif args.preset == "bidask":
-            _render_bid_ask(stock_bid_ask_em(StockBidAskQuery(code=args.code, market=args.market)))
+            _render_bid_ask(stock_bid_ask_em(StockBidAskQuery(code=code, market=args.market)))
         elif args.preset == "changes":
             changes_page = stock_changes_em(StockChangesQuery(change_type=args.change_type))
             _render_stock_changes(changes_page, head=args.head)
@@ -753,6 +945,56 @@ def main(argv: list[str] | None = None) -> int:
         elif args.preset == "billboard":
             billboard = billboard_detail_em(BillboardDetailQuery(args.start_date, args.end_date))
             _render_report("龙虎榜详情", billboard, _BILLBOARD_DETAIL_COLUMNS, args.head)
+        elif args.preset == "shareholder":
+            shareholder_query = ShareholderQuery(
+                dataset=args.dataset or "holdings",
+                report_date=args.report_date,
+                code=args.code,
+                holder_type=args.holder_type,
+                change_type=args.holder_change_type,
+                limit=args.limit,
+            )
+            _render_data_records(
+                f"股东 {shareholder_query.dataset}",
+                shareholder_data_em(shareholder_query),
+                head=args.head,
+                tail=args.tail,
+            )
+        elif args.preset == "pledge":
+            pledge_query = PledgeQuery(
+                dataset=args.dataset or "ratio",
+                date=args.date,
+                code=args.code,
+                institution_type=args.institution_type,
+            )
+            _render_data_records(
+                f"股权质押 {pledge_query.dataset}",
+                pledge_data_em(pledge_query),
+                head=args.head,
+                tail=args.tail,
+            )
+        elif args.preset == "connect":
+            connect_query = StockConnectQuery(
+                dataset=args.dataset or "flow_history",
+                market=args.connect_market,
+                code=args.code,
+                start_date=args.start_date,
+                end_date=args.end_date,
+            )
+            _render_data_records(
+                f"沪深港通 {connect_query.dataset}（{connect_query.market}）",
+                stock_connect_em(connect_query),
+                head=args.head,
+                tail=args.tail,
+            )
+        elif args.preset == "notices":
+            notice_query = StockNoticeQuery(
+                code=args.code,
+                notice_type=args.notice_type,
+                start_date=args.start_date,
+                end_date=args.end_date,
+            )
+            _render_notices(stock_notices_em(notice_query), args.head)
         else:
             page = board_constituent_em(
                 BoardQuery(board=args.board, period=args.rank, page=args.pn, size=args.pz or 8)

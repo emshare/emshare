@@ -2,10 +2,11 @@
 
 目标地址：https://data.eastmoney.com/gdhs/ https://data.eastmoney.com/gdfx/
 字段样本：tests/fixtures/eastmoney/unified_reports_comprehensive.json（shareholder_* 案例）
-限量：每页 500 条，自动翻完全部页；有报告期的报表留空时取该报表最新报告期
+限量：holdings 每页 50 条，其余报表每页 500 条，自动翻页；limit 可截断；有报告期的报表留空时取该报表最新报告期
 最近人工校验：2026-12-04
 """
 
+from em.channels.eastmoney import config
 from em.channels.eastmoney.datacenter import (
     Column,
     date_span,
@@ -122,9 +123,14 @@ _TEAM_FIELDS = (
     Column("stocks", "PINGJIE"),
 )
 
+# 股东分析报表要求 filter 必须包含 END_DATE；用足够早的下界配合倒序排序取最新报告期。
+_EARLIEST_REPORT_DAY = "1990-01-01"
+
 
 def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord]:
     """按股东数据族选择报表；有报告期的报表未给日期时取最新报告期，完整翻页由应用层处理。"""
+    if query.limit is not None and query.limit < 0:
+        raise ValueError(f"limit 不能为负数：{query.limit}")
     report_date = query.report_date
     if report_date:
         span = date_span(report_date, report_date)
@@ -139,6 +145,8 @@ def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord
     report: str
     sort: tuple[tuple[str, int], ...] = ()
     latest_of = ""
+    latest_filter: str | None = None
+    page_size = config.DATACENTER_PAGE_SIZE
     dataset = query.dataset
 
     if dataset == "count":
@@ -163,6 +171,11 @@ def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord
             filters.append(f'(SECURITY_CODE="{code}")')
         sort = (("NOTICE_DATE", -1), ("SECURITY_CODE", 1), ("RANK", 1))
         latest_of = "END_DATE" if not dashed else ""
+        # 取最新报告期时不能带股东类型/变动类型过滤：否则 600519 默认“个人/新进”
+        # 会取到 2001 年的记录，而不是该股最新的报告期。
+        if not dashed:
+            latest_filter = f'(SECURITY_CODE="{code}")' if code else ""
+        page_size = config.SHAREHOLDER_HOLDINGS_PAGE_SIZE
     elif dataset == "free_holdings":
         report, fields = "RPT_F10_EH_FREEHOLDERS", _FREE_HOLDING_FIELDS
         if dashed:
@@ -189,6 +202,9 @@ def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord
             filters.append(f'(SECURITY_CODE="{code}")')
         sort = (("NOTICE_DATE", -1), ("SECURITY_CODE", 1), ("RANK", 1))
         latest_of = "END_DATE" if not dashed else ""
+        # 该报表要求 filter 必须包含 END_DATE；只按 END_DATE 排序会返回 9501。
+        if not dashed:
+            latest_filter = f"{''.join(filters)}(END_DATE>='{_EARLIEST_REPORT_DAY}')"
     elif dataset == "holder_statistics":
         report, fields = "RPT_COOPHOLDERS_ANALYSIS", _STAT_FIELDS
         filters.append('(HOLDNUM_CHANGE_TYPE="001")')
@@ -204,6 +220,11 @@ def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord
     else:
         raise ValueError(f"未知股东数据类型：{dataset}")
 
+    if query.limit is None:
+        max_items = config.SHAREHOLDER_DEFAULT_LIMITS.get(dataset, 0)
+    else:
+        max_items = query.limit
+
     return record_request(
         report,
         fields,
@@ -211,6 +232,9 @@ def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord
         filter="".join(filters),
         sort=sort,
         latest_of=latest_of,
+        latest_filter=latest_filter,
+        page_size=page_size,
+        max_items=max_items,
     )
 
 

@@ -407,6 +407,8 @@ class ShareholderQuery:
     ``holder_teamwork`` 股东协同。报告期为 ``YYYYMMDD``；持股报表一般使用季末，户数支持其他统计日。
     留空时 ``count`` 取各股最新数据，其他有报告期的报表取最新报告期；``holder_teamwork`` 不使用报告期、没有股票过滤，可能返回大量记录。
     ``code`` 仅用于 ``count`` / ``holdings`` / ``free_holdings`` / ``holder_analysis``。
+    ``limit`` 为最多返回条数：``None`` 时 ``holder_change`` / ``holder_statistics`` 默认取 10000 条、
+    ``holder_teamwork`` 默认取 5000 条，其他数据集不限制；``0`` 表示不限制。
     """
 
     dataset: str = "holdings"
@@ -414,6 +416,7 @@ class ShareholderQuery:
     code: str | None = None
     holder_type: str = "个人"
     change_type: str = "新进"
+    limit: int | None = None
 
 
 @dataclass(frozen=True)
@@ -444,7 +447,8 @@ class StockConnectQuery:
     ``flow_history`` 另支持 ``hk_sh`` / ``hk_sz``（港股通沪 / 港股通深）。
     日期 YYYYMMDD：两端留空不限制日期，只给起始取到北京时间今天，只给结束取当天。
     ``flow_summary`` 始终返回全市场当日快照，忽略 market、code 和日期范围。
-    北向每日持股当前上游返回 9701，接口不会把该错误当作空结果。
+    北向每日持股当前上游返回 9701，接口抛 ``UpstreamBusyError``，不会把该错误当作空结果。
+    北向个股持股与机构统计的上游最新披露日分别约为 2024-08-16 / 2024-09-30，南向仍更新。
     """
 
     dataset: str = "flow_history"

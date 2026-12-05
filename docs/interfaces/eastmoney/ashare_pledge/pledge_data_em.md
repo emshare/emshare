@@ -30,6 +30,8 @@
 
 `dataset` 默认 `ratio`，`date`、`code` 默认 `None`，`institution_type` 默认 `securities`。`date` 仅过滤 `ratio`，必须为有效日历日期 `YYYYMMDD`，留空取最近交易日；`code` 仅用于 `ratio` / `details`，`details` 未给 `code` 时取最近公告日，给定 `code` 时取该股全部历史。机构类型映射为上游 `PFORG_TYPE="银行Ⅱ"` / `"证券Ⅱ"`。
 
+`industry` 返回各行业的最新统计快照，不同行业的 `trade_date` 可能不同；不宜直接当作同一交易日的横截面比较。
+
 ## 输入参数 `PledgeQuery`
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |

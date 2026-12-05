@@ -1,11 +1,15 @@
 """数据中心统一查询的 dataset 字段元数据。
 
-本文件由接口文档的字段映射表迁移而来；tests/guards/test_dataset_fields.py 保证
+本文件由接口文档的字段映射表迁移而来；除可查询 dataset 外，也记录同一 dataset
+按代码分支的字段表（``kind="branch"``）。tests/guards/test_dataset_fields.py 保证
 元数据与文档、interface_info 暴露保持一致。新增 dataset 时先更新代码映射与文档，
 再把字段补进这里。
 """
 
 from dataclasses import dataclass
+from typing import Literal
+
+DatasetKind = Literal["dataset", "branch"]
 
 
 @dataclass(frozen=True)
@@ -21,6 +25,8 @@ class Dataset:
     name: str
     report: str | None
     fields: tuple[DatasetField, ...]
+    # dataset：可传给接口的 dataset 取值；branch：同一 dataset 下按代码分支的字段表
+    kind: DatasetKind = "dataset"
 
 
 DATASETS: dict[str, tuple[Dataset, ...]] = {
@@ -395,6 +401,7 @@ DATASETS: dict[str, tuple[Dataset, ...]] = {
                     "market_value_change_10d", "HOLD_MARKETCAP_CHG10", "港元", "持股市值 10 日变化"
                 ),
             ),
+            kind="branch",
         ),
         Dataset(
             "individual_detail",

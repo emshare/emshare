@@ -22,7 +22,7 @@
 | dataset | 数据集 | 主要条件 |
 | --- | --- | --- |
 | `count` | 股东户数 | `report_date` 可选，留空取各股最新；可传 `code` |
-| `holdings` | 十大股东持股明细 | `report_date`（留空取最新报告期）、`code`、`holder_type`、`change_type` |
+| `holdings` | 十大股东持股明细 | `report_date`（留空取该股/全表最新报告期）、`code`、`holder_type`、`change_type` |
 | `free_holdings` | 十大流通股东明细 | `report_date`（留空取最新报告期）、`code` |
 | `holder_change` | 股东持股变动统计 | `report_date`（留空取最新报告期） |
 | `holder_analysis` | 股东持股分析 | `report_date`（留空取最新报告期）、`code` |
@@ -31,9 +31,9 @@
 
 ## 参数与日期规则
 
-`dataset` 默认 `holdings`；`report_date`、`code` 默认 `None`；`holder_type` 默认“个人”，`change_type` 默认“新进”。后两项仅过滤 `holdings`，其中 `holder_type` 还用于 `holder_teamwork`。
+`dataset` 默认 `holdings`；`report_date`、`code`、`limit` 默认 `None`；`holder_type` 默认“个人”，`change_type` 默认“新进”。后两项仅过滤 `holdings`，其中 `holder_type` 还用于 `holder_teamwork`。
 
-日期为 `YYYYMMDD`，校验实际日历日期。持股报表一般传季末，`count` 可传其他统计日。`count` 留空报告期时使用 `RPT_HOLDERNUMLATEST` 取各股最新记录，指定日期时使用 `RPT_HOLDERNUM_DET`；其他有报告期的 dataset 留空时先取该报表最新的 `END_DATE`，只返回最新报告期，`holder_teamwork` 不使用报告期、没有股票或报告期过滤，可能返回大量记录，按需使用。`code` 仅作用于上表列明的数据集。
+日期为 `YYYYMMDD`，校验实际日历日期。持股报表一般传季末，`count` 可传其他统计日。`count` 留空报告期时使用 `RPT_HOLDERNUMLATEST` 取各股最新记录，指定日期时使用 `RPT_HOLDERNUM_DET`；其他有报告期的 dataset 留空时先取该报表最新的 `END_DATE`，只返回最新报告期。`holdings` 取最新报告期时不带 `holder_type` / `change_type` 过滤，若该期没有匹配的股东则返回空结果，不会回退到更早的报告期。全市场聚合类 dataset 数据量很大：`holder_change` / `holder_statistics` 不传 `limit` 时默认只取前 10000 条，`holder_teamwork` 默认前 5000 条；传 `limit=0` 才取全部。`code` 仅作用于上表列明的数据集。
 
 ## 输入参数 `ShareholderQuery`
 
@@ -44,6 +44,7 @@
 | `code` | `str \| None` | 否 | `None` | 股票代码；支持 holdings、free_holdings、holder_analysis、count |
 | `holder_type` | `str` | 否 | `"个人"` | 股东类型过滤，仅 holdings / holder_teamwork 使用 |
 | `change_type` | `str` | 否 | `"新进"` | 持股变动过滤，仅 holdings 使用：新进 / 增加 / 不变 / 减少 |
+| `limit` | `int \| None` | 否 | `None` | 最多返回条数；None 时 holder_change / holder_statistics 默认 10000 条、holder_teamwork 默认 5000 条，其他数据集不限制；0 表示不限制 |
 
 ## 输出参数 `DataRecordPage`
 
@@ -53,7 +54,7 @@
 | `total` | `int` | 上游记录总数 |
 | `items` | `tuple[DataRecord, ...]` | 翻完全部页的记录，保留上游排序；每项可用 as_dict() 读取 |
 
-默认每页 500 条，查无数据时 `total=0`、`items=()`，仍保留 `fields`。
+`holdings` 每页 50 条，其余报表每页 500 条；查无数据时 `total=0`、`items=()`，仍保留 `fields`。`limit` 截断时 `total` 仍是上游总数，`items` 只含前 N 条。
 
 ## DataFrame 列
 

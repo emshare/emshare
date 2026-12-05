@@ -90,6 +90,46 @@ def test_shareholder_blank_report_date_uses_latest_period(dataset: str) -> None:
     assert request.latest_of == "END_DATE"
 
 
+def test_shareholder_holdings_uses_upstream_page_limit() -> None:
+    request = shareholder_request(ShareholderQuery(dataset="holdings"))
+    assert request.page_size == 50
+    assert request.params()["pageSize"] == "50"
+
+
+def test_shareholder_holdings_latest_lookup_ignores_result_filters() -> None:
+    request = shareholder_request(ShareholderQuery(dataset="holdings", code="600519"))
+    assert '(HOLDER_NEWTYPE="个人")' in request.filter
+    assert '(HOLDNUM_CHANGE_NAME="新进")' in request.filter
+    lookup = request.latest_lookup()
+    assert "HOLDER_NEWTYPE" not in lookup.filter
+    assert "HOLDNUM_CHANGE_NAME" not in lookup.filter
+    assert lookup.filter == '(SECURITY_CODE="600519")'
+
+
+def test_shareholder_analysis_latest_lookup_keeps_required_end_date() -> None:
+    request = shareholder_request(ShareholderQuery(dataset="holder_analysis", code="600519"))
+    lookup = request.latest_lookup()
+    assert "(END_DATE>='1990-01-01')" in lookup.filter
+    assert '(SECURITY_CODE="600519")' in lookup.filter
+
+
+def test_shareholder_large_datasets_have_safe_default_limits() -> None:
+    for dataset, expected in (
+        ("holder_change", 10000),
+        ("holder_statistics", 10000),
+        ("holder_teamwork", 5000),
+    ):
+        assert shareholder_request(ShareholderQuery(dataset=dataset)).max_items == expected
+        assert shareholder_request(ShareholderQuery(dataset=dataset, limit=0)).max_items == 0
+        assert shareholder_request(ShareholderQuery(dataset=dataset, limit=100)).max_items == 100
+    assert shareholder_request(ShareholderQuery(dataset="count")).max_items == 0
+
+
+def test_shareholder_limit_rejects_negative() -> None:
+    with pytest.raises(ValueError, match="limit"):
+        shareholder_request(ShareholderQuery(dataset="count", limit=-1))
+
+
 def test_shareholder_count_and_teamwork_do_not_use_latest_lookup() -> None:
     assert shareholder_request(ShareholderQuery(dataset="count")).latest_of == ""
     assert shareholder_request(ShareholderQuery(dataset="holder_teamwork")).latest_of == ""
@@ -467,6 +507,39 @@ def test_public_shareholder_blank_period_uses_latest_lookup(
     assert page.total == len(page.items) == 1
     assert page.items[0].as_dict()["code"] == "600519"
     assert len(client.calls) == 2
+
+
+def test_public_shareholder_limit_stops_extra_pages(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def respond(params: dict[str, Any]) -> dict[str, Any]:
+        assert params["pageSize"] == "50"
+        page_number = int(params["pageNumber"])
+        return {
+            "code": 0,
+            "result": {
+                "count": 1000,
+                "pages": 20,
+                "data": [
+                    {
+                        "SECURITY_CODE": f"{i:06d}",
+                        "SECURITY_NAME_ABBR": "测试",
+                        "END_DATE": "2026-09-30 00:00:00",
+                    }
+                    for i in range((page_number - 1) * 50, min(page_number * 50, 1000))
+                ],
+            },
+        }
+
+    client = OfflineClient(respond)
+    monkeypatch.setattr(market_data, "_build_client", lambda _settings: client)
+    page = em.shareholder_data_em(
+        ShareholderQuery(dataset="holdings", report_date="20260930", limit=3),
+        Settings(),
+    )
+    assert len(page.items) == 3
+    assert page.total == 1000
+    assert [call["pageNumber"] for call in client.calls] == ["1"]
 
 
 def _notice(number: int) -> dict[str, Any]:
