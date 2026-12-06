@@ -13,6 +13,7 @@ import pytest
 
 import em
 from em.application import dataframe, market_data
+from em.core.errors import InvalidContentError
 from em.core.settings import Settings
 from em.domain.models import DataRecordPage, ReportPage
 
@@ -103,3 +104,25 @@ def test_new_public_dataframe_contract(name, key, monkeypatch) -> None:
     state["page"] = replace(page, total=0, items=())
     empty = public(query, settings)
     assert empty.empty and list(empty.columns) == list(frame.columns)
+
+
+@pytest.mark.parametrize("name,key", _CASES, ids=[f"{name}/{key}" for name, key in _CASES])
+def test_full_column_mappings_reject_same_width_schema_drift(name, key) -> None:
+    """自动覆盖所有 ALL 响应，列数不变时也不能静默串列。"""
+    _, fixture, _, _ = _tool._SAMPLE_SPECS[name]
+    sample = json.loads((_tool._FIXTURE_DIR / fixture).read_text(encoding="utf-8"))[key]
+    query_type = getattr(_tool.query_models, _tool._LIVE_QUERY_TYPES[name])
+    request_builder = getattr(_tool.registry, f"{name.removesuffix('_em')}_request")
+    request = request_builder(query_type(**sample["query"]))
+    if request.columns != ("ALL",):
+        return
+    row = sample["response"]["result"]["data"][0]
+    pairs = list(row.items())
+    pairs[0], pairs[1] = pairs[1], pairs[0]
+    with pytest.raises(InvalidContentError, match="列名或顺序变化"):
+        request.mapper(dict(pairs))
+    renamed = dict(row)
+    value = renamed.pop(pairs[0][0])
+    renamed["UNEXPECTED_COLUMN"] = value
+    with pytest.raises(InvalidContentError, match="列名或顺序变化"):
+        request.mapper(renamed)

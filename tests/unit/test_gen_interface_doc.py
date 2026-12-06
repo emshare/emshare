@@ -436,3 +436,50 @@ def test_formal_doc_rejects_placeholders_in_any_section(tmp_path: Path, placehol
     target.write_text(text)
     errors = tool.check_doc(interface_info("stock_valuation_em"), ROOT / module, target)
     assert any("正式文档仍含占位内容" in error for error in errors)
+
+
+@pytest.mark.parametrize("field", ["captured_at", "response_sha256", "request", "response"])
+def test_live_sample_rejects_missing_default_lookup_evidence(field: str) -> None:
+    fixture = json.loads((ROOT / "tests/fixtures/eastmoney/corporate_actions.json").read_text())
+    lookup = fixture["restricted_summary"]["date_lookup"]
+    if field == "captured_at":
+        lookup[field] = "invalid timestamp"
+    else:
+        del lookup[field]
+    with pytest.raises(ValueError):
+        tool._live_report_sample("stock_restricted_release_em", fixture, "restricted_summary", 2)
+
+
+def test_live_sample_rejects_a_wrong_default_lookup_date() -> None:
+    fixture = json.loads((ROOT / "tests/fixtures/eastmoney/corporate_actions.json").read_text())
+    fixture["restricted_summary"]["resolved_date"] = "2035-10-29"
+    with pytest.raises(ValueError, match="默认日期与真实查找响应不一致"):
+        tool._live_report_sample("stock_restricted_release_em", fixture, "restricted_summary", 2)
+
+
+def test_live_sample_rejects_a_removed_default_date_upper_bound(monkeypatch) -> None:
+    from dataclasses import replace
+
+    fixture = json.loads((ROOT / "tests/fixtures/eastmoney/corporate_actions.json").read_text())
+    original = tool.registry.stock_restricted_release_request
+
+    def unbounded(query):
+        request = original(query)
+        return replace(request, latest_filter=request.filter)
+
+    monkeypatch.setattr(tool.registry, "stock_restricted_release_request", unbounded)
+    with pytest.raises(ValueError, match="默认日期查找请求与实现不一致"):
+        tool._live_report_sample("stock_restricted_release_em", fixture, "restricted_summary", 2)
+
+
+def test_live_samples_replay_the_capture_day_in_a_future_process(monkeypatch) -> None:
+    from datetime import datetime, timezone
+
+    class FutureDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2040, 1, 1, tzinfo=timezone.utc).astimezone(tz)
+
+    monkeypatch.setattr("em.channels.eastmoney.datacenter.datetime", FutureDatetime)
+    domain, _ = tool._generate_sample("stock_restricted_release_em")
+    assert "2026-12-04" in "\n".join(domain)

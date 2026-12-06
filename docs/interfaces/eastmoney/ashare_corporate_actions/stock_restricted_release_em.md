@@ -33,7 +33,9 @@ summary 和 detail 留空日期时，先从各自报表查询不晚于北京时�
 
 2026-12-06 实测默认日期均为 2026-12-04，另以 2026-12-07 的未来计划验证显式筛选有效，见 [日期行为验收记录](../../../corporate-action-dates-validation-2026-12-06.md)。
 
-queue 需要 6 位股票代码并保留未来及历史批次；stockholders 还需提供对应批次的 `free_date`。汇总的沪深 300 指数来自实时行情派生列，不是解禁日的历史指数；未来记录中的数量和市值按上游原值返回，不表示已经实施。
+queue 需要 6 位股票代码并保留未来及历史批次；stockholders 还需提供对应批次的 `free_date`。汇总的指数列来自所选市场的当前行情派生列，不是解禁日的历史指数；全部股票对应沪深 300、沪市对应上证指数、深市对应深证成指、科创板对应科创 50、创业板对应创业板指数，京市指数列为空。
+
+未来记录中的数量和市值按上游原值返回，不表示已经实施。
 
 ## 输入参数 `StockRestrictedReleaseQuery`
 
@@ -75,8 +77,8 @@ DataFrame 默认使用完整中文列，顺序与领域字段一致，可通过 
 | `planned_shares` | `PLAN_LIFT_NUM` | 股 | 解禁数量 |
 | `actual_shares` | `LIFT_NUM` | 股 | 实际解禁数量 |
 | `actual_market_value` | `MARKET_CAP` | 元 | 实际解禁市值 |
-| `csi_300` | `f2` | 点 | 沪深 300 指数 |
-| `csi_300_change_pct` | `f3` | % | 沪深 300 涨跌幅 |
+| `index_price` | `f2` | 点 | 所选市场对应指数的当前点位 |
+| `index_change_pct` | `f3` | % | 所选市场对应指数的当前涨跌幅 |
 
 ### detail
 
@@ -181,7 +183,7 @@ for item in page.items[:2]:
 ```text
 市场解禁汇总（summary）
 total: 1
-{'free_date': '2026-12-04', 'company_count': 4.0, 'planned_shares': 104922724.0, 'actual_shares': 104791474.0, 'actual_market_value': 940216771.34, 'csi_300': 4005.79, 'csi_300_change_pct': -1.33}
+{'free_date': '2026-12-04', 'company_count': 4.0, 'planned_shares': 104922724.0, 'actual_shares': 104791474.0, 'actual_market_value': 940216771.34, 'index_price': 4005.79, 'index_change_pct': -1.33}
 
 市场解禁明细（detail）
 total: 4
@@ -239,8 +241,8 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 
 ```text
 市场解禁汇总（summary）
-         解禁日期  解禁家数       计划解禁股数       实际解禁股数        实际解禁市值    沪深300  沪深300涨跌幅
-0  2026-12-04   4.0  104922724.0  104791474.0  9.402168e+08  4005.79     -1.33
+         解禁日期  解禁家数       计划解禁股数       实际解禁股数        实际解禁市值   对应指数点位  对应指数涨跌幅
+0  2026-12-04   4.0  104922724.0  104791474.0  9.402168e+08  4005.79    -1.33
 
 市场解禁明细（detail）
        代码     名称        解禁日期       限售股类型     计划解禁股数     实际解禁股数      实际解禁市值    流通市值占比  解禁前收盘价    前20日涨跌幅  后20日涨跌幅

@@ -42,15 +42,15 @@ _FIELDS = (
     Column("planned_shares_max", "REPURNUMCAP", number),
     Column("share_ratio_min", "ZSZXX", number),
     Column("share_ratio_max", "ZSZSX", number),
-    Column("planned_amount_min", "JEXX", number),
-    Column("planned_amount_max", "JESX", number),
-    Column("start_date", "DIM_TRADEDATE", day),
+    Column("planned_amount_min", "REPURAMOUNTLOWER", number),
+    Column("planned_amount_max", "REPURAMOUNTLIMIT", number),
+    Column("start_date", "REPURSTARTDATE", day),
     Column("progress", "REPURPROGRESS", _progress),
     Column("repurchased_price_min", "REPURPRICELOWER1", number),
     Column("repurchased_price_max", "REPURPRICECAP1", number),
     Column("repurchased_shares", "REPURNUM", number),
     Column("repurchased_amount", "REPURAMOUNT", number),
-    Column("latest_notice_date", "UPDATEDATE", day),
+    Column("latest_notice_date", "UPD", day),
 )
 
 

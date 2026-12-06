@@ -21,6 +21,39 @@ from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import DataRecord
 from em.domain.queries import StockDividendQuery
 
+_RAW_COLUMNS = (
+    "SECUCODE",
+    "SECURITY_NAME_ABBR",
+    "SECURITY_INNER_CODE",
+    "ORG_CODE",
+    "SECURITY_CODE",
+    "BONUS_IT_RATIO",
+    "BONUS_RATIO",
+    "IT_RATIO",
+    "PRETAX_BONUS_RMB",
+    "PLAN_NOTICE_DATE",
+    "EQUITY_RECORD_DATE",
+    "EX_DIVIDEND_DATE",
+    "REPORT_DATE",
+    "ASSIGN_PROGRESS",
+    "IMPL_PLAN_PROFILE",
+    "NOTICE_DATE",
+    "MARKET_TYPE",
+    "EX_DIVIDEND_DAYS",
+    "IS_KCB",
+    "BASIC_EPS",
+    "BVPS",
+    "PER_CAPITAL_RESERVE",
+    "PER_UNASSIGN_PROFIT",
+    "PNP_YOY_RATIO",
+    "TOTAL_SHARES",
+    "PUBLISH_DATE",
+    "DIVIDENT_RATIO",
+    "D10_CLOSE_ADJCHRATE",
+    "BD10_CLOSE_ADJCHRATE",
+    "D30_CLOSE_ADJCHRATE",
+)
+
 _REPORT_FIELDS = (
     ("code", 4, required_text),
     ("name", 1, required_text),
@@ -80,7 +113,7 @@ def stock_dividend_request(query: StockDividendQuery) -> DatacenterRequest[DataR
         return all_columns_record_request(
             "RPT_SHAREBONUS_DET",
             _REPORT_FIELDS,
-            raw_width=30,
+            raw_columns=_RAW_COLUMNS,
             filter=f"(REPORT_DATE='{period}')",
             sort=(("PLAN_NOTICE_DATE", -1),),
         )
@@ -91,7 +124,7 @@ def stock_dividend_request(query: StockDividendQuery) -> DatacenterRequest[DataR
         return all_columns_record_request(
             "RPT_SHAREBONUS_DET",
             _DETAIL_FIELDS,
-            raw_width=30,
+            raw_columns=_RAW_COLUMNS,
             filter=f'(SECURITY_CODE="{code}")',
             sort=(("REPORT_DATE", -1),),
         )

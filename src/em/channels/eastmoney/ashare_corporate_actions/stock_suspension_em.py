@@ -19,6 +19,21 @@ from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import DataRecord
 from em.domain.queries import StockSuspensionQuery
 
+_RAW_COLUMNS = (
+    "SECURITY_CODE",
+    "SECURITY_NAME_ABBR",
+    "SUSPEND_START_TIME",
+    "SUSPEND_END_TIME",
+    "SUSPEND_EXPIRE",
+    "SUSPEND_REASON",
+    "TRADE_MARKET",
+    "SUSPEND_START_DATE",
+    "PREDICT_RESUME_DATE",
+    "TRADE_MARKET_CODE",
+    "SECURITY_TYPE_CODE",
+    "SECUCODE",
+)
+
 _FIELDS = (
     ("code", 0, required_text),
     ("name", 1, text),
@@ -39,7 +54,7 @@ def stock_suspension_request(query: StockSuspensionQuery) -> DatacenterRequest[D
     return all_columns_record_request(
         "RPT_CUSTOM_SUSPEND_DATA_INTERFACE",
         _FIELDS,
-        raw_width=12,
+        raw_columns=_RAW_COLUMNS,
         filter=equals("MARKET", "全部") + date_filter,
         sort=(("SUSPEND_START_DATE", -1),),
     )

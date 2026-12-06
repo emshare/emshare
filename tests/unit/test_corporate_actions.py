@@ -145,7 +145,7 @@ def test_repurchase_maps_status_and_dates() -> None:
     assert item["code"] == "688797"
     assert item["name"] == "臻宝科技"
     assert item["progress"] == "董事会预案"
-    assert item["start_date"] == "2026-12-04"
+    assert item["start_date"] is None
     assert item["planned_amount_min"] == 80_000_000
     assert item["planned_amount_max"] == 120_000_000
     assert item["repurchased_shares"] is None
@@ -160,7 +160,7 @@ def test_restricted_release_dataset_filters() -> None:
     )
     assert summary.report == "RPT_LIFTDAY_STA"
     assert summary.filter == (
-        "(INDEX_CODE=\"399001\")(FREE_DATE>='2026-12-01')(FREE_DATE<='2026-12-05')"
+        "(INDEX_CODE=\"399006\")(FREE_DATE>='2026-12-01')(FREE_DATE<='2026-12-05')"
     )
     assert summary.latest_of == ""
 
@@ -196,8 +196,8 @@ def test_restricted_release_dataset_filters() -> None:
     assert summary_item["planned_shares"] == 104_922_724
     assert summary_item["actual_shares"] == 104_791_474
     assert summary_item["actual_market_value"] == 940_216_771.34
-    assert summary_item["csi_300"] == 4005.79
-    assert summary_item["csi_300_change_pct"] == -1.33
+    assert summary_item["index_price"] == 4005.79
+    assert summary_item["index_change_pct"] == -1.33
 
     stockholders = stock_restricted_release_request(
         StockRestrictedReleaseQuery(dataset="stockholders", code="600000", free_date="20200904")

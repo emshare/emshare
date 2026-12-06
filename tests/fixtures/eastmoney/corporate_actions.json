@@ -272,11 +272,12 @@
   "repurchase": {
     "query": {},
     "resolved_date": null,
+    "captured_at": "2026-12-06T11:25:15Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
         "reportName": "RPTA_WEB_GETHGLIST_NEW",
-        "columns": "DIM_SCODE,SECURITYSHORTNAME,NEWPRICE,REPURPRICECAP,REPURNUMLOWER,REPURNUMCAP,ZSZXX,ZSZSX,JEXX,JESX,DIM_TRADEDATE,REPURPROGRESS,REPURPRICELOWER1,REPURPRICECAP1,REPURNUM,REPURAMOUNT,UPDATEDATE",
+        "columns": "DIM_SCODE,SECURITYSHORTNAME,NEWPRICE,REPURPRICECAP,REPURNUMLOWER,REPURNUMCAP,ZSZXX,ZSZSX,REPURAMOUNTLOWER,REPURAMOUNTLIMIT,REPURSTARTDATE,REPURPROGRESS,REPURPRICELOWER1,REPURPRICECAP1,REPURNUM,REPURAMOUNT,UPD",
         "pageNumber": "1",
         "pageSize": "2",
         "source": "WEB",
@@ -286,7 +287,7 @@
       }
     },
     "response": {
-      "version": "df2b0cf16e7c61f9b2ba732de6cf33d7",
+      "version": "fea5892f456dc8e4701e6fe1e06bc0bf",
       "result": {
         "pages": 3007,
         "data": [
@@ -299,15 +300,15 @@
             "REPURNUMCAP": 444444,
             "ZSZXX": 0.190801362115,
             "ZSZSX": 0.286202043172,
-            "JEXX": 80000000,
-            "JESX": 120000000,
-            "DIM_TRADEDATE": "2026-12-04 00:00:00",
+            "REPURAMOUNTLOWER": 80000000,
+            "REPURAMOUNTLIMIT": 120000000,
+            "REPURSTARTDATE": null,
             "REPURPROGRESS": "001",
             "REPURPRICELOWER1": null,
             "REPURPRICECAP1": null,
             "REPURNUM": null,
             "REPURAMOUNT": null,
-            "UPDATEDATE": "2026-12-05 00:00:00"
+            "UPD": "2026-12-05 00:00:00"
           },
           {
             "DIM_SCODE": "688646",
@@ -318,15 +319,15 @@
             "REPURNUMCAP": 2396600,
             "ZSZXX": 1.272585823026,
             "ZSZSX": 2.545171646053,
-            "JEXX": 100000000,
-            "JESX": 200000000,
-            "DIM_TRADEDATE": "2026-12-04 00:00:00",
+            "REPURAMOUNTLOWER": 100000000,
+            "REPURAMOUNTLIMIT": 200000000,
+            "REPURSTARTDATE": "2026-12-04 00:00:00",
             "REPURPROGRESS": "001",
             "REPURPRICELOWER1": null,
             "REPURPRICECAP1": null,
             "REPURNUM": null,
             "REPURAMOUNT": null,
-            "UPDATEDATE": "2026-12-05 00:00:00"
+            "UPD": "2026-12-05 00:00:00"
           }
         ],
         "count": 6013
@@ -335,7 +336,7 @@
       "message": "ok",
       "code": 0
     },
-    "response_sha256": "02e5117dddc1b936b395ea804db4254d551fc3d4b2d351a5d1a454e97a337ff1"
+    "response_sha256": "69d8441d7ac5cdeb127f4a58616024e599641d7ceba2e8abcb4990edb6cfde17"
   },
   "restricted_summary": {
     "query": {
@@ -347,7 +348,7 @@
       "free_date": null
     },
     "resolved_date": "2026-12-04",
-    "captured_at": "2026-12-06T10:30:19Z",
+    "captured_at": "2026-12-06T11:25:15Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -388,7 +389,7 @@
     },
     "response_sha256": "569af6e7d906290a81eaf73a19ff4d6607bb363627920e728302b1a4af0e3fdf",
     "date_lookup": {
-      "captured_at": "2026-12-06T10:30:19Z",
+      "captured_at": "2026-12-06T11:25:15Z",
       "request": {
         "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
         "params": {

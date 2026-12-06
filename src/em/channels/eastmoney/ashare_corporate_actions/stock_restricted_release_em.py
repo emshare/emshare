@@ -30,7 +30,7 @@ _MARKETS = {
     "沪市A股": "000001",
     "科创板": "000688",
     "深市A股": "399001",
-    "创业板": "399001",
+    "创业板": "399006",
     "京市A股": "999999",
 }
 
@@ -40,8 +40,8 @@ _SUMMARY_FIELDS = (
     Column("planned_shares", "PLAN_LIFT_NUM", from_wan),
     Column("actual_shares", "LIFT_NUM", from_wan),
     Column("actual_market_value", "MARKET_CAP", from_wan),
-    Column("csi_300", "f2", number),
-    Column("csi_300_change_pct", "f3", number),
+    Column("index_price", "f2", number),
+    Column("index_change_pct", "f3", number),
 )
 
 _DETAIL_COLUMNS = (
@@ -112,7 +112,9 @@ def stock_restricted_release_request(
             sort=(("FREE_DATE", 1),),
             quote_columns=_QUOTE_COLUMNS,
             latest_of="" if span else "FREE_DATE",
-            latest_filter=market_filter + f"(FREE_DATE<='{beijing_today()}')",
+            latest_filter=(
+                market_filter + f"(FREE_DATE<='{beijing_today()}')" if not span else None
+            ),
         )
     if query.dataset == "detail":
         span = date_span(query.start_date, query.end_date)
@@ -123,7 +125,7 @@ def stock_restricted_release_request(
             filter=filter_text,
             sort=(("FREE_DATE", 1), ("CURRENT_FREE_SHARES", 1)),
             latest_of="" if span else "FREE_DATE",
-            latest_filter=f"(FREE_DATE<='{beijing_today()}')",
+            latest_filter=f"(FREE_DATE<='{beijing_today()}')" if not span else None,
         )
     if query.dataset == "queue":
         code = _code(query.code)

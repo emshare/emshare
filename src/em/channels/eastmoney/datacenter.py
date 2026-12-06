@@ -244,7 +244,7 @@ def all_columns_record_request(
     report: str,
     fields: tuple[tuple[str, int, Callable[[Any], Any]], ...],
     *,
-    raw_width: int,
+    raw_columns: tuple[str, ...],
     filter: str = "",
     sort: tuple[tuple[str, int], ...] = (),
     page_size: int = config.DATACENTER_PAGE_SIZE,
@@ -255,11 +255,14 @@ def all_columns_record_request(
     """按上游 ``columns=ALL`` 的列顺序映射字段。
 
     少数东财报表只提供全列查询，且上游接口本身按列位置命名输出。固定原始列宽，
-    若列结构改变则显式失败，避免静默把数据映射到错误字段。
+    若列名或顺序改变则显式失败，避免列数不变时静默把数据映射到错误字段。
     """
     result_fields = tuple(field for field, _, _ in fields)
     if len(result_fields) != len(set(result_fields)):
         raise ValueError(f"{report} 的领域字段重复")
+    raw_width = len(raw_columns)
+    if raw_width != len(set(raw_columns)):
+        raise ValueError(f"{report} 的上游列名重复")
     if raw_width < 1 or any(index < 0 or index >= raw_width for _, index, _ in fields):
         raise ValueError(f"{report} 的全列位置超出范围")
 
@@ -269,6 +272,8 @@ def all_columns_record_request(
             raise InvalidContentError(
                 f"数据中心报表 {report} 的列数变化：预期 {raw_width}，实际 {len(values)}"
             )
+        if tuple(row) != raw_columns:
+            raise InvalidContentError(f"数据中心报表 {report} 的列名或顺序变化，拒绝按位置映射")
         return DataRecord(
             result_fields,
             tuple(convert(values[index]) for _, index, convert in fields),

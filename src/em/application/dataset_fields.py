@@ -501,8 +501,8 @@ DATASETS: dict[str, tuple[Dataset, ...]] = {
                 DatasetField("planned_shares", "PLAN_LIFT_NUM", "股", "解禁数量"),
                 DatasetField("actual_shares", "LIFT_NUM", "股", "实际解禁数量"),
                 DatasetField("actual_market_value", "MARKET_CAP", "元", "实际解禁市值"),
-                DatasetField("csi_300", "f2", "点", "沪深 300 指数"),
-                DatasetField("csi_300_change_pct", "f3", "%", "沪深 300 涨跌幅"),
+                DatasetField("index_price", "f2", "点", "所选市场对应指数的当前点位"),
+                DatasetField("index_change_pct", "f3", "%", "所选市场对应指数的当前涨跌幅"),
             ),
         ),
         Dataset(

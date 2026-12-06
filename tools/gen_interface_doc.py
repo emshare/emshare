@@ -34,11 +34,13 @@ import os
 import re
 import subprocess
 import sys
+from contextlib import contextmanager
 from dataclasses import replace
 from datetime import datetime
 from functools import cache
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 from em.application import dataframe as dataframe_module
 from em.application import registry
@@ -577,7 +579,7 @@ def render_input_table(info: dict[str, Any]) -> list[str]:
 def render_input_block(info: dict[str, Any]) -> list[str]:
     if info["inputs"]:
         return render_input_table(info)
-    return ["无参数（上游没有可选参数，保留查询句柄是为了与其他接口签名一致）。"]
+    return ["无参数（本接口不提供业务筛选参数，保留查询句柄以与其他接口签名一致）。"]
 
 
 def _field_desc(item: dict[str, Any]) -> str:
@@ -1051,6 +1053,64 @@ def _report_spec(module: Any, ref: str) -> Any:
     return getattr(module, ref)
 
 
+def _sample_timestamp(sample: dict[str, Any], provenance: dict[str, Any]) -> datetime:
+    value = sample.get("captured_at", provenance.get("captured_at"))
+    try:
+        timestamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except (AttributeError, TypeError, ValueError) as exc:
+        raise ValueError("在线样例采集时间不是 ISO-8601 格式") from exc
+    if timestamp.tzinfo is None:
+        raise ValueError("在线样例采集时间必须包含时区")
+    return timestamp
+
+
+@contextmanager
+def _sample_clock(sample: dict[str, Any], provenance: dict[str, Any]):
+    """按实际采集日重建动态默认值，避免离线文档检查随墙钟日期变化。"""
+    timestamp = _sample_timestamp(sample, provenance)
+    with patch("em.channels.eastmoney.datacenter.datetime", wraps=datetime) as clock:
+        clock.now.return_value = timestamp
+        yield
+
+
+def _live_sample_request(request_builder, query, sample, provenance, key):
+    with _sample_clock(sample, provenance):
+        request = request_builder(query)
+    resolved_date = sample.get("resolved_date")
+    if not request.latest_of:
+        if resolved_date is not None or sample.get("date_lookup") is not None:
+            raise ValueError(f"在线样例 {key!r} 含有不适用的默认日期解析记录")
+        return request
+    if not isinstance(resolved_date, str) or not resolved_date:
+        raise ValueError(f"在线样例 {key!r} 缺少默认日期解析记录")
+    lookup = sample.get("date_lookup")
+    if not isinstance(lookup, dict):
+        raise ValueError(f"在线样例 {key!r} 缺少默认日期查找的上游证据")
+    with _sample_clock(lookup, provenance):
+        expected = request_builder(query).latest_lookup()
+    if lookup.get("request") != {"url": expected.url(), "params": expected.params()}:
+        raise ValueError(f"在线样例 {key!r} 的默认日期查找请求与实现不一致")
+    response = lookup.get("response")
+    payload = json.dumps(response, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    if hashlib.sha256(payload).hexdigest() != lookup.get("response_sha256"):
+        raise ValueError(f"在线样例 {key!r} 的默认日期查找响应哈希不匹配")
+    if (
+        not isinstance(response, dict)
+        or response.get("code") != 0
+        or response.get("success") is not True
+    ):
+        raise ValueError(f"在线样例 {key!r} 的默认日期查找未成功")
+    chunk = to_report_chunk(response, expected.mapper)
+    if chunk.items != (resolved_date,):
+        raise ValueError(f"在线样例 {key!r} 的默认日期与真实查找响应不一致")
+    upper_bounds = re.findall(
+        rf"\({re.escape(request.latest_of)}<='(\d{{4}}-\d{{2}}-\d{{2}})'\)", expected.filter
+    )
+    if upper_bounds and resolved_date > min(upper_bounds):
+        raise ValueError(f"在线样例 {key!r} 的默认日期超过查询上限")
+    return request.on_day(resolved_date)
+
+
 def _live_report_sample(
     name: str, data: dict[str, Any], keys: str, rows: int
 ) -> tuple[list[str], list[str]]:
@@ -1067,10 +1127,7 @@ def _live_report_sample(
     captured_at = provenance.get("captured_at")
     if not isinstance(captured_at, str):
         raise ValueError("在线样例缺少采集时间")
-    try:
-        datetime.fromisoformat(captured_at.replace("Z", "+00:00"))
-    except ValueError as exc:
-        raise ValueError("在线样例采集时间不是 ISO-8601 格式") from exc
+    _sample_timestamp({}, provenance)
 
     query_type_name = _LIVE_QUERY_TYPES.get(name)
     if query_type_name is None:
@@ -1101,14 +1158,7 @@ def _live_report_sample(
         if digest != sample.get("response_sha256"):
             raise ValueError(f"在线样例 {key!r} 的响应哈希不匹配")
         query = query_type(**query_data)
-        request = request_builder(query)
-        resolved_date = sample.get("resolved_date")
-        if request.latest_of:
-            if not isinstance(resolved_date, str) or not resolved_date:
-                raise ValueError(f"在线样例 {key!r} 缺少默认日期解析记录")
-            request = request.on_day(resolved_date)
-        elif resolved_date is not None:
-            raise ValueError(f"在线样例 {key!r} 含有不适用的默认日期解析记录")
+        request = _live_sample_request(request_builder, query, sample, provenance, key)
         request = replace(request, page_size=2)
         if request_data.get("url") != request.url() or request_data["params"] != request.params():
             raise ValueError(f"在线样例 {key!r} 的查询条件与实际上游请求不一致")
