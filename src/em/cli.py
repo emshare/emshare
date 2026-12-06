@@ -643,8 +643,8 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         type=int,
         default=None,
         help=(
-            "最多返回条数（shareholder 预设；holder_change / holder_statistics 留空默认 10000，"
-            "holder_teamwork 留空默认 5000，0 表示不限制）"
+            "最多返回条数（shareholder 预设；free_holdings / holder_change / holder_analysis / "
+            "holder_statistics 留空默认 10000，holder_teamwork 留空默认 5000，0 表示不限制）"
         ),
     )
     ap.add_argument(

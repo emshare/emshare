@@ -2746,7 +2746,7 @@ _INTERFACES: tuple[Interface, ...] = (
                 "int | None",
                 False,
                 "None",
-                "最多返回条数；None 时 holder_change / holder_statistics 默认 10000 条、holder_teamwork 默认 5000 条，其他数据集不限制；0 表示不限制",
+                "最多返回条数；None 时 free_holdings / holder_change / holder_analysis / holder_statistics 默认 10000 条、holder_teamwork 默认 5000 条，其他数据集不限制；0 表示不限制",
             ),
         ),
         outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),

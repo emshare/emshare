@@ -174,8 +174,10 @@ DATACENTER_PATH = "/api/data/v1/get"
 DATACENTER_PAGE_SIZE = 500
 # RPT_DMSK_HOLDERS 实测 pageSize=51 即返回 9701，股东持股明细单独按 50 翻页
 SHAREHOLDER_HOLDINGS_PAGE_SIZE = 50
-# 全市场聚合类股东报表数据量很大：未显式指定 limit 时只取前 N 条，0 表示不限制
+# 全市场股东报表数据量可能很大：未显式指定 limit 时只取前 N 条，0 表示不限制
 SHAREHOLDER_DEFAULT_LIMITS = {
+    "free_holdings": 10000,
+    "holder_analysis": 10000,
     "holder_change": 10000,
     "holder_statistics": 10000,
     "holder_teamwork": 5000,

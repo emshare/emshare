@@ -125,6 +125,8 @@ def test_shareholder_analysis_latest_lookup_keeps_required_end_date() -> None:
 
 def test_shareholder_large_datasets_have_safe_default_limits() -> None:
     for dataset, expected in (
+        ("free_holdings", 10000),
+        ("holder_analysis", 10000),
         ("holder_change", 10000),
         ("holder_statistics", 10000),
         ("holder_teamwork", 5000),
