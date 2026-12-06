@@ -83,14 +83,32 @@ em.list_categories()  # 全部类目
 emshare --preset kline --code 600519 --market sh --tail 5    # 贵州茅台最近 5 根日 K
 emshare --preset market --sort f3 --pz 20                    # A 股涨幅榜
 emshare --preset limitpool --head 20                         # 涨停股池
-emshare --preset shareholder --code 600519 --report-date 20260930 --head 5
+emshare --preset shareholder --dataset holder_analysis --code 600519 --report-date 20260930 --head 5
 emshare --preset pledge --code 600370 --date 20261127
 emshare --preset connect --dataset flow_history --connect-market north --start-date 20261120 --end-date 20261127
 emshare --preset notices --code 600519 --start-date 20261101 --end-date 20261204 --head 5
 emshare --help                                               # 全部预设与参数
 ```
 
-`shareholder` / `pledge` / `connect` 用 `--dataset` 选择数据集，留空分别取 `holdings` / `ratio` / `flow_history`；股东查询可用 `--limit` 控制返回条数。
+`shareholder` / `pledge` / `connect` 用 `--dataset` 选择数据集，留空分别取 `holdings` / `ratio` / `flow_history`；股东查询可用 `--limit` 控制返回条数。`holdings` 默认只看“个人 + 新进”的十大股东，查不到时会返回 0 条；要看全部十大股东用 `--dataset holder_analysis`，或调整 `--holder-type` / `--holder-change-type`。
+
+## 异常处理
+
+库定义的业务与网络异常都继承 `em.EmError`（参数格式错误仍按 Python 惯例抛 `ValueError`），常见类型已从包顶层导出，可直接按类型捕获：
+
+```python
+import em
+
+try:
+    series = em.stock_kline_em()
+except em.UpstreamBusyError:
+    print("上游繁忙，稍后重试")
+except em.EmError as exc:
+    print(exc)  # 已包含可读说明
+    print(exc.hint)  # 可选：处置建议，没有则为 None
+```
+
+常用子类：`UpstreamBusyError` 上游繁忙、`SecurityNotFoundError` 证券不存在、`QueryRejectedError` 查询被上游拒绝、`NetworkError` 网络/出口问题、`ConfigError` 配置错误。
 
 ## 被封 IP 时：配置代理
 

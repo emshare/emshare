@@ -172,6 +172,26 @@ from em.application.resolve import (
     resolve_code,
 )
 from em.core.env import autoload as _autoload_env
+from em.core.errors import (
+    ChannelError,
+    ConfigError,
+    EgressRetryStopped,
+    EmError,
+    EmptyResponseError,
+    HttpStatusError,
+    IncompleteSnapshotError,
+    InterfaceNotFoundError,
+    InvalidContentError,
+    NetworkError,
+    PageDeadlineExceeded,
+    ProxyConnectError,
+    ProxyUnavailableError,
+    QueryRejectedError,
+    RemoteDisconnectError,
+    SecurityNotFoundError,
+    UpstreamBusyError,
+    UpstreamReadTimeout,
+)
 
 # 配置在取数时才读（Settings.from_env），所以放在导入之后也来得及；
 # 命令行同样先经过这里，不需要再单独加载一遍。
@@ -184,7 +204,25 @@ except PackageNotFoundError:  # 源码检出且未安装分发时
 
 __all__ = [
     "BoardRef",
+    "ChannelError",
+    "ConfigError",
+    "EgressRetryStopped",
+    "EmError",
+    "EmptyResponseError",
+    "HttpStatusError",
+    "IncompleteSnapshotError",
+    "InterfaceNotFoundError",
+    "InvalidContentError",
+    "NetworkError",
+    "PageDeadlineExceeded",
+    "ProxyConnectError",
+    "ProxyUnavailableError",
+    "QueryRejectedError",
+    "RemoteDisconnectError",
+    "SecurityNotFoundError",
     "StockRef",
+    "UpstreamBusyError",
+    "UpstreamReadTimeout",
     "balance_sheet_em",
     "billboard_branch_active_em",
     "billboard_branch_rank_em",

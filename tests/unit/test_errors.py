@@ -1,8 +1,43 @@
-"""HttpStatusError.retryable 边界覆盖。"""
+"""HttpStatusError.retryable 边界覆盖与顶层异常导出。"""
 
 import pytest
 
+import em
+from em.core import errors
 from em.core.errors import HttpStatusError
+
+PUBLIC_ERRORS = (
+    "ChannelError",
+    "ConfigError",
+    "EgressRetryStopped",
+    "EmError",
+    "EmptyResponseError",
+    "HttpStatusError",
+    "IncompleteSnapshotError",
+    "InterfaceNotFoundError",
+    "InvalidContentError",
+    "NetworkError",
+    "PageDeadlineExceeded",
+    "ProxyConnectError",
+    "ProxyUnavailableError",
+    "QueryRejectedError",
+    "RemoteDisconnectError",
+    "SecurityNotFoundError",
+    "UpstreamBusyError",
+    "UpstreamReadTimeout",
+)
+
+
+def test_errors_are_exported_from_package() -> None:
+    for name in PUBLIC_ERRORS:
+        assert getattr(em, name) is getattr(errors, name)
+        assert name in em.__all__
+
+
+def test_upstream_busy_is_catchable_as_em_error() -> None:
+    assert issubclass(em.UpstreamBusyError, em.EmError)
+    with pytest.raises(em.EmError):
+        raise em.UpstreamBusyError("9701")
 
 
 @pytest.mark.parametrize(
