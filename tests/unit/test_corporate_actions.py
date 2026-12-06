@@ -184,18 +184,18 @@ def test_restricted_release_dataset_filters() -> None:
         _FIXTURE["restricted_detail"]["resolved_date"]
     )
     detail_item = detail_sample_request.mapper(_raw_row("restricted_detail")).as_dict()
-    assert detail_item["code"] == "688783"
-    assert detail_item["planned_shares"] == 302_670_051
-    assert detail_item["actual_shares"] == 302_670_051
-    assert detail_item["actual_market_value"] == 4_679_278_988.46
+    assert detail_item["code"] == "920924"
+    assert detail_item["planned_shares"] == 275_000
+    assert detail_item["actual_shares"] == 143_750
+    assert detail_item["actual_market_value"] == 2_149_062.5
 
     summary_sample_request = stock_restricted_release_request(
         StockRestrictedReleaseQuery(dataset="summary")
     ).on_day(_FIXTURE["restricted_summary"]["resolved_date"])
     summary_item = summary_sample_request.mapper(_raw_row("restricted_summary")).as_dict()
-    assert summary_item["planned_shares"] == 302_670_051
-    assert summary_item["actual_shares"] == 302_670_051
-    assert summary_item["actual_market_value"] == 6_685_981_426.59
+    assert summary_item["planned_shares"] == 104_922_724
+    assert summary_item["actual_shares"] == 104_791_474
+    assert summary_item["actual_market_value"] == 940_216_771.34
     assert summary_item["csi_300"] == 4005.79
     assert summary_item["csi_300_change_pct"] == -1.33
 
@@ -215,17 +215,28 @@ def test_restricted_release_dataset_filters() -> None:
         )
 
 
-def test_suspension_latest_and_explicit_day_requests() -> None:
-    latest = stock_suspension_request(StockSuspensionQuery())
-    assert latest.report == "RPT_CUSTOM_SUSPEND_DATA_INTERFACE"
-    assert latest.filter == '(MARKET="全部")'
-    assert latest.latest_of == "DATETIME"
+def test_suspension_today_and_explicit_day_requests(monkeypatch) -> None:
+    monkeypatch.setattr(
+        "em.channels.eastmoney.ashare_corporate_actions.stock_suspension_em.beijing_today",
+        lambda: "2026-12-06",
+    )
+    today = stock_suspension_request(StockSuspensionQuery())
+    assert today.report == "RPT_CUSTOM_SUSPEND_DATA_INTERFACE"
+    assert today.filter == (
+        "(MARKET=\"全部\")(DATETIME='2026-12-06')(SUSPEND_START_DATE<='2026-12-06')"
+    )
+    assert today.latest_of == ""
 
     dated = stock_suspension_request(StockSuspensionQuery(date="20261202"))
-    assert dated.filter == "(MARKET=\"全部\")(DATETIME='2026-12-02')"
+    assert dated.filter == (
+        "(MARKET=\"全部\")(DATETIME='2026-12-02')(SUSPEND_START_DATE<='2026-12-02')"
+    )
     assert dated.latest_of == ""
     item = dated.mapper(_raw_row("suspension")).as_dict()
-    assert item["code"] == "920023"
-    assert item["name"] == "*ST田野"
-    assert item["suspend_start_date"] == "2026-12-07"
-    assert item["expected_resume_date"] == "2026-12-08"
+    assert item["code"] == "000698"
+    assert item["name"] == "ST沈化"
+    assert item["suspend_start_date"] == "2026-12-02"
+    assert item["expected_resume_date"] == "2026-12-03"
+
+    with pytest.raises(ValueError, match="有效日期"):
+        stock_suspension_request(StockSuspensionQuery(date="20260230"))

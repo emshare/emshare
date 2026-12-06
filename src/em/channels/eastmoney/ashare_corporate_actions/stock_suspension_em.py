@@ -8,6 +8,7 @@
 
 from em.channels.eastmoney.datacenter import (
     all_columns_record_request,
+    beijing_today,
     dash_date,
     day,
     equals,
@@ -31,18 +32,16 @@ _FIELDS = (
 
 
 def stock_suspension_request(query: StockSuspensionQuery) -> DatacenterRequest[DataRecord]:
-    date_filter = ""
-    latest_of = "DATETIME"
-    if query.date:
-        date_filter = f"(DATETIME='{dash_date(query.date, 'date')}')"
-        latest_of = ""
+    date = dash_date(query.date, "date") if query.date else beijing_today()
+    # DATETIME 是本表必填的特殊参数，单独使用会混入查询日之后才开始的停牌。
+    # 保留上游当日预计复牌的事件，并在上游排除未来才开始的停牌，确保分页总数一致。
+    date_filter = f"(DATETIME='{date}')(SUSPEND_START_DATE<='{date}')"
     return all_columns_record_request(
         "RPT_CUSTOM_SUSPEND_DATA_INTERFACE",
         _FIELDS,
         raw_width=12,
         filter=equals("MARKET", "全部") + date_filter,
         sort=(("SUSPEND_START_DATE", -1),),
-        latest_of=latest_of,
     )
 
 

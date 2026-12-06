@@ -308,6 +308,11 @@ def dash_date(value: str, name: str = "date") -> str:
     return f"{value[:4]}-{value[4:6]}-{value[6:]}"
 
 
+def beijing_today(now: datetime | None = None) -> str:
+    """北京时间今天，返回 ``YYYY-MM-DD``，供按日查询和默认日期上限使用。"""
+    return (now or datetime.now(_BEIJING)).astimezone(_BEIJING).date().isoformat()
+
+
 def date_span(
     start: str | None, end: str | None, now: datetime | None = None
 ) -> tuple[str, str] | None:

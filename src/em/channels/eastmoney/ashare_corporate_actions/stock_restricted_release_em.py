@@ -8,6 +8,7 @@
 
 from em.channels.eastmoney.datacenter import (
     Column,
+    beijing_today,
     between,
     dash_date,
     date_span,
@@ -111,7 +112,7 @@ def stock_restricted_release_request(
             sort=(("FREE_DATE", 1),),
             quote_columns=_QUOTE_COLUMNS,
             latest_of="" if span else "FREE_DATE",
-            latest_filter=market_filter,
+            latest_filter=market_filter + f"(FREE_DATE<='{beijing_today()}')",
         )
     if query.dataset == "detail":
         span = date_span(query.start_date, query.end_date)
@@ -122,6 +123,7 @@ def stock_restricted_release_request(
             filter=filter_text,
             sort=(("FREE_DATE", 1), ("CURRENT_FREE_SHARES", 1)),
             latest_of="" if span else "FREE_DATE",
+            latest_filter=f"(FREE_DATE<='{beijing_today()}')",
         )
     if query.dataset == "queue":
         code = _code(query.code)

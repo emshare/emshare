@@ -1,0 +1,3509 @@
+{
+  "_provenance": {
+    "source": "EastMoney Data Center and official website",
+    "transport": "emshare HttpClient",
+    "capture_tool": "/tmp/emshare_probe_dates.py",
+    "sample_rule": "Captured live through project HttpClient using formal request builders and documented control requests. Complete parsed responses and key order are retained unchanged. Corrected cases additionally exercised the public domain entry points."
+  },
+  "calls": [
+    {
+      "name": "suspension_script",
+      "captured_at": "2026-12-06T09:51:28.564505+00:00",
+      "query": null,
+      "request": {
+        "url": "https://data.eastmoney.com/newstatic/js/tfpxx/index.js",
+        "params": {}
+      },
+      "response": "/******/ (function(modules) { // webpackBootstrap\n/******/ \t// The module cache\n/******/ \tvar installedModules = {};\n/******/\n/******/ \t// The require function\n/******/ \tfunction __webpack_require__(moduleId) {\n/******/\n/******/ \t\t// Check if module is in cache\n/******/ \t\tif(installedModules[moduleId]) {\n/******/ \t\t\treturn installedModules[moduleId].exports;\n/******/ \t\t}\n/******/ \t\t// Create a new module (and put it into the cache)\n/******/ \t\tvar module = installedModules[moduleId] = {\n/******/ \t\t\ti: moduleId,\n/******/ \t\t\tl: false,\n/******/ \t\t\texports: {}\n/******/ \t\t};\n/******/\n/******/ \t\t// Execute the module function\n/******/ \t\tmodules[moduleId].call(module.exports, module, module.exports, __webpack_require__);\n/******/\n/******/ \t\t// Flag the module as loaded\n/******/ \t\tmodule.l = true;\n/******/\n/******/ \t\t// Return the exports of the module\n/******/ \t\treturn module.exports;\n/******/ \t}\n/******/\n/******/\n/******/ \t// expose the modules object (__webpack_modules__)\n/******/ \t__webpack_require__.m = modules;\n/******/\n/******/ \t// expose the module cache\n/******/ \t__webpack_require__.c = installedModules;\n/******/\n/******/ \t// define getter function for harmony exports\n/******/ \t__webpack_require__.d = function(exports, name, getter) {\n/******/ \t\tif(!__webpack_require__.o(exports, name)) {\n/******/ \t\t\tObject.defineProperty(exports, name, { enumerable: true, get: getter });\n/******/ \t\t}\n/******/ \t};\n/******/\n/******/ \t// define __esModule on exports\n/******/ \t__webpack_require__.r = function(exports) {\n/******/ \t\tif(typeof Symbol !== 'undefined' && Symbol.toStringTag) {\n/******/ \t\t\tObject.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });\n/******/ \t\t}\n/******/ \t\tObject.defineProperty(exports, '__esModule', { value: true });\n/******/ \t};\n/******/\n/******/ \t// create a fake namespace object\n/******/ \t// mode & 1: value is a module id, require it\n/******/ \t// mode & 2: merge all properties of value into the ns\n/******/ \t// mode & 4: return value when already ns object\n/******/ \t// mode & 8|1: behave like require\n/******/ \t__webpack_require__.t = function(value, mode) {\n/******/ \t\tif(mode & 1) value = __webpack_require__(value);\n/******/ \t\tif(mode & 8) return value;\n/******/ \t\tif((mode & 4) && typeof value === 'object' && value && value.__esModule) return value;\n/******/ \t\tvar ns = Object.create(null);\n/******/ \t\t__webpack_require__.r(ns);\n/******/ \t\tObject.defineProperty(ns, 'default', { enumerable: true, value: value });\n/******/ \t\tif(mode & 2 && typeof value != 'string') for(var key in value) __webpack_require__.d(ns, key, function(key) { return value[key]; }.bind(null, key));\n/******/ \t\treturn ns;\n/******/ \t};\n/******/\n/******/ \t// getDefaultExport function for compatibility with non-harmony modules\n/******/ \t__webpack_require__.n = function(module) {\n/******/ \t\tvar getter = module && module.__esModule ?\n/******/ \t\t\tfunction getDefault() { return module['default']; } :\n/******/ \t\t\tfunction getModuleExports() { return module; };\n/******/ \t\t__webpack_require__.d(getter, 'a', getter);\n/******/ \t\treturn getter;\n/******/ \t};\n/******/\n/******/ \t// Object.prototype.hasOwnProperty.call\n/******/ \t__webpack_require__.o = function(object, property) { return Object.prototype.hasOwnProperty.call(object, property); };\n/******/\n/******/ \t// __webpack_public_path__\n/******/ \t__webpack_require__.p = \"\";\n/******/\n/******/\n/******/ \t// Load entry module and return exports\n/******/ \treturn __webpack_require__(__webpack_require__.s = 427);\n/******/ })\n/************************************************************************/\n/******/ ({\n\n/***/ 0:\n/***/ (function(module, exports) {\n\nmodule.exports = moment;\n\n/***/ }),\n\n/***/ 1:\n/***/ (function(module, exports, __webpack_require__) {\n\n\"use strict\";\n\n/**\n * 数据字段常用公用方法\n */\nvar __importDefault = (this && this.__importDefault) || function (mod) {\n    return (mod && mod.__esModule) ? mod : { \"default\": mod };\n};\nexports.__esModule = true;\nvar moment_1 = __importDefault(__webpack_require__(0));\nvar weeks = ['日', '一', '二', '三', '四', '五', '六'];\nvar quarters = ['1', '1', '1', '2', '2', '2', '3', '3', '3', '4', '4', '4'];\nvar quarters_z = ['一', '一', '一', '二', '二', '二', '三', '三', '三', '四', '四', '四'];\nvar quarters0 = ['1', '1', '1', '1-2', '1-2', '1-2', '1-3', '1-3', '1-3', '1-4', '1-4', '1-4'];\nvar quarters0_z = ['一', '一', '一', '一-二', '一-二', '一-二', '一-三', '一-三', '一-三', '一-四', '一-四', '一-四'];\nvar reports = ['1季', '1季', '1季', '中', '中', '中', '3季', '3季', '3季', '年', '年', '年'];\nvar reports_z = ['一季', '一季', '一季', '中', '中', '中', '三季', '三季', '三季', '年', '年', '年'];\nvar defaultfmtconfig = {\n    def: '-',\n    omit: true,\n    trim: undefined,\n    strfmt: undefined,\n    num: 432,\n    smart: false,\n    fix: '',\n    zoom: 0,\n    showcolor: false,\n    showabs: false,\n    qfw: false,\n    colorfmt: '<span class=\"{color}\">{value}</span>',\n    gtcolor: 'red',\n    ltcolor: 'green',\n    colorzero: 0\n};\nexports[\"default\"] = {\n    /**\n     * 数据字段展示格式化方法(支持数字和日期处理)\n     *@param {string} value:字段,一般为字符串或数字\n     *@param {string} config:配置数据\n     *@param {fmtconfig} config {\n         \n   ```\n            def?: string;// 缺省值默认 ‘-’ 优先级最高，不受其他参数影响\n            datefmt?: string;//日期展示格式，如果有值的话做日期处理，有值的话除def外其他字段全部作废 优先级小于def (详见日期处理方法dateformat)\n            strfmt?: any;//作为字符串处理的参数，如果有值的话做字符串处理，优先级小于def,datefmt(详见字符串处理方法strformat)\n            omit?: boolean;//是否自动改为省略格式【xxxx万|xxxx亿|xxxx万亿】默认true\n            trim?: boolean;//是否自动省略末尾的0，默认不省略,smart有值时候则默认为true，可单独配置\n            num?: any;//保留小数位，默认值为 432（3位数保留一位小数，2位和1位数保留两位小数），可以设置保留小数规则（\"5421\" 代表\n                五位数字及以上保存0位小数，\n                四位数字及以上保留一位小数，\n                二位数字及以上保留2位小数，\n                一位数字保留3位小数）\n            smart?: number;//是否自动精简结果【最多保留多少位有效数字】配合omit=true时使用 有值的话小数位数小于num，>1时生效\n            fix?: string;//显示单位 默认空   举例 【‘%’，‘只’】\n            zoom?: number;//缩放倍数（指数幂） 默认0【不放大+】  举例 【1就是放大10倍】\n            showabs?: boolean//是否展示为绝对值 默认不展示\n            showcolor?: boolean//是否展示颜色 默认不展示\n            colorfmt?: string;//带颜色的返回模板 默认<span class=\"{color}\">{value}</span>\n            gtcolor?: string;//大于标准值的样式 默认red\n            ltcolor?: string;//小于标准值的样式 默认green\n            colorvalue?: number;//颜色比较使用的值，默认使用value字段\n            colorzero?: number;//颜色比较标准值 默认0  与零比较\n            \n   ```\n        }\n     **/\n    fieldfmt: function (value, config) {\n        if (this.isEmpty(value)) {\n            return (config && config.def != undefined) ? config.def : defaultfmtconfig.def;\n        }\n        //无配置时尝试按数据类型转换\n        if ($.isEmptyObject(config)) {\n            if (/^\\d{2,4}(\\-|\\/|\\.)\\d{1,2}\\1\\d{1,2}|^\\d{13}$/.test(value)) { // 有bug\n                return this.dateformat(value, 'YYYY-MM-DD');\n            }\n            if (!$.isNumeric(value)) {\n                return value;\n            }\n        }\n        config = $.extend({}, defaultfmtconfig, config);\n        if (config && config.datefmt) {\n            return this.dateformat(value, config.datefmt, config.def);\n        }\n        if (config && config.strfmt) {\n            return this.strformat(value, config.strfmt, config.def);\n        }\n        if (isNaN(value) || !isFinite(value)) {\n            return config.def;\n        }\n        var oldvalue = parseFloat(value);\n        var fix = \"\";\n        var num = 2;\n        //@ts-ignore\n        value = oldvalue * Math.pow(10, config.zoom).toFixed(Math.abs(config.zoom));\n        if (config.showabs)\n            value = Math.abs(value);\n        var f = config.trim ? parseFloat : function (v) { return v; };\n        var abslength = Math.abs(parseInt(value)).toString().length;\n        if (config.omit) {\n            if (abslength > 12) {\n                value = value / 1000000000000;\n                abslength -= 12;\n                fix = '万亿';\n            }\n            else if (abslength > 8) {\n                value = value / 100000000;\n                abslength -= 8;\n                fix = '亿';\n            }\n            else if (abslength > 4) {\n                value = value / 10000;\n                abslength -= 4;\n                fix = '万';\n            }\n        }\n        if (-1 < value && value < 1)\n            abslength = 0;\n        if (config.smart) {\n            f = parseFloat;\n            config.num = \"43220\";\n        }\n        if ($.isNumeric(config.num) && config.num < 10)\n            num = config.num;\n        else {\n            var numstr = config.num.toString();\n            num = numstr.length - 1;\n            for (var i = 0; i < numstr.length; i++) {\n                if (abslength >= numstr[i]) {\n                    num = i;\n                    break;\n                }\n            }\n        }\n        value = f(this.toFixed(value, num));\n        value += fix + config.fix;\n        if (config.showcolor) {\n            var bz = config.colorvalue;\n            if (!$.isNumeric(bz))\n                bz = oldvalue;\n            var color = bz == config.colorzero ? '' : bz > config.colorzero ? config.gtcolor : config.ltcolor;\n            //修正数字过小造成的正负号丢失问题\n            if (oldvalue < 0 && config.showabs == false && value[0] != '-')\n                value = '-' + value;\n            value = config.colorfmt.replace('{color}', color).replace('{value}', value);\n        }\n        if (config.qfw)\n            return value.replace(/\\d+/, function (n) {\n                return n.replace(/(\\d)(?=(\\d{3})+$)/g, function ($1) {\n                    return $1 + \",\";\n                });\n            });\n        return value;\n    },\n    /**\n     * 日期字段展示格式化方法\n     * @param {string} str:字段值+\n     * @param {string} fmt：日期格式 根据nomentjs 文档http://momentjs.cn/docs/\n     *                  添加 {W:\"星期，['日', '一', '二', '三', '四', '五', '六']\n     *                  添加 {Q|q:\"季度，如3月为'一|1'；6月为'二|2'\"；9月为'三|3'\"；12月为'四|4'\"}\n     *                  添加 {J|j:\"季度跨度，如3月为'一|1'；6月为'一-二|1-2'\"；9月为'一-三|1-3'\"；12月为示'一-四|1-4'\"}\n     *                  添加 {B|b:\"报告期，如3月为'一季|1季'；6月为'中'\"；9月为'三季|3季'\"；12月为'年'\"}\n     **/\n    dateformat: function (str, fmt, def) {\n        if (fmt === void 0) { fmt = 'YYYY-MM-DD'; }\n        if (def === void 0) { def = '-'; }\n        if (this.isEmpty(str)) {\n            return def;\n        }\n        try {\n            if (/^\\d*$/.test(str)) {\n                str = parseInt(str);\n            }\n            var ret = moment_1[\"default\"](str);\n            if (ret.isValid()) {\n                var value = ret.format(fmt);\n                var o = {\n                    \"W\": weeks[ret.day()],\n                    \"Q\": quarters_z[ret.month()],\n                    \"q\": quarters[ret.month()],\n                    \"J\": quarters0_z[ret.month()],\n                    \"j\": quarters0[ret.month()],\n                    \"B\": reports_z[ret.month()],\n                    \"b\": reports[ret.month()]\n                };\n                for (var k in o) {\n                    if (new RegExp(\"(\" + k + \")\").test(value)) {\n                        value = value.replace(RegExp.$1, o[k]);\n                    }\n                }\n                return value;\n            }\n            return def;\n        }\n        catch (err) {\n            return def;\n        }\n    },\n    /**\n     * 字符串展示格式化方法\n     * @param {string} str:字段值\n     * @param {any} fmt：格式化参数，数组或对象\n     **/\n    strformat: function (str, fmt, def) {\n        if (def === void 0) { def = '-'; }\n        if (this.isEmpty(str)) {\n            return def;\n        }\n        str = str.toString();\n        if (typeof (fmt) == \"object\") {\n            if (fmt.len && fmt.ellipsis) {\n                str = this.cutstr(str, fmt.len, fmt.ellipsis, def);\n            }\n            for (var key in fmt) {\n                if (fmt[key] !== undefined) {\n                    var reg = new RegExp(\"({\" + key + \"})\", \"g\");\n                    str = str.replace(reg, fmt[key]);\n                }\n            }\n        }\n        else if (Array.isArray(fmt)) {\n            fmt.forEach(function (s, i) {\n                var reg = new RegExp(\"({)\" + i + \"(})\", \"g\");\n                str = str.replace(reg, s);\n            });\n        }\n        return str;\n    },\n    /**\n    * js截取字符串，中英文都能用\n    * @param {string} str: 需要截取的字符串\n    * @param {number} len: 需要截取的长度【中文算两个】\n    * @param {string} ellipsis: 溢出文字\n    * @returns {string} 截取后的字符串\n    */\n    cutstr: function (str, len, ellipsis, def) {\n        if (def === void 0) { def = '-'; }\n        if (this.isEmpty(str)) {\n            return def;\n        }\n        if (typeof ellipsis != \"string\")\n            ellipsis = \"...\";\n        var str_length = 0;\n        var str_len = 0;\n        var a;\n        for (var i = 0; i < str.length; i++) {\n            a = str.charAt(i);\n            str_length++;\n            if (escape(a).length > 4) {\n                //中文字符的长度经编码之后大于4  \n                str_length++;\n            }\n            if (str_length <= len) {\n                str_len++;\n            }\n        }\n        //如果给定字符串小于指定长度，则返回源字符串；  \n        if (str_length <= len) {\n            return str.toString();\n        }\n        else {\n            return str.substr(0, str_len).concat(ellipsis);\n        }\n    },\n    /**\n    * html标签转义\n    * @param {string} str: 需要处理的字符串\n    * @returns {string} 处理后的字符串\n    */\n    escapeHTML: function (text) {\n        if (typeof text === 'string') {\n            return text\n                .replace(/&/g, '&amp;')\n                .replace(/</g, '&lt;')\n                .replace(/>/g, '&gt;')\n                .replace(/\"/g, '&quot;')\n                .replace(/'/g, '&#039;')\n                .replace(/`/g, '&#x60;');\n        }\n        return text;\n    },\n    /**\n     * 验证数据是否存在\n     * @param data\n     */\n    isEmpty: function (data) {\n        if (data === '' || data === '-' || data === undefined || data === null || typeof data === \"undefined\" || data === false) {\n            return true;\n        }\n        return false;\n    },\n    /**\n     *\n     * 分割数据转json,三期|f10\n     */\n    splitdatatojson: function (data, fields) {\n        //console.info(fields);\n        var ret = {};\n        var datas = [];\n        var SplitSymbol = data.SplitSymbol;\n        var fs = data.FieldName.split(',');\n        if (!fields)\n            fields = fs;\n        var _loop_1 = function () {\n            itemstr = data.Data[i];\n            var model = {};\n            var arr = itemstr.split(SplitSymbol);\n            arr.forEach(function (v, i) {\n                var field = fs[i];\n                if (fields.indexOf(field) > -1)\n                    model[fs[i]] = v;\n            });\n            datas.push(model);\n        };\n        var itemstr;\n        for (var i = 0; i < data.Data.length; i++) {\n            _loop_1();\n        }\n        Object.keys(data).forEach(function (key) {\n            if (key != \"Data\")\n                ret[key] = data[key];\n        });\n        ret.datas = datas;\n        //console.info(ret);\n        return ret;\n    },\n    /**\n     *\n     * 数据转行情code(仅支持沪深京港)\n     * 数据平台接口尽量传对象使用\n     * 多层逻辑\n     * obj 情况 有 SECURITY_CODE(或其他),TRADE_MARKET_CODE\n     * obj 情况 有 SECUCODE\n     * obj 情况 只有 SECURITY_CODE\n     * string 情况  带市场格式   如   “605199.SH\"\n     * string 情况  6位数字    如  \"300059\"\n     * string 情况  5位数字    如  \"00001\"\n     *\n     *\n     * 都不成立的情况用第二个参数（尽量不用）\n     */\n    datatoquotecode: function (item, scode) {\n        if (scode === void 0) { scode = ''; }\n        if (typeof item === \"object\") {\n            var code = (item === null || item === void 0 ? void 0 : item.SECURITY_CODE) || (item === null || item === void 0 ? void 0 : item.SECURITYCODE) || (item === null || item === void 0 ? void 0 : item.SCODE) || (item === null || item === void 0 ? void 0 : item.SCode) || (item === null || item === void 0 ? void 0 : item.scode) || (item === null || item === void 0 ? void 0 : item.code) || (item === null || item === void 0 ? void 0 : item.securitycode) || (item === null || item === void 0 ? void 0 : item.securityCode);\n            if ((item === null || item === void 0 ? void 0 : item.TRADE_MARKET_CODE) && code.length && code.length == 6) {\n                //沪\n                if (item.TRADE_MARKET_CODE == \"069001001001\" || item.TRADE_MARKET_CODE == \"069001001003\" || item.TRADE_MARKET_CODE == \"069001001006\") {\n                    return \"1.\" + code;\n                }\n                //深\n                else if (item.TRADE_MARKET_CODE == \"069001002001\" || item.TRADE_MARKET_CODE == \"069001002002\" || item.TRADE_MARKET_CODE == \"069001002005\") {\n                    return \"0.\" + code;\n                }\n                //京\n                else if (item.TRADE_MARKET_CODE == \"069001017\") {\n                    return \"0.\" + code;\n                }\n                //新三板，老三版\n                else if (item.TRADE_MARKET_CODE == \"069001004001\" || item.TRADE_MARKET_CODE == \"069001004002\") {\n                    return \"0.\" + code;\n                }\n            }\n            if (item === null || item === void 0 ? void 0 : item.SECUCODE) {\n                item = item.SECUCODE;\n            }\n            else if (code) {\n                item = code;\n            }\n            else {\n                item = scode;\n            }\n        }\n        if (typeof item === \"string\") {\n            var codes = item.split('.');\n            if (codes.length == 2) {\n                var mkt = '';\n                if (codes[1].toUpperCase() == \"SH\")\n                    mkt = '1';\n                else if (codes[1].toUpperCase() == \"SZ\")\n                    mkt = '0';\n                else if (codes[1].toUpperCase() == \"BJ\")\n                    mkt = '0';\n                else if (codes[1].toUpperCase() == \"NQ\")\n                    mkt = '0';\n                else if (codes[1].toUpperCase() == \"HK\")\n                    mkt = '116';\n                return mkt + \".\" + codes[0];\n            }\n            if (/\\d{6}/.test(item)) {\n                item = /\\d{6}/.exec(item)[0];\n                var one = item.substr(0, 1);\n                var three = item.substr(0, 3);\n                if (one == \"4\" || one == \"8\" || three == \"920\") {\n                    //沪\n                    return \"0.\" + item;\n                }\n                else if (one == \"5\" || one == \"6\" || one == \"9\") {\n                    //京\n                    return \"1.\" + item;\n                }\n                else {\n                    if (three == \"009\" || three == \"126\" || three == \"110\" || three == \"201\" || three == \"202\" || three == \"203\" || three == \"204\") {\n                        //沪\n                        return \"1.\" + item;\n                    }\n                    else {\n                        //深   其它\n                        return \"0.\" + item;\n                    }\n                }\n            }\n            else if (/^\\d{5}/.test(item)) {\n                item = /^\\d{5}/.exec(item)[0];\n                //港\n                return \"116.\" + item;\n            }\n        }\n    },\n    fmtsname: function (name, len) {\n        if (len === void 0) { len = 8; }\n        return \"<span title=\\\"\" + this.escapeHTML(this.strformat(name)) + \"\\\">\" + this.cutstr(name, len) + \"</span>\";\n    },\n    getUrlParam: function (name) {\n        var reg = new RegExp(\"(^|&)\" + name + \"=([^&]*)(&|$)\", \"i\");\n        var r = window.location.search.substr(1).match(reg);\n        if (r != null)\n            return decodeURIComponent(r[2]);\n        return null;\n    },\n    toFixed: function (value, num) {\n        var power = Math.pow(10, num);\n        return (Math.round(value * power) / power).toFixed(num);\n    },\n    enhancedXSSCheck: function (input) {\n        if (typeof input !== 'string') {\n            return null;\n        }\n        // 检测HTML标签和script标签的正则表达式\n        var htmlTagRegex = /<[^>]+>/i;\n        var scriptTagRegex = /<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi;\n        // 检测到任何HTML标签或script标签就返回null\n        if (htmlTagRegex.test(input) || scriptTagRegex.test(input)) {\n            console.log(input);\n            return false;\n        }\n        // 安全的内容直接返回\n        return true;\n        // return xssPatterns.some(pattern => pattern.test(input)) ? false : true;\n    }\n};\n\n\n/***/ }),\n\n/***/ 14:\n/***/ (function(module, exports, __webpack_require__) {\n\n\"use strict\";\n\n/****\n * 新闻搜索组件\n *\n *  */\nvar __importDefault = (this && this.__importDefault) || function (mod) {\n    return (mod && mod.__esModule) ? mod : { \"default\": mod };\n};\nexports.__esModule = true;\nvar webconfig = __webpack_require__(2);\n//require(\"../../../less/shared/so_newsbox.less\");\nvar utils_1 = __importDefault(__webpack_require__(3));\nfunction so_newsbox(opt) {\n    var defaultOption = {\n        dom: '.searchnews_box',\n        key: '停复牌',\n        header: '停复牌信息',\n        infolist_eventcode: 'sjpd_tfpxx_tfpxxjd_wzqydjzh',\n        more_eventcode: 'sjpd_tfpxx_tfpxxjd_djgd'\n    };\n    var option = $.extend({}, defaultOption, opt);\n    var encodedkey = encodeURIComponent(option.key);\n    var moreUrl = \"//so.eastmoney.com/news/s?keyword=\" + encodedkey + \"&pageindex=1&searchrange=16384&sortfiled=4\";\n    $.ajax({\n        url: webconfig.getWebPath('url') + \"/dataapi/search/article\",\n        type: 'get',\n        data: {\n            keyword: option.key,\n            page: 1,\n            pagesize: 10,\n            keywordPhase: true,\n            excludeChannels: [1]\n        },\n        dataType: 'json',\n        success: function (ret) {\n            var _a;\n            try {\n                if (!ret.code) {\n                    var list = (_a = ret.result) === null || _a === void 0 ? void 0 : _a.cmsArticleWeb;\n                    var titlebox = $('<div class=\"titlebox\"><b class=\"el icon icon_dot_b\"></b><div class=\"tit\">' + option.header + '解读</div><div class=\"more\"><a target=\"_blank\" href=\"' + moreUrl + '\" tracker-eventcode=\"' + option.more_eventcode + '\">更多&gt;&gt;</a></div>');\n                    var contentbox = $('<div class=\"contentbox\"></div>');\n                    var listbox = $('<ul class=\"infolist\"></ul>');\n                    var box = $(option.dom);\n                    box.addClass(\"searchnews_box\");\n                    box.append(titlebox);\n                    box.append(contentbox);\n                    contentbox.append(listbox);\n                    for (var i = 0; i < (list === null || list === void 0 ? void 0 : list.length); i++) {\n                        var item = list[i];\n                        var dom = $('<li><a class=\"ll\" target=\"_blank\"></a><span class=\"lr\"></span></li>');\n                        $(\"span\", dom).text(item.date.substring(5, 10));\n                        $(\"a\", dom).html(utils_1[\"default\"].txtLeft(\"*\" + item.title, 100, true)).attr(\"href\", item.url).attr(\"tracker-eventcode\", option.infolist_eventcode);\n                        listbox.append(dom);\n                        if (i == 4) {\n                            listbox.append(\"<div class='splitline'></div>\");\n                        }\n                    }\n                }\n            }\n            catch (err) {\n            }\n        },\n        error: function () {\n        }\n    });\n}\nexports[\"default\"] = so_newsbox;\n\n\n/***/ }),\n\n/***/ 2:\n/***/ (function(module, exports) {\n\nfunction getUrlParam(name){\n    var urlpara = location.search;\n    var par = {};\n    if (urlpara != \"\") {\n      urlpara = urlpara.substring(1, urlpara.length);\n      var para = urlpara.split(\"&\");\n      var parname;\n      var parvalue;\n      for (var i = 0; i < para.length; i++) {\n        parname = para[i].substring(0, para[i].indexOf(\"=\"));\n        parvalue = para[i].substring(para[i].indexOf(\"=\") + 1, para[i].length);\n        par[parname] = parvalue;\n      }\n    }\n    if(typeof (par[name]) != \"undefined\"){\n      return par[name];\n    }\n    else{\n      return null;\n    }\n  }\n\nmodule.exports = {\n  development: {\n    dataurl: function(){\n      // return '//reportapi.uat.emapd.com/'\n      return '//reportapi-uat.eastmoney.com/'\n    },\n    quoteurl: function(){\n      let env = getUrlParam('myenv') || '';\n      if(env == 'prod') {\n        return '//push2.eastmoney.com/'\n      }\n      return '//push2test.eastmoney.com/'\n      // return '//push2-uatfj.eastmoney.com/'\n    },\n    quotehisurl: function(){\n      // return '//push2test.eastmoney.com/'\n      return '//push2his-uatfj.eastmoney.com/'\n    },    \n    dcfmurl: function(){\n      return '//dcfm.eastmoney.com/' \n    }, \n    anoticeurl: function(){\n      // return '//np-anotice-stock.eastmoney.com/'\n      return '//np-anotice-stock-test.eastmoney.com/'\n    },\n    cnoticeurl: function(){\n      return '//np-cnotice-stock-test.eastmoney.com/'\n    },\n    datacenter: function(){\n      // return '//datacenter-web.eastmoney.com/'\n      return '//testdatacenter.eastmoney.com/'\n      // return '//betadatacenter.eastmoney.com/'\n      let env = getUrlParam('myenv') || '';\n      if(env == 'prod') {\n        return '//datacenter-web.eastmoney.com/'\n      }\n      return '//betadatacenter.eastmoney.com/'\n      // return '//testdatacenter.eastmoney.com/'\n    },\n    datacenter2: function(){\n      // return '//datacenter-web.eastmoney.com/'\n      return '//testdatacenter.eastmoney.com/'\n      // return '//betadatacenter.eastmoney.com/'\n      // let env = getUrlParam('myenv') || '';\n      // if(env == 'prod') {\n      //   return '//datacenter-web.eastmoney.com/'\n      // }\n      // return '//testdatacenter.eastmoney.com/'\n    },\n    soapi: function(){\n      return '//searchapi.eastmoney.com/'\n    }, \n    cmsdataapi: function(){\n      return '//cmsdataapi.eastmoney.com/'\n    },\n    newsinfo: function(){\n      return '//newsinfo.eastmoney.com/'\n    },\n    url: function(){\n      return ''\n    },\n    cmsapi : function () {\n      return '//np-listapi.eastmoney.com//'\n    },\n    futsseapi: function () {\n      // return '//futsseapi.eastmoney.com/'\n      return '//futssetest.eastmoney.com/'\n    },\n    futssstatic: function () {\n      // return '//futsse-static.eastmoney.com/'\n      return '//static.futssetest.eastmoney.com/'\n    }\n  },\n  zptest: {\n    dataurl: function(){\n      // return '//reportapi.eastmoney.com/'\n      // return '//reportapi.uat.emapd.com/'\n      return '//reportapi-uat.eastmoney.com/'\n\n    },\n    quoteurl: function(){\n      let env = getUrlParam('myenv') || '';\n      if(env == 'prod') {\n        return '//push2.eastmoney.com/'\n      }\n      return '//push2test.eastmoney.com/'\n      // return '//push2test.eastmoney.com/'\n      // return '//push2-uatfj.eastmoney.com/'\n    },\n    quotehisurl: function(){\n      // return '//push2test.eastmoney.com/'\n      return '//push2his-uatfj.eastmoney.com/'\n    }, \n    dcfmurl: function(){\n      return '//dcfm.eastmoney.com/'\n    },\n    anoticeurl: function(){\n      return '//np-anotice-stock-test.eastmoney.com/'\n    },\n    cnoticeurl: function(){\n      // return '//np-cnotice-stock-test.emapd.com/'\n      return '//np-cnotice-stock-test.eastmoney.com/'\n    },\n    datacenter: function(){\n      return '//testdatacenter.eastmoney.com/'\n      // return '//betadatacenter.eastmoney.com/'\n      // return '//datacenter-web.eastmoney.com/'\n      let env = getUrlParam('myenv') || '';\n      if(env == 'prod') {\n        return '//datacenter-web.eastmoney.com/'\n      }\n      return '//betadatacenter.eastmoney.com/'\n      // return '//testdatacenter.eastmoney.com/'\n    },\n    datacenter2: function(){\n      // return '//datacenter-web.eastmoney.com/'\n      return '//testdatacenter.eastmoney.com/'\n      // return '//betadatacenter.eastmoney.com/'\n      // let env = getUrlParam('myenv') || '';\n      // if(env == 'prod') {\n      //   return '//datacenter-web.eastmoney.com/'\n      // }\n      // return '//testdatacenter.eastmoney.com/'\n    },\n    soapi: function(){\n      return '//searchapi.eastmoney.com/'\n    },    \n    cmsdataapi: function(){\n      return '//cmsdataapi.eastmoney.com/'\n    },\n    newsinfo: function(){\n      return '//newsinfo.eastmoney.com/'\n    },\n    url: function(){\n      return ''\n    },\n    cmsapi : function () {\n      return '//np-listapi.eastmoney.com//'\n    },\n    futsseapi: function () {\n       return '//futssetest.eastmoney.com/'\n      // return '//futsseapi.eastmoney.com/'\n    },\n    futssstatic: function () {\n      // return '//futsse-static.eastmoney.com/'\n      return '//static.futssetest.eastmoney.com/'\n    }\n  },\n  gray: {\n    dataurl: function(){\n      return '//reportapi.eastmoney.com/'\n    },\n    quoteurl: function(){\n      return '//push2.eastmoney.com/'\n    },\n    quotehisurl: function(){\n      return '//push2his-uatfj.eastmoney.com/'\n    },      \n    dcfmurl: function(){\n      return '//dcfm.eastmoney.com/'\n    },\n    anoticeurl: function(){\n      return '//np-anotice-stock.eastmoney.com/'\n    },\n    cnoticeurl: function(){\n      return '//np-cnotice-stock.eastmoney.com/'\n    },\n    datacenter: function(){\n      return '//graydatacenter.eastmoney.com/web/'\n    },\n    datacenter2: function(){\n      return '//graydatacenter.eastmoney.com/web/'\n    },\n    soapi: function(){\n      return '//searchapi.eastmoney.com/'\n    },      \n    cmsdataapi: function(){\n      return '//cmsdataapi.eastmoney.com/'\n    },\n    newsinfo: function(){\n      return '//newsinfo.eastmoney.com/'\n    },\n    url: function(){\n      return ''\n    },\n    cmsapi : function () {\n      return '//np-listapi.eastmoney.com//'\n    },\n    futsseapi: function () {\n       return '//futssetest.eastmoney.com/'\n      // return '//futsseapi.eastmoney.com/'\n    },\n    futssstatic: function () {\n      // return '//futsse-static.eastmoney.com/'\n      return '//static.futssetest.eastmoney.com/'\n    }\n  },\n  production: {\n    dataurl: function(){\n      return '//reportapi.eastmoney.com/'\n    },\n    quoteurl: function(){\n      return '//push2.eastmoney.com/'\n    },\n    quotehisurl: function(){\n      return '//push2his.eastmoney.com/'\n    },      \n    dcfmurl: function(){\n      return '//dcfm.eastmoney.com/'\n    },\n    anoticeurl: function(){\n      return '//np-anotice-stock.eastmoney.com/'\n    },\n    cnoticeurl: function(){\n      return '//np-cnotice-stock.eastmoney.com/'\n    },\n    datacenter: function(){\n      return '//datacenter-web.eastmoney.com/'\n    },\n    datacenter2: function(){\n      return '//datacenter-web.eastmoney.com/'\n    },\n    soapi: function(){\n      return '//searchapi.eastmoney.com/'\n    },      \n    cmsdataapi: function(){\n      return '//cmsdataapi.eastmoney.com/'\n    },\n    newsinfo: function(){\n      return '//newsinfo.eastmoney.com/'\n    },\n    url: function(){\n      return ''\n    },\n    cmsapi : function () {\n      return '//np-listapi.eastmoney.com//'\n    },\n    futsseapi: function () {\n      return '//futsseapi.eastmoney.com/'\n    },\n    futssstatic: function () {\n      return '//futsse-static.eastmoney.com/'\n    }\n  },\n  getParam: function(name){\n    var urlpara = location.search;\n    var par = {};\n    if (urlpara != \"\") {\n      urlpara = urlpara.substring(1, urlpara.length);\n      var para = urlpara.split(\"&\");\n      var parname;\n      var parvalue;\n      for (var i = 0; i < para.length; i++) {\n        parname = para[i].substring(0, para[i].indexOf(\"=\"));\n        parvalue = para[i].substring(para[i].indexOf(\"=\") + 1, para[i].length);\n        par[parname] = parvalue;\n      }\n    }\n    if(typeof (par[name]) != \"undefined\"){\n      return par[name];\n    }\n    else{\n      return null;\n    }\n  },\n  getWebPath: function (name) {\n    var env=(window.service&&service.ENV)||this.getParam('env');\n\n    // env = \"production\"\n\n    if (env&&this[env]) {\n      return this[env][name]()\n    }\n    return this.production[name]()\n  }\n}\n\n\n\n/***/ }),\n\n/***/ 3:\n/***/ (function(module, exports, __webpack_require__) {\n\n\"use strict\";\n\n/**\n * 常用公用方法\n */\nvar __importDefault = (this && this.__importDefault) || function (mod) {\n    return (mod && mod.__esModule) ? mod : { \"default\": mod };\n};\nexports.__esModule = true;\nvar moment_1 = __importDefault(__webpack_require__(0));\nvar util = {\n    //获取几tian之前时间\n    timeForMatPreDay: function (num) {\n        return moment_1[\"default\"]().add({ \"days\": 0 - num }).format(\"YYYY-MM-DD\");\n    },\n    //获取几天之后时间\n    timeForMatNextDay: function (num) {\n        return moment_1[\"default\"]().add({ \"days\": num }).format(\"YYYY-MM-DD\");\n    },\n    //获取几个月之前时间\n    timeForMatPreMon: function (num) {\n        return moment_1[\"default\"]().add({ \"months\": num }).format(\"YYYY-MM-DD\");\n    },\n    //获取几年之前时间\n    timeForMatPreYear: function (num) {\n        return moment_1[\"default\"]().add({ \"years\": num }).format(\"YYYY-MM-DD\");\n    },\n    timeForMatPreStr: function (type, num) {\n        var that = this;\n        var backtime = \"\";\n        if (type == 'year') {\n            backtime = that.timeForMatPreYear(num);\n        }\n        else if (type == 'month') {\n            backtime = that.timeForMatPreMon(num);\n        }\n        else if (type == 'day') {\n            backtime = that.timeForMatPreDay(0 - num);\n        }\n        return backtime;\n    },\n    // //获取时间差\n    //获取时间差:该方法只能取当前时间及之前时间\n    getDateStr: function (preYear, preMonth, preDay) {\n        return moment_1[\"default\"]().add({ \"years\": preYear, \"months\": preMonth, \"days\": preDay }).format(\"YYYY-MM-DD\");\n    },\n    //将标注时间格式转为中文年月日\n    getchinesedate: function (str) {\n        return moment_1[\"default\"](str).format(\"YYYY年MM月DD日\");\n    },\n    getUrlParams: function (name) {\n        var reg = new RegExp(\"(^|&)\" + name + \"=([^&]*)(&|$)\", \"i\");\n        var r = window.location.search.substr(1).match(reg);\n        // if (r != null) return unescape(r[2]); return null;\n        if (r != null)\n            return decodeURIComponent(r[2]);\n        return null;\n    },\n    //去除数组重复元素\n    uniqueArr: function (arr) {\n        var tmp = new Array();\n        for (var i in arr) {\n            if (tmp.indexOf(arr[i]) == -1) {\n                tmp.push(arr[i]);\n            }\n        }\n        return tmp;\n    },\n    uniqueArr2: function (arr) {\n        var ret = [];\n        var hash = {};\n        for (var i = 0; i < arr.length; i++) {\n            var item = arr[i];\n            var key = typeof (item) + item;\n            if (hash[key] !== 1) {\n                ret.push(item);\n                hash[key] = 1;\n            }\n        }\n        return ret;\n    },\n    getstockmarket: function (code) {\n        if (code.Length < 3)\n            return \"sh\";\n        var one = code.substr(0, 1);\n        var three = code.substr(0, 3);\n        if (one == \"5\" || one == \"6\" || one == \"9\") {\n            return \"sh\";\n        }\n        else if (one == \"4\" || one == \"8\") {\n            return \"bj\";\n        }\n        else {\n            if (three == \"009\" || three == \"126\" || three == \"110\" || three == \"201\" || three == \"202\" || three == \"203\" || three == \"204\") {\n                return \"sh\";\n            }\n            else {\n                return \"sz\";\n            }\n        }\n    },\n    formatquteid: function (stockcode, market) {\n        if (!stockcode || !market)\n            return '';\n        var marketcode = '';\n        switch (market) {\n            case 'SHENZHEN':\n                marketcode = 'SZ' + stockcode;\n                break;\n            case 'SHEN':\n                marketcode = 'SZ' + stockcode;\n                break;\n            case 'SHANGHAI':\n                marketcode = 'SH' + stockcode;\n                break;\n            case 'HU':\n                marketcode = 'SH' + stockcode;\n                break;\n        }\n        ;\n        return marketcode;\n    },\n    formatcodeMk: function (stockcode, market) {\n        var codeMk = '';\n        if (!stockcode || !market)\n            return '';\n        if (market.indexOf('SHEN') > -1 || market.indexOf('SHENZHEN') > -1) {\n            codeMk = stockcode ? stockcode + '2' : '';\n        }\n        if (market.indexOf('HU') > -1 || market.indexOf('SHANGHAI') > -1) {\n            codeMk = stockcode ? stockcode + '1' : '';\n        }\n        return codeMk;\n    },\n    formatMarketcode: function (stockcode, market) {\n        var codeMk = '';\n        if (!stockcode || !market)\n            return '';\n        if (market.indexOf('SHEN') > -1 || market.indexOf('SHENZHEN') > -1) {\n            codeMk = stockcode ? '0.' + stockcode : '';\n        }\n        if (market.indexOf('HU') > -1 || market.indexOf('SHANGHAI') > -1) {\n            codeMk = stockcode ? '1.' + stockcode : '';\n        }\n        return codeMk;\n    },\n    //字符串截取\n    txtLeft: function (txt, n, needtip) {\n        if (txt == null || txt == \"\") {\n            return \"-\";\n        }\n        var len = 0;\n        for (var i = 0; i < txt.length; i++) {\n            if (txt.charCodeAt(i) > 255) {\n                len += 2;\n            }\n            else {\n                len++;\n            }\n            if (len > n + 3) {\n                if (needtip) {\n                    return '<span title=\"' + txt + '\">' + txt.substring(0, i) + \"...</span>\";\n                }\n                else {\n                    return txt.substring(0, i) + \"..\";\n                }\n                break;\n            }\n        }\n        return txt;\n    },\n    // 将对象转为params形式的string\n    dataToParams: function (data) {\n        var arr = [];\n        for (var k in data) {\n            var value = data[k];\n            if (typeof (value) === 'string')\n                value = value.replace(/'/g, \"%27\").replace(/\"/g, \"%22\").replace(/>/g, \"%3E\").replace(/</g, \"%3C\").replace(/=/g, \"%3D\");\n            arr.push(k + \"=\" + value);\n        }\n        return arr.join(\"&\");\n    },\n    // 判断字体的颜色，涨：红；跌：绿；无涨跌：黑\n    fontColor: function (val) {\n        val = ('' + val).replace('%', '');\n        if (val > 0) {\n            return 'red';\n        }\n        else if (val < 0) {\n            return 'green';\n        }\n    },\n    // 过滤接口返回回来的时间\n    changeDate: function (val) {\n        var arr = val.split(' ')[0].split('/');\n        arr = arr.map(function (item) { return item >= 10 ? item : '0' + item; });\n        return arr.join('-');\n    },\n    // 判断是否是数值，是数值保留两位小数\n    toFixed2: function (val, fixed) {\n        if (fixed === void 0) { fixed = 2; }\n        if (val === '' || val == '-')\n            return '-';\n        val = parseFloat(val);\n        if (isNaN(val))\n            return \"-\";\n        return typeof (val) == \"number\" ? val.toFixed(fixed) : val;\n    },\n    numFormat: function (value, fixed, unit) {\n        if (fixed === void 0) { fixed = 2; }\n        if (unit === void 0) { unit = 'auto'; }\n        if (value === '' || value == '-')\n            return '-';\n        value = parseFloat(value);\n        if (isNaN(value))\n            return \"-\";\n        fixed = typeof fixed == 'undefined' && 2 || fixed;\n        var add = '';\n        if (unit == \"万\") {\n            value = value / 10000;\n        }\n        else if (unit == \"亿\") {\n            value = value / 100000000;\n        }\n        else if (unit == \"%\") {\n            value = value;\n            add = '%';\n        }\n        else if (unit == \"auto\") {\n            if (Math.abs(value) >= 1000000000000) {\n                value = value / 1000000000000;\n                add = \"万亿\";\n            }\n            else if (Math.abs(value) >= 100000000) {\n                value = value / 100000000;\n                add = \"亿\";\n            }\n            else if (Math.abs(value) >= 10000) {\n                value = value / 10000;\n                add = \"万\";\n            }\n        }\n        else {\n            value = value;\n            add = unit;\n        }\n        value = value.toFixed(fixed);\n        return value + add;\n    },\n    // 取值范围\n    getValRegion: function (minVal, maxVal, fixed) {\n        if (fixed === void 0) { fixed = 2; }\n        var result = \"-\";\n        if (minVal == null) {\n            result = this.numFormat(maxVal, fixed);\n        }\n        else {\n            if (maxVal != null) {\n                result = minVal == maxVal ? this.numFormat(minVal, fixed) : this.numFormat(minVal, fixed) + \"~\" + this.numFormat(maxVal, fixed);\n            }\n            else {\n                result = this.numFormat(minVal, fixed);\n            }\n        }\n        return result;\n    },\n    dateFormat: function (str, type) {\n        if (str === '' || str === undefined || str === null || str === '-') {\n            return '-';\n        }\n        try {\n            if (/^\\d*$/.test(str)) {\n                str = parseInt(str);\n            }\n            type = !!type ? type : 'YYYY-MM-DD';\n            var retDate = new Date(str);\n            if (isNaN(retDate))\n                retDate = this.parseISO8601(str);\n            return moment_1[\"default\"](retDate).format(type);\n        }\n        catch (err) {\n            return '-';\n        }\n    },\n    parseISO8601: function (dateStringInRange) {\n        var isoExp = /^\\s*(\\d{4})-(\\d\\d)-(\\d\\d)\\s*/, date = new Date(NaN), month, parts = isoExp.exec(dateStringInRange);\n        if (parts) {\n            month = +parts[2];\n            date.setFullYear(parts[1], month - 1, parts[3]);\n            if (month != date.getMonth() + 1) {\n                date.setTime(NaN);\n            }\n        }\n        return date;\n    },\n    getQueryString: function (name) {\n        var reg = new RegExp(\"(^|&)\" + name + \"=([^&]*)(&|$)\", \"i\");\n        var r = decodeURIComponent(window.location.search).substr(1).match(reg);\n        if (r != null)\n            return unescape(r[2]);\n        return null;\n    },\n    Substr: function (str, num) {\n        var ss;\n        // 声明变量。\n        if (str.length > num)\n            ss = str.substr(0, num) + \"...\";\n        else {\n            ss = str;\n        }\n        // 获取子字符串。\n        return ss; // 返回 \"Spain\"。\n    },\n    /*\n    *判断值是否非空\n    */\n    getTextValOrEmpty: function (value) {\n        if (value != '' && value != undefined && value != null) {\n            return value;\n        }\n        else {\n            return '-';\n        }\n    },\n    getDescribe: function (data, num, fix, divide, abs, arr) {\n        if (arr === void 0) { arr = null; }\n        try {\n            if (data === '' || data === undefined || data === null || data === '-' || isNaN(data)) {\n                return '<span>-</span>';\n            }\n            data = parseFloat(data);\n            if (data == 0) {\n                return \"无变化\";\n            }\n            var retult = '';\n            if (!arr) {\n                arr = ['上升', '下降'];\n            }\n            if (!divide) {\n                retult = this.numFormat(data, num, fix);\n            }\n            else {\n                num = !!parseFloat(num) ? parseFloat(num) : 2;\n                if (abs) {\n                    retult = Math.abs((data / parseInt(divide))).toFixed(num) + fix;\n                }\n                else {\n                    retult = (data / parseInt(divide)).toFixed(num) + fix;\n                }\n            }\n            var color = '';\n            var desc = '';\n            color = !!data ? (data == 0 ? '' : data > 0 ? 'red' : 'green') : '';\n            desc = !!data ? (data >= 0 ? arr[0] : arr[1]) : '';\n            retult = desc + '<span class=\"' + color + '\">' + retult + '</span>';\n            return retult;\n        }\n        catch (err) {\n            return '-';\n        }\n    },\n    getColor: function (data) {\n        data = parseFloat(data);\n        return !!data ? (data == 0 ? '' : data > 0 ? 'red' : 'green') : '';\n    },\n    getColorByData: function (data, num, fix, divide) {\n        try {\n            if (data === '' || data === undefined || data === null || data === '-' || isNaN(data)) {\n                return '<span>-</span>';\n            }\n            data = parseFloat(data);\n            var retult = '';\n            if (!divide) {\n                retult = this.FixAmt(data, num, fix);\n            }\n            else {\n                num = !!parseFloat(num) ? parseFloat(num) : 2;\n                retult = (data / parseInt(divide)).toFixed(num) + fix;\n            }\n            var color = '';\n            color = !!data ? (data == 0 ? '' : data > 0 ? 'red' : 'green') : '';\n            retult = '<span class=\"' + color + '\">' + retult + '</span>';\n            return retult;\n        }\n        catch (err) {\n            return '-';\n        }\n    },\n    /*\n    *单位自动换算\n    */\n    FixAmt: function (str, num, fix, ride) {\n        try {\n            if (str === '' || str === undefined || str === null || str === '-' || isNaN(str)) {\n                return '-';\n            }\n            var result;\n            fix = !!fix ? fix : '';\n            num = isNaN(parseFloat(num)) ? 2 : parseFloat(num);\n            ride = !!ride ? ride : 1;\n            str = parseFloat(str) * parseInt(ride);\n            var intStr = Math.abs(parseInt(str));\n            if (intStr.toString().length > 12) {\n                result = (parseFloat(str) / 1000000000000).toFixed(num) + '万亿' + fix;\n            }\n            else if (intStr.toString().length > 8) {\n                result = (parseFloat(str) / 100000000).toFixed(num) + '亿' + fix;\n            }\n            else if (intStr.toString().length > 4) {\n                result = (parseFloat(str) / 10000).toFixed(num) + '万' + fix;\n            }\n            else {\n                result = parseFloat(str).toFixed(num) + fix;\n            }\n            // console.log(result)\n            return result;\n        }\n        catch (err) {\n            return '-';\n        }\n    },\n    /**\n     * 静态行情图\n     * @param nid\n     * @returns\n     */\n    getWebquotepic: function (nid) {\n        var env = this.getUrlParams('myenv') || \"\";\n        if (env == \"test\") {\n            return \"https://webquotepictest.eastmoney.com/GetPic.aspx?nid=\" + nid + \"&imageType=FFRST&type=ffr&token=3a965a43f705cf1d9ad7e1a3e429d622&\" + Math.random();\n        }\n        return \"https://webquotepic.eastmoney.com/GetPic.aspx?nid=\" + nid + \"&imageType=FFRST&type=ffr&token=3a965a43f705cf1d9ad7e1a3e429d622&\" + Math.random();\n    }\n};\nexports[\"default\"] = util;\n\n\n/***/ }),\n\n/***/ 427:\n/***/ (function(module, exports, __webpack_require__) {\n\n\"use strict\";\n\nvar __importDefault = (this && this.__importDefault) || function (mod) {\n    return (mod && mod.__esModule) ? mod : { \"default\": mod };\n};\nexports.__esModule = true;\n/**\n * 停复牌信息\n */\nvar webconfig = __webpack_require__(2);\nvar fieldtools_1 = __importDefault(__webpack_require__(1));\nvar searchnewsbox_1 = __importDefault(__webpack_require__(14));\nsearchnewsbox_1[\"default\"]({\n    dom: '.infolistBox',\n    key: '停复牌',\n    header: '停复牌信息',\n    infolist_eventcode: 'sjpd_tfpxx_tfpxxjd_wzqydjzh',\n    more_eventcode: 'sjpd_tfpxx_tfpxxjd_djgd'\n});\n//主表配置\nloadtabledata();\nfunction loadtabledata() {\n    loaddates().then(function (json) {\n        if (json.result && json.result.data && json.result.data.length > 1) {\n            var optshtml_1 = \"\";\n            json.result.data.forEach(function (item) {\n                var date = fieldtools_1[\"default\"].dateformat(item.SUSPEND_START_DATE);\n                optshtml_1 += \"<option value=\\\"\" + date + \"\\\" >\" + date + \"</option>\";\n            });\n            $(\"#filter_date\").html(optshtml_1);\n            $(\"#dataview\").emdataview({\n                dataurl: {\n                    hostname: 'datacenter',\n                    url: 'api/data/v1/get',\n                    params: {\n                        reportName: 'RPT_CUSTOM_SUSPEND_DATA_INTERFACE',\n                        columns: 'ALL',\n                        source: \"WEB\",\n                        client: \"WEB\"\n                    }\n                },\n                urlkeyvalues: {\n                    pagenumber: \"pageNumber\",\n                    pagesize: \"pageSize\",\n                    sortname: \"sortColumns\",\n                    sortorder: \"sortTypes\"\n                },\n                sortname: 'SUSPEND_START_DATE',\n                datafield: \"result.data\",\n                pagesize: 500,\n                totalpagesfield: 'result.pages',\n                formatter: emfield.string,\n                filteroptions: [\n                    {\n                        name: 'filter',\n                        fieldname: 'mkt',\n                        filterselector: \"#filter_mkt\",\n                        filtersoptionselector: \"li\",\n                        selectedclass: \"at\",\n                        values: function (value) {\n                            return \"(MARKET=\\\"\" + value + \"\\\")\";\n                        }\n                    },\n                    {\n                        name: 'filter',\n                        fieldname: 'date',\n                        filterselector: \"#filter_date\",\n                        filtersoptionselector: \"option\",\n                        values: function (value) {\n                            return \"(DATETIME='\" + value + \"')\";\n                        }\n                    }\n                ],\n                columns: {\n                    SECURITY_CODE: emfield.code,\n                    SECURITY_NAME_ABBR: emfield.name,\n                    xgzl: {\n                        formatter: function (value, item, i, field) {\n                            return \"<a class=\\\"red\\\" href=\\\"/notices/stock/\" + item.SECURITY_CODE + \".html\\\">公告</a>&nbsp;<a href=\\\"/stockdata/\" + item.SECURITY_CODE + \".html\\\">数据</a>&nbsp;<a href=\\\"//guba.eastmoney.com/list,\" + item.SECURITY_CODE + \".html\\\">股吧</a>\";\n                        }\n                    }\n                }\n            });\n        }\n    });\n}\nfunction loaddates() {\n    return $.ajax({\n        url: webconfig.getWebPath('datacenter') + \"api/data/v1/get?reportName=RPT_SUSPEND_DATE&columns=SUSPEND_START_DATE&quoteColumns=&filter=&pageNumber=&pageSize=&sortTypes=&sortColumns=&source=WEB&client=WEB\",\n        dataType: \"jsonp\",\n    });\n}\n\n\n/***/ })\n\n/******/ });\n//# sourceMappingURL=index.js.map",
+      "response_sha256": "8872ce39956c5225961f335ab4527632fdfafb2e5e7825dda0381bd8354b67d7"
+    },
+    {
+      "name": "legacy_20261202",
+      "captured_at": "2026-12-06T09:51:29.067338+00:00",
+      "query": null,
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_CUSTOM_SUSPEND_DATA_INTERFACE",
+          "columns": "ALL",
+          "pageNumber": "1",
+          "pageSize": "2",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "SUSPEND_START_DATE",
+          "sortTypes": "-1",
+          "filter": "(MARKET=\"全部\")(DATETIME='2026-12-02')"
+        }
+      },
+      "response": {
+        "version": "34e52721ba0f0636e47887e9f0ec9588",
+        "result": {
+          "pages": 6,
+          "data": [
+            {
+              "SECURITY_CODE": "920023",
+              "SECURITY_NAME_ABBR": "*ST田野",
+              "SUSPEND_START_TIME": "2026-12-07 09:30:00",
+              "SUSPEND_END_TIME": "2026-12-07 15:00:00",
+              "SUSPEND_EXPIRE": "停牌一天",
+              "SUSPEND_REASON": "刊登重要公告",
+              "TRADE_MARKET": "北京证券交易所",
+              "SUSPEND_START_DATE": "2026-12-07 00:00:00",
+              "PREDICT_RESUME_DATE": "2026-12-08 00:00:00",
+              "TRADE_MARKET_CODE": "069001017",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "920023.BJ"
+            },
+            {
+              "SECURITY_CODE": "603213",
+              "SECURITY_NAME_ABBR": "镇洋发展",
+              "SUSPEND_START_TIME": "2026-12-04 09:30:00",
+              "SUSPEND_END_TIME": null,
+              "SUSPEND_EXPIRE": "连续停牌",
+              "SUSPEND_REASON": "刊登重要公告",
+              "TRADE_MARKET": "上交所主板",
+              "SUSPEND_START_DATE": "2026-12-04 00:00:00",
+              "PREDICT_RESUME_DATE": null,
+              "TRADE_MARKET_CODE": "069001001001",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "603213.SH"
+            }
+          ],
+          "count": 12
+        },
+        "success": true,
+        "message": "ok",
+        "code": 0
+      },
+      "response_sha256": "8f327d52a78bc07733d4209afeb95c783d80769dc7d1b44341a89154432ecfb6"
+    },
+    {
+      "name": "legacy_20240102",
+      "captured_at": "2026-12-06T09:51:29.358620+00:00",
+      "query": null,
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_CUSTOM_SUSPEND_DATA_INTERFACE",
+          "columns": "ALL",
+          "pageNumber": "1",
+          "pageSize": "2",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "SUSPEND_START_DATE",
+          "sortTypes": "-1",
+          "filter": "(MARKET=\"全部\")(DATETIME='2024-01-02')"
+        }
+      },
+      "response": {
+        "version": "53f83df5bddb109a98f46b679b6e9823",
+        "result": {
+          "pages": 486,
+          "data": [
+            {
+              "SECURITY_CODE": "920023",
+              "SECURITY_NAME_ABBR": "*ST田野",
+              "SUSPEND_START_TIME": "2026-12-07 09:30:00",
+              "SUSPEND_END_TIME": "2026-12-07 15:00:00",
+              "SUSPEND_EXPIRE": "停牌一天",
+              "SUSPEND_REASON": "刊登重要公告",
+              "TRADE_MARKET": "北京证券交易所",
+              "SUSPEND_START_DATE": "2026-12-07 00:00:00",
+              "PREDICT_RESUME_DATE": "2026-12-08 00:00:00",
+              "TRADE_MARKET_CODE": "069001017",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "920023.BJ"
+            },
+            {
+              "SECURITY_CODE": "603213",
+              "SECURITY_NAME_ABBR": "镇洋发展",
+              "SUSPEND_START_TIME": "2026-12-04 09:30:00",
+              "SUSPEND_END_TIME": null,
+              "SUSPEND_EXPIRE": "连续停牌",
+              "SUSPEND_REASON": "刊登重要公告",
+              "TRADE_MARKET": "上交所主板",
+              "SUSPEND_START_DATE": "2026-12-04 00:00:00",
+              "PREDICT_RESUME_DATE": null,
+              "TRADE_MARKET_CODE": "069001001001",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "603213.SH"
+            }
+          ],
+          "count": 971
+        },
+        "success": true,
+        "message": "ok",
+        "code": 0
+      },
+      "response_sha256": "d9daf983f974e29f81f091637656f940d30df92107e20baa7e58650a49fad21a"
+    },
+    {
+      "name": "start_date_20261202",
+      "captured_at": "2026-12-06T09:51:29.435345+00:00",
+      "query": null,
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_CUSTOM_SUSPEND_DATA_INTERFACE",
+          "columns": "ALL",
+          "pageNumber": "1",
+          "pageSize": "2",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "SUSPEND_START_DATE",
+          "sortTypes": "-1",
+          "filter": "(SUSPEND_START_DATE='2026-12-02')"
+        }
+      },
+      "response": {
+        "version": null,
+        "result": null,
+        "success": false,
+        "message": "filter参数必须包含DATETIME",
+        "code": 9501
+      },
+      "response_sha256": "498692b824b3760b70fece6e2adae857f91c2df1f1c6dea445040956ba4900e6"
+    },
+    {
+      "name": "summary_unbounded_latest",
+      "captured_at": "2026-12-06T09:51:29.688680+00:00",
+      "query": null,
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_LIFTDAY_STA",
+          "columns": "FREE_DATE",
+          "pageNumber": "1",
+          "pageSize": "2",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "FREE_DATE",
+          "sortTypes": "-1",
+          "filter": "(INDEX_CODE=\"000300\")"
+        }
+      },
+      "response": {
+        "version": "7fe0d6d2ce10b8910c09e0ebe8c14c43",
+        "result": {
+          "pages": 2322,
+          "data": [
+            {
+              "FREE_DATE": "2035-10-29 00:00:00"
+            },
+            {
+              "FREE_DATE": "2034-06-12 00:00:00"
+            }
+          ],
+          "count": 4644
+        },
+        "success": true,
+        "message": "ok",
+        "code": 0
+      },
+      "response_sha256": "8acae64b78d8ec183c77a228c5104dbaceb4e5793749d4b747498176f8061f04"
+    },
+    {
+      "name": "detail_unbounded_latest",
+      "captured_at": "2026-12-06T09:51:29.790396+00:00",
+      "query": null,
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_LIFT_STAGE",
+          "columns": "FREE_DATE",
+          "pageNumber": "1",
+          "pageSize": "2",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "FREE_DATE",
+          "sortTypes": "-1"
+        }
+      },
+      "response": {
+        "version": "1e08c3080cfdfadee6d784f89e8b440d",
+        "result": {
+          "pages": 15980,
+          "data": [
+            {
+              "FREE_DATE": "2035-10-29 00:00:00"
+            },
+            {
+              "FREE_DATE": "2034-06-12 00:00:00"
+            }
+          ],
+          "count": 31960
+        },
+        "success": true,
+        "message": "ok",
+        "code": 0
+      },
+      "response_sha256": "b4a4fca04d43ed9cc13067952f6699bc1b2f0792dcd5b135b2ce6e00eb384971"
+    },
+    {
+      "name": "suspension_date_options",
+      "captured_at": "2026-12-06T09:55:48.578397+00:00",
+      "query": null,
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_SUSPEND_DATE",
+          "columns": "SUSPEND_START_DATE",
+          "pageNumber": "1",
+          "pageSize": "500",
+          "source": "WEB",
+          "client": "WEB"
+        }
+      },
+      "response": {
+        "version": "7c701e7d602e55063a3ab43cb95c044b",
+        "result": {
+          "pages": 5,
+          "data": [
+            {
+              "SUSPEND_START_DATE": "2026-12-04 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-12-03 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-12-02 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-12-01 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-11-27 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-11-25 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-11-23 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-11-20 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-11-19 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-11-17 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-11-16 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-11-13 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-11-12 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-11-10 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-11-05 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-11-03 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-11-02 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-10-26 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-10-23 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-10-21 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-10-19 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-10-15 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-10-13 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-10-08 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-09-30 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-09-29 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-09-28 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-09-24 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-09-22 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-09-21 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-09-15 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-09-14 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-09-11 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-09-10 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-09-09 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-09-08 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-09-07 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-09-04 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-09-02 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-09-01 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-08-31 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-08-28 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-08-27 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-08-26 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-08-25 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-08-24 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-08-20 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-08-19 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-08-18 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-08-17 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-08-13 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-08-12 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-08-11 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-08-06 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-08-04 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-08-03 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-07-31 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-07-30 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-07-29 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-07-27 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-07-24 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-07-23 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-07-22 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-07-21 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-07-17 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-07-16 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-07-14 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-07-13 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-07-10 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-07-09 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-07-08 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-07-07 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-07-06 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-07-02 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-07-01 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-06-30 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-06-29 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-06-26 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-06-25 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-06-24 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-06-23 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-06-22 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-06-18 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-06-17 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-06-16 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-06-15 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-06-12 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-06-11 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-06-10 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-06-09 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-06-08 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-06-02 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-06-01 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-05-29 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-05-28 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-05-27 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-05-26 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-05-25 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-05-22 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-05-20 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-05-19 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-05-18 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-05-15 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-05-14 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-05-13 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-05-12 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-05-11 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-05-08 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-05-07 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-05-06 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-04-30 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-04-29 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-04-28 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-04-27 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-04-24 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-04-23 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-04-22 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-04-21 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-04-20 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-04-17 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-04-15 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-04-13 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-04-08 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-04-07 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-04-03 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-04-02 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-04-01 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-03-31 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-03-30 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-03-27 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-03-26 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-03-24 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-03-23 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-03-19 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-03-17 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-03-16 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-03-10 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-03-03 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-03-02 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-02-26 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-02-25 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-02-24 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-02-13 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-02-12 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-02-11 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-02-09 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-02-06 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-02-05 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-02-04 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-02-02 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-01-30 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-01-29 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-01-28 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-01-27 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-01-26 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-01-21 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-01-19 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-01-16 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-01-15 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-01-14 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-01-13 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-01-12 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-01-09 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-01-07 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-01-06 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2026-01-05 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-12-31 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-12-30 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-12-29 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-12-26 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-12-23 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-12-22 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-12-19 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-12-17 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-12-16 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-12-15 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-12-10 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-12-09 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-12-08 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-12-05 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-12-04 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-12-02 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-12-01 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-11-28 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-11-26 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-11-25 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-11-24 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-11-21 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-11-19 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-11-18 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-11-17 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-11-14 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-11-12 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-11-11 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-11-10 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-11-07 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-11-06 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-11-05 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-11-04 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-11-03 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-10-31 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-10-29 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-10-28 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-10-27 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-10-24 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-10-21 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-10-20 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-10-14 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-10-13 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-10-09 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-09-30 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-09-29 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-09-25 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-09-22 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-09-18 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-09-17 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-09-16 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-09-15 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-09-11 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-09-09 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-09-08 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-09-01 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-08-29 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-08-28 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-08-26 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-08-25 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-08-18 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-08-14 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-08-13 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-08-11 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-08-04 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-07-31 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-07-30 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-07-29 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-07-28 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-07-22 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-07-21 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-07-18 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-07-16 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-07-15 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-07-14 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-07-11 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-07-10 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-07-09 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-07-08 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-07-07 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-07-02 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-07-01 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-06-30 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-06-27 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-06-25 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-06-24 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-06-23 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-06-20 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-06-16 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-06-13 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-06-12 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-06-10 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-06-09 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-06-06 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-06-05 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-06-04 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-06-03 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-05-30 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-05-29 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-05-28 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-05-27 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-05-26 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-05-23 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-05-22 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-05-21 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-05-20 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-05-19 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-05-16 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-05-13 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-05-12 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-05-07 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-05-06 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-04-30 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-04-29 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-04-25 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-04-24 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-04-22 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-04-21 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-04-18 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-04-17 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-04-15 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-04-14 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-04-11 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-04-10 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-04-09 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-04-08 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-04-07 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-04-02 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-04-01 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-03-31 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-03-28 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-03-27 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-03-24 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-03-21 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-03-19 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-03-17 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-03-14 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-03-13 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-03-11 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-03-10 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-03-06 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-03-05 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-03-04 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-03-03 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-02-27 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-02-25 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-02-24 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-02-21 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-02-20 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-02-17 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-02-11 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-02-10 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-02-07 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-02-06 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-01-27 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-01-24 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-01-23 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-01-20 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-01-17 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-01-16 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-01-14 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-01-10 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-01-08 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-01-07 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-01-06 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-01-03 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2025-01-02 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-12-30 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-12-27 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-12-23 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-12-20 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-12-18 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-12-17 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-12-12 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-12-09 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-12-04 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-12-03 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-12-02 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-11-28 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-11-27 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-11-26 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-11-25 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-11-19 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-11-18 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-11-14 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-11-13 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-11-12 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-11-07 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-11-06 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-11-05 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-11-04 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-11-01 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-10-31 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-10-30 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-10-29 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-10-28 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-10-25 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-10-24 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-10-23 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-10-22 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-10-21 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-10-18 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-10-14 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-10-11 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-10-09 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-10-08 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-09-30 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-09-26 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-09-20 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-09-18 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-09-13 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-09-09 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-09-05 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-08-27 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-08-26 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-08-22 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-08-19 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-08-01 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-07-30 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-07-29 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-07-25 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-07-24 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-07-19 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-07-17 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-07-10 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-07-04 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-07-03 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-07-01 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-06-27 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-06-25 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-06-21 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-06-17 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-06-13 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-06-12 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-06-11 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-06-07 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-06-05 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-06-04 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-05-31 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-05-30 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-05-29 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-05-28 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-05-20 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-05-07 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-05-06 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-04-30 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-04-29 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-04-26 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-04-23 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-04-17 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-04-15 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-03-26 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-03-20 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-03-18 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-03-15 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-03-11 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-03-08 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-03-06 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-02-28 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-02-23 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-02-06 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-02-02 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-01-16 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-01-12 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2024-01-11 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-12-29 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-12-26 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-12-25 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-12-22 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-12-21 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-12-19 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-12-18 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-12-14 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-12-12 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-12-06 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-12-05 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-12-04 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-12-01 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-11-30 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-11-28 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-11-20 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-11-16 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-11-15 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-11-13 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-11-10 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-11-09 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-11-06 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-11-03 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-11-02 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-10-30 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-10-27 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-10-26 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-10-24 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-10-18 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-10-16 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-10-11 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-10-09 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-09-28 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-09-27 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-09-15 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-09-11 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-09-04 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-09-01 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-08-29 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-08-28 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-08-23 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-08-21 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-08-18 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-08-17 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-08-16 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-08-14 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-08-11 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-08-10 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-08-09 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-08-02 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-08-01 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-07-24 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-07-21 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-07-20 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-07-19 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-07-18 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-07-17 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-07-14 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-07-12 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-07-11 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-07-10 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-07-04 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-06-30 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-06-27 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-06-26 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-06-21 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-06-19 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-06-16 00:00:00"
+            },
+            {
+              "SUSPEND_START_DATE": "2023-06-15 00:00:00"
+            }
+          ],
+          "count": 2049
+        },
+        "success": true,
+        "message": "ok",
+        "code": 0
+      },
+      "response_sha256": "1f398b1be97920beb5149e10e6e57cb68b92d7fb18f293bb3ce2c87069d20058"
+    },
+    {
+      "name": "suspension_legacy_default_lookup",
+      "captured_at": "2026-12-06T09:55:48.773829+00:00",
+      "query": null,
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_CUSTOM_SUSPEND_DATA_INTERFACE",
+          "columns": "DATETIME",
+          "pageNumber": "1",
+          "pageSize": "1",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "DATETIME",
+          "sortTypes": "-1",
+          "filter": "(MARKET=\"全部\")"
+        }
+      },
+      "response": {
+        "version": null,
+        "result": null,
+        "success": false,
+        "message": "filter参数必须包含DATETIME",
+        "code": 9501
+      },
+      "response_sha256": "498692b824b3760b70fece6e2adae857f91c2df1f1c6dea445040956ba4900e6"
+    },
+    {
+      "name": "summary_explicit_20261202",
+      "captured_at": "2026-12-06T09:55:50.098424+00:00",
+      "query": {
+        "dataset": "summary",
+        "start_date": "20261202",
+        "end_date": "20261202"
+      },
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_LIFTDAY_STA",
+          "columns": "FREE_DATE,LIFT_ORG_NUM,PLAN_LIFT_NUM,LIFT_NUM,MARKET_CAP,INDEX_CODE",
+          "pageNumber": "1",
+          "pageSize": "2",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "FREE_DATE",
+          "sortTypes": "1",
+          "filter": "(INDEX_CODE=\"000300\")(FREE_DATE>='2026-12-02')(FREE_DATE<='2026-12-02')",
+          "quoteColumns": "f2~03~INDEX_CODE,f3~03~INDEX_CODE,f124~03~INDEX_CODE"
+        }
+      },
+      "response": {
+        "version": "c22a94b9b032cdced972f6babd291b9c",
+        "result": {
+          "pages": 1,
+          "data": [
+            {
+              "FREE_DATE": "2026-12-02 00:00:00",
+              "LIFT_ORG_NUM": 4,
+              "PLAN_LIFT_NUM": 66740.257,
+              "LIFT_NUM": 66740.257,
+              "MARKET_CAP": 396151.075793,
+              "INDEX_CODE": "000300",
+              "f2": 4005.79,
+              "f3": -1.33,
+              "f124": 1796371899
+            }
+          ],
+          "count": 1
+        },
+        "success": true,
+        "message": "ok",
+        "code": 0
+      },
+      "response_sha256": "f00fda0599406030ce44e185699a63b8226b5993b4db7185518ec1c72ac9bc5b"
+    },
+    {
+      "name": "detail_explicit_20261202",
+      "captured_at": "2026-12-06T09:55:50.610952+00:00",
+      "query": {
+        "dataset": "detail",
+        "start_date": "20261202",
+        "end_date": "20261202"
+      },
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_LIFT_STAGE",
+          "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,FREE_DATE,FREE_SHARES_TYPE,ABLE_FREE_SHARES,CURRENT_FREE_SHARES,LIFT_MARKET_CAP,FREE_RATIO,NEW,B20_ADJCHRATE,A20_ADJCHRATE",
+          "pageNumber": "1",
+          "pageSize": "2",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "FREE_DATE,CURRENT_FREE_SHARES",
+          "sortTypes": "1,1",
+          "filter": "(FREE_DATE>='2026-12-02')(FREE_DATE<='2026-12-02')"
+        }
+      },
+      "response": {
+        "version": "d0e43c5f5afa70d76e0f4be5021742e0",
+        "result": {
+          "pages": 2,
+          "data": [
+            {
+              "SECURITY_CODE": "001227",
+              "SECURITY_NAME_ABBR": "兰州银行",
+              "FREE_DATE": "2026-12-02 00:00:00",
+              "FREE_SHARES_TYPE": "首发原股东限售股份",
+              "ABLE_FREE_SHARES": 10.056,
+              "CURRENT_FREE_SHARES": 10.056,
+              "LIFT_MARKET_CAP": 20.71536,
+              "FREE_RATIO": 2.3842941e-05,
+              "NEW": 2.06,
+              "B20_ADJCHRATE": -3.7037037,
+              "A20_ADJCHRATE": -1.92
+            },
+            {
+              "SECURITY_CODE": "603062",
+              "SECURITY_NAME_ABBR": "麦加芯彩",
+              "FREE_DATE": "2026-12-02 00:00:00",
+              "FREE_SHARES_TYPE": "股权激励限售股份",
+              "ABLE_FREE_SHARES": 32.532,
+              "CURRENT_FREE_SHARES": 32.532,
+              "LIFT_MARKET_CAP": 966.85104,
+              "FREE_RATIO": 0.008407413782,
+              "NEW": 29.72,
+              "B20_ADJCHRATE": -12.35189573,
+              "A20_ADJCHRATE": -1.76
+            }
+          ],
+          "count": 4
+        },
+        "success": true,
+        "message": "ok",
+        "code": 0
+      },
+      "response_sha256": "65e12f28965c349f101c74dbcbf72523149a4c96758d241623d32b8769febb00"
+    },
+    {
+      "name": "suspension_corrected_20261202",
+      "captured_at": "2026-12-06T10:32:16.739158+00:00",
+      "query": {
+        "date": "20261202"
+      },
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_CUSTOM_SUSPEND_DATA_INTERFACE",
+          "columns": "ALL",
+          "pageNumber": "1",
+          "pageSize": "500",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "SUSPEND_START_DATE",
+          "sortTypes": "-1",
+          "filter": "(MARKET=\"全部\")(DATETIME='2026-12-02')(SUSPEND_START_DATE<='2026-12-02')"
+        }
+      },
+      "response": {
+        "version": "0215be0438c98f2276622327576a2993",
+        "result": {
+          "pages": 1,
+          "data": [
+            {
+              "SECURITY_CODE": "000698",
+              "SECURITY_NAME_ABBR": "ST沈化",
+              "SUSPEND_START_TIME": "2026-12-02 09:30:00",
+              "SUSPEND_END_TIME": "2026-12-02 15:00:00",
+              "SUSPEND_EXPIRE": "停牌一天",
+              "SUSPEND_REASON": "刊登重要公告",
+              "TRADE_MARKET": "深交所主板",
+              "SUSPEND_START_DATE": "2026-12-02 00:00:00",
+              "PREDICT_RESUME_DATE": "2026-12-03 00:00:00",
+              "TRADE_MARKET_CODE": "069001002001",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "000698.SZ"
+            },
+            {
+              "SECURITY_CODE": "300663",
+              "SECURITY_NAME_ABBR": "科蓝软件",
+              "SUSPEND_START_TIME": "2026-12-01 09:30:00",
+              "SUSPEND_END_TIME": "2026-12-01 15:00:00",
+              "SUSPEND_EXPIRE": "停牌一天",
+              "SUSPEND_REASON": "刊登重要公告",
+              "TRADE_MARKET": "深交所风险警示板",
+              "SUSPEND_START_DATE": "2026-12-01 00:00:00",
+              "PREDICT_RESUME_DATE": "2026-12-02 00:00:00",
+              "TRADE_MARKET_CODE": "069001002005",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "300663.SZ"
+            },
+            {
+              "SECURITY_CODE": "603030",
+              "SECURITY_NAME_ABBR": "全筑股份",
+              "SUSPEND_START_TIME": "2026-12-01 09:30:00",
+              "SUSPEND_END_TIME": "2026-12-03 15:00:00",
+              "SUSPEND_EXPIRE": "连续停牌",
+              "SUSPEND_REASON": "交易异常波动",
+              "TRADE_MARKET": "上交所主板",
+              "SUSPEND_START_DATE": "2026-12-01 00:00:00",
+              "PREDICT_RESUME_DATE": "2026-12-04 00:00:00",
+              "TRADE_MARKET_CODE": "069001001001",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "603030.SH"
+            },
+            {
+              "SECURITY_CODE": "600180",
+              "SECURITY_NAME_ABBR": "*ST瑞茂",
+              "SUSPEND_START_TIME": "2026-12-01 09:30:00",
+              "SUSPEND_END_TIME": "2026-12-03 15:00:00",
+              "SUSPEND_EXPIRE": "连续停牌",
+              "SUSPEND_REASON": "刊登重要公告",
+              "TRADE_MARKET": "上交所风险警示板",
+              "SUSPEND_START_DATE": "2026-12-01 00:00:00",
+              "PREDICT_RESUME_DATE": "2026-12-04 00:00:00",
+              "TRADE_MARKET_CODE": "069001001003",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "600180.SH"
+            },
+            {
+              "SECURITY_CODE": "688059",
+              "SECURITY_NAME_ABBR": "华锐精密",
+              "SUSPEND_START_TIME": "2026-12-01 09:30:00",
+              "SUSPEND_END_TIME": "2026-12-04 15:00:00",
+              "SUSPEND_EXPIRE": "连续停牌",
+              "SUSPEND_REASON": "拟筹划重大资产重组",
+              "TRADE_MARKET": "上交所科创板",
+              "SUSPEND_START_DATE": "2026-12-01 00:00:00",
+              "PREDICT_RESUME_DATE": "2026-12-07 00:00:00",
+              "TRADE_MARKET_CODE": "069001001006",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "688059.SH"
+            },
+            {
+              "SECURITY_CODE": "300366",
+              "SECURITY_NAME_ABBR": "ST创意",
+              "SUSPEND_START_TIME": "2026-12-01 09:30:00",
+              "SUSPEND_END_TIME": "2026-12-01 15:00:00",
+              "SUSPEND_EXPIRE": "停牌一天",
+              "SUSPEND_REASON": "刊登重要公告",
+              "TRADE_MARKET": "深交所创业板",
+              "SUSPEND_START_DATE": "2026-12-01 00:00:00",
+              "PREDICT_RESUME_DATE": "2026-12-02 00:00:00",
+              "TRADE_MARKET_CODE": "069001002002",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "300366.SZ"
+            },
+            {
+              "SECURITY_CODE": "688121",
+              "SECURITY_NAME_ABBR": "*ST卓然",
+              "SUSPEND_START_TIME": "2026-10-29 09:30:00",
+              "SUSPEND_END_TIME": "2026-12-03 15:00:00",
+              "SUSPEND_EXPIRE": "连续停牌",
+              "SUSPEND_REASON": "刊登重要公告",
+              "TRADE_MARKET": "上交所科创板",
+              "SUSPEND_START_DATE": "2026-10-29 00:00:00",
+              "PREDICT_RESUME_DATE": null,
+              "TRADE_MARKET_CODE": "069001001006",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "688121.SH"
+            },
+            {
+              "SECURITY_CODE": "002717",
+              "SECURITY_NAME_ABBR": "*ST岭南",
+              "SUSPEND_START_TIME": "2026-10-13 09:30:00",
+              "SUSPEND_END_TIME": null,
+              "SUSPEND_EXPIRE": "连续停牌",
+              "SUSPEND_REASON": "刊登重要公告",
+              "TRADE_MARKET": "深交所风险警示板",
+              "SUSPEND_START_DATE": "2026-10-13 00:00:00",
+              "PREDICT_RESUME_DATE": null,
+              "TRADE_MARKET_CODE": "069001002005",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "002717.SZ"
+            },
+            {
+              "SECURITY_CODE": "688496",
+              "SECURITY_NAME_ABBR": "*ST清越",
+              "SUSPEND_START_TIME": "2026-09-11 09:30:00",
+              "SUSPEND_END_TIME": "2026-12-10 15:00:00",
+              "SUSPEND_EXPIRE": "连续停牌",
+              "SUSPEND_REASON": "刊登重要公告",
+              "TRADE_MARKET": "上交所科创板",
+              "SUSPEND_START_DATE": "2026-09-11 00:00:00",
+              "PREDICT_RESUME_DATE": "2026-12-11 00:00:00",
+              "TRADE_MARKET_CODE": "069001001006",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "688496.SH"
+            }
+          ],
+          "count": 9
+        },
+        "success": true,
+        "message": "ok",
+        "code": 0
+      },
+      "response_sha256": "ca0337ebaaa65b22224018cd04367ed76bb6f3e192abb4dcc456e014d90ae58c"
+    },
+    {
+      "name": "suspension_corrected_20261204",
+      "captured_at": "2026-12-06T10:32:16.952827+00:00",
+      "query": {
+        "date": "20261204"
+      },
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_CUSTOM_SUSPEND_DATA_INTERFACE",
+          "columns": "ALL",
+          "pageNumber": "1",
+          "pageSize": "500",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "SUSPEND_START_DATE",
+          "sortTypes": "-1",
+          "filter": "(MARKET=\"全部\")(DATETIME='2026-12-04')(SUSPEND_START_DATE<='2026-12-04')"
+        }
+      },
+      "response": {
+        "version": "f8c45c75aae20d0eb2eed4e021e9d87a",
+        "result": {
+          "pages": 1,
+          "data": [
+            {
+              "SECURITY_CODE": "603213",
+              "SECURITY_NAME_ABBR": "镇洋发展",
+              "SUSPEND_START_TIME": "2026-12-04 09:30:00",
+              "SUSPEND_END_TIME": null,
+              "SUSPEND_EXPIRE": "连续停牌",
+              "SUSPEND_REASON": "刊登重要公告",
+              "TRADE_MARKET": "上交所主板",
+              "SUSPEND_START_DATE": "2026-12-04 00:00:00",
+              "PREDICT_RESUME_DATE": null,
+              "TRADE_MARKET_CODE": "069001001001",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "603213.SH"
+            },
+            {
+              "SECURITY_CODE": "000877",
+              "SECURITY_NAME_ABBR": "天山股份",
+              "SUSPEND_START_TIME": "2026-12-03 09:30:00",
+              "SUSPEND_END_TIME": "2026-12-03 15:00:00",
+              "SUSPEND_EXPIRE": "停牌一天",
+              "SUSPEND_REASON": "刊登重要公告",
+              "TRADE_MARKET": "深交所风险警示板",
+              "SUSPEND_START_DATE": "2026-12-03 00:00:00",
+              "PREDICT_RESUME_DATE": "2026-12-04 00:00:00",
+              "TRADE_MARKET_CODE": "069001002005",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "000877.SZ"
+            },
+            {
+              "SECURITY_CODE": "688059",
+              "SECURITY_NAME_ABBR": "华锐精密",
+              "SUSPEND_START_TIME": "2026-12-01 09:30:00",
+              "SUSPEND_END_TIME": "2026-12-04 15:00:00",
+              "SUSPEND_EXPIRE": "连续停牌",
+              "SUSPEND_REASON": "拟筹划重大资产重组",
+              "TRADE_MARKET": "上交所科创板",
+              "SUSPEND_START_DATE": "2026-12-01 00:00:00",
+              "PREDICT_RESUME_DATE": "2026-12-07 00:00:00",
+              "TRADE_MARKET_CODE": "069001001006",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "688059.SH"
+            },
+            {
+              "SECURITY_CODE": "603030",
+              "SECURITY_NAME_ABBR": "全筑股份",
+              "SUSPEND_START_TIME": "2026-12-01 09:30:00",
+              "SUSPEND_END_TIME": "2026-12-03 15:00:00",
+              "SUSPEND_EXPIRE": "连续停牌",
+              "SUSPEND_REASON": "交易异常波动",
+              "TRADE_MARKET": "上交所主板",
+              "SUSPEND_START_DATE": "2026-12-01 00:00:00",
+              "PREDICT_RESUME_DATE": "2026-12-04 00:00:00",
+              "TRADE_MARKET_CODE": "069001001001",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "603030.SH"
+            },
+            {
+              "SECURITY_CODE": "600180",
+              "SECURITY_NAME_ABBR": "*ST瑞茂",
+              "SUSPEND_START_TIME": "2026-12-01 09:30:00",
+              "SUSPEND_END_TIME": "2026-12-03 15:00:00",
+              "SUSPEND_EXPIRE": "连续停牌",
+              "SUSPEND_REASON": "刊登重要公告",
+              "TRADE_MARKET": "上交所风险警示板",
+              "SUSPEND_START_DATE": "2026-12-01 00:00:00",
+              "PREDICT_RESUME_DATE": "2026-12-04 00:00:00",
+              "TRADE_MARKET_CODE": "069001001003",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "600180.SH"
+            },
+            {
+              "SECURITY_CODE": "002717",
+              "SECURITY_NAME_ABBR": "*ST岭南",
+              "SUSPEND_START_TIME": "2026-10-13 09:30:00",
+              "SUSPEND_END_TIME": null,
+              "SUSPEND_EXPIRE": "连续停牌",
+              "SUSPEND_REASON": "刊登重要公告",
+              "TRADE_MARKET": "深交所风险警示板",
+              "SUSPEND_START_DATE": "2026-10-13 00:00:00",
+              "PREDICT_RESUME_DATE": null,
+              "TRADE_MARKET_CODE": "069001002005",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "002717.SZ"
+            },
+            {
+              "SECURITY_CODE": "688496",
+              "SECURITY_NAME_ABBR": "*ST清越",
+              "SUSPEND_START_TIME": "2026-09-11 09:30:00",
+              "SUSPEND_END_TIME": "2026-12-10 15:00:00",
+              "SUSPEND_EXPIRE": "连续停牌",
+              "SUSPEND_REASON": "刊登重要公告",
+              "TRADE_MARKET": "上交所科创板",
+              "SUSPEND_START_DATE": "2026-09-11 00:00:00",
+              "PREDICT_RESUME_DATE": "2026-12-11 00:00:00",
+              "TRADE_MARKET_CODE": "069001001006",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "688496.SH"
+            }
+          ],
+          "count": 7
+        },
+        "success": true,
+        "message": "ok",
+        "code": 0
+      },
+      "response_sha256": "bec659df1df07bc02e03feeecd077ea2c30d11492bd65fce36397e81bbd30841"
+    },
+    {
+      "name": "suspension_corrected_20240102",
+      "captured_at": "2026-12-06T10:32:17.135713+00:00",
+      "query": {
+        "date": "20240102"
+      },
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_CUSTOM_SUSPEND_DATA_INTERFACE",
+          "columns": "ALL",
+          "pageNumber": "1",
+          "pageSize": "500",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "SUSPEND_START_DATE",
+          "sortTypes": "-1",
+          "filter": "(MARKET=\"全部\")(DATETIME='2024-01-02')(SUSPEND_START_DATE<='2024-01-02')"
+        }
+      },
+      "response": {
+        "version": "59fd07d8a2489c64b27760571c0155ad",
+        "result": {
+          "pages": 1,
+          "data": [
+            {
+              "SECURITY_CODE": "000657",
+              "SECURITY_NAME_ABBR": "中钨高新",
+              "SUSPEND_START_TIME": "2023-12-26 09:30:00",
+              "SUSPEND_END_TIME": "2024-01-09 15:00:00",
+              "SUSPEND_EXPIRE": "连续停牌",
+              "SUSPEND_REASON": "拟筹划重大资产重组",
+              "TRADE_MARKET": "深交所主板",
+              "SUSPEND_START_DATE": "2023-12-26 00:00:00",
+              "PREDICT_RESUME_DATE": "2024-01-10 00:00:00",
+              "TRADE_MARKET_CODE": "069001002001",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "000657.SZ"
+            },
+            {
+              "SECURITY_CODE": "688337",
+              "SECURITY_NAME_ABBR": "普源精电",
+              "SUSPEND_START_TIME": "2023-12-25 09:30:00",
+              "SUSPEND_END_TIME": "2024-01-08 15:00:00",
+              "SUSPEND_EXPIRE": "连续停牌",
+              "SUSPEND_REASON": "刊登重要公告",
+              "TRADE_MARKET": "上交所科创板",
+              "SUSPEND_START_DATE": "2023-12-25 00:00:00",
+              "PREDICT_RESUME_DATE": "2024-01-09 00:00:00",
+              "TRADE_MARKET_CODE": "069001001006",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "688337.SH"
+            },
+            {
+              "SECURITY_CODE": "000801",
+              "SECURITY_NAME_ABBR": "四川九洲",
+              "SUSPEND_START_TIME": "2023-12-21 09:30:00",
+              "SUSPEND_END_TIME": "2024-01-04 15:00:00",
+              "SUSPEND_EXPIRE": "连续停牌",
+              "SUSPEND_REASON": "刊登重要公告",
+              "TRADE_MARKET": "深交所主板",
+              "SUSPEND_START_DATE": "2023-12-21 00:00:00",
+              "PREDICT_RESUME_DATE": "2024-01-05 00:00:00",
+              "TRADE_MARKET_CODE": "069001002001",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "000801.SZ"
+            }
+          ],
+          "count": 3
+        },
+        "success": true,
+        "message": "ok",
+        "code": 0
+      },
+      "response_sha256": "4460d100251409e834b7525ced437172573264b09c40ac27b549f68fa4e28b0f"
+    },
+    {
+      "name": "suspension_corrected_default",
+      "captured_at": "2026-12-06T10:32:17.294219+00:00",
+      "query": {
+        "date": null
+      },
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_CUSTOM_SUSPEND_DATA_INTERFACE",
+          "columns": "ALL",
+          "pageNumber": "1",
+          "pageSize": "500",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "SUSPEND_START_DATE",
+          "sortTypes": "-1",
+          "filter": "(MARKET=\"全部\")(DATETIME='2026-12-06')(SUSPEND_START_DATE<='2026-12-06')"
+        }
+      },
+      "response": {
+        "version": "6a7685e0f35be3c8240cba7cca353074",
+        "result": {
+          "pages": 1,
+          "data": [
+            {
+              "SECURITY_CODE": "603213",
+              "SECURITY_NAME_ABBR": "镇洋发展",
+              "SUSPEND_START_TIME": "2026-12-04 09:30:00",
+              "SUSPEND_END_TIME": null,
+              "SUSPEND_EXPIRE": "连续停牌",
+              "SUSPEND_REASON": "刊登重要公告",
+              "TRADE_MARKET": "上交所主板",
+              "SUSPEND_START_DATE": "2026-12-04 00:00:00",
+              "PREDICT_RESUME_DATE": null,
+              "TRADE_MARKET_CODE": "069001001001",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "603213.SH"
+            },
+            {
+              "SECURITY_CODE": "002717",
+              "SECURITY_NAME_ABBR": "*ST岭南",
+              "SUSPEND_START_TIME": "2026-10-13 09:30:00",
+              "SUSPEND_END_TIME": null,
+              "SUSPEND_EXPIRE": "连续停牌",
+              "SUSPEND_REASON": "刊登重要公告",
+              "TRADE_MARKET": "深交所风险警示板",
+              "SUSPEND_START_DATE": "2026-10-13 00:00:00",
+              "PREDICT_RESUME_DATE": null,
+              "TRADE_MARKET_CODE": "069001002005",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "002717.SZ"
+            },
+            {
+              "SECURITY_CODE": "688496",
+              "SECURITY_NAME_ABBR": "*ST清越",
+              "SUSPEND_START_TIME": "2026-09-11 09:30:00",
+              "SUSPEND_END_TIME": "2026-12-10 15:00:00",
+              "SUSPEND_EXPIRE": "连续停牌",
+              "SUSPEND_REASON": "刊登重要公告",
+              "TRADE_MARKET": "上交所科创板",
+              "SUSPEND_START_DATE": "2026-09-11 00:00:00",
+              "PREDICT_RESUME_DATE": "2026-12-11 00:00:00",
+              "TRADE_MARKET_CODE": "069001001006",
+              "SECURITY_TYPE_CODE": "058001001",
+              "SECUCODE": "688496.SH"
+            }
+          ],
+          "count": 3
+        },
+        "success": true,
+        "message": "ok",
+        "code": 0
+      },
+      "response_sha256": "ac7fd4c5e5ec475300ba2e16a478f3a7f7db89fe8a946bf0bd2394c9f8c77d1e"
+    },
+    {
+      "name": "restricted_summary_corrected_default_lookup",
+      "captured_at": "2026-12-06T10:32:17.442269+00:00",
+      "query": {
+        "dataset": "summary",
+        "market": "全部股票",
+        "start_date": null,
+        "end_date": null,
+        "code": null,
+        "free_date": null
+      },
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_LIFTDAY_STA",
+          "columns": "FREE_DATE",
+          "pageNumber": "1",
+          "pageSize": "1",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "FREE_DATE",
+          "sortTypes": "-1",
+          "filter": "(INDEX_CODE=\"000300\")(FREE_DATE<='2026-12-06')"
+        }
+      },
+      "response": {
+        "version": "bdf65fae9545801392c9b9f4ff859b2c",
+        "result": {
+          "pages": 3993,
+          "data": [
+            {
+              "FREE_DATE": "2026-12-04 00:00:00"
+            }
+          ],
+          "count": 3993
+        },
+        "success": true,
+        "message": "ok",
+        "code": 0
+      },
+      "response_sha256": "4a8a5ddb16d2a4eef420a7cca1c9f744f4990e999eba0d37d8c11c5aa9649c9a"
+    },
+    {
+      "name": "restricted_summary_corrected_default",
+      "captured_at": "2026-12-06T10:32:17.531186+00:00",
+      "query": {
+        "dataset": "summary",
+        "market": "全部股票",
+        "start_date": null,
+        "end_date": null,
+        "code": null,
+        "free_date": null
+      },
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_LIFTDAY_STA",
+          "columns": "FREE_DATE,LIFT_ORG_NUM,PLAN_LIFT_NUM,LIFT_NUM,MARKET_CAP,INDEX_CODE",
+          "pageNumber": "1",
+          "pageSize": "500",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "FREE_DATE",
+          "sortTypes": "1",
+          "filter": "(INDEX_CODE=\"000300\")(FREE_DATE='2026-12-04')",
+          "quoteColumns": "f2~03~INDEX_CODE,f3~03~INDEX_CODE,f124~03~INDEX_CODE"
+        }
+      },
+      "response": {
+        "version": "f413530667700b1c4bed158d83ecf31f",
+        "result": {
+          "pages": 1,
+          "data": [
+            {
+              "FREE_DATE": "2026-12-04 00:00:00",
+              "LIFT_ORG_NUM": 4,
+              "PLAN_LIFT_NUM": 10492.2724,
+              "LIFT_NUM": 10479.1474,
+              "MARKET_CAP": 94021.677134,
+              "INDEX_CODE": "000300",
+              "f2": 4005.79,
+              "f3": -1.33,
+              "f124": 1796371899
+            }
+          ],
+          "count": 1
+        },
+        "success": true,
+        "message": "ok",
+        "code": 0
+      },
+      "response_sha256": "569af6e7d906290a81eaf73a19ff4d6607bb363627920e728302b1a4af0e3fdf"
+    },
+    {
+      "name": "restricted_detail_corrected_default_lookup",
+      "captured_at": "2026-12-06T10:32:17.836969+00:00",
+      "query": {
+        "dataset": "detail",
+        "market": "全部股票",
+        "start_date": null,
+        "end_date": null,
+        "code": null,
+        "free_date": null
+      },
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_LIFT_STAGE",
+          "columns": "FREE_DATE",
+          "pageNumber": "1",
+          "pageSize": "1",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "FREE_DATE",
+          "sortTypes": "-1",
+          "filter": "(FREE_DATE<='2026-12-06')"
+        }
+      },
+      "response": {
+        "version": "5110860a79279aeb83bc12374683e5ec",
+        "result": {
+          "pages": 29031,
+          "data": [
+            {
+              "FREE_DATE": "2026-12-04 00:00:00"
+            }
+          ],
+          "count": 29031
+        },
+        "success": true,
+        "message": "ok",
+        "code": 0
+      },
+      "response_sha256": "897684d7e180fcbf191230b79782ac1bfdeca60809b3cfdd69f36f6eb4f32c0b"
+    },
+    {
+      "name": "restricted_detail_corrected_default",
+      "captured_at": "2026-12-06T10:32:17.940033+00:00",
+      "query": {
+        "dataset": "detail",
+        "market": "全部股票",
+        "start_date": null,
+        "end_date": null,
+        "code": null,
+        "free_date": null
+      },
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_LIFT_STAGE",
+          "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,FREE_DATE,FREE_SHARES_TYPE,ABLE_FREE_SHARES,CURRENT_FREE_SHARES,LIFT_MARKET_CAP,FREE_RATIO,NEW,B20_ADJCHRATE,A20_ADJCHRATE",
+          "pageNumber": "1",
+          "pageSize": "500",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "FREE_DATE,CURRENT_FREE_SHARES",
+          "sortTypes": "1,1",
+          "filter": "(FREE_DATE='2026-12-04')"
+        }
+      },
+      "response": {
+        "version": "5c23baecbfd3a91e158def14ed210fa0",
+        "result": {
+          "pages": 1,
+          "data": [
+            {
+              "SECURITY_CODE": "920924",
+              "SECURITY_NAME_ABBR": "广脉科技",
+              "FREE_DATE": "2026-12-04 00:00:00",
+              "FREE_SHARES_TYPE": "股权激励限售股份",
+              "ABLE_FREE_SHARES": 27.5,
+              "CURRENT_FREE_SHARES": 14.375,
+              "LIFT_MARKET_CAP": 214.90625,
+              "FREE_RATIO": 0.002192721136,
+              "NEW": 14.95,
+              "B20_ADJCHRATE": 24.76340694,
+              "A20_ADJCHRATE": -5.5
+            },
+            {
+              "SECURITY_CODE": "000010",
+              "SECURITY_NAME_ABBR": "*ST美丽",
+              "FREE_DATE": "2026-12-04 00:00:00",
+              "FREE_SHARES_TYPE": "定向增发机构配售股份",
+              "ABLE_FREE_SHARES": 188.7224,
+              "CURRENT_FREE_SHARES": 188.7224,
+              "LIFT_MARKET_CAP": 171.737384,
+              "FREE_RATIO": 0.001979611843,
+              "NEW": 0.91,
+              "B20_ADJCHRATE": -16.36363636,
+              "A20_ADJCHRATE": -1.09
+            },
+            {
+              "SECURITY_CODE": "000913",
+              "SECURITY_NAME_ABBR": "钱江摩托",
+              "FREE_DATE": "2026-12-04 00:00:00",
+              "FREE_SHARES_TYPE": "股权激励限售股份",
+              "ABLE_FREE_SHARES": 276.05,
+              "CURRENT_FREE_SHARES": 276.05,
+              "LIFT_MARKET_CAP": 2835.0335,
+              "FREE_RATIO": 0.005279555374,
+              "NEW": 10.27,
+              "B20_ADJCHRATE": -4.60469157,
+              "A20_ADJCHRATE": -6.47
+            },
+            {
+              "SECURITY_CODE": "000697",
+              "SECURITY_NAME_ABBR": "炼石航空",
+              "FREE_DATE": "2026-12-04 00:00:00",
+              "FREE_SHARES_TYPE": "其他类型",
+              "ABLE_FREE_SHARES": 10000,
+              "CURRENT_FREE_SHARES": 10000,
+              "LIFT_MARKET_CAP": 90800,
+              "FREE_RATIO": 0.109252279594,
+              "NEW": 9.08,
+              "B20_ADJCHRATE": -2.27272727,
+              "A20_ADJCHRATE": 0.55
+            }
+          ],
+          "count": 4
+        },
+        "success": true,
+        "message": "ok",
+        "code": 0
+      },
+      "response_sha256": "14fb06abed3ccb8e63405bc0d2f998f74f8171d9c89ceb96ee747ae293aa5def"
+    },
+    {
+      "name": "restricted_summary_corrected_future",
+      "captured_at": "2026-12-06T10:32:18.292057+00:00",
+      "query": {
+        "dataset": "summary",
+        "market": "全部股票",
+        "start_date": "20261207",
+        "end_date": "20261207",
+        "code": null,
+        "free_date": null
+      },
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_LIFTDAY_STA",
+          "columns": "FREE_DATE,LIFT_ORG_NUM,PLAN_LIFT_NUM,LIFT_NUM,MARKET_CAP,INDEX_CODE",
+          "pageNumber": "1",
+          "pageSize": "500",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "FREE_DATE",
+          "sortTypes": "1",
+          "filter": "(INDEX_CODE=\"000300\")(FREE_DATE>='2026-12-07')(FREE_DATE<='2026-12-07')",
+          "quoteColumns": "f2~03~INDEX_CODE,f3~03~INDEX_CODE,f124~03~INDEX_CODE"
+        }
+      },
+      "response": {
+        "version": "e2dded5ff2309d8f5ef1228d9e733cca",
+        "result": {
+          "pages": 1,
+          "data": [
+            {
+              "FREE_DATE": "2026-12-07 00:00:00",
+              "LIFT_ORG_NUM": 14,
+              "PLAN_LIFT_NUM": 57272.7642,
+              "LIFT_NUM": 57263.7642,
+              "MARKET_CAP": 5960175.699258,
+              "INDEX_CODE": "000300",
+              "f2": 4005.79,
+              "f3": -1.33,
+              "f124": 1796371899
+            }
+          ],
+          "count": 1
+        },
+        "success": true,
+        "message": "ok",
+        "code": 0
+      },
+      "response_sha256": "ad6d4b8fb0e3770926a0d2b604299a3267e8694aca0f2df60b0f9b9f605a7806"
+    },
+    {
+      "name": "restricted_detail_corrected_future",
+      "captured_at": "2026-12-06T10:32:18.544266+00:00",
+      "query": {
+        "dataset": "detail",
+        "market": "全部股票",
+        "start_date": "20261207",
+        "end_date": "20261207",
+        "code": null,
+        "free_date": null
+      },
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_LIFT_STAGE",
+          "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,FREE_DATE,FREE_SHARES_TYPE,ABLE_FREE_SHARES,CURRENT_FREE_SHARES,LIFT_MARKET_CAP,FREE_RATIO,NEW,B20_ADJCHRATE,A20_ADJCHRATE",
+          "pageNumber": "1",
+          "pageSize": "500",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "FREE_DATE,CURRENT_FREE_SHARES",
+          "sortTypes": "1,1",
+          "filter": "(FREE_DATE>='2026-12-07')(FREE_DATE<='2026-12-07')"
+        }
+      },
+      "response": {
+        "version": "5d97d5515edab3b8cecc1307861a1e94",
+        "result": {
+          "pages": 1,
+          "data": [
+            {
+              "SECURITY_CODE": "920839",
+              "SECURITY_NAME_ABBR": "万通液压",
+              "FREE_DATE": "2026-12-07 00:00:00",
+              "FREE_SHARES_TYPE": "股权激励限售股份",
+              "ABLE_FREE_SHARES": 7.5,
+              "CURRENT_FREE_SHARES": 7.5,
+              "LIFT_MARKET_CAP": 156.975,
+              "FREE_RATIO": 0.00115026095,
+              "NEW": 20.93,
+              "B20_ADJCHRATE": null,
+              "A20_ADJCHRATE": null
+            },
+            {
+              "SECURITY_CODE": "603900",
+              "SECURITY_NAME_ABBR": "莱绅通灵",
+              "FREE_DATE": "2026-12-07 00:00:00",
+              "FREE_SHARES_TYPE": "股权激励限售股份",
+              "ABLE_FREE_SHARES": 18,
+              "CURRENT_FREE_SHARES": 18,
+              "LIFT_MARKET_CAP": 86.94,
+              "FREE_RATIO": 0.000525204199,
+              "NEW": 4.83,
+              "B20_ADJCHRATE": null,
+              "A20_ADJCHRATE": null
+            },
+            {
+              "SECURITY_CODE": "920429",
+              "SECURITY_NAME_ABBR": "康比特",
+              "FREE_DATE": "2026-12-07 00:00:00",
+              "FREE_SHARES_TYPE": "股权激励限售股份",
+              "ABLE_FREE_SHARES": 31.8,
+              "CURRENT_FREE_SHARES": 31.8,
+              "LIFT_MARKET_CAP": 260.76,
+              "FREE_RATIO": 0.002747453195,
+              "NEW": 8.2,
+              "B20_ADJCHRATE": null,
+              "A20_ADJCHRATE": null
+            },
+            {
+              "SECURITY_CODE": "002824",
+              "SECURITY_NAME_ABBR": "和胜股份",
+              "FREE_DATE": "2026-12-07 00:00:00",
+              "FREE_SHARES_TYPE": "股权激励限售股份",
+              "ABLE_FREE_SHARES": 35.1192,
+              "CURRENT_FREE_SHARES": 35.1192,
+              "LIFT_MARKET_CAP": 542.59164,
+              "FREE_RATIO": 0.001552745037,
+              "NEW": 15.45,
+              "B20_ADJCHRATE": null,
+              "A20_ADJCHRATE": null
+            },
+            {
+              "SECURITY_CODE": "605177",
+              "SECURITY_NAME_ABBR": "东亚药业",
+              "FREE_DATE": "2026-12-07 00:00:00",
+              "FREE_SHARES_TYPE": "股权激励限售股份",
+              "ABLE_FREE_SHARES": 106.8051,
+              "CURRENT_FREE_SHARES": 106.8051,
+              "LIFT_MARKET_CAP": 1702.473294,
+              "FREE_RATIO": 0.009397517578,
+              "NEW": 15.94,
+              "B20_ADJCHRATE": null,
+              "A20_ADJCHRATE": null
+            },
+            {
+              "SECURITY_CODE": "688708",
+              "SECURITY_NAME_ABBR": "佳驰科技",
+              "FREE_DATE": "2026-12-07 00:00:00",
+              "FREE_SHARES_TYPE": "首发战略配售股份",
+              "ABLE_FREE_SHARES": 160.04,
+              "CURRENT_FREE_SHARES": 160.04,
+              "LIFT_MARKET_CAP": 5145.286,
+              "FREE_RATIO": 0.011211683577,
+              "NEW": 32.15,
+              "B20_ADJCHRATE": null,
+              "A20_ADJCHRATE": null
+            },
+            {
+              "SECURITY_CODE": "605077",
+              "SECURITY_NAME_ABBR": "华康股份",
+              "FREE_DATE": "2026-12-07 00:00:00",
+              "FREE_SHARES_TYPE": "股权激励限售股份",
+              "ABLE_FREE_SHARES": 297.96,
+              "CURRENT_FREE_SHARES": 297.96,
+              "LIFT_MARKET_CAP": 2639.9256,
+              "FREE_RATIO": 0.00994163749,
+              "NEW": 8.86,
+              "B20_ADJCHRATE": null,
+              "A20_ADJCHRATE": null
+            },
+            {
+              "SECURITY_CODE": "603889",
+              "SECURITY_NAME_ABBR": "新澳股份",
+              "FREE_DATE": "2026-12-07 00:00:00",
+              "FREE_SHARES_TYPE": "股权激励限售股份",
+              "ABLE_FREE_SHARES": 730.392,
+              "CURRENT_FREE_SHARES": 730.392,
+              "LIFT_MARKET_CAP": 4623.38136,
+              "FREE_RATIO": 0.007752500157,
+              "NEW": 6.33,
+              "B20_ADJCHRATE": null,
+              "A20_ADJCHRATE": null
+            },
+            {
+              "SECURITY_CODE": "920035",
+              "SECURITY_NAME_ABBR": "精创电气",
+              "FREE_DATE": "2026-12-07 00:00:00",
+              "FREE_SHARES_TYPE": "公开发行原股东限售股份,公开发行战略配售股份",
+              "ABLE_FREE_SHARES": 1045.6125,
+              "CURRENT_FREE_SHARES": 1036.6125,
+              "LIFT_MARKET_CAP": 20182.845375,
+              "FREE_RATIO": 0.658718735702,
+              "NEW": 19.47,
+              "B20_ADJCHRATE": null,
+              "A20_ADJCHRATE": null
+            },
+            {
+              "SECURITY_CODE": "688576",
+              "SECURITY_NAME_ABBR": "西山科技",
+              "FREE_DATE": "2026-12-07 00:00:00",
+              "FREE_SHARES_TYPE": "追加承诺限售股份上市流通",
+              "ABLE_FREE_SHARES": 3532.4653,
+              "CURRENT_FREE_SHARES": 3532.4653,
+              "LIFT_MARKET_CAP": 108446.68471,
+              "FREE_RATIO": 1.093015259107,
+              "NEW": 30.7,
+              "B20_ADJCHRATE": null,
+              "A20_ADJCHRATE": null
+            },
+            {
+              "SECURITY_CODE": "301323",
+              "SECURITY_NAME_ABBR": "新莱福",
+              "FREE_DATE": "2026-12-07 00:00:00",
+              "FREE_SHARES_TYPE": "追加承诺限售股份上市流通",
+              "ABLE_FREE_SHARES": 3791.5727,
+              "CURRENT_FREE_SHARES": 3791.5727,
+              "LIFT_MARKET_CAP": 194090.606513,
+              "FREE_RATIO": 0.554279629888,
+              "NEW": 51.19,
+              "B20_ADJCHRATE": null,
+              "A20_ADJCHRATE": null
+            },
+            {
+              "SECURITY_CODE": "688720",
+              "SECURITY_NAME_ABBR": "艾森股份",
+              "FREE_DATE": "2026-12-07 00:00:00",
+              "FREE_SHARES_TYPE": "首发原股东限售股份",
+              "ABLE_FREE_SHARES": 4444.8617,
+              "CURRENT_FREE_SHARES": 4444.8617,
+              "LIFT_MARKET_CAP": 231177.257017,
+              "FREE_RATIO": 0.568473955102,
+              "NEW": 52.01,
+              "B20_ADJCHRATE": null,
+              "A20_ADJCHRATE": null
+            },
+            {
+              "SECURITY_CODE": "688795",
+              "SECURITY_NAME_ABBR": "摩尔线程",
+              "FREE_DATE": "2026-12-07 00:00:00",
+              "FREE_SHARES_TYPE": "首发原股东限售股份,首发战略配售股份",
+              "ABLE_FREE_SHARES": 18590.6357,
+              "CURRENT_FREE_SHARES": 18590.6357,
+              "LIFT_MARKET_CAP": 5067249.572749,
+              "FREE_RATIO": 3.319756375,
+              "NEW": 272.57,
+              "B20_ADJCHRATE": null,
+              "A20_ADJCHRATE": null
+            },
+            {
+              "SECURITY_CODE": "688570",
+              "SECURITY_NAME_ABBR": "天玛智控",
+              "FREE_DATE": "2026-12-07 00:00:00",
+              "FREE_SHARES_TYPE": "追加承诺限售股份上市流通",
+              "ABLE_FREE_SHARES": 24480,
+              "CURRENT_FREE_SHARES": 24480,
+              "LIFT_MARKET_CAP": 323870.4,
+              "FREE_RATIO": 1.300743889479,
+              "NEW": 13.23,
+              "B20_ADJCHRATE": null,
+              "A20_ADJCHRATE": null
+            }
+          ],
+          "count": 14
+        },
+        "success": true,
+        "message": "ok",
+        "code": 0
+      },
+      "response_sha256": "eb3828cafb7a09a21a1a2e9ce5c40ce9ce9b0b656297b9bb347434d359a8a989"
+    }
+  ],
+  "public_entries": [
+    {
+      "name": "suspension_corrected_20261202",
+      "captured_at": "2026-12-06T10:32:16.807820+00:00",
+      "query": {
+        "date": "20261202"
+      },
+      "total": 9,
+      "fields": [
+        "code",
+        "name",
+        "suspend_start_date",
+        "suspend_end_date",
+        "duration",
+        "reason",
+        "market",
+        "expected_resume_date"
+      ],
+      "items": [
+        {
+          "code": "000698",
+          "name": "ST沈化",
+          "suspend_start_date": "2026-12-02",
+          "suspend_end_date": "2026-12-02",
+          "duration": "停牌一天",
+          "reason": "刊登重要公告",
+          "market": "深交所主板",
+          "expected_resume_date": "2026-12-03"
+        },
+        {
+          "code": "300663",
+          "name": "科蓝软件",
+          "suspend_start_date": "2026-12-01",
+          "suspend_end_date": "2026-12-01",
+          "duration": "停牌一天",
+          "reason": "刊登重要公告",
+          "market": "深交所风险警示板",
+          "expected_resume_date": "2026-12-02"
+        },
+        {
+          "code": "603030",
+          "name": "全筑股份",
+          "suspend_start_date": "2026-12-01",
+          "suspend_end_date": "2026-12-03",
+          "duration": "连续停牌",
+          "reason": "交易异常波动",
+          "market": "上交所主板",
+          "expected_resume_date": "2026-12-04"
+        },
+        {
+          "code": "600180",
+          "name": "*ST瑞茂",
+          "suspend_start_date": "2026-12-01",
+          "suspend_end_date": "2026-12-03",
+          "duration": "连续停牌",
+          "reason": "刊登重要公告",
+          "market": "上交所风险警示板",
+          "expected_resume_date": "2026-12-04"
+        },
+        {
+          "code": "688059",
+          "name": "华锐精密",
+          "suspend_start_date": "2026-12-01",
+          "suspend_end_date": "2026-12-04",
+          "duration": "连续停牌",
+          "reason": "拟筹划重大资产重组",
+          "market": "上交所科创板",
+          "expected_resume_date": "2026-12-07"
+        },
+        {
+          "code": "300366",
+          "name": "ST创意",
+          "suspend_start_date": "2026-12-01",
+          "suspend_end_date": "2026-12-01",
+          "duration": "停牌一天",
+          "reason": "刊登重要公告",
+          "market": "深交所创业板",
+          "expected_resume_date": "2026-12-02"
+        },
+        {
+          "code": "688121",
+          "name": "*ST卓然",
+          "suspend_start_date": "2026-10-29",
+          "suspend_end_date": "2026-12-03",
+          "duration": "连续停牌",
+          "reason": "刊登重要公告",
+          "market": "上交所科创板",
+          "expected_resume_date": null
+        },
+        {
+          "code": "002717",
+          "name": "*ST岭南",
+          "suspend_start_date": "2026-10-13",
+          "suspend_end_date": null,
+          "duration": "连续停牌",
+          "reason": "刊登重要公告",
+          "market": "深交所风险警示板",
+          "expected_resume_date": null
+        },
+        {
+          "code": "688496",
+          "name": "*ST清越",
+          "suspend_start_date": "2026-09-11",
+          "suspend_end_date": "2026-12-10",
+          "duration": "连续停牌",
+          "reason": "刊登重要公告",
+          "market": "上交所科创板",
+          "expected_resume_date": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "name": "suspension_corrected_20261204",
+      "captured_at": "2026-12-06T10:32:17.030394+00:00",
+      "query": {
+        "date": "20261204"
+      },
+      "total": 7,
+      "fields": [
+        "code",
+        "name",
+        "suspend_start_date",
+        "suspend_end_date",
+        "duration",
+        "reason",
+        "market",
+        "expected_resume_date"
+      ],
+      "items": [
+        {
+          "code": "603213",
+          "name": "镇洋发展",
+          "suspend_start_date": "2026-12-04",
+          "suspend_end_date": null,
+          "duration": "连续停牌",
+          "reason": "刊登重要公告",
+          "market": "上交所主板",
+          "expected_resume_date": null
+        },
+        {
+          "code": "000877",
+          "name": "天山股份",
+          "suspend_start_date": "2026-12-03",
+          "suspend_end_date": "2026-12-03",
+          "duration": "停牌一天",
+          "reason": "刊登重要公告",
+          "market": "深交所风险警示板",
+          "expected_resume_date": "2026-12-04"
+        },
+        {
+          "code": "688059",
+          "name": "华锐精密",
+          "suspend_start_date": "2026-12-01",
+          "suspend_end_date": "2026-12-04",
+          "duration": "连续停牌",
+          "reason": "拟筹划重大资产重组",
+          "market": "上交所科创板",
+          "expected_resume_date": "2026-12-07"
+        },
+        {
+          "code": "603030",
+          "name": "全筑股份",
+          "suspend_start_date": "2026-12-01",
+          "suspend_end_date": "2026-12-03",
+          "duration": "连续停牌",
+          "reason": "交易异常波动",
+          "market": "上交所主板",
+          "expected_resume_date": "2026-12-04"
+        },
+        {
+          "code": "600180",
+          "name": "*ST瑞茂",
+          "suspend_start_date": "2026-12-01",
+          "suspend_end_date": "2026-12-03",
+          "duration": "连续停牌",
+          "reason": "刊登重要公告",
+          "market": "上交所风险警示板",
+          "expected_resume_date": "2026-12-04"
+        },
+        {
+          "code": "002717",
+          "name": "*ST岭南",
+          "suspend_start_date": "2026-10-13",
+          "suspend_end_date": null,
+          "duration": "连续停牌",
+          "reason": "刊登重要公告",
+          "market": "深交所风险警示板",
+          "expected_resume_date": null
+        },
+        {
+          "code": "688496",
+          "name": "*ST清越",
+          "suspend_start_date": "2026-09-11",
+          "suspend_end_date": "2026-12-10",
+          "duration": "连续停牌",
+          "reason": "刊登重要公告",
+          "market": "上交所科创板",
+          "expected_resume_date": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "name": "suspension_corrected_20240102",
+      "captured_at": "2026-12-06T10:32:17.216829+00:00",
+      "query": {
+        "date": "20240102"
+      },
+      "total": 3,
+      "fields": [
+        "code",
+        "name",
+        "suspend_start_date",
+        "suspend_end_date",
+        "duration",
+        "reason",
+        "market",
+        "expected_resume_date"
+      ],
+      "items": [
+        {
+          "code": "000657",
+          "name": "中钨高新",
+          "suspend_start_date": "2023-12-26",
+          "suspend_end_date": "2024-01-09",
+          "duration": "连续停牌",
+          "reason": "拟筹划重大资产重组",
+          "market": "深交所主板",
+          "expected_resume_date": "2024-01-10"
+        },
+        {
+          "code": "688337",
+          "name": "普源精电",
+          "suspend_start_date": "2023-12-25",
+          "suspend_end_date": "2024-01-08",
+          "duration": "连续停牌",
+          "reason": "刊登重要公告",
+          "market": "上交所科创板",
+          "expected_resume_date": "2024-01-09"
+        },
+        {
+          "code": "000801",
+          "name": "四川九洲",
+          "suspend_start_date": "2023-12-21",
+          "suspend_end_date": "2024-01-04",
+          "duration": "连续停牌",
+          "reason": "刊登重要公告",
+          "market": "深交所主板",
+          "expected_resume_date": "2024-01-05"
+        }
+      ]
+    },
+    {
+      "name": "suspension_corrected_default",
+      "captured_at": "2026-12-06T10:32:17.372729+00:00",
+      "query": {
+        "date": null
+      },
+      "total": 3,
+      "fields": [
+        "code",
+        "name",
+        "suspend_start_date",
+        "suspend_end_date",
+        "duration",
+        "reason",
+        "market",
+        "expected_resume_date"
+      ],
+      "items": [
+        {
+          "code": "603213",
+          "name": "镇洋发展",
+          "suspend_start_date": "2026-12-04",
+          "suspend_end_date": null,
+          "duration": "连续停牌",
+          "reason": "刊登重要公告",
+          "market": "上交所主板",
+          "expected_resume_date": null
+        },
+        {
+          "code": "002717",
+          "name": "*ST岭南",
+          "suspend_start_date": "2026-10-13",
+          "suspend_end_date": null,
+          "duration": "连续停牌",
+          "reason": "刊登重要公告",
+          "market": "深交所风险警示板",
+          "expected_resume_date": null
+        },
+        {
+          "code": "688496",
+          "name": "*ST清越",
+          "suspend_start_date": "2026-09-11",
+          "suspend_end_date": "2026-12-10",
+          "duration": "连续停牌",
+          "reason": "刊登重要公告",
+          "market": "上交所科创板",
+          "expected_resume_date": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "name": "restricted_summary_corrected_default",
+      "captured_at": "2026-12-06T10:32:17.766720+00:00",
+      "query": {
+        "dataset": "summary",
+        "market": "全部股票",
+        "start_date": null,
+        "end_date": null,
+        "code": null,
+        "free_date": null
+      },
+      "total": 1,
+      "fields": [
+        "free_date",
+        "company_count",
+        "planned_shares",
+        "actual_shares",
+        "actual_market_value",
+        "csi_300",
+        "csi_300_change_pct"
+      ],
+      "items": [
+        {
+          "free_date": "2026-12-04",
+          "company_count": 4.0,
+          "planned_shares": 104922724.0,
+          "actual_shares": 104791474.0,
+          "actual_market_value": 940216771.34,
+          "csi_300": 4005.79,
+          "csi_300_change_pct": -1.33
+        }
+      ]
+    },
+    {
+      "name": "restricted_detail_corrected_default",
+      "captured_at": "2026-12-06T10:32:18.188842+00:00",
+      "query": {
+        "dataset": "detail",
+        "market": "全部股票",
+        "start_date": null,
+        "end_date": null,
+        "code": null,
+        "free_date": null
+      },
+      "total": 4,
+      "fields": [
+        "code",
+        "name",
+        "free_date",
+        "category",
+        "planned_shares",
+        "actual_shares",
+        "actual_market_value",
+        "float_market_cap_pct",
+        "pre_free_close",
+        "change_before_20d",
+        "change_after_20d"
+      ],
+      "items": [
+        {
+          "code": "920924",
+          "name": "广脉科技",
+          "free_date": "2026-12-04",
+          "category": "股权激励限售股份",
+          "planned_shares": 275000.0,
+          "actual_shares": 143750.0,
+          "actual_market_value": 2149062.5,
+          "float_market_cap_pct": 0.002192721136,
+          "pre_free_close": 14.95,
+          "change_before_20d": 24.76340694,
+          "change_after_20d": -5.5
+        },
+        {
+          "code": "000010",
+          "name": "*ST美丽",
+          "free_date": "2026-12-04",
+          "category": "定向增发机构配售股份",
+          "planned_shares": 1887224.0,
+          "actual_shares": 1887224.0,
+          "actual_market_value": 1717373.84,
+          "float_market_cap_pct": 0.001979611843,
+          "pre_free_close": 0.91,
+          "change_before_20d": -16.36363636,
+          "change_after_20d": -1.09
+        },
+        {
+          "code": "000913",
+          "name": "钱江摩托",
+          "free_date": "2026-12-04",
+          "category": "股权激励限售股份",
+          "planned_shares": 2760500.0,
+          "actual_shares": 2760500.0,
+          "actual_market_value": 28350335.0,
+          "float_market_cap_pct": 0.005279555374,
+          "pre_free_close": 10.27,
+          "change_before_20d": -4.60469157,
+          "change_after_20d": -6.47
+        },
+        {
+          "code": "000697",
+          "name": "炼石航空",
+          "free_date": "2026-12-04",
+          "category": "其他类型",
+          "planned_shares": 100000000.0,
+          "actual_shares": 100000000.0,
+          "actual_market_value": 908000000.0,
+          "float_market_cap_pct": 0.109252279594,
+          "pre_free_close": 9.08,
+          "change_before_20d": -2.27272727,
+          "change_after_20d": 0.55
+        }
+      ]
+    },
+    {
+      "name": "restricted_summary_corrected_future",
+      "captured_at": "2026-12-06T10:32:18.432908+00:00",
+      "query": {
+        "dataset": "summary",
+        "market": "全部股票",
+        "start_date": "20261207",
+        "end_date": "20261207",
+        "code": null,
+        "free_date": null
+      },
+      "total": 1,
+      "fields": [
+        "free_date",
+        "company_count",
+        "planned_shares",
+        "actual_shares",
+        "actual_market_value",
+        "csi_300",
+        "csi_300_change_pct"
+      ],
+      "items": [
+        {
+          "free_date": "2026-12-07",
+          "company_count": 14.0,
+          "planned_shares": 572727642.0,
+          "actual_shares": 572637642.0,
+          "actual_market_value": 59601756992.58,
+          "csi_300": 4005.79,
+          "csi_300_change_pct": -1.33
+        }
+      ]
+    },
+    {
+      "name": "restricted_detail_corrected_future",
+      "captured_at": "2026-12-06T10:32:18.619241+00:00",
+      "query": {
+        "dataset": "detail",
+        "market": "全部股票",
+        "start_date": "20261207",
+        "end_date": "20261207",
+        "code": null,
+        "free_date": null
+      },
+      "total": 14,
+      "fields": [
+        "code",
+        "name",
+        "free_date",
+        "category",
+        "planned_shares",
+        "actual_shares",
+        "actual_market_value",
+        "float_market_cap_pct",
+        "pre_free_close",
+        "change_before_20d",
+        "change_after_20d"
+      ],
+      "items": [
+        {
+          "code": "920839",
+          "name": "万通液压",
+          "free_date": "2026-12-07",
+          "category": "股权激励限售股份",
+          "planned_shares": 75000.0,
+          "actual_shares": 75000.0,
+          "actual_market_value": 1569750.0,
+          "float_market_cap_pct": 0.00115026095,
+          "pre_free_close": 20.93,
+          "change_before_20d": null,
+          "change_after_20d": null
+        },
+        {
+          "code": "603900",
+          "name": "莱绅通灵",
+          "free_date": "2026-12-07",
+          "category": "股权激励限售股份",
+          "planned_shares": 180000.0,
+          "actual_shares": 180000.0,
+          "actual_market_value": 869400.0,
+          "float_market_cap_pct": 0.000525204199,
+          "pre_free_close": 4.83,
+          "change_before_20d": null,
+          "change_after_20d": null
+        },
+        {
+          "code": "920429",
+          "name": "康比特",
+          "free_date": "2026-12-07",
+          "category": "股权激励限售股份",
+          "planned_shares": 318000.0,
+          "actual_shares": 318000.0,
+          "actual_market_value": 2607600.0,
+          "float_market_cap_pct": 0.002747453195,
+          "pre_free_close": 8.2,
+          "change_before_20d": null,
+          "change_after_20d": null
+        },
+        {
+          "code": "002824",
+          "name": "和胜股份",
+          "free_date": "2026-12-07",
+          "category": "股权激励限售股份",
+          "planned_shares": 351192.0,
+          "actual_shares": 351192.0,
+          "actual_market_value": 5425916.4,
+          "float_market_cap_pct": 0.001552745037,
+          "pre_free_close": 15.45,
+          "change_before_20d": null,
+          "change_after_20d": null
+        },
+        {
+          "code": "605177",
+          "name": "东亚药业",
+          "free_date": "2026-12-07",
+          "category": "股权激励限售股份",
+          "planned_shares": 1068051.0,
+          "actual_shares": 1068051.0,
+          "actual_market_value": 17024732.94,
+          "float_market_cap_pct": 0.009397517578,
+          "pre_free_close": 15.94,
+          "change_before_20d": null,
+          "change_after_20d": null
+        },
+        {
+          "code": "688708",
+          "name": "佳驰科技",
+          "free_date": "2026-12-07",
+          "category": "首发战略配售股份",
+          "planned_shares": 1600400.0,
+          "actual_shares": 1600400.0,
+          "actual_market_value": 51452860.0,
+          "float_market_cap_pct": 0.011211683577,
+          "pre_free_close": 32.15,
+          "change_before_20d": null,
+          "change_after_20d": null
+        },
+        {
+          "code": "605077",
+          "name": "华康股份",
+          "free_date": "2026-12-07",
+          "category": "股权激励限售股份",
+          "planned_shares": 2979600.0,
+          "actual_shares": 2979600.0,
+          "actual_market_value": 26399256.0,
+          "float_market_cap_pct": 0.00994163749,
+          "pre_free_close": 8.86,
+          "change_before_20d": null,
+          "change_after_20d": null
+        },
+        {
+          "code": "603889",
+          "name": "新澳股份",
+          "free_date": "2026-12-07",
+          "category": "股权激励限售股份",
+          "planned_shares": 7303920.0,
+          "actual_shares": 7303920.0,
+          "actual_market_value": 46233813.6,
+          "float_market_cap_pct": 0.007752500157,
+          "pre_free_close": 6.33,
+          "change_before_20d": null,
+          "change_after_20d": null
+        },
+        {
+          "code": "920035",
+          "name": "精创电气",
+          "free_date": "2026-12-07",
+          "category": "公开发行原股东限售股份,公开发行战略配售股份",
+          "planned_shares": 10456125.0,
+          "actual_shares": 10366125.0,
+          "actual_market_value": 201828453.75,
+          "float_market_cap_pct": 0.658718735702,
+          "pre_free_close": 19.47,
+          "change_before_20d": null,
+          "change_after_20d": null
+        },
+        {
+          "code": "688576",
+          "name": "西山科技",
+          "free_date": "2026-12-07",
+          "category": "追加承诺限售股份上市流通",
+          "planned_shares": 35324653.0,
+          "actual_shares": 35324653.0,
+          "actual_market_value": 1084466847.1,
+          "float_market_cap_pct": 1.093015259107,
+          "pre_free_close": 30.7,
+          "change_before_20d": null,
+          "change_after_20d": null
+        },
+        {
+          "code": "301323",
+          "name": "新莱福",
+          "free_date": "2026-12-07",
+          "category": "追加承诺限售股份上市流通",
+          "planned_shares": 37915727.0,
+          "actual_shares": 37915727.0,
+          "actual_market_value": 1940906065.13,
+          "float_market_cap_pct": 0.554279629888,
+          "pre_free_close": 51.19,
+          "change_before_20d": null,
+          "change_after_20d": null
+        },
+        {
+          "code": "688720",
+          "name": "艾森股份",
+          "free_date": "2026-12-07",
+          "category": "首发原股东限售股份",
+          "planned_shares": 44448617.0,
+          "actual_shares": 44448617.0,
+          "actual_market_value": 2311772570.17,
+          "float_market_cap_pct": 0.568473955102,
+          "pre_free_close": 52.01,
+          "change_before_20d": null,
+          "change_after_20d": null
+        },
+        {
+          "code": "688795",
+          "name": "摩尔线程",
+          "free_date": "2026-12-07",
+          "category": "首发原股东限售股份,首发战略配售股份",
+          "planned_shares": 185906357.0,
+          "actual_shares": 185906357.0,
+          "actual_market_value": 50672495727.49,
+          "float_market_cap_pct": 3.319756375,
+          "pre_free_close": 272.57,
+          "change_before_20d": null,
+          "change_after_20d": null
+        },
+        {
+          "code": "688570",
+          "name": "天玛智控",
+          "free_date": "2026-12-07",
+          "category": "追加承诺限售股份上市流通",
+          "planned_shares": 244800000.0,
+          "actual_shares": 244800000.0,
+          "actual_market_value": 3238704000.0,
+          "float_market_cap_pct": 1.300743889479,
+          "pre_free_close": 13.23,
+          "change_before_20d": null,
+          "change_after_20d": null
+        }
+      ]
+    }
+  ]
+}

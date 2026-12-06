@@ -51,7 +51,7 @@ uv run python tools/gen_interface_doc.py --all --check
 uv run pytest tests/guards tests/unit/test_gen_interface_doc.py tests/unit/test_corporate_actions.py tests/unit/test_corporate_actions_dataframe.py
 ```
 
-采集脚本仅在全部案例成功后覆盖固定样本。其他协议需扩展采集器和重放器，保留同等来源与请求校验；禁止把新接口加入旧格式豁免清单。
+采集脚本仅在本次选择的全部案例成功后覆盖固定样本。可通过 `--only suspension restricted_summary restricted_detail` 只刷新相关案例，配合 `--direct` 使用直连；其余原始响应和采集时间保持原样。新采集案例分别保存采集时间，默认日期还保留查找请求、完整响应与哈希。其他协议需扩展采集器和重放器，保留同等来源与请求校验；禁止把新接口加入旧格式豁免清单。
 
 ## 展示标准
 

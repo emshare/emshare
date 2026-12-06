@@ -2223,9 +2223,17 @@ _INTERFACES: tuple[Interface, ...] = (
     Interface(
         name="stock_suspension_em",
         category="stock",
-        desc="A 股停牌时间、原因、期限与预计复牌日期；日期留空取上游最近数据日",
+        desc="A 股停牌时间、原因、期限与预计复牌日期；日期留空取北京时间今天",
         documented=True,
-        inputs=(Param("date", "str | None", False, "None", "交易日期 YYYYMMDD；留空取最近数据日"),),
+        inputs=(
+            Param(
+                "date",
+                "str | None",
+                False,
+                "None",
+                "查询日期 YYYYMMDD；留空取北京时间今天，含当日预计复牌的记录",
+            ),
+        ),
         outputs=_fields_with_sources("stock_suspension_em", _STOCK_SUSPENSION_FIELDS),
         container_fields=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
         example=(
@@ -3037,7 +3045,13 @@ _INTERFACES: tuple[Interface, ...] = (
                 '"全部股票"',
                 "summary 市场范围：全部股票 / 沪市A股 / 科创板 / 深市A股 / 创业板 / 京市A股",
             ),
-            Param("start_date", "str | None", False, "None", "summary / detail 起始日 YYYYMMDD"),
+            Param(
+                "start_date",
+                "str | None",
+                False,
+                "None",
+                "summary / detail 起始日 YYYYMMDD；起止均留空取不晚于今天的最近解禁日",
+            ),
             Param("end_date", "str | None", False, "None", "summary / detail 结束日 YYYYMMDD"),
             Param("code", "str | None", False, "None", "6 位 A 股代码，queue / stockholders 必填"),
             Param("free_date", "str | None", False, "None", "解禁日期 YYYYMMDD，stockholders 必填"),

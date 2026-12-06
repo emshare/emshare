@@ -145,7 +145,7 @@ class StockRepurchaseQuery:
 
 @dataclass(frozen=True)
 class StockRestrictedReleaseQuery:
-    """A 股限售股解禁日历、个股批次与股东明细。"""
+    """A 股限售股解禁日历、个股批次与股东明细；汇总 / 明细默认取不晚于今天的最近解禁日。"""
 
     dataset: str = "summary"  # summary / detail / queue / stockholders
     market: str = "全部股票"  # summary：全部股票 / 沪市A股 / 科创板 / 深市A股 / 创业板 / 京市A股
@@ -159,7 +159,7 @@ class StockRestrictedReleaseQuery:
 class StockSuspensionQuery:
     """A 股停复牌记录。"""
 
-    date: str | None = None  # YYYYMMDD；留空取上游最近数据日
+    date: str | None = None  # YYYYMMDD；留空取北京时间今天，返回当日关联的停复牌事件
 
 
 @dataclass(frozen=True)

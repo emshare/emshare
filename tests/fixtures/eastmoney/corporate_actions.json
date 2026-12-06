@@ -346,7 +346,8 @@
       "code": null,
       "free_date": null
     },
-    "resolved_date": "2035-10-29",
+    "resolved_date": "2026-12-04",
+    "captured_at": "2026-12-06T10:30:19Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -358,21 +359,21 @@
         "client": "WEB",
         "sortColumns": "FREE_DATE",
         "sortTypes": "1",
-        "filter": "(INDEX_CODE=\"000300\")(FREE_DATE='2035-10-29')",
+        "filter": "(INDEX_CODE=\"000300\")(FREE_DATE='2026-12-04')",
         "quoteColumns": "f2~03~INDEX_CODE,f3~03~INDEX_CODE,f124~03~INDEX_CODE"
       }
     },
     "response": {
-      "version": "aca5ccfe2d5545d4bc9e8302aee7e275",
+      "version": "f413530667700b1c4bed158d83ecf31f",
       "result": {
         "pages": 1,
         "data": [
           {
-            "FREE_DATE": "2035-10-29 00:00:00",
-            "LIFT_ORG_NUM": 1,
-            "PLAN_LIFT_NUM": 30267.0051,
-            "LIFT_NUM": 30267.0051,
-            "MARKET_CAP": 668598.142659,
+            "FREE_DATE": "2026-12-04 00:00:00",
+            "LIFT_ORG_NUM": 4,
+            "PLAN_LIFT_NUM": 10492.2724,
+            "LIFT_NUM": 10479.1474,
+            "MARKET_CAP": 94021.677134,
             "INDEX_CODE": "000300",
             "f2": 4005.79,
             "f3": -1.33,
@@ -385,7 +386,40 @@
       "message": "ok",
       "code": 0
     },
-    "response_sha256": "964bec46862ca51b33cfaefaaa85fef62c87a5820ee5b60354b1cafc976e8d6e"
+    "response_sha256": "569af6e7d906290a81eaf73a19ff4d6607bb363627920e728302b1a4af0e3fdf",
+    "date_lookup": {
+      "captured_at": "2026-12-06T10:30:19Z",
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_LIFTDAY_STA",
+          "columns": "FREE_DATE",
+          "pageNumber": "1",
+          "pageSize": "1",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "FREE_DATE",
+          "sortTypes": "-1",
+          "filter": "(INDEX_CODE=\"000300\")(FREE_DATE<='2026-12-06')"
+        }
+      },
+      "response": {
+        "version": "bdf65fae9545801392c9b9f4ff859b2c",
+        "result": {
+          "pages": 3993,
+          "data": [
+            {
+              "FREE_DATE": "2026-12-04 00:00:00"
+            }
+          ],
+          "count": 3993
+        },
+        "success": true,
+        "message": "ok",
+        "code": 0
+      },
+      "response_sha256": "4a8a5ddb16d2a4eef420a7cca1c9f744f4990e999eba0d37d8c11c5aa9649c9a"
+    }
   },
   "restricted_detail": {
     "query": {
@@ -396,7 +430,8 @@
       "code": null,
       "free_date": null
     },
-    "resolved_date": "2035-10-29",
+    "resolved_date": "2026-12-04",
+    "captured_at": "2026-12-06T10:30:19Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -408,35 +443,81 @@
         "client": "WEB",
         "sortColumns": "FREE_DATE,CURRENT_FREE_SHARES",
         "sortTypes": "1,1",
-        "filter": "(FREE_DATE='2035-10-29')"
+        "filter": "(FREE_DATE='2026-12-04')"
       }
     },
     "response": {
-      "version": "a664c305ec0e9eb332ba4576fe016b98",
+      "version": "b49c875892f95dff6bb06c329adb0436",
       "result": {
-        "pages": 1,
+        "pages": 2,
         "data": [
           {
-            "SECURITY_CODE": "688783",
-            "SECURITY_NAME_ABBR": "西安奕材",
-            "FREE_DATE": "2035-10-29 00:00:00",
-            "FREE_SHARES_TYPE": "首发原股东限售股份",
-            "ABLE_FREE_SHARES": 30267.0051,
-            "CURRENT_FREE_SHARES": 30267.0051,
-            "LIFT_MARKET_CAP": 467927.898846,
-            "FREE_RATIO": 0.09745440969,
-            "NEW": 15.46,
-            "B20_ADJCHRATE": null,
-            "A20_ADJCHRATE": null
+            "SECURITY_CODE": "920924",
+            "SECURITY_NAME_ABBR": "广脉科技",
+            "FREE_DATE": "2026-12-04 00:00:00",
+            "FREE_SHARES_TYPE": "股权激励限售股份",
+            "ABLE_FREE_SHARES": 27.5,
+            "CURRENT_FREE_SHARES": 14.375,
+            "LIFT_MARKET_CAP": 214.90625,
+            "FREE_RATIO": 0.002192721136,
+            "NEW": 14.95,
+            "B20_ADJCHRATE": 24.76340694,
+            "A20_ADJCHRATE": -5.5
+          },
+          {
+            "SECURITY_CODE": "000010",
+            "SECURITY_NAME_ABBR": "*ST美丽",
+            "FREE_DATE": "2026-12-04 00:00:00",
+            "FREE_SHARES_TYPE": "定向增发机构配售股份",
+            "ABLE_FREE_SHARES": 188.7224,
+            "CURRENT_FREE_SHARES": 188.7224,
+            "LIFT_MARKET_CAP": 171.737384,
+            "FREE_RATIO": 0.001979611843,
+            "NEW": 0.91,
+            "B20_ADJCHRATE": -16.36363636,
+            "A20_ADJCHRATE": -1.09
           }
         ],
-        "count": 1
+        "count": 4
       },
       "success": true,
       "message": "ok",
       "code": 0
     },
-    "response_sha256": "3b08b8055f19c6be0232575dda8d35afa3fa988f6ea678b03e1403b2c5f2441a"
+    "response_sha256": "c0c5045970f2c65d62b549540e715eb2e555ca8f0adf6d622fd88a7457cd3429",
+    "date_lookup": {
+      "captured_at": "2026-12-06T10:30:19Z",
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_LIFT_STAGE",
+          "columns": "FREE_DATE",
+          "pageNumber": "1",
+          "pageSize": "1",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "FREE_DATE",
+          "sortTypes": "-1",
+          "filter": "(FREE_DATE<='2026-12-06')"
+        }
+      },
+      "response": {
+        "version": "5110860a79279aeb83bc12374683e5ec",
+        "result": {
+          "pages": 29031,
+          "data": [
+            {
+              "FREE_DATE": "2026-12-04 00:00:00"
+            }
+          ],
+          "count": 29031
+        },
+        "success": true,
+        "message": "ok",
+        "code": 0
+      },
+      "response_sha256": "897684d7e180fcbf191230b79782ac1bfdeca60809b3cfdd69f36f6eb4f32c0b"
+    }
   },
   "restricted_queue": {
     "query": {
@@ -511,6 +592,7 @@
       "date": "20261202"
     },
     "resolved_date": null,
+    "captured_at": "2026-12-06T10:30:19Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -522,50 +604,50 @@
         "client": "WEB",
         "sortColumns": "SUSPEND_START_DATE",
         "sortTypes": "-1",
-        "filter": "(MARKET=\"全部\")(DATETIME='2026-12-02')"
+        "filter": "(MARKET=\"全部\")(DATETIME='2026-12-02')(SUSPEND_START_DATE<='2026-12-02')"
       }
     },
     "response": {
-      "version": "34e52721ba0f0636e47887e9f0ec9588",
+      "version": "0267683324937344487254e6b9559e25",
       "result": {
-        "pages": 6,
+        "pages": 5,
         "data": [
           {
-            "SECURITY_CODE": "920023",
-            "SECURITY_NAME_ABBR": "*ST田野",
-            "SUSPEND_START_TIME": "2026-12-07 09:30:00",
-            "SUSPEND_END_TIME": "2026-12-07 15:00:00",
+            "SECURITY_CODE": "000698",
+            "SECURITY_NAME_ABBR": "ST沈化",
+            "SUSPEND_START_TIME": "2026-12-02 09:30:00",
+            "SUSPEND_END_TIME": "2026-12-02 15:00:00",
             "SUSPEND_EXPIRE": "停牌一天",
             "SUSPEND_REASON": "刊登重要公告",
-            "TRADE_MARKET": "北京证券交易所",
-            "SUSPEND_START_DATE": "2026-12-07 00:00:00",
-            "PREDICT_RESUME_DATE": "2026-12-08 00:00:00",
-            "TRADE_MARKET_CODE": "069001017",
+            "TRADE_MARKET": "深交所主板",
+            "SUSPEND_START_DATE": "2026-12-02 00:00:00",
+            "PREDICT_RESUME_DATE": "2026-12-03 00:00:00",
+            "TRADE_MARKET_CODE": "069001002001",
             "SECURITY_TYPE_CODE": "058001001",
-            "SECUCODE": "920023.BJ"
+            "SECUCODE": "000698.SZ"
           },
           {
-            "SECURITY_CODE": "603213",
-            "SECURITY_NAME_ABBR": "镇洋发展",
-            "SUSPEND_START_TIME": "2026-12-04 09:30:00",
-            "SUSPEND_END_TIME": null,
-            "SUSPEND_EXPIRE": "连续停牌",
+            "SECURITY_CODE": "300663",
+            "SECURITY_NAME_ABBR": "科蓝软件",
+            "SUSPEND_START_TIME": "2026-12-01 09:30:00",
+            "SUSPEND_END_TIME": "2026-12-01 15:00:00",
+            "SUSPEND_EXPIRE": "停牌一天",
             "SUSPEND_REASON": "刊登重要公告",
-            "TRADE_MARKET": "上交所主板",
-            "SUSPEND_START_DATE": "2026-12-04 00:00:00",
-            "PREDICT_RESUME_DATE": null,
-            "TRADE_MARKET_CODE": "069001001001",
+            "TRADE_MARKET": "深交所风险警示板",
+            "SUSPEND_START_DATE": "2026-12-01 00:00:00",
+            "PREDICT_RESUME_DATE": "2026-12-02 00:00:00",
+            "TRADE_MARKET_CODE": "069001002005",
             "SECURITY_TYPE_CODE": "058001001",
-            "SECUCODE": "603213.SH"
+            "SECUCODE": "300663.SZ"
           }
         ],
-        "count": 12
+        "count": 9
       },
       "success": true,
       "message": "ok",
       "code": 0
     },
-    "response_sha256": "8f327d52a78bc07733d4209afeb95c783d80769dc7d1b44341a89154432ecfb6"
+    "response_sha256": "d45eade0ba8feb6623b3f96ad4c75ece5189f78815dcb8aa2d26f70e110ed7f1"
   },
   "block_trade_detail": {
     "query": {

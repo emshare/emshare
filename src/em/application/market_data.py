@@ -946,7 +946,7 @@ def df_stock_restricted_release_em(
 def stock_suspension_em(
     query: StockSuspensionQuery | None = None, settings: Settings | None = None
 ) -> DataRecordPage:
-    """抓取指定日期的 A 股停复牌信息，日期留空取上游最近数据日。"""
+    """抓取指定日期的 A 股停复牌信息，日期留空取北京时间今天。"""
     request = registry.stock_suspension_request(query or StockSuspensionQuery())
     return fetch_data_records(_build_client(settings or Settings.from_env()), request)
 

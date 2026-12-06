@@ -1160,7 +1160,13 @@ def render_sample_note(name: str) -> list[str]:
     if spec is None or spec[0] != "live_report":
         return []
     data = json.loads((_FIXTURE_DIR / spec[1]).read_text(encoding="utf-8"))
-    date = data["_provenance"]["captured_at"][:10]
+    dates = sorted(
+        {
+            data[key].get("captured_at", data["_provenance"]["captured_at"])[:10]
+            for key in spec[2].split(",")
+        }
+    )
+    date = "、".join(dates)
     doc_dir = (_REPO_ROOT / _DOC_REGISTRY[name][1]).parent
     fixture_link = Path(os.path.relpath(_FIXTURE_DIR / spec[1], doc_dir)).as_posix()
     return [

@@ -18,14 +18,22 @@
 
 | dataset | 数据集 | 条件 |
 | --- | --- | --- |
-| `summary` | 解禁市场日历 | `market` 可选；日期留空取最近解禁日 |
-| `detail` | 市场解禁明细 | 日期留空取最近解禁日 |
+| `summary` | 解禁市场日历 | `market` 可选；日期留空取不晚于北京时间今天的最近解禁日 |
+| `detail` | 市场解禁明细 | 日期留空取不晚于北京时间今天的最近解禁日 |
 | `queue` | 指定股票解禁批次 | `code` 必填 |
 | `stockholders` | 指定解禁批次股东 | `code` 和 `free_date` 必填 |
 
 ## 参数与日期规则
 
-默认 `dataset="summary"`、`market="全部股票"`。市场范围支持 `全部股票`、`沪市A股`、`科创板`、`深市A股`、`创业板`、`京市A股`。日期使用有效日历日期 `YYYYMMDD`，范围包含两端；只给起始日时取到北京时间今天，只给结束日时只查该日。summary 和 detail 留空日期取上游表内最大的解禁日期，可能是未来计划；本次采样解析为 2035-10-29，不代表今天的解禁情况。需要近期数据时请显式传入日期范围。queue 需要 6 位股票代码；stockholders 还需提供对应批次的 `free_date`。
+默认 `dataset="summary"`、`market="全部股票"`。市场范围支持 `全部股票`、`沪市A股`、`科创板`、`深市A股`、`创业板`、`京市A股`。
+
+日期使用有效日历日期 `YYYYMMDD`，范围包含两端；只给起始日时取到北京时间今天，只给结束日时只查该日。
+
+summary 和 detail 留空日期时，先从各自报表查询不晚于北京时间今天的最近解禁日；summary 的日期查找也按 market 过滤。休市日或当天无解禁时取此前最近一天，没有符合条件的日期则返回空结果。显式传入日期范围仍可查询未来计划，不受默认日期上限影响。
+
+2026-12-06 实测默认日期均为 2026-12-04，另以 2026-12-07 的未来计划验证显式筛选有效，见 [日期行为验收记录](../../../corporate-action-dates-validation-2026-12-06.md)。
+
+queue 需要 6 位股票代码并保留未来及历史批次；stockholders 还需提供对应批次的 `free_date`。汇总的沪深 300 指数来自实时行情派生列，不是解禁日的历史指数；未来记录中的数量和市值按上游原值返回，不表示已经实施。
 
 ## 输入参数 `StockRestrictedReleaseQuery`
 
@@ -33,7 +41,7 @@
 | --- | --- | --- | --- | --- |
 | `dataset` | `str` | 否 | `"summary"` | summary / detail / queue / stockholders |
 | `market` | `str` | 否 | `"全部股票"` | summary 市场范围：全部股票 / 沪市A股 / 科创板 / 深市A股 / 创业板 / 京市A股 |
-| `start_date` | `str \| None` | 否 | `None` | summary / detail 起始日 YYYYMMDD |
+| `start_date` | `str \| None` | 否 | `None` | summary / detail 起始日 YYYYMMDD；起止均留空取不晚于今天的最近解禁日 |
 | `end_date` | `str \| None` | 否 | `None` | summary / detail 结束日 YYYYMMDD |
 | `code` | `str \| None` | 否 | `None` | 6 位 A 股代码，queue / stockholders 必填 |
 | `free_date` | `str \| None` | 否 | `None` | 解禁日期 YYYYMMDD，stockholders 必填 |
@@ -173,11 +181,12 @@ for item in page.items[:2]:
 ```text
 市场解禁汇总（summary）
 total: 1
-{'free_date': '2035-10-29', 'company_count': 1.0, 'planned_shares': 302670051.0, 'actual_shares': 302670051.0, 'actual_market_value': 6685981426.59, 'csi_300': 4005.79, 'csi_300_change_pct': -1.33}
+{'free_date': '2026-12-04', 'company_count': 4.0, 'planned_shares': 104922724.0, 'actual_shares': 104791474.0, 'actual_market_value': 940216771.34, 'csi_300': 4005.79, 'csi_300_change_pct': -1.33}
 
 市场解禁明细（detail）
-total: 1
-{'code': '688783', 'name': '西安奕材', 'free_date': '2035-10-29', 'category': '首发原股东限售股份', 'planned_shares': 302670051.0, 'actual_shares': 302670051.0, 'actual_market_value': 4679278988.46, 'float_market_cap_pct': 0.09745440969, 'pre_free_close': 15.46, 'change_before_20d': None, 'change_after_20d': None}
+total: 4
+{'code': '920924', 'name': '广脉科技', 'free_date': '2026-12-04', 'category': '股权激励限售股份', 'planned_shares': 275000.0, 'actual_shares': 143750.0, 'actual_market_value': 2149062.5, 'float_market_cap_pct': 0.002192721136, 'pre_free_close': 14.95, 'change_before_20d': 24.76340694, 'change_after_20d': -5.5}
+{'code': '000010', 'name': '*ST美丽', 'free_date': '2026-12-04', 'category': '定向增发机构配售股份', 'planned_shares': 1887224.0, 'actual_shares': 1887224.0, 'actual_market_value': 1717373.84, 'float_market_cap_pct': 0.001979611843, 'pre_free_close': 0.91, 'change_before_20d': -16.36363636, 'change_after_20d': -1.09}
 
 个股解禁批次（queue）
 total: 4
@@ -231,11 +240,12 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 ```text
 市场解禁汇总（summary）
          解禁日期  解禁家数       计划解禁股数       实际解禁股数        实际解禁市值    沪深300  沪深300涨跌幅
-0  2035-10-29   1.0  302670051.0  302670051.0  6.685981e+09  4005.79     -1.33
+0  2026-12-04   4.0  104922724.0  104791474.0  9.402168e+08  4005.79     -1.33
 
 市场解禁明细（detail）
-       代码    名称        解禁日期      限售股类型       计划解禁股数       实际解禁股数        实际解禁市值    流通市值占比  解禁前收盘价 前20日涨跌幅 后20日涨跌幅
-0  688783  西安奕材  2035-10-29  首发原股东限售股份  302670051.0  302670051.0  4.679279e+09  0.097454   15.46    None    None
+       代码     名称        解禁日期       限售股类型     计划解禁股数     实际解禁股数      实际解禁市值    流通市值占比  解禁前收盘价    前20日涨跌幅  后20日涨跌幅
+0  920924   广脉科技  2026-12-04    股权激励限售股份   275000.0   143750.0  2149062.50  0.002193   14.95  24.763407    -5.50
+1  000010  *ST美丽  2026-12-04  定向增发机构配售股份  1887224.0  1887224.0  1717373.84  0.001980    0.91 -16.363636    -1.09
 
 个股解禁批次（queue）
          解禁日期   股东数        计划解禁股数        实际解禁股数  未解禁股数        实际解禁市值     总市值占比    流通市值占比  解禁前收盘价       限售股类型   前20日涨跌幅   后20日涨跌幅

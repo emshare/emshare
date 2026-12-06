@@ -36,6 +36,9 @@ class _CapturingClient:
     def get_text(self, url, params, headers, validator=None, *, read_timeout=None) -> str:
         text = self._client.get_text(url, params, headers, validator, read_timeout=read_timeout)
         self.last_call = {
+            "captured_at": datetime.now(timezone.utc)
+            .isoformat(timespec="seconds")
+            .replace("+00:00", "Z"),
             "url": url,
             "params": dict(params),
             "response": parse_jsonp(text),
@@ -48,11 +51,13 @@ class _CapturingClient:
 
 def _capture(source: EastMoneySource, name: str, request, query) -> tuple[dict[str, Any], Any]:
     resolved_date = None
+    date_lookup = None
     if request.latest_of:
         latest = source.fetch_report_page(request.latest_lookup())
         if not latest.items or latest.items[0] is None:
             raise RuntimeError(f"{name}: 上游没有可用于确定默认日期的数据")
         resolved_date = latest.items[0]
+        date_lookup = _response_record(source._client.last_call)
         request = request.on_day(resolved_date)
 
     request = replace(request, page_size=2)
@@ -70,19 +75,32 @@ def _capture(source: EastMoneySource, name: str, request, query) -> tuple[dict[s
     if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
         raise RuntimeError(f"{name}: 上游响应不含可保存的原始记录")
 
-    digest_payload = json.dumps(response, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     sample = {
         "query": asdict(query),
         "resolved_date": resolved_date,
-        "request": {"url": call["url"], "params": call["params"]},
-        "response": response,
-        "response_sha256": hashlib.sha256(digest_payload).hexdigest(),
+        **_response_record(call),
     }
+    if date_lookup is not None:
+        sample["date_lookup"] = date_lookup
     return sample, chunk.items[0]
 
 
-def capture_samples() -> dict[str, Any]:
-    client = _CapturingClient(_build_client(Settings.from_env()))
+def _response_record(call: dict[str, Any]) -> dict[str, Any]:
+    payload = json.dumps(call["response"], ensure_ascii=False, separators=(",", ":")).encode(
+        "utf-8"
+    )
+    return {
+        "captured_at": call["captured_at"],
+        "request": {"url": call["url"], "params": call["params"]},
+        "response": call["response"],
+        "response_sha256": hashlib.sha256(payload).hexdigest(),
+    }
+
+
+def capture_samples(
+    names: set[str] | None = None, settings: Settings | None = None
+) -> dict[str, Any]:
+    client = _CapturingClient(_build_client(settings or Settings.from_env()))
     source = EastMoneySource(client)
     samples: dict[str, Any] = {}
     try:
@@ -132,27 +150,36 @@ def capture_samples() -> dict[str, Any]:
 
         queue_item = None
         for name, query, build_request in specifications:
+            if (
+                names is not None
+                and name not in names
+                and not (name == "restricted_queue" and "restricted_stockholders" in names)
+            ):
+                continue
             sample, item = _capture(source, name, build_request(query), query)
             samples[name] = sample
             if name == "restricted_queue":
                 queue_item = item
 
-        if queue_item is None:
-            raise RuntimeError("restricted_queue: 缺少股东明细查询所需批次")
-        queue_date = queue_item.as_dict().get("free_date")
-        if not isinstance(queue_date, str) or not queue_date:
-            raise RuntimeError("restricted_queue: 返回行没有解禁日期")
+        if names is None or "restricted_stockholders" in names:
+            if queue_item is None:
+                raise RuntimeError("restricted_queue: 缺少股东明细查询所需批次")
+            queue_date = queue_item.as_dict().get("free_date")
+            if not isinstance(queue_date, str) or not queue_date:
+                raise RuntimeError("restricted_queue: 返回行没有解禁日期")
 
-        holder_query = StockRestrictedReleaseQuery(
-            dataset="stockholders", code="600000", free_date=queue_date.replace("-", "")
-        )
-        holder_request = registry.stock_restricted_release_request(holder_query)
-        samples["restricted_stockholders"], _ = _capture(
-            source, "restricted_stockholders", holder_request, holder_query
-        )
+            holder_query = StockRestrictedReleaseQuery(
+                dataset="stockholders", code="600000", free_date=queue_date.replace("-", "")
+            )
+            holder_request = registry.stock_restricted_release_request(holder_query)
+            samples["restricted_stockholders"], _ = _capture(
+                source, "restricted_stockholders", holder_request, holder_query
+            )
     finally:
         client._client.close()
 
+    if names is not None:
+        samples = {name: sample for name, sample in samples.items() if name in names}
     captured_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
     return {
         "_provenance": {
@@ -173,14 +200,30 @@ def main() -> int:
         action="store_true",
         help="write fresh live samples to tests/fixtures/eastmoney/corporate_actions.json",
     )
+    parser.add_argument("--only", nargs="+", help="仅刷新指定案例，其他已采集响应保持原样")
+    parser.add_argument("--direct", action="store_true", help="仅用直连，不提取或使用付费代理")
     args = parser.parse_args()
     if not args.write:
         parser.error("在线抓取会访问东财；确认后请显式传入 --write")
 
-    samples = capture_samples()
+    names = set(args.only) if args.only else None
+    if names is not None:
+        known = set(json.loads(_FIXTURE.read_text(encoding="utf-8"))) - {"_provenance"}
+        if names - known:
+            parser.error(f"未知案例：{', '.join(sorted(names - known))}")
+    settings = (
+        Settings(proxy_api="", proxy_enabled=False, proxy_mode="never") if args.direct else None
+    )
+    samples = capture_samples(names, settings)
+    if names is not None:
+        existing = json.loads(_FIXTURE.read_text(encoding="utf-8"))
+        existing.update({name: sample for name, sample in samples.items() if name != "_provenance"})
+        samples = existing
     _FIXTURE.write_text(json.dumps(samples, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"已写入 {len(samples) - 1} 组在线样例：{_FIXTURE.relative_to(_ROOT)}")
-    print(f"采集时间：{samples['_provenance']['captured_at']}")
+    print(
+        f"已写入 {len(names) if names else len(samples) - 1} 组在线样例：{_FIXTURE.relative_to(_ROOT)}"
+    )
+    print("各案例的采集时间和默认日期查找响应已保存在样本中。")
     return 0
 
 
