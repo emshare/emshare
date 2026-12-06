@@ -4,7 +4,9 @@ include LICENSE README.md pyproject.toml CHANGELOG.md
 # env.example 是随包分发的 .env 模板（emshare --init-env 写出的就是它），只含占位符。
 recursive-include src/em *.py py.typed env.example
 recursive-include tests *.py *.json
-recursive-include docs *.md
+recursive-include docs/interfaces *.md
+# 根目录文档按白名单打包，避免把 .gitignore 排除的本地研究资料带进 sdist
+include docs/network-policy.md docs/proxy-*.md
 
 # 切勿用 include .env* 之类的通配：.env 含真实凭证。
 exclude .env .em_ledger.jsonl 123.txt uv.lock

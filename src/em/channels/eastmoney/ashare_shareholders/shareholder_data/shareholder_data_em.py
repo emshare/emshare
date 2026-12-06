@@ -124,6 +124,10 @@ _TEAM_FIELDS = (
     Column("stocks", "PINGJIE"),
 )
 
+# 上游 holdings / holder_teamwork 的股东类型只认“其他”；用户常按日常写法传“其它”，
+# 本地归一，避免静默返回空结果。
+_HOLDER_TYPE_ALIASES = {"其它": "其他"}
+
 # 股东分析报表要求 filter 必须包含 END_DATE；用足够早的下界配合倒序排序取最新报告期。
 _EARLIEST_REPORT_DAY = "1990-01-01"
 # 这些报表的 END_DATE 是报告期。全市场查询留空报告期时取最近季末，而不是全表 MAX(END_DATE)：
@@ -138,6 +142,7 @@ def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord
     if query.limit is not None and query.limit < 0:
         raise ValueError(f"limit 不能为负数：{query.limit}")
     code = safe_value(query.code, "code") if query.code else ""
+    holder_type = _HOLDER_TYPE_ALIASES.get(query.holder_type, query.holder_type)
     dataset = query.dataset
     report_date = query.report_date
     if report_date:
@@ -169,7 +174,7 @@ def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord
         report, fields = "RPT_DMSK_HOLDERS", _HOLDING_FIELDS
         filters.extend(
             (
-                f'(HOLDER_NEWTYPE="{safe_value(query.holder_type, "holder_type")}")',
+                f'(HOLDER_NEWTYPE="{safe_value(holder_type, "holder_type")}")',
                 f'(HOLDNUM_CHANGE_NAME="{safe_value(query.change_type, "change_type")}")',
             )
         )
@@ -222,8 +227,8 @@ def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord
         latest_of = "END_DATE" if not dashed else ""
     elif dataset == "holder_teamwork":
         report, fields = "RPT_TENHOLDERS_COOPHOLDERS", _TEAM_FIELDS
-        if query.holder_type and query.holder_type != "全部":
-            filters.append(f'(HOLDER_TYPE="{safe_value(query.holder_type, "holder_type")}")')
+        if holder_type and holder_type != "全部":
+            filters.append(f'(HOLDER_TYPE="{safe_value(holder_type, "holder_type")}")')
         sort = (("COOPERAT_NUM", -1), ("HOLDER_NAME", 1), ("COOPERAT_HOLDER_NAME", 1))
     else:
         raise ValueError(f"未知股东数据类型：{dataset}")

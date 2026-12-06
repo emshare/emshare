@@ -3,6 +3,7 @@
 import functools
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
+from datetime import datetime
 from typing import Any, Generic, TypeVar
 
 from em.channels.eastmoney import config
@@ -20,6 +21,12 @@ class ClistRequest:
     fid: str = "f3"
     page: int = 1
     page_size: int = 20
+
+    def __post_init__(self) -> None:
+        if self.page < 1:
+            raise ValueError(f"page 必须从 1 起，收到 {self.page}")
+        if self.page_size < 1:
+            raise ValueError(f"size 必须为正整数，收到 {self.page_size}")
 
     def url(self) -> str:
         return f"{self.host}{config.CLIST_PATH}"
@@ -341,6 +348,24 @@ class NoticeRequest:
 
     def with_page(self, page: int) -> "NoticeRequest":
         return replace(self, page=page)
+
+
+def check_kline_range(beg: str, end: str) -> None:
+    """校验 K 线起止日期：``beg="0"`` 表示不限，其余必须是有效 ``YYYYMMDD`` 且不晚于 ``end``。"""
+    last = _yyyymmdd(end, "end")
+    if beg == "0":
+        return
+    first = _yyyymmdd(beg, "beg")
+    if first > last:
+        raise ValueError(f"beg {first} 晚于 end {last}")
+
+
+def _yyyymmdd(value: str, name: str) -> str:
+    try:
+        datetime.strptime(value, "%Y%m%d")
+    except (TypeError, ValueError):
+        raise ValueError(f"{name} 必须是有效的 YYYYMMDD 日期，收到 {value!r}") from None
+    return value
 
 
 def unique_columns(*groups: Iterable[str]) -> tuple[str, ...]:

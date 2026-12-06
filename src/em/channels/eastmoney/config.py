@@ -176,6 +176,7 @@ DATACENTER_PAGE_SIZE = 500
 SHAREHOLDER_HOLDINGS_PAGE_SIZE = 50
 # 全市场股东报表数据量可能很大：未显式指定 limit 时只取前 N 条，0 表示不限制
 SHAREHOLDER_DEFAULT_LIMITS = {
+    "holdings": 10000,
     "free_holdings": 10000,
     "holder_analysis": 10000,
     "holder_change": 10000,

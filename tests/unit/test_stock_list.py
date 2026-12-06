@@ -56,3 +56,10 @@ def test_stock_list_request_uses_scope_fs(scope: str) -> None:
 def test_unknown_scope_falls_back_to_all() -> None:
     assert normalize_scope("hk") == "all"
     assert stock_list_request(MarketQuery(scope="hk")).fs == MARKET_FS
+
+
+def test_stock_list_request_rejects_invalid_pagination() -> None:
+    with pytest.raises(ValueError, match="page"):
+        stock_list_request(MarketQuery(page=0))
+    with pytest.raises(ValueError, match="size"):
+        stock_list_request(MarketQuery(size=0))

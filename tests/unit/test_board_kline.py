@@ -83,5 +83,12 @@ def test_board_kline_request_params() -> None:
     assert params["fields2"] == config.KLINE_FIELDS2
 
 
+def test_board_kline_request_validates_date_range() -> None:
+    with pytest.raises(ValueError, match="beg"):
+        board_kline_request(BoardKlineQuery(beg="2026-01-01"))
+    with pytest.raises(ValueError, match="晚于"):
+        board_kline_request(BoardKlineQuery(beg="20260102", end="20260101"))
+
+
 def test_registry_exposes_board_kline_request() -> None:
     assert registry.board_kline_request is board_kline_request

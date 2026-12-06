@@ -7,7 +7,7 @@
 """
 
 from em.channels.eastmoney import config
-from em.channels.eastmoney.request import KlineRequest
+from em.channels.eastmoney.request import KlineRequest, check_kline_range
 from em.domain.queries import BoardKlineQuery
 
 # 板块是指数，复权无意义：固定不复权（实测 fqt=0 / fqt=1 返回一致）
@@ -25,6 +25,7 @@ def normalize_period(period: str) -> str:
 
 
 def board_kline_request(query: BoardKlineQuery) -> KlineRequest:
+    check_kline_range(query.beg, query.end)
     period = normalize_period(query.period)
     return KlineRequest(
         host=config.KLINE_HOST,

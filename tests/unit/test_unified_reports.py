@@ -116,6 +116,13 @@ def test_shareholder_holdings_latest_lookup_ignores_result_filters() -> None:
     assert lookup.filter == '(SECURITY_CODE="600519")'
 
 
+def test_shareholder_holder_type_alias_uses_upstream_spelling() -> None:
+    holdings = shareholder_request(ShareholderQuery(dataset="holdings", holder_type="其它"))
+    assert '(HOLDER_NEWTYPE="其他")' in holdings.filter
+    teamwork = shareholder_request(ShareholderQuery(dataset="holder_teamwork", holder_type="其它"))
+    assert '(HOLDER_TYPE="其他")' in teamwork.filter
+
+
 def test_shareholder_analysis_latest_lookup_keeps_required_end_date() -> None:
     request = shareholder_request(ShareholderQuery(dataset="holder_analysis", code="600519"))
     lookup = request.latest_lookup()
@@ -125,6 +132,7 @@ def test_shareholder_analysis_latest_lookup_keeps_required_end_date() -> None:
 
 def test_shareholder_large_datasets_have_safe_default_limits() -> None:
     for dataset, expected in (
+        ("holdings", 10000),
         ("free_holdings", 10000),
         ("holder_analysis", 10000),
         ("holder_change", 10000),

@@ -2732,7 +2732,7 @@ _INTERFACES: tuple[Interface, ...] = (
                 "str",
                 False,
                 '"个人"',
-                "股东类型过滤，仅 holdings / holder_teamwork 使用",
+                "股东类型过滤，仅 holdings / holder_teamwork 使用；“其它”会按上游写法“其他”归一",
             ),
             Param(
                 "change_type",
@@ -2746,7 +2746,7 @@ _INTERFACES: tuple[Interface, ...] = (
                 "int | None",
                 False,
                 "None",
-                "最多返回条数；None 时 free_holdings / holder_change / holder_analysis / holder_statistics 默认 10000 条、holder_teamwork 默认 5000 条，其他数据集不限制；0 表示不限制",
+                "最多返回条数；None 时 holdings / free_holdings / holder_change / holder_analysis / holder_statistics 默认 10000 条、holder_teamwork 默认 5000 条，其他数据集不限制；0 表示不限制",
             ),
         ),
         outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),

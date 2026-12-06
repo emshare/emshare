@@ -7,7 +7,7 @@
 """
 
 from em.channels.eastmoney import config
-from em.channels.eastmoney.request import KlineRequest
+from em.channels.eastmoney.request import KlineRequest, check_kline_range
 from em.domain.queries import KlineQuery
 
 
@@ -31,6 +31,7 @@ def normalize_adjust(adjust: str) -> str:
 
 
 def kline_request(query: KlineQuery) -> KlineRequest:
+    check_kline_range(query.beg, query.end)
     period = normalize_period(query.period)
     adjust = normalize_adjust(query.adjust)
     return KlineRequest(

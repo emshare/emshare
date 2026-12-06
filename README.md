@@ -90,7 +90,7 @@ emshare --preset notices --code 600519 --start-date 20261101 --end-date 20261204
 emshare --help                                               # 全部预设与参数
 ```
 
-`shareholder` / `pledge` / `connect` 用 `--dataset` 选择数据集，留空分别取 `holdings` / `ratio` / `flow_history`；股东查询可用 `--limit` 控制返回条数（`free_holdings` / `holder_change` / `holder_analysis` / `holder_statistics` 留空默认 10000 条，`holder_teamwork` 默认 5000 条，`0` 表示不限制），报告期留空时未给 `--code` 取最近季末、给了 `--code` 取该股最新报告期。`holdings` 默认只看“个人 + 新进”的十大股东，查不到时会返回 0 条；要看全部十大股东用 `--dataset holder_analysis`，或调整 `--holder-type` / `--holder-change-type`。
+`shareholder` / `pledge` / `connect` 用 `--dataset` 选择数据集，留空分别取 `holdings` / `ratio` / `flow_history`；股东查询可用 `--limit` 控制返回条数（`holdings` / `free_holdings` / `holder_change` / `holder_analysis` / `holder_statistics` 留空默认 10000 条，`holder_teamwork` 默认 5000 条，`0` 表示不限制），报告期留空时未给 `--code` 取最近季末、给了 `--code` 取该股最新报告期。`holdings` 默认只看“个人 + 新进”的十大股东，查不到时会返回 0 条；要看全部十大股东用 `--dataset holder_analysis`，或调整 `--holder-type` / `--holder-change-type`。
 
 ## 异常处理
 

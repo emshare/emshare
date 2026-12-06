@@ -123,6 +123,16 @@ def test_kline_request_unknown_falls_back() -> None:
     assert request.adjust == "qfq"
 
 
+def test_kline_request_validates_date_range() -> None:
+    with pytest.raises(ValueError, match="beg"):
+        kline_request(KlineQuery(beg="2026-01-01"))
+    with pytest.raises(ValueError, match="end"):
+        kline_request(KlineQuery(end="20261301"))
+    with pytest.raises(ValueError, match="晚于"):
+        kline_request(KlineQuery(beg="20260102", end="20260101"))
+    assert kline_request(KlineQuery(beg="0", end="20260101")).beg == "0"
+
+
 def test_kline_request_minute_periods_mapping() -> None:
     for period, klt in (("5m", "5"), ("15m", "15"), ("30m", "30"), ("60m", "60")):
         request = kline_request(KlineQuery(code="000001", market="sz", period=period))
