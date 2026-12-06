@@ -2,6 +2,15 @@
 
 版本号遵循语义化版本。PyPI 发行名为 `emshare`，导入名为 `em`。
 
+## [0.1.5] - 2026-12-06
+
+- 修复全市场股东报表报告期留空时直接取全表 `MAX(END_DATE)` 的问题：`holdings` / `free_holdings` / `holder_change` / `holder_analysis` / `holder_statistics` 改为取北京时间今天之前最近的季末，避免拿到稀疏甚至未来日期的报告期。
+- `holdings` / `free_holdings` / `holder_analysis` 未显式指定 `limit` 时默认只取前 10000 条，与 `holder_change` / `holder_statistics` 一致；`0` 仍表示不限制。
+- 股东类型传“其它”时按上游写法“其他”归一，避免 `holdings` / `holder_teamwork` 静默返回空结果。
+- 异常类从 `em` 顶层导出，可直接 `from em import EmError`；README 股东示例改为可实际运行的命令并补充异常处理说明。
+- K 线 `beg` / `end` 校验有效 `YYYYMMDD` 与先后顺序，列表接口 `page` / `size` 小于 1 时本地报错，不再透传上游。
+- sdist 只打包已跟踪文档，避免本地构建把 `.gitignore` 排除的研究资料带入，保证与 CI 产物一致。
+
 ## [0.1.4] - 2026-12-05
 
 - 修复股东 `holdings` 在默认每页 500 条时被上游以 9701 拒绝的问题：该报表改为每页 50 条；取最新报告期时不再带股东类型/变动类型过滤，避免回退到多年前的记录。
