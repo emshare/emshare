@@ -4,7 +4,7 @@
 
 ## 接口名称
 
-`block_trade_detail_em` / `df_block_trade_detail_em`：大宗交易每日明细（按证券类型和交易日期区间取全部成交，一笔成交一行）
+`block_trade_detail_em` / `df_block_trade_detail_em`：大宗交易明细（按证券类型、股票代码和交易日期区间查询；代码留空可查市场每日明细）
 
 ## 目标地址
 
@@ -12,7 +12,7 @@
 
 ## 描述
 
-按证券类型和交易日期区间取全部大宗交易成交，一笔成交一行：成交价、折溢率、成交量、成交额、买卖双方营业部。对应上游同类接口。走数据中心报表，本接口按每页 500 条自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](../ashare_billboard/billboard_detail_em.md)。
+按证券类型和交易日期区间查询大宗交易成交，一笔成交一行：成交价、折溢率、成交量、成交额、买卖双方营业部。提供 6 位 A 股 `code` 时可查询该股全部可用历史，也可将代码和日期范围组合。走数据中心报表，本接口按每页 500 条自动翻完全部页，返回 `ReportPage`。只请求用得到的列、查无数据返回空结果、查询写错抛 `QueryRejectedError`、翻页条数校验等公共处理见 [billboard_detail_em.md](../ashare_billboard/billboard_detail_em.md)。
 
 与上游的差别：上游不翻页，区间内超过 5000 条时只返回前 5000 条（实测 A 股一年 33115 条），本接口翻完全部页；上游对 B 股、基金、债券只输出 9 列（没有涨跌幅、收盘价、折溢率），本接口四种证券类型是同一组字段。
 
@@ -20,7 +20,8 @@
 
 - `security_type`：`ashare` A 股 / `bshare` B 股 / `fund` 基金 / `bond` 债券，未知值回退 `ashare`。四种类型是上游同一张表（`SECURITY_TYPE_WEB` 为 1 / 2 / 3 / 4）。实测 2026-11-13 总条数：A 股 337441 / B 股 1661 / 基金 12589 / 债券 333728。
 - 日期为 `YYYYMMDD`。格式或日期不对在本地直接抛 `ValueError`。
-- **日期都留空**：取最近一个有**这类证券**大宗交易的交易日（先在该类型范围内查一次最新交易日，多 1 个请求）。B 股成交很少，实测 2026-11-13 留空取到的是 2026-06-23。
+- **日期和代码都留空**：取最近一个有**这类证券**大宗交易的交易日（先在该类型范围内查一次最新交易日，多 1 个请求）。B 股成交很少，实测 2026-11-13 留空取到的是 2026-06-23。
+- **提供 `code`、日期留空**：取该股全部可用历史；此方式仅接受 6 位 A 股代码。
 - **只给 `start_date`**：取到北京时间今天。**只给 `end_date`**：只取那一天。
 - 周末、节假日没有大宗交易，单取这类日期返回 `total=0` 的空结果。
 
@@ -44,6 +45,7 @@
 | `start_date` | `str \| None` | 否 | `None` | 起始日期 YYYYMMDD；起止都留空取最近一个有数据的交易日，只给起始取到今天 |
 | `end_date` | `str \| None` | 否 | `None` | 结束日期 YYYYMMDD；只给结束日期时只取那一天 |
 | `security_type` | `str` | 否 | `"ashare"` | 证券类型：ashare A 股 / bshare B 股 / fund 基金 / bond 债券，未知回退 ashare |
+| `code` | `str \| None` | 否 | `None` | 6 位 A 股代码；日期留空时查询该股全部可用历史，日期范围可与代码组合 |
 
 ## 输出参数 `ReportPage[BlockTrade]`
 
@@ -86,18 +88,22 @@
 from em import block_trade_detail_em
 from em.domain.queries import BlockTradeDetailQuery
 
-page = block_trade_detail_em(BlockTradeDetailQuery("20261112", "20261112"))
-print(page.total)
-for t in page.items[:5]:
-    print(t.code, t.name, t.price, t.premium_rate, t.amount, t.buyer_name, t.seller_name)
+page = block_trade_detail_em(BlockTradeDetailQuery(security_type="ashare", code="600000"))
+print(f"total: {page.total}")
+for item in page.items[:2]:
+    print(item)
 ```
 
 ## 数据示例（领域模型）
 
+> 来源：东方财富，采集于 2026-12-06。[原始请求与响应](../../../../tests/fixtures/eastmoney/corporate_actions.json)。
+
+以下取真实响应前两条，不足两条按实际展示；`total` 是采集时的总数。DataFrame 使用接口默认中文列，宽表按列分栏显示全部字段。
+
 ```
-total: 64
-BlockTrade(code='000656', name='金科股份', market='sz', trade_date='2026-11-12', change_pct=-1.8868, close=1.04, price=1.02, premium_rate=-1.9230769231, volume=3000000.0, amount=3060000.0, float_market_cap_ratio=0.031349961031, buyer_code='10126062', buyer_name='招商证券股份有限公司温州府东路证券营业部', seller_code='10046604', seller_name='中信证券股份有限公司杭州凤起路证券营业部', change_after_1d=-0.96153846, change_after_5d=None, change_after_10d=None, change_after_20d=None)
-BlockTrade(code='000807', name='云铝股份', market='sz', trade_date='2026-11-12', change_pct=-0.4272, close=23.31, price=23.31, premium_rate=0.0, volume=350000.0, amount=8158500.0, float_market_cap_ratio=0.010092504141, buyer_code='0', buyer_name='机构专用', seller_code='0', seller_name='机构专用', change_after_1d=-1.15830116, change_after_5d=None, change_after_10d=None, change_after_20d=None)
+total: 258
+BlockTrade(code='600000', name='浦发银行', market='sh', trade_date='2026-11-20', change_pct=1.5888, close=10.87, price=10.87, premium_rate=0.0, volume=376900.0, amount=4096900.0, float_market_cap_ratio=0.0011316326, buyer_code='10510599', buyer_name='广发证券股份有限公司慈溪浒山路证券营业部', seller_code='10050414', seller_name='中国国际金融股份有限公司北京建国门外大街证券营业部', change_after_1d=-1.10395584, change_after_5d=-2.94388224, change_after_10d=-4.23183073, change_after_20d=None)
+BlockTrade(code='600000', name='浦发银行', market='sh', trade_date='2026-11-04', change_pct=0.0, close=10.09, price=10.09, premium_rate=0.0, volume=4452900.0, amount=44929800.0, float_market_cap_ratio=0.013369739639, buyer_code='0', buyer_name='机构专用', seller_code='0', seller_name='机构专用', change_after_1d=-2.18037661, change_after_5d=0.79286422, change_after_10d=6.24380575, change_after_20d=1.68483647)
 ```
 
 ## 接口示例（`DataFrame`，上游常用中文列名）
@@ -106,15 +112,18 @@ BlockTrade(code='000807', name='云铝股份', market='sz', trade_date='2026-11-
 from em import df_block_trade_detail_em
 from em.domain.queries import BlockTradeDetailQuery
 
-df = df_block_trade_detail_em(BlockTradeDetailQuery("20261112", "20261112"))
+df = df_block_trade_detail_em(BlockTradeDetailQuery(security_type="ashare", code="600000"))
+print(df.head(2).to_string(na_rep="None", line_width=160))
 ```
 
 ## 数据示例（`DataFrame`）
 
 ```
-         交易日期    证券代码  证券简称  市场     涨跌幅    收盘价    成交价       折溢率        成交量        成交额  成交额/流通市值                 买方营业部                 卖方营业部   买方营业部代码   卖方营业部代码    1日后涨跌幅 5日后涨跌幅 10日后涨跌幅 20日后涨跌幅
-0  2026-11-12  000656  金科股份  sz -1.8868   1.04   1.02 -1.923077  3000000.0  3060000.0  0.031350  招商证券股份有限公司温州府东路证券营业部  中信证券股份有限公司杭州凤起路证券营业部  10126062  10046604 -0.961538   None    None    None
-1  2026-11-12  000807  云铝股份  sz -0.4272  23.31  23.31  0.000000   350000.0  8158500.0  0.010093                  机构专用                  机构专用         0         0 -1.158301   None    None    None
-```
+         交易日期    证券代码  证券简称  市场     涨跌幅    收盘价    成交价  折溢率        成交量         成交额  成交额/流通市值                 买方营业部                      卖方营业部   买方营业部代码  \
+0  2026-11-20  600000  浦发银行  sh  1.5888  10.87  10.87  0.0   376900.0   4096900.0  0.001132  广发证券股份有限公司慈溪浒山路证券营业部  中国国际金融股份有限公司北京建国门外大街证券营业部  10510599
+1  2026-11-04  600000  浦发银行  sh  0.0000  10.09  10.09  0.0  4452900.0  44929800.0  0.013370                  机构专用                       机构专用         0
 
-示例里的长文本列为便于阅读做了截断（以 `…` 结尾），实际返回完整内容。
+    卖方营业部代码    1日后涨跌幅    5日后涨跌幅   10日后涨跌幅   20日后涨跌幅
+0  10050414 -1.103956 -2.943882 -4.231831      None
+1         0 -2.180377  0.792864  6.243806  1.684836
+```

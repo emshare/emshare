@@ -1460,6 +1460,143 @@ def to_data_record_dataframe(
     return pd.DataFrame(rows, columns=output_columns)  # type: ignore[no-any-return, unused-ignore]
 
 
+# 新增估值与公司行动接口沿用行情 / K 线的默认中文列名；领域字段仍为英文。
+STOCK_VALUATION_COLUMNS_ZH = {
+    "date": "日期",
+    "close": "收盘价",
+    "change_pct": "涨跌幅",
+    "market_cap": "总市值",
+    "float_market_cap": "流通市值",
+    "total_shares": "总股本",
+    "float_shares": "流通股本",
+    "pe_ttm": "市盈率TTM",
+    "pe_static": "静态市盈率",
+    "pb": "市净率",
+    "peg": "PEG",
+    "pcf": "市现率",
+    "ps": "市销率",
+}
+STOCK_DIVIDEND_COLUMNS_ZH = {
+    "code": "代码",
+    "name": "名称",
+    "report_date": "报告期",
+    "performance_notice_date": "业绩披露日",
+    "total_bonus_ratio": "送转总比例",
+    "stock_bonus_ratio": "送股比例",
+    "transfer_ratio": "转增比例",
+    "cash_dividend_ratio": "每10股派息",
+    "cash_dividend_desc": "分红方案",
+    "dividend_yield": "股息率",
+    "eps": "每股收益",
+    "bps": "每股净资产",
+    "reserve_per_share": "每股公积金",
+    "undistributed_profit_per_share": "每股未分配利润",
+    "net_profit_yoy": "净利润同比",
+    "total_shares": "总股本",
+    "plan_notice_date": "预案公告日",
+    "record_date": "登记日",
+    "ex_dividend_date": "除权除息日",
+    "progress": "进度",
+    "latest_notice_date": "最新公告日",
+}
+STOCK_REPURCHASE_COLUMNS_ZH = {
+    "code": "代码",
+    "name": "名称",
+    "latest_price": "最新价",
+    "planned_price_cap": "回购价格上限",
+    "planned_shares_min": "计划股数下限",
+    "planned_shares_max": "计划股数上限",
+    "share_ratio_min": "股数占比下限",
+    "share_ratio_max": "股数占比上限",
+    "planned_amount_min": "计划金额下限",
+    "planned_amount_max": "计划金额上限",
+    "start_date": "起始日",
+    "progress": "进度",
+    "repurchased_price_min": "已回购最低价",
+    "repurchased_price_max": "已回购最高价",
+    "repurchased_shares": "已回购股数",
+    "repurchased_amount": "已回购金额",
+    "latest_notice_date": "最新公告日",
+}
+STOCK_RESTRICTED_RELEASE_COLUMNS_ZH = {
+    "free_date": "解禁日期",
+    "company_count": "解禁家数",
+    "planned_shares": "计划解禁股数",
+    "actual_shares": "实际解禁股数",
+    "actual_market_value": "实际解禁市值",
+    "csi_300": "沪深300",
+    "csi_300_change_pct": "沪深300涨跌幅",
+    "code": "代码",
+    "name": "名称",
+    "category": "限售股类型",
+    "float_market_cap_pct": "流通市值占比",
+    "pre_free_close": "解禁前收盘价",
+    "change_before_20d": "前20日涨跌幅",
+    "change_after_20d": "后20日涨跌幅",
+    "shareholder_count": "股东数",
+    "remaining_shares": "未解禁股数",
+    "total_market_cap_pct": "总市值占比",
+    "holder_name": "股东名称",
+    "market_value": "解禁市值",
+    "lock_months": "锁定期(月)",
+    "progress": "进度",
+}
+STOCK_SUSPENSION_COLUMNS_ZH = {
+    "code": "代码",
+    "name": "名称",
+    "suspend_start_date": "停牌日期",
+    "suspend_end_date": "停牌截止日",
+    "duration": "停牌期限",
+    "reason": "停牌原因",
+    "market": "市场",
+    "expected_resume_date": "预计复牌日",
+}
+
+
+def _named_record_dataframe(
+    page: DataRecordPage, defaults: dict[str, str], columns: dict[str, str] | None
+) -> pd.DataFrame:
+    missing = set(page.fields) - defaults.keys()
+    if missing:
+        raise ValueError(f"缺少领域字段的默认中文列名：{', '.join(sorted(missing))}")
+    return to_data_record_dataframe(page, {**defaults, **(columns or {})})
+
+
+def to_stock_valuation_dataframe(
+    page: DataRecordPage, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """转为完整中文列的 DataFrame，空结果保留列，自定义名称按领域字段覆盖。"""
+    return _named_record_dataframe(page, STOCK_VALUATION_COLUMNS_ZH, columns)
+
+
+def to_stock_dividend_dataframe(
+    page: DataRecordPage, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """转为完整中文列的 DataFrame，空结果保留列，自定义名称按领域字段覆盖。"""
+    return _named_record_dataframe(page, STOCK_DIVIDEND_COLUMNS_ZH, columns)
+
+
+def to_stock_repurchase_dataframe(
+    page: DataRecordPage, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """转为完整中文列的 DataFrame，空结果保留列，自定义名称按领域字段覆盖。"""
+    return _named_record_dataframe(page, STOCK_REPURCHASE_COLUMNS_ZH, columns)
+
+
+def to_stock_restricted_release_dataframe(
+    page: DataRecordPage, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """转为完整中文列的 DataFrame，空结果保留列，自定义名称按领域字段覆盖。"""
+    return _named_record_dataframe(page, STOCK_RESTRICTED_RELEASE_COLUMNS_ZH, columns)
+
+
+def to_stock_suspension_dataframe(
+    page: DataRecordPage, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """转为完整中文列的 DataFrame，空结果保留列，自定义名称按领域字段覆盖。"""
+    return _named_record_dataframe(page, STOCK_SUSPENSION_COLUMNS_ZH, columns)
+
+
 def to_stock_notices_dataframe(
     page: ReportPage[StockNotice],
     columns: dict[str, str] | None = None,

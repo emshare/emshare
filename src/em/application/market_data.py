@@ -52,8 +52,13 @@ from em.application.dataframe import (
     to_limit_pool_dataframe,
     to_stock_bid_ask_dataframe,
     to_stock_changes_dataframe,
+    to_stock_dividend_dataframe,
     to_stock_info_dataframe,
     to_stock_notices_dataframe,
+    to_stock_repurchase_dataframe,
+    to_stock_restricted_release_dataframe,
+    to_stock_suspension_dataframe,
+    to_stock_valuation_dataframe,
     to_trend_dataframe,
 )
 from em.application.ledger import record as record_ledger
@@ -157,8 +162,13 @@ from em.domain.queries import (
     StockBidAskQuery,
     StockChangesQuery,
     StockConnectQuery,
+    StockDividendQuery,
     StockInfoQuery,
     StockNoticeQuery,
+    StockRepurchaseQuery,
+    StockRestrictedReleaseQuery,
+    StockSuspensionQuery,
+    StockValuationQuery,
     TrendQuery,
 )
 
@@ -860,6 +870,96 @@ def df_stock_info_em(
     return to_stock_info_dataframe(stock_info_em(query, settings))
 
 
+def stock_valuation_em(
+    query: StockValuationQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """抓取指定 A 股的历史市值与估值指标，自动翻完全部页。"""
+    query = query or StockValuationQuery()
+    request = registry.stock_valuation_request(query)
+    return fetch_data_records(_build_client(settings or Settings.from_env()), request)
+
+
+def df_stock_valuation_em(
+    query: StockValuationQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_valuation_em`` 的 DataFrame 版。"""
+    return to_stock_valuation_dataframe(stock_valuation_em(query, settings), columns)
+
+
+def stock_dividend_em(
+    query: StockDividendQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """抓取分红配送方案或单只股票的历史分红，自动翻完全部页。"""
+    query = query or StockDividendQuery()
+    request = registry.stock_dividend_request(query)
+    return fetch_data_records(_build_client(settings or Settings.from_env()), request)
+
+
+def df_stock_dividend_em(
+    query: StockDividendQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_dividend_em`` 的 DataFrame 版。"""
+    return to_stock_dividend_dataframe(stock_dividend_em(query, settings), columns)
+
+
+def stock_repurchase_em(
+    query: StockRepurchaseQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """抓取 A 股回购计划与实施进度，自动翻完全部页。"""
+    request = registry.stock_repurchase_request(query or StockRepurchaseQuery())
+    return fetch_data_records(_build_client(settings or Settings.from_env()), request)
+
+
+def df_stock_repurchase_em(
+    query: StockRepurchaseQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_repurchase_em`` 的 DataFrame 版。"""
+    return to_stock_repurchase_dataframe(stock_repurchase_em(query, settings), columns)
+
+
+def stock_restricted_release_em(
+    query: StockRestrictedReleaseQuery | None = None,
+    settings: Settings | None = None,
+) -> DataRecordPage:
+    """抓取限售股解禁日历、个股批次或股东明细，自动翻完全部页。"""
+    request = registry.stock_restricted_release_request(query or StockRestrictedReleaseQuery())
+    return fetch_data_records(_build_client(settings or Settings.from_env()), request)
+
+
+def df_stock_restricted_release_em(
+    query: StockRestrictedReleaseQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_restricted_release_em`` 的 DataFrame 版。"""
+    return to_stock_restricted_release_dataframe(
+        stock_restricted_release_em(query, settings), columns
+    )
+
+
+def stock_suspension_em(
+    query: StockSuspensionQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """抓取指定日期的 A 股停复牌信息，日期留空取上游最近数据日。"""
+    request = registry.stock_suspension_request(query or StockSuspensionQuery())
+    return fetch_data_records(_build_client(settings or Settings.from_env()), request)
+
+
+def df_stock_suspension_em(
+    query: StockSuspensionQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_suspension_em`` 的 DataFrame 版。"""
+    return to_stock_suspension_dataframe(stock_suspension_em(query, settings), columns)
+
+
 def stock_bid_ask_em(
     query: StockBidAskQuery | None = None, settings: Settings | None = None
 ) -> StockBidAsk:
@@ -1121,7 +1221,7 @@ def df_block_trade_market_daily_em(
 def block_trade_detail_em(
     query: BlockTradeDetailQuery | None = None, settings: Settings | None = None
 ) -> ReportPage[BlockTrade]:
-    """抓取大宗交易每日明细（按证券类型和交易日期区间，日期留空取最近一个交易日），自动翻完全部页。"""
+    """抓取大宗交易明细；可按 6 位 A 股代码取全部历史，也可按证券类型和日期查询市场成交。"""
     query = query or BlockTradeDetailQuery()
     request = registry.block_trade_detail_request(query)
     return fetch_report(_build_client(settings or Settings.from_env()), request)

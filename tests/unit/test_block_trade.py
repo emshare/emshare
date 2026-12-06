@@ -392,6 +392,25 @@ def test_detail_request_without_dates_takes_latest_day_of_that_type() -> None:
     )
 
 
+def test_detail_request_filters_a_single_security() -> None:
+    request = block_trade_detail_request(BlockTradeDetailQuery(code="600000"))
+    assert request.filter == '(SECURITY_TYPE_WEB="1")(SECURITY_CODE="600000")'
+    assert request.latest_of == ""
+    assert "SECURITY_CODE" in request.columns
+
+    dated = block_trade_detail_request(BlockTradeDetailQuery("20261111", "20261112", code="600000"))
+    assert dated.filter == (
+        '(SECURITY_TYPE_WEB="1")(SECURITY_CODE="600000")'
+        "(TRADE_DATE>='2026-11-11')(TRADE_DATE<='2026-11-12')"
+    )
+
+
+@pytest.mark.parametrize("code", ["60000", "ABCDEF", '600000")(TRADE_DATE="x'])
+def test_detail_request_rejects_invalid_security_code(code: str) -> None:
+    with pytest.raises(ValueError, match="code"):
+        block_trade_detail_request(BlockTradeDetailQuery(code=code))
+
+
 _SPAN_BUILDERS: list[tuple[Callable[[Any], Any], Callable[..., Any]]] = [
     (block_trade_market_daily_request, BlockTradeMarketDailyQuery),
     (block_trade_detail_request, BlockTradeDetailQuery),

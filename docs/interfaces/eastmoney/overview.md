@@ -2,7 +2,9 @@
 
 > 目录结构：[directory_tree.md](./directory_tree.md)
 
-## 行情接口一览表
+当前已注册 **49 个取数入口及其 49 个 DataFrame 包装**。股东、质押、沪深港通、分红和限售股解禁的统一入口通过 `dataset` 选择数据集；以下列出本包当前提供的入口。
+
+## 接口一览表
 
 ### `板块成分股`
 接口：`board_constituent_em`, `df_board_constituent_em`->（DataFrame版）
@@ -98,6 +100,46 @@
 
 - 详情：[stock_info_em.md](./ashare_stocks/stock_info_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_stocks/stock_info/stock_info_em.py`
+
+
+### `个股历史估值`
+接口：`stock_valuation_em`, `df_stock_valuation_em`->（DataFrame版）
+描述：单只 A 股历史市值、股本与估值指标（收盘价、PE/PB/PEG/PCF/PS）。
+
+- 详情：[stock_valuation_em.md](./ashare_stocks/stock_valuation_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_valuation/stock_valuation_em.py`
+
+
+### `个股分红送配`
+接口：`stock_dividend_em`, `df_stock_dividend_em`->（DataFrame版）
+描述：查询 A 股半年报 / 年报分红预案，或指定股票历史分红送配详情；由 `dataset` 选择口径。
+
+- 详情：[stock_dividend_em.md](./ashare_corporate_actions/stock_dividend_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_corporate_actions/stock_dividend_em.py`
+
+
+### `个股回购`
+接口：`stock_repurchase_em`, `df_stock_repurchase_em`->（DataFrame版）
+描述：A 股回购计划、价格、数量金额区间和实施进度。
+
+- 详情：[stock_repurchase_em.md](./ashare_corporate_actions/stock_repurchase_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_corporate_actions/stock_repurchase_em.py`
+
+
+### `限售股解禁`
+接口：`stock_restricted_release_em`, `df_stock_restricted_release_em`->（DataFrame版）
+描述：解禁市场日历、市场解禁明细、个股解禁批次及股东明细；由 `dataset` 选择报表。
+
+- 详情：[stock_restricted_release_em.md](./ashare_corporate_actions/stock_restricted_release_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_corporate_actions/stock_restricted_release_em.py`
+
+
+### `停复牌信息`
+接口：`stock_suspension_em`, `df_stock_suspension_em`->（DataFrame版）
+描述：按交易日查询 A 股停牌日期、原因、期限、市场和预计复牌时间。
+
+- 详情：[stock_suspension_em.md](./ashare_corporate_actions/stock_suspension_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_corporate_actions/stock_suspension_em.py`
 
 
 ### `个股五档盘口`
@@ -214,7 +256,7 @@
 
 ### `大宗交易每日明细`
 接口：`block_trade_detail_em`, `df_block_trade_detail_em`->（DataFrame版）
-描述：大宗交易每日明细（数据中心，按证券类型 `ashare` / `bshare` / `fund` / `bond` 和交易日期区间取全部成交，一笔成交一行；日期留空取最近一个有该类证券成交的交易日）。上游没有成交编号，相同的几笔成交各算一笔；成交量单位随证券类型不同。
+描述：大宗交易明细按证券类型和日期区间筛选；可传 6 位 A 股代码查询该股全部历史或与日期范围组合。一笔成交一行，上游没有成交编号，相同成交各自保留。
 
 - 详情：[block_trade_detail_em.md](./ashare_block_trade/block_trade_detail_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_block_trade/block_trade_detail/block_trade_detail_em.py`

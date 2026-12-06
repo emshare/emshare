@@ -328,7 +328,7 @@ def test_list_categories() -> None:
         {"类目": "pledge", "接口数": 1},
         {"类目": "pool", "接口数": 1},
         {"类目": "shareholder", "接口数": 1},
-        {"类目": "stock", "接口数": 2},
+        {"类目": "stock", "接口数": 7},
         {"类目": "stock_connect", "接口数": 1},
         {"类目": "trends", "接口数": 1},
     ]
@@ -573,7 +573,7 @@ _BLOCK_TRADE_REPORTS = [
     (
         "block_trade_detail_em",
         "BlockTrade",
-        ["start_date", "end_date", "security_type"],
+        ["start_date", "end_date", "security_type", "code"],
         "大宗交易每日明细",
     ),
     (
@@ -634,7 +634,11 @@ def test_block_trade_period_params_list_every_value() -> None:
         (period,) = interface_info(name)["inputs"]
         assert all(value in period["desc"] for value in values), name
         assert period["default"] == f'"{next(iter(values))}"'
-    (*_, security_type) = interface_info("block_trade_detail_em")["inputs"]
+    security_type = next(
+        param
+        for param in interface_info("block_trade_detail_em")["inputs"]
+        if param["name"] == "security_type"
+    )
     assert all(v in security_type["desc"] for v in config.BLOCK_TRADE_SECURITY_TYPES)
 
 

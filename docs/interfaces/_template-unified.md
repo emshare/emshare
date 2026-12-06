@@ -2,6 +2,8 @@
 
 > 渠道：[eastmoney](../eastmoney.md) ｜ 源码：`<填写实际源码路径>`
 
+> 数据示例须遵循[维护规范](data-samples.md)，以 [stock_kline_em.md](eastmoney/ashare_stocks/stock_kline_em.md) 为主要排版参考：真实数据、简短调用、每条领域记录一行、完整中文表格。宽表可分栏但不删字段；来源在代码块外说明。模板占位内容不得进入正式文档。
+
 ## 接口名称
 
 `<name>_em` / `df_<name>_em`：<一句话说明>
@@ -63,13 +65,15 @@ from em import <name>_em
 from em.domain.queries import <Query>
 
 page = <name>_em(<Query>())
-print(page.fields, page.total)
+print(f"total: {page.total}")
+for item in page.items[:2]:
+    print(item.as_dict())
 ```
 
 ## 数据示例（领域模型）
 
 ```text
-<真实返回片段>
+<两条真实领域记录，每条一行；只含业务输出，不放采集日志；不足两条如实展示>
 ```
 
 ## 接口示例（DataFrame）
@@ -84,5 +88,5 @@ df = df_<name>_em(<Query>())
 ## 数据示例（DataFrame）
 
 ```text
-<真实 DataFrame 片段>
+<两行真实 DataFrame，默认中文列与返回字段完整对应；宽表按列分栏，不删字段>
 ```

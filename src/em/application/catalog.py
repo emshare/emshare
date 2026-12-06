@@ -200,6 +200,53 @@ _STOCK_INFO_FIELDS = (
     ("float_market_cap", "float | None", "元", "流通市值（f117）"),
 )
 
+_STOCK_VALUATION_FIELDS = (
+    ("date", "str | None", "—", "数据日期 YYYY-MM-DD"),
+    ("close", "float | None", "元", "当日收盘价"),
+    ("change_pct", "float | None", "%", "当日涨跌幅"),
+    ("market_cap", "float | None", "元", "总市值"),
+    ("float_market_cap", "float | None", "元", "流通市值"),
+    ("total_shares", "float | None", "股", "总股本"),
+    ("float_shares", "float | None", "股", "流通股本"),
+    ("pe_ttm", "float | None", "—", "市盈率 TTM"),
+    ("pe_static", "float | None", "—", "静态市盈率"),
+    ("pb", "float | None", "—", "市净率"),
+    ("peg", "float | None", "—", "PEG"),
+    ("pcf", "float | None", "—", "市现率"),
+    ("ps", "float | None", "—", "市销率"),
+)
+
+_STOCK_REPURCHASE_FIELDS = (
+    ("code", "str", "—", "股票代码"),
+    ("name", "str", "—", "股票简称"),
+    ("latest_price", "float | None", "元", "最新价"),
+    ("planned_price_cap", "float | None", "元", "计划回购价格上限"),
+    ("planned_shares_min", "float | None", "股", "计划回购数量下限"),
+    ("planned_shares_max", "float | None", "股", "计划回购数量上限"),
+    ("share_ratio_min", "float | None", "%", "占公告前一日总股本比例下限"),
+    ("share_ratio_max", "float | None", "%", "占公告前一日总股本比例上限"),
+    ("planned_amount_min", "float | None", "元", "计划回购金额下限"),
+    ("planned_amount_max", "float | None", "元", "计划回购金额上限"),
+    ("start_date", "str | None", "—", "回购起始时间"),
+    ("progress", "str | None", "—", "实施进度"),
+    ("repurchased_price_min", "float | None", "元", "已回购股份价格下限"),
+    ("repurchased_price_max", "float | None", "元", "已回购股份价格上限"),
+    ("repurchased_shares", "float | None", "股", "已回购股份数量"),
+    ("repurchased_amount", "float | None", "元", "已回购金额"),
+    ("latest_notice_date", "str | None", "—", "最新公告日期"),
+)
+
+_STOCK_SUSPENSION_FIELDS = (
+    ("code", "str", "—", "股票代码"),
+    ("name", "str | None", "—", "股票简称"),
+    ("suspend_start_date", "str | None", "—", "停牌开始日期"),
+    ("suspend_end_date", "str | None", "—", "停牌截止日期"),
+    ("duration", "str | None", "—", "停牌期限"),
+    ("reason", "str | None", "—", "停牌原因"),
+    ("market", "str | None", "—", "所属市场"),
+    ("expected_resume_date", "str | None", "—", "预计复牌日期"),
+)
+
 _STOCK_BID_ASK_FIELDS = (
     ("code", "str", "—", "股票代码（f57）"),
     ("name", "str", "—", "股票简称（f58）"),
@@ -960,6 +1007,50 @@ _FIELD_SOURCES: dict[str, tuple[str, ...]] = {
         "f85",
         "f116",
         "f117",
+    ),
+    "stock_valuation_em": (
+        "TRADE_DATE",
+        "CLOSE_PRICE",
+        "CHANGE_RATE",
+        "TOTAL_MARKET_CAP",
+        "NOTLIMITED_MARKETCAP_A",
+        "TOTAL_SHARES",
+        "FREE_SHARES_A",
+        "PE_TTM",
+        "PE_LAR",
+        "PB_MRQ",
+        "PEG_CAR",
+        "PCF_OCF_TTM",
+        "PS_TTM",
+    ),
+    "stock_repurchase_em": (
+        "DIM_SCODE",
+        "SECURITYSHORTNAME",
+        "NEWPRICE",
+        "REPURPRICECAP",
+        "REPURNUMLOWER",
+        "REPURNUMCAP",
+        "ZSZXX",
+        "ZSZSX",
+        "JEXX",
+        "JESX",
+        "DIM_TRADEDATE",
+        "REPURPROGRESS",
+        "REPURPRICELOWER1",
+        "REPURPRICECAP1",
+        "REPURNUM",
+        "REPURAMOUNT",
+        "UPDATEDATE",
+    ),
+    "stock_suspension_em": (
+        "ALL[0]",
+        "ALL[1]",
+        "ALL[2]",
+        "ALL[3]",
+        "ALL[4]",
+        "ALL[5]",
+        "ALL[6]",
+        "ALL[8]",
     ),
     "stock_bid_ask_em": (
         "f57",
@@ -2096,6 +2187,57 @@ _INTERFACES: tuple[Interface, ...] = (
         dataframe_variant="df_stock_info_em",
     ),
     Interface(
+        name="stock_valuation_em",
+        category="stock",
+        desc="单只 A 股历史市值、股本与估值指标（收盘价、PE/PB/PEG/PCF/PS）",
+        documented=True,
+        inputs=(Param("code", "str", False, '"300766"', "6 位 A 股代码"),),
+        outputs=_fields_with_sources("stock_valuation_em", _STOCK_VALUATION_FIELDS),
+        container_fields=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_valuation_em\n"
+            "from em.domain.queries import StockValuationQuery\n\n"
+            'page = stock_valuation_em(StockValuationQuery(code="300766"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_valuation_em",
+    ),
+    Interface(
+        name="stock_repurchase_em",
+        category="stock",
+        desc="A 股回购计划、回购价格与实施进度",
+        documented=True,
+        inputs=(),
+        outputs=_fields_with_sources("stock_repurchase_em", _STOCK_REPURCHASE_FIELDS),
+        container_fields=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_repurchase_em\n"
+            "from em.domain.queries import StockRepurchaseQuery\n\n"
+            "page = stock_repurchase_em(StockRepurchaseQuery())\n"
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_repurchase_em",
+    ),
+    Interface(
+        name="stock_suspension_em",
+        category="stock",
+        desc="A 股停牌时间、原因、期限与预计复牌日期；日期留空取上游最近数据日",
+        documented=True,
+        inputs=(Param("date", "str | None", False, "None", "交易日期 YYYYMMDD；留空取最近数据日"),),
+        outputs=_fields_with_sources("stock_suspension_em", _STOCK_SUSPENSION_FIELDS),
+        container_fields=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_suspension_em\n"
+            "from em.domain.queries import StockSuspensionQuery\n\n"
+            'page = stock_suspension_em(StockSuspensionQuery(date="20261202"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_suspension_em",
+    ),
+    Interface(
         name="stock_bid_ask_em",
         category="stock",
         desc="个股五档盘口与行情快照（买卖五档、均价、涨跌停价、外盘、量比）",
@@ -2435,7 +2577,7 @@ _INTERFACES: tuple[Interface, ...] = (
     Interface(
         name="block_trade_detail_em",
         category="block_trade",
-        desc="大宗交易每日明细（按证券类型和交易日期区间取全部成交：成交价、折溢率、成交量、成交额、买卖方营业部）",
+        desc="大宗交易明细（按证券类型、股票代码和交易日期区间查询；代码留空可查市场每日明细）",
         documented=True,
         inputs=(
             *_DATE_RANGE_PARAMS,
@@ -2446,6 +2588,13 @@ _INTERFACES: tuple[Interface, ...] = (
                 '"ashare"',
                 "证券类型：ashare A 股 / bshare B 股 / fund 基金 / bond 债券，未知回退 ashare",
             ),
+            Param(
+                "code",
+                "str | None",
+                False,
+                "None",
+                "6 位 A 股代码；日期留空时查询该股全部可用历史，日期范围可与代码组合",
+            ),
         ),
         outputs=_fields_with_sources("block_trade_detail_em", _BLOCK_TRADE_DETAIL_FIELDS),
         container_fields=_report_page_fields("BlockTrade"),
@@ -2454,7 +2603,7 @@ _INTERFACES: tuple[Interface, ...] = (
             "from em import block_trade_detail_em\n"
             "from em.domain.queries import BlockTradeDetailQuery\n"
             "\n"
-            'page = block_trade_detail_em(BlockTradeDetailQuery("20261112", "20261112"))\n'
+            'page = block_trade_detail_em(BlockTradeDetailQuery(code="600000"))\n'
             "print(page.total)\n"
             "for t in page.items[:5]:\n"
             "    print(t.code, t.name, t.price, t.premium_rate, t.amount, t.buyer_name, t.seller_name)"
@@ -2847,6 +2996,61 @@ _INTERFACES: tuple[Interface, ...] = (
             "print(page.items[0].as_dict())"
         ),
         dataframe_variant="df_stock_connect_em",
+    ),
+    Interface(
+        name="stock_dividend_em",
+        category="stock",
+        desc="A 股分红送配市场预案与指定股票历史分红详情；由 dataset 选择口径",
+        documented=True,
+        inputs=(
+            Param("dataset", "str", False, '"report"', "report / detail"),
+            Param(
+                "report_date",
+                "str | None",
+                False,
+                "None",
+                "report 的报告期 YYYYMMDD，仅支持 0630 / 1231；留空取最近半年报或年报期",
+            ),
+            Param("code", "str | None", False, "None", "6 位 A 股代码，detail 必填"),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_dividend_em\n"
+            "from em.domain.queries import StockDividendQuery\n\n"
+            'page = stock_dividend_em(StockDividendQuery(dataset="report", report_date="20251231"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_dividend_em",
+    ),
+    Interface(
+        name="stock_restricted_release_em",
+        category="stock",
+        desc="限售股解禁市场日历、解禁明细、个股解禁批次和股东详情；由 dataset 选择报表",
+        documented=True,
+        inputs=(
+            Param("dataset", "str", False, '"summary"', "summary / detail / queue / stockholders"),
+            Param(
+                "market",
+                "str",
+                False,
+                '"全部股票"',
+                "summary 市场范围：全部股票 / 沪市A股 / 科创板 / 深市A股 / 创业板 / 京市A股",
+            ),
+            Param("start_date", "str | None", False, "None", "summary / detail 起始日 YYYYMMDD"),
+            Param("end_date", "str | None", False, "None", "summary / detail 结束日 YYYYMMDD"),
+            Param("code", "str | None", False, "None", "6 位 A 股代码，queue / stockholders 必填"),
+            Param("free_date", "str | None", False, "None", "解禁日期 YYYYMMDD，stockholders 必填"),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_restricted_release_em\n"
+            "from em.domain.queries import StockRestrictedReleaseQuery\n\n"
+            'page = stock_restricted_release_em(StockRestrictedReleaseQuery(dataset="queue", code="600000"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_restricted_release_em",
     ),
     Interface(
         name="stock_notices_em",

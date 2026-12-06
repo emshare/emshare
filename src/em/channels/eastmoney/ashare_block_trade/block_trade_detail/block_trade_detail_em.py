@@ -1,9 +1,9 @@
 """大宗交易每日明细（数据中心 RPT_DATA_BLOCKTRADE），按证券类型和交易日期区间取全部成交，一笔成交一行。
 
 目标地址：https://data.eastmoney.com/dzjy/dzjy_mrmx.html
-字段样本：tests/fixtures/eastmoney/datacenter_block_trade.json（每日明细案例）
+字段样本：tests/fixtures/eastmoney/corporate_actions.json（按代码查询的在线原始响应；每日明细另见 datacenter_block_trade.json）
 限量：数据中心单页最多 500 条，自动翻完全部页
-最近人工校验：2026-12-04
+最近人工校验：2026-12-06（按代码查询的在线响应与映射复核）
 """
 
 from em.channels.eastmoney import config
@@ -18,6 +18,7 @@ from em.channels.eastmoney.datacenter import (
     number,
     pct_of_ratio,
     required_text,
+    safe_value,
 )
 from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import BlockTrade
@@ -67,12 +68,19 @@ def normalize_security_type(security_type: str) -> str:
 
 
 def block_trade_detail_request(query: BlockTradeDetailQuery) -> DatacenterRequest[BlockTrade]:
-    """日期都留空时取最近一个有这类证券大宗交易的交易日（先在该类型范围内查一次最新交易日）。"""
+    """按日取市场明细，或按代码取个股历史明细。"""
     kind = equals(
         "SECURITY_TYPE_WEB",
         config.BLOCK_TRADE_SECURITY_TYPES[normalize_security_type(query.security_type)],
     )
+    if query.code:
+        code = safe_value(query.code, "code")
+        if len(code) != 6 or not code.isdigit():
+            raise ValueError(f"code 必须是 6 位 A 股代码，收到 {query.code!r}")
+        kind += f'(SECURITY_CODE="{code}")'
     span = date_span(query.start_date, query.end_date)
-    if span is None:
+    if span is None and not query.code:
         return BLOCK_TRADE_DETAIL.request(kind, latest_of="TRADE_DATE")
-    return BLOCK_TRADE_DETAIL.request(kind + between("TRADE_DATE", *span))
+    if span is not None:
+        kind += between("TRADE_DATE", *span)
+    return BLOCK_TRADE_DETAIL.request(kind)

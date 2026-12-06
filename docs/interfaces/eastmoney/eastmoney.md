@@ -1,8 +1,12 @@
 # eastmoney 渠道接口
 
-本页描述 `em` 包对外公共面的取数接口：行情、K 线、资金流、涨跌停股池、盘口、龙虎榜、大宗交易、业绩与财报，以及股东、股权质押、沪深港通和 A 股公告四个统一查询入口。前三者通过 `dataset` 选择报表，返回 `DataRecordPage`，DataFrame 默认使用英文领域字段；公告通过证券、类型和日期查询，返回 `ReportPage[StockNotice]`，DataFrame 使用中文列。四者均自动翻页，经统一网络策略、代理和重试处理。
+当前代码注册 **49 个取数入口及其 49 个 DataFrame 包装**；两者对应同一批数据能力。统一入口可通过 `dataset` 选择多张报表，完整列表见 [接口预览](./overview.md)。
 
-新增入口的全部 dataset 与主要参数分支已进行 [56 场景在线验证](./unified_reports_comprehensive.md)，包含三个代理出口对照。北向每日持股的三个市场分支当前返回上游 9701，其他已测场景均返回非空数据。2026-12-04 起，股东/质押/公告的空日期默认取最新报告期、交易日或最近一天，具体以各接口文档为准。
+本页描述 `em` 包对外公共面的取数接口：行情、历史估值、分红与回购、限售股解禁、停复牌、盘口、龙虎榜、大宗交易、业绩与财报，以及股东、股权质押、沪深港通、分红和解禁等五个 dataset 查询入口。五个入口返回 `DataRecordPage`；股东、质押、沪深港通的 DataFrame 默认使用英文领域字段，新增分红、解禁及估值、回购、停复牌接口默认使用中文列；公告按证券、类型和日期查询，返回 `ReportPage[StockNotice]`；回购和停复牌也返回 `DataRecordPage`。所有接口均自动翻页，经统一网络策略、代理和重试处理。
+
+四个统一入口于2026-12-03完成 [56 场景在线验证](./unified_reports_comprehensive.md)，包含三个代理出口对照。当次北向每日持股三个市场分支返回上游9701，其他53个已测场景返回非空数据；这是该次测试记录，不代表所有日期和参数均持续可用。
+
+当前默认日期口径：股东有报告期的全市场报表取最近季末，指定代码的个股持股报表取该股最新报告期，股东户数取各股最新统计；质押比例取最近交易日，质押明细未指定代码时取最近公告日；分红预案取最近半年末或年末，限售股解禁日历和明细取最近解禁日，停复牌取上游最近数据日；公告取最近一天。其他 dataset 按各接口说明处理。
 
 公共面统一从 `em` 顶层导出：
 
@@ -21,7 +25,12 @@ from em import (
     fund_list_em,
     stock_limit_pool_em,
     stock_info_em,
+    stock_valuation_em,
     stock_bid_ask_em,
+    stock_dividend_em,
+    stock_repurchase_em,
+    stock_restricted_release_em,
+    stock_suspension_em,
     stock_changes_em,
     board_changes_em,
     billboard_detail_em,
@@ -64,7 +73,12 @@ from em import (
     df_fund_list_em,
     df_stock_limit_pool_em,
     df_stock_info_em,
+    df_stock_valuation_em,
     df_stock_bid_ask_em,
+    df_stock_dividend_em,
+    df_stock_repurchase_em,
+    df_stock_restricted_release_em,
+    df_stock_suspension_em,
     df_stock_changes_em,
     df_board_changes_em,
     df_billboard_detail_em,
@@ -161,6 +175,9 @@ from em import (
 | 场内基金列表（ETF / LOF） | [fund_list_em.md](./fund_market/fund_list_em.md) | `channels/eastmoney/fund_market/fund_list/fund_list_em.py` | `fund_list_em` / `df_fund_list_em` |
 | 涨跌停股池（涨停 / 昨日涨停 / 强势 / 次新 / 炸板 / 跌停） | [stock_limit_pool_em.md](./ashare_stocks/stock_limit_pool_em.md) | `channels/eastmoney/ashare_stocks/stock_limit_pool/stock_limit_pool_em.py` | `stock_limit_pool_em` / `df_stock_limit_pool_em` |
 | 个股基本信息 | [stock_info_em.md](./ashare_stocks/stock_info_em.md) | `channels/eastmoney/ashare_stocks/stock_info/stock_info_em.py` | `stock_info_em` / `df_stock_info_em` |
+| 个股历史估值 | [stock_valuation_em.md](./ashare_stocks/stock_valuation_em.md) | `channels/eastmoney/ashare_stocks/stock_valuation/stock_valuation_em.py` | `stock_valuation_em` / `df_stock_valuation_em` |
+| 股票回购 | [stock_repurchase_em.md](./ashare_corporate_actions/stock_repurchase_em.md) | `channels/eastmoney/ashare_corporate_actions/stock_repurchase_em.py` | `stock_repurchase_em` / `df_stock_repurchase_em` |
+| 停复牌信息 | [stock_suspension_em.md](./ashare_corporate_actions/stock_suspension_em.md) | `channels/eastmoney/ashare_corporate_actions/stock_suspension_em.py` | `stock_suspension_em` / `df_stock_suspension_em` |
 | 个股五档盘口 | [stock_bid_ask_em.md](./ashare_stocks/stock_bid_ask_em.md) | `channels/eastmoney/ashare_stocks/stock_bid_ask/stock_bid_ask_em.py` | `stock_bid_ask_em` / `df_stock_bid_ask_em` |
 | 盘口异动（22 种） | [stock_changes_em.md](./ashare_stocks/stock_changes_em.md) | `channels/eastmoney/ashare_stocks/stock_changes/stock_changes_em.py` | `stock_changes_em` / `df_stock_changes_em` |
 | 板块异动 | [board_changes_em.md](./ashare_boards/board_changes_em.md) | `channels/eastmoney/ashare_boards/board_changes/board_changes_em.py` | `board_changes_em` / `df_board_changes_em` |
@@ -175,7 +192,7 @@ from em import (
 | 个股上榜日期 | [billboard_stock_dates_em.md](./ashare_billboard/billboard_stock_dates_em.md) | `channels/eastmoney/ashare_billboard/billboard_stock_dates/billboard_stock_dates_em.py` | `billboard_stock_dates_em` / `df_billboard_stock_dates_em` |
 | 个股龙虎榜详情 | [billboard_stock_em.md](./ashare_billboard/billboard_stock_em.md) | `channels/eastmoney/ashare_billboard/billboard_stock/billboard_stock_em.py` | `billboard_stock_em` / `df_billboard_stock_em` |
 | 大宗交易市场统计 | [block_trade_market_daily_em.md](./ashare_block_trade/block_trade_market_daily_em.md) | `channels/eastmoney/ashare_block_trade/block_trade_market_daily/block_trade_market_daily_em.py` | `block_trade_market_daily_em` / `df_block_trade_market_daily_em` |
-| 大宗交易每日明细 | [block_trade_detail_em.md](./ashare_block_trade/block_trade_detail_em.md) | `channels/eastmoney/ashare_block_trade/block_trade_detail/block_trade_detail_em.py` | `block_trade_detail_em` / `df_block_trade_detail_em` |
+| 大宗交易每日明细 / 单股历史明细 | [block_trade_detail_em.md](./ashare_block_trade/block_trade_detail_em.md) | `channels/eastmoney/ashare_block_trade/block_trade_detail/block_trade_detail_em.py` | `block_trade_detail_em` / `df_block_trade_detail_em` |
 | 大宗交易每日统计 | [block_trade_stock_daily_em.md](./ashare_block_trade/block_trade_stock_daily_em.md) | `channels/eastmoney/ashare_block_trade/block_trade_stock_daily/block_trade_stock_daily_em.py` | `block_trade_stock_daily_em` / `df_block_trade_stock_daily_em` |
 | 大宗交易活跃 A 股统计 | [block_trade_stock_stats_em.md](./ashare_block_trade/block_trade_stock_stats_em.md) | `channels/eastmoney/ashare_block_trade/block_trade_stock_stats/block_trade_stock_stats_em.py` | `block_trade_stock_stats_em` / `df_block_trade_stock_stats_em` |
 | 大宗交易活跃营业部统计 | [block_trade_branch_active_em.md](./ashare_block_trade/block_trade_branch_active_em.md) | `channels/eastmoney/ashare_block_trade/block_trade_branch_active/block_trade_branch_active_em.py` | `block_trade_branch_active_em` / `df_block_trade_branch_active_em` |
@@ -190,6 +207,8 @@ from em import (
 | 股东统一查询 | [shareholder_data_em.md](./ashare_shareholders/shareholder_data_em.md) | `channels/eastmoney/ashare_shareholders/shareholder_data/shareholder_data_em.py` | `shareholder_data_em` / `df_shareholder_data_em` |
 | 股权质押统一查询 | [pledge_data_em.md](./ashare_pledge/pledge_data_em.md) | `channels/eastmoney/ashare_pledge/pledge_data/pledge_data_em.py` | `pledge_data_em` / `df_pledge_data_em` |
 | 沪深港通统一查询 | [stock_connect_em.md](./stock_connect/stock_connect_em.md) | `channels/eastmoney/stock_connect/stock_connect_em.py` | `stock_connect_em` / `df_stock_connect_em` |
+| 分红送配统一查询 | [stock_dividend_em.md](./ashare_corporate_actions/stock_dividend_em.md) | `channels/eastmoney/ashare_corporate_actions/stock_dividend_em.py` | `stock_dividend_em` / `df_stock_dividend_em` |
+| 限售股解禁统一查询 | [stock_restricted_release_em.md](./ashare_corporate_actions/stock_restricted_release_em.md) | `channels/eastmoney/ashare_corporate_actions/stock_restricted_release_em.py` | `stock_restricted_release_em` / `df_stock_restricted_release_em` |
 | A 股公告 | [stock_notices_em.md](./ashare_notices/stock_notices_em.md) | `channels/eastmoney/ashare_notices/stock_notice/stock_notice_em.py` | `stock_notices_em` / `df_stock_notices_em` |
 
 ## 接口检索

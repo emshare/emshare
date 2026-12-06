@@ -123,6 +123,46 @@ class FundListQuery:
 
 
 @dataclass(frozen=True)
+class StockValuationQuery:
+    """单只 A 股的历史市值与估值数据。"""
+
+    code: str = "300766"
+
+
+@dataclass(frozen=True)
+class StockDividendQuery:
+    """A 股分红配送预案与个股历史分红。"""
+
+    dataset: str = "report"  # report / detail
+    report_date: str | None = None  # report 报告期 YYYYMMDD，留空取最近半年末或年末
+    code: str | None = None  # detail 必填
+
+
+@dataclass(frozen=True)
+class StockRepurchaseQuery:
+    """A 股回购计划与实施进度。"""
+
+
+@dataclass(frozen=True)
+class StockRestrictedReleaseQuery:
+    """A 股限售股解禁日历、个股批次与股东明细。"""
+
+    dataset: str = "summary"  # summary / detail / queue / stockholders
+    market: str = "全部股票"  # summary：全部股票 / 沪市A股 / 科创板 / 深市A股 / 创业板 / 京市A股
+    start_date: str | None = None  # summary / detail，YYYYMMDD
+    end_date: str | None = None
+    code: str | None = None  # queue / stockholders 必填
+    free_date: str | None = None  # stockholders 解禁日期 YYYYMMDD
+
+
+@dataclass(frozen=True)
+class StockSuspensionQuery:
+    """A 股停复牌记录。"""
+
+    date: str | None = None  # YYYYMMDD；留空取上游最近数据日
+
+
+@dataclass(frozen=True)
 class LimitPoolQuery:
     """涨跌停股池（push2ex），一次返回某个交易日的整池。
 
@@ -269,16 +309,17 @@ class BlockTradeMarketDailyQuery:
 
 @dataclass(frozen=True)
 class BlockTradeDetailQuery:
-    """大宗交易每日明细（数据中心），按证券类型和交易日期区间取全部成交。
+    """大宗交易明细（数据中心），按证券类型、代码和交易日期区间取全部成交。
 
-    日期为 ``YYYYMMDD``：都留空取最近一个有这类证券大宗交易的交易日；只给 ``start_date`` 时取到今天
-    （北京时间）；只给 ``end_date`` 时只取那一天。``security_type``：ashare A 股 / bshare B 股 /
-    fund 基金 / bond 债券，未知回退 ashare。
+    日期为 ``YYYYMMDD``：无代码时都留空取最近一个有这类证券大宗交易的交易日；有代码时都留空取该股全部历史；
+    只给 ``start_date`` 时取到今天（北京时间）；只给 ``end_date`` 时只取那一天。``security_type``：ashare A 股 /
+    bshare B 股 / fund 基金 / bond 债券，未知回退 ashare。
     """
 
     start_date: str | None = None
     end_date: str | None = None
     security_type: str = "ashare"
+    code: str | None = None  # 留空查市场明细；提供代码则查该股全部历史
 
 
 @dataclass(frozen=True)

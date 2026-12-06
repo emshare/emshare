@@ -19,8 +19,14 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 │   ├── stock_trends/           # 分时(个股+指数)│   ├── stock_trends_em.md
 │   ├── stock_limit_pool/       # 涨跌停股池    │   ├── stock_limit_pool_em.md
 │   ├── stock_info/             # 个股信息      │   ├── stock_info_em.md
+│   ├── stock_valuation/        # 个股历史估值  │   ├── stock_valuation_em.md
 │   ├── stock_bid_ask/          # 五档盘口      │   ├── stock_bid_ask_em.md
 │   └── stock_changes/          # 盘口异动      │   └── stock_changes_em.md
+├── ashare_corporate_actions/   # 公司行动      ├── ashare_corporate_actions/
+│   ├── stock_dividend_em.py    # 分红送配      │   ├── stock_dividend_em.md
+│   ├── stock_repurchase_em.py  # 股票回购      │   ├── stock_repurchase_em.md
+│   ├── stock_restricted_release_em.py # 限售解禁 │   ├── stock_restricted_release_em.md
+│   └── stock_suspension_em.py # 停复牌        │   └── stock_suspension_em.md
 ├── ashare_billboard/           # 龙虎榜        ├── ashare_billboard/
 │   ├── billboard_detail/       # 龙虎榜详情    │   ├── billboard_detail_em.md
 │   ├── billboard_stock_stats/  # 个股上榜统计  │   ├── billboard_stock_stats_em.md

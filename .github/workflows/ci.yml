@@ -61,5 +61,6 @@ jobs:
         run: uv run ruff check .
       - name: Mypy
         run: uv run mypy src
-      - name: Pytest
+      - name: Pytest (including interface acceptance guards)
+        # 通用接口守卫从注册表发现新增接口和全部 dataset，随全量测试执行。
         run: uv run pytest -q

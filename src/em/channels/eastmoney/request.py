@@ -304,7 +304,11 @@ class DatacenterRequest(Generic[T]):
         return replace(
             self,
             filter=f"{self.filter}({self.latest_of}='{day}')",
-            columns=unique_columns(self.columns, (self.latest_of,)),
+            columns=(
+                self.columns
+                if "ALL" in self.columns
+                else unique_columns(self.columns, (self.latest_of,))
+            ),
             latest_of="",
             latest_filter=None,
         )

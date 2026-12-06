@@ -4,7 +4,7 @@
 最近人工校验」放在代码旁边，而不是只写在手工文档里。本守卫同时校验接口文档的
 ``## 目标地址`` 包含模块声明的 URL，避免代码与文档各写一个地址。
 
-当前只覆盖本批新增的四个接口；后续新增接口须把模块加入 ``_MODULES``，这是一份
+当前覆盖接口及本批新增接口；后续新增接口须把模块加入 ``_MODULES``，这是一份
 只增不减的棘轮清单。
 """
 
@@ -146,6 +146,21 @@ _MODULES = {
     ),
     "src/em/channels/eastmoney/ashare_stocks/stock_limit_pool/stock_limit_pool_em.py": (
         "docs/interfaces/eastmoney/ashare_stocks/stock_limit_pool_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_stocks/stock_valuation/stock_valuation_em.py": (
+        "docs/interfaces/eastmoney/ashare_stocks/stock_valuation_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_corporate_actions/stock_dividend_em.py": (
+        "docs/interfaces/eastmoney/ashare_corporate_actions/stock_dividend_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_corporate_actions/stock_repurchase_em.py": (
+        "docs/interfaces/eastmoney/ashare_corporate_actions/stock_repurchase_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_corporate_actions/stock_restricted_release_em.py": (
+        "docs/interfaces/eastmoney/ashare_corporate_actions/stock_restricted_release_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_corporate_actions/stock_suspension_em.py": (
+        "docs/interfaces/eastmoney/ashare_corporate_actions/stock_suspension_em.md"
     ),
 }
 _HEADER_PREFIXES = ("目标地址：", "字段样本：", "限量：", "最近人工校验：")

@@ -13,6 +13,7 @@ from typing import Any, Generic, TypeVar
 
 from em.channels.eastmoney import config
 from em.channels.eastmoney.request import DatacenterRequest, unique_columns
+from em.core.errors import InvalidContentError
 from em.domain.models import DataRecord
 from em.domain.units import YUAN_PER_WAN, YUAN_PER_YI, as_float
 
@@ -236,6 +237,55 @@ def record_request(
         latest_of=latest_of,
         latest_filter=latest_filter,
         max_items=max_items,
+    )
+
+
+def all_columns_record_request(
+    report: str,
+    fields: tuple[tuple[str, int, Callable[[Any], Any]], ...],
+    *,
+    raw_width: int,
+    filter: str = "",
+    sort: tuple[tuple[str, int], ...] = (),
+    page_size: int = config.DATACENTER_PAGE_SIZE,
+    quote_columns: str = "",
+    latest_of: str = "",
+    latest_filter: str | None = None,
+) -> DatacenterRequest[DataRecord]:
+    """按上游 ``columns=ALL`` 的列顺序映射字段。
+
+    少数东财报表只提供全列查询，且上游接口本身按列位置命名输出。固定原始列宽，
+    若列结构改变则显式失败，避免静默把数据映射到错误字段。
+    """
+    result_fields = tuple(field for field, _, _ in fields)
+    if len(result_fields) != len(set(result_fields)):
+        raise ValueError(f"{report} 的领域字段重复")
+    if raw_width < 1 or any(index < 0 or index >= raw_width for _, index, _ in fields):
+        raise ValueError(f"{report} 的全列位置超出范围")
+
+    def map_row(row: dict[str, Any]) -> DataRecord:
+        values = tuple(row.values())
+        if len(values) != raw_width:
+            raise InvalidContentError(
+                f"数据中心报表 {report} 的列数变化：预期 {raw_width}，实际 {len(values)}"
+            )
+        return DataRecord(
+            result_fields,
+            tuple(convert(values[index]) for _, index, convert in fields),
+        )
+
+    return DatacenterRequest(
+        report=report,
+        columns=("ALL",),
+        mapper=map_row,
+        filter=filter,
+        sort_columns=tuple(column for column, _ in sort),
+        sort_types=tuple(direction for _, direction in sort),
+        result_fields=result_fields,
+        page_size=page_size,
+        quote_columns=quote_columns,
+        latest_of=latest_of,
+        latest_filter=latest_filter,
     )
 
 

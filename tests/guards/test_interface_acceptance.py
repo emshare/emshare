@@ -1,0 +1,105 @@
+"""从注册表自动验收每个新增接口 / dataset，不依赖另添接口名测试清单。"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import re
+from dataclasses import replace
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+import em
+from em.application import dataframe, market_data
+from em.core.settings import Settings
+from em.domain.models import DataRecordPage, ReportPage
+
+_ROOT = Path(__file__).resolve().parents[2]
+_spec = importlib.util.spec_from_file_location(
+    "_acceptance_docs", _ROOT / "tools/gen_interface_doc.py"
+)
+assert _spec is not None and _spec.loader is not None
+_tool = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_tool)
+_CASES = [
+    (name, key)
+    for name, (kind, _, keys, _) in _tool._SAMPLE_SPECS.items()
+    if kind == "live_report"
+    for key in keys.split(",")
+]
+
+
+@pytest.mark.parametrize("name,key", _CASES, ids=[f"{name}/{key}" for name, key in _CASES])
+def test_new_public_dataframe_contract(name, key, monkeypatch) -> None:
+    """完整中文列、顺序、真实值、自定义列名和空结果都经公开函数验证。"""
+    _, fixture, _, _ = _tool._SAMPLE_SPECS[name]
+    sample = json.loads((_tool._FIXTURE_DIR / fixture).read_text(encoding="utf-8"))[key]
+    query_type = getattr(_tool.query_models, _tool._LIVE_QUERY_TYPES[name])
+    query = query_type(**sample["query"])
+    request_builder = getattr(_tool.registry, f"{name.removesuffix('_em')}_request")
+    expected_request = request_builder(query)
+    chunk = _tool.to_report_chunk(sample["response"], expected_request.mapper)
+    page = (
+        DataRecordPage(expected_request.result_fields, chunk.total, chunk.items)
+        if expected_request.result_fields
+        else ReportPage(chunk.total, chunk.items)
+    )
+    state = {"page": page}
+    client = object()
+    settings = Settings()
+
+    def build_client(actual_settings):
+        assert actual_settings is settings
+        return client
+
+    def fetch(actual_client, request):
+        assert actual_client is client
+        assert request.url() == expected_request.url()
+        assert request.params() == expected_request.params()
+        assert request.result_fields == expected_request.result_fields
+        assert request.latest_of == expected_request.latest_of
+        return state["page"]
+
+    monkeypatch.setattr(market_data, "_build_client", build_client)
+    monkeypatch.setattr(market_data, "fetch_data_records", fetch)
+    monkeypatch.setattr(market_data, "fetch_report", fetch)
+    variant = _tool.interface_info(name)["dataframe_variant"]
+    assert name in em.__all__ and variant in em.__all__, "两种公开入口均需导出"
+    public = getattr(em, variant)
+    assert getattr(em, name)(query, settings) == page
+    frame = public(query, settings)
+    naming = getattr(dataframe, f"{name.removesuffix('_em').upper()}_COLUMNS_ZH")
+    fields = page.fields if isinstance(page, DataRecordPage) else tuple(naming)
+    assert set(fields) == set(
+        page.items[0].as_dict()
+        if isinstance(page, DataRecordPage)
+        else page.items[0].__dataclass_fields__
+    ), "中文列映射必须覆盖全部返回字段"
+    assert list(frame.columns) == [naming[field] for field in fields]
+    assert frame.columns.is_unique
+    conventional_labels = {"PE", "PB", "PEG", "PCF", "PS", "TTM"}
+    assert all(
+        re.search(r"[\u3400-\u9fff]", column) or column in conventional_labels
+        for column in frame.columns
+    ), "默认列名须为中文说明或通用金融缩写"
+    assert len(frame) == len(page.items)
+    for index, item in enumerate(page.items):
+        values = item.as_dict() if isinstance(page, DataRecordPage) else vars(item)
+        for field in fields:
+            value = values[field]
+            actual = frame.iloc[index][naming[field]]
+            if value is None:
+                assert pd.isna(actual)
+            else:
+                assert actual == value
+
+    renamed = public(query, settings, columns={field: field for field in fields})
+    assert list(renamed.columns) == list(fields), "完整自定义英文列名仍可使用"
+    if isinstance(page, DataRecordPage):
+        partial = public(query, settings, columns={fields[0]: "自定义列"})
+        assert list(partial.columns) == ["自定义列", *list(frame.columns)[1:]]
+    state["page"] = replace(page, total=0, items=())
+    empty = public(query, settings)
+    assert empty.empty and list(empty.columns) == list(frame.columns)

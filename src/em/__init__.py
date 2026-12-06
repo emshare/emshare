@@ -5,8 +5,9 @@
 ``*_em`` 返回领域模型（``QuotePage`` / ``KlineSeries`` / ``TrendSeries`` / ``FundFlowSeries`` 等，
 ``board_kline_em`` 与 ``stock_kline_em`` 共用 ``KlineSeries``，``index_list_em`` 返回 ``IndexListPage``，``hk_stock_list_em`` 返回 ``HkStockListPage``，``fund_list_em`` 返回 ``FundListPage``，``stock_limit_pool_em`` 返回 ``LimitPoolPage``，``stock_info_em`` / ``stock_bid_ask_em`` 返回
 ``StockInfo`` / ``StockBidAsk``，``stock_changes_em`` / ``board_changes_em`` 返回 ``StockChangesPage`` / ``BoardChangesPage``，
-数据中心报表（龙虎榜、大宗交易、业绩与财报等）返回 ``ReportPage``，
-股东、质押、沪深港通返回动态字段 ``DataRecordPage``，公告返回 ``ReportPage[StockNotice]``，均已翻完全部页），
+数据中心报表（估值、分红、回购、限售解禁、停复牌、龙虎榜、大宗交易、业绩与财报等）返回
+``DataRecordPage`` 或 ``ReportPage``，股东、质押、沪深港通也返回动态字段 ``DataRecordPage``，
+公告返回 ``ReportPage[StockNotice]``，均已翻完全部页），
 ``df_*_em`` 返回 pandas DataFrame（需 pandas）。
 ``search`` / ``interface_info`` / ``list_categories`` 提供离线接口检索（对齐上游）。
 ``resolve_code`` / ``resolve_board`` 提供中文名→代码解析（东财搜索接口，单请求）；
@@ -134,6 +135,7 @@ from em.application.market_data import (
     df_stock_bid_ask_em,
     df_stock_changes_em,
     df_stock_connect_em,
+    df_stock_dividend_em,
     df_stock_fund_flow_em,
     df_stock_info_em,
     df_stock_kline_em,
@@ -141,7 +143,11 @@ from em.application.market_data import (
     df_stock_list_all_em,
     df_stock_list_em,
     df_stock_notices_em,
+    df_stock_repurchase_em,
+    df_stock_restricted_release_em,
+    df_stock_suspension_em,
     df_stock_trends_em,
+    df_stock_valuation_em,
     earnings_express_em,
     earnings_forecast_em,
     earnings_report_em,
@@ -155,6 +161,7 @@ from em.application.market_data import (
     stock_bid_ask_em,
     stock_changes_em,
     stock_connect_em,
+    stock_dividend_em,
     stock_fund_flow_em,
     stock_info_em,
     stock_kline_em,
@@ -162,7 +169,11 @@ from em.application.market_data import (
     stock_list_all_em,
     stock_list_em,
     stock_notices_em,
+    stock_repurchase_em,
+    stock_restricted_release_em,
+    stock_suspension_em,
     stock_trends_em,
+    stock_valuation_em,
 )
 from em.application.resolve import (
     BoardRef,
@@ -284,6 +295,7 @@ __all__ = [
     "df_stock_bid_ask_em",
     "df_stock_changes_em",
     "df_stock_connect_em",
+    "df_stock_dividend_em",
     "df_stock_fund_flow_em",
     "df_stock_info_em",
     "df_stock_kline_em",
@@ -291,7 +303,11 @@ __all__ = [
     "df_stock_list_all_em",
     "df_stock_list_em",
     "df_stock_notices_em",
+    "df_stock_repurchase_em",
+    "df_stock_restricted_release_em",
+    "df_stock_suspension_em",
     "df_stock_trends_em",
+    "df_stock_valuation_em",
     "earnings_express_em",
     "earnings_forecast_em",
     "earnings_report_em",
@@ -315,6 +331,7 @@ __all__ = [
     "stock_bid_ask_em",
     "stock_changes_em",
     "stock_connect_em",
+    "stock_dividend_em",
     "stock_fund_flow_by_name",
     "stock_fund_flow_em",
     "stock_info_em",
@@ -323,7 +340,11 @@ __all__ = [
     "stock_list_all_em",
     "stock_list_em",
     "stock_notices_em",
+    "stock_repurchase_em",
+    "stock_restricted_release_em",
+    "stock_suspension_em",
     "stock_trends_em",
+    "stock_valuation_em",
     "to_balance_sheet_dataframe",
     "to_billboard_branch_active_dataframe",
     "to_billboard_branch_rank_dataframe",

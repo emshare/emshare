@@ -3,7 +3,7 @@
 第 4 步「完整生成模式」：目标地址、输入/输出参数表、字段映射表、领域模型与
 DataFrame 示例代码全部由代码元数据渲染。``--sync`` 原地重写这些块，``--check``
 按字节比对，CI 守卫复用同一逻辑；描述、dataset 条件、参数规则、DataFrame 列
-说明和数据示例仍由人工维护。
+说明由人工维护；数据示例由固定的上游响应 fixture 重放生成，并通过响应哈希校验。
 
 安全约束：
 
@@ -27,16 +27,21 @@ from __future__ import annotations
 
 import argparse
 import ast
+import hashlib
 import importlib
 import json
+import os
 import re
+import subprocess
 import sys
 from dataclasses import replace
+from datetime import datetime
 from functools import cache
 from pathlib import Path
 from typing import Any
 
 from em.application import dataframe as dataframe_module
+from em.application import registry
 from em.application.catalog import _INTERFACES, interface_info
 from em.application.dataframe import (
     to_board_changes_dataframe,
@@ -84,6 +89,7 @@ from em.channels.eastmoney.source import EastMoneySource
 from em.channels.eastmoney.stock_connect.stock_connect_em import stock_connect_request
 from em.core import errors as em_errors
 from em.core.errors import EmError
+from em.domain import queries as query_models
 from em.domain.models import DataRecordPage, ReportPage
 from em.domain.queries import PledgeQuery, ShareholderQuery, StockConnectQuery, StockNoticeQuery
 
@@ -111,6 +117,26 @@ _DOC_REGISTRY = {
     "stock_info_em": (
         "src/em/channels/eastmoney/ashare_stocks/stock_info/stock_info_em.py",
         "docs/interfaces/eastmoney/ashare_stocks/stock_info_em.md",
+    ),
+    "stock_valuation_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_valuation/stock_valuation_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_valuation_em.md",
+    ),
+    "stock_dividend_em": (
+        "src/em/channels/eastmoney/ashare_corporate_actions/stock_dividend_em.py",
+        "docs/interfaces/eastmoney/ashare_corporate_actions/stock_dividend_em.md",
+    ),
+    "stock_repurchase_em": (
+        "src/em/channels/eastmoney/ashare_corporate_actions/stock_repurchase_em.py",
+        "docs/interfaces/eastmoney/ashare_corporate_actions/stock_repurchase_em.md",
+    ),
+    "stock_restricted_release_em": (
+        "src/em/channels/eastmoney/ashare_corporate_actions/stock_restricted_release_em.py",
+        "docs/interfaces/eastmoney/ashare_corporate_actions/stock_restricted_release_em.md",
+    ),
+    "stock_suspension_em": (
+        "src/em/channels/eastmoney/ashare_corporate_actions/stock_suspension_em.py",
+        "docs/interfaces/eastmoney/ashare_corporate_actions/stock_suspension_em.md",
     ),
     "stock_bid_ask_em": (
         "src/em/channels/eastmoney/ashare_stocks/stock_bid_ask/stock_bid_ask_em.py",
@@ -369,11 +395,26 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
         2,
     ),
     "block_trade_detail_em": (
-        "report",
-        "datacenter_block_trade.json",
-        "BLOCK_TRADE_DETAIL|detail",
+        "live_report",
+        "corporate_actions.json",
+        "block_trade_detail",
         2,
     ),
+    "stock_valuation_em": ("live_report", "corporate_actions.json", "valuation", 2),
+    "stock_dividend_em": (
+        "live_report",
+        "corporate_actions.json",
+        "dividend_report,dividend_detail",
+        2,
+    ),
+    "stock_repurchase_em": ("live_report", "corporate_actions.json", "repurchase", 2),
+    "stock_restricted_release_em": (
+        "live_report",
+        "corporate_actions.json",
+        "restricted_summary,restricted_detail,restricted_queue,restricted_stockholders",
+        2,
+    ),
+    "stock_suspension_em": ("live_report", "corporate_actions.json", "suspension", 2),
     "block_trade_stock_daily_em": (
         "report",
         "datacenter_block_trade.json",
@@ -607,8 +648,97 @@ def render_output_block(info: dict[str, Any], unified: bool) -> list[str]:
     ]
 
 
+_LIVE_QUERY_TYPES = {
+    "stock_valuation_em": "StockValuationQuery",
+    "stock_dividend_em": "StockDividendQuery",
+    "stock_repurchase_em": "StockRepurchaseQuery",
+    "stock_restricted_release_em": "StockRestrictedReleaseQuery",
+    "stock_suspension_em": "StockSuspensionQuery",
+    "block_trade_detail_em": "BlockTradeDetailQuery",
+}
+
+
+# 展示沿用 K 线文档：简短调用、每条记录一行、完整中文表格。
+_SAMPLE_TITLES = {
+    "valuation": "历史估值",
+    "dividend_report": "市场分红方案（report）",
+    "dividend_detail": "个股历史分红（detail）",
+    "repurchase": "回购计划",
+    "restricted_summary": "市场解禁汇总（summary）",
+    "restricted_detail": "市场解禁明细（detail）",
+    "restricted_queue": "个股解禁批次（queue）",
+    "restricted_stockholders": "解禁股东（stockholders）",
+    "suspension": "停复牌",
+    "block_trade_detail": "大宗交易",
+}
+_SAMPLE_FRAME_WIDTH = 160  # pandas 分栏提示，保留全部字段，不作为字段数或行宽的验收上限。
+
+
+def _sample_title(key: str) -> str:
+    if key not in _SAMPLE_TITLES or not _SAMPLE_TITLES[key]:
+        raise ValueError(f"{key}: 缺少数据示例中文分组标题")
+    return _SAMPLE_TITLES[key]
+
+
+@cache
+def _format_python_example(code: str) -> tuple[str, ...]:
+    """复用 CI 的格式器，避免生成文档后又被 Ruff 改写。"""
+    result = subprocess.run(
+        [sys.executable, "-m", "ruff", "format", "--stdin-filename", "example.py", "-"],
+        input=code,
+        text=True,
+        capture_output=True,
+        check=True,
+        cwd=_REPO_ROOT,
+    )
+    return tuple(result.stdout.rstrip().splitlines())
+
+
+def _live_example(info: dict[str, Any], *, dataframe: bool) -> list[str] | None:
+    """复用接口的默认输出，不让调用者为文档排版手写选列和改名。"""
+    name = info["name"]
+    spec = _SAMPLE_SPECS.get(name)
+    if spec is None or spec[0] != "live_report":
+        return None
+    _, fixture, keys, rows = spec
+    data = json.loads((_FIXTURE_DIR / fixture).read_text(encoding="utf-8"))
+    query_type = _LIVE_QUERY_TYPES[name]
+    function = info["dataframe_variant"] if dataframe else name
+    lines = [f"from em import {function}", f"from em.domain.queries import {query_type}"]
+    multiple = "," in keys
+    for index, key in enumerate(keys.split(",")):
+        query = data[key]["query"]
+        args = ", ".join(
+            f"{param}={value!r}" for param, value in query.items() if value is not None
+        )
+        call = f"{function}({query_type}({args}))"
+        lines.append("")
+        if multiple:
+            if index:
+                lines.append("print()")
+            lines.append(f"print({_sample_title(key)!r})")
+        if dataframe:
+            lines.extend(
+                [
+                    f"df = {call}",
+                    f'print(df.head({rows}).to_string(na_rep="None", line_width={_SAMPLE_FRAME_WIDTH}))',
+                ]
+            )
+        else:
+            lines.extend(
+                [
+                    f"page = {call}",
+                    'print(f"total: {page.total}")',
+                    f"for item in page.items[:{rows}]:",
+                ]
+            )
+            expression = "item.as_dict()" if name != "block_trade_detail_em" else "item"
+            lines.append(f"    print({expression})")
+    return list(_format_python_example("\n".join(lines)))
+
+
 def render_domain_example(info: dict[str, Any]) -> list[str]:
-    return str(info["example"]).split("\n")
+    return _live_example(info, dataframe=False) or str(info["example"]).split("\n")
 
 
 def render_dataframe_example(info: dict[str, Any]) -> list[str]:
@@ -616,6 +746,9 @@ def render_dataframe_example(info: dict[str, Any]) -> list[str]:
     variant = info.get("dataframe_variant")
     if not variant:
         return ["# 本接口没有 DataFrame 版本。"]
+    live = _live_example(info, dataframe=True)
+    if live:
+        return live
     name = str(info["name"])
     example = str(info["example"])
     start = example.find(f"{name}(")
@@ -641,9 +774,12 @@ def render_dataframe_example(info: dict[str, Any]) -> list[str]:
 
 
 def build_doc(info: dict[str, Any], module: Path) -> str:
-    """按 catalog + 模块溯源生成一份文档草稿。"""
+    """按 catalog、模块溯源和固定响应样例生成一份文档草稿。"""
     meta = provenance(module)
     name = str(info["name"])
+    if name not in _SAMPLE_SPECS:
+        raise ValueError(f"{name}: 缺少真实上游响应 fixture，拒绝生成数据示例")
+    domain_sample, dataframe_sample = _generate_sample(name)
     df_variant = info.get("dataframe_variant")
     query = _query_name(info)
     unified = bool(DATASETS.get(name))
@@ -690,8 +826,10 @@ def build_doc(info: dict[str, Any], module: Path) -> str:
         "",
         "## 数据示例（领域模型）",
         "",
+        *render_sample_note(name),
+        "",
         "```text",
-        "TODO：填入真实响应片段。",
+        *domain_sample,
         "```",
         "",
         "## 接口示例（DataFrame）",
@@ -703,7 +841,7 @@ def build_doc(info: dict[str, Any], module: Path) -> str:
         "## 数据示例（DataFrame）",
         "",
         "```text",
-        "TODO：填入真实 DataFrame 片段。",
+        *dataframe_sample,
         "```",
         "",
         f"> 黄金样本：`{meta['字段样本']}` ｜ 最近人工校验：{meta['最近人工校验']}",
@@ -913,10 +1051,154 @@ def _report_spec(module: Any, ref: str) -> Any:
     return getattr(module, ref)
 
 
+def _live_report_sample(
+    name: str, data: dict[str, Any], keys: str, rows: int
+) -> tuple[list[str], list[str]]:
+    provenance = data.get("_provenance")
+    if (
+        not isinstance(provenance, dict)
+        or provenance.get("source") != "EastMoney Data Center"
+        or provenance.get("transport") != "emshare HttpClient and EastMoneySource"
+        or provenance.get("capture_tool") != "tools/capture_live_interface_samples.py"
+        or not isinstance(provenance.get("sample_rule"), str)
+        or "captured live" not in provenance["sample_rule"]
+    ):
+        raise ValueError("在线样例缺少可验证的上游来源记录")
+    captured_at = provenance.get("captured_at")
+    if not isinstance(captured_at, str):
+        raise ValueError("在线样例缺少采集时间")
+    try:
+        datetime.fromisoformat(captured_at.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError("在线样例采集时间不是 ISO-8601 格式") from exc
+
+    query_type_name = _LIVE_QUERY_TYPES.get(name)
+    if query_type_name is None:
+        raise ValueError(f"{name}: 未配置在线样例查询类型")
+    query_type = getattr(query_models, query_type_name)
+    request_builder = getattr(registry, f"{name.removesuffix('_em')}_request")
+    domain_lines: list[str] = []
+    frame_lines: list[str] = []
+
+    for key in keys.split(","):
+        sample = data.get(key)
+        if not isinstance(sample, dict):
+            raise ValueError(f"在线样例缺少案例 {key!r}")
+        response = sample.get("response")
+        request_data = sample.get("request")
+        query_data = sample.get("query")
+        if (
+            not isinstance(response, dict)
+            or not isinstance(request_data, dict)
+            or not isinstance(query_data, dict)
+            or not isinstance(request_data.get("params"), dict)
+        ):
+            raise ValueError(f"在线样例 {key!r} 缺少领域查询、上游请求或响应")
+        digest_payload = json.dumps(response, ensure_ascii=False, separators=(",", ":")).encode(
+            "utf-8"
+        )
+        digest = hashlib.sha256(digest_payload).hexdigest()
+        if digest != sample.get("response_sha256"):
+            raise ValueError(f"在线样例 {key!r} 的响应哈希不匹配")
+        query = query_type(**query_data)
+        request = request_builder(query)
+        resolved_date = sample.get("resolved_date")
+        if request.latest_of:
+            if not isinstance(resolved_date, str) or not resolved_date:
+                raise ValueError(f"在线样例 {key!r} 缺少默认日期解析记录")
+            request = request.on_day(resolved_date)
+        elif resolved_date is not None:
+            raise ValueError(f"在线样例 {key!r} 含有不适用的默认日期解析记录")
+        request = replace(request, page_size=2)
+        if request_data.get("url") != request.url() or request_data["params"] != request.params():
+            raise ValueError(f"在线样例 {key!r} 的查询条件与实际上游请求不一致")
+
+        params = request_data["params"]
+        result = response.get("result")
+        raw_rows = result.get("data") if isinstance(result, dict) else None
+        if (
+            params.get("pageSize") != "2"
+            or response.get("code") != 0
+            or response.get("success") is not True
+            or not isinstance(raw_rows, list)
+            or not 1 <= len(raw_rows) <= 2
+            or not all(isinstance(row, dict) for row in raw_rows)
+        ):
+            raise ValueError(f"在线样例 {key!r} 不是成功的原始上游响应（采集页最多两条）")
+
+        chunk = to_report_chunk(response, request.mapper)
+        if len(chunk.items) != min(chunk.total, 2):
+            raise ValueError(f"在线样例 {key!r} 未保留采集页内的全部记录")
+        if request.result_fields:
+            page = DataRecordPage(request.result_fields, chunk.total, chunk.items)
+            shown = [item.as_dict() for item in page.items[:rows]]
+        else:
+            page = ReportPage(chunk.total, chunk.items)
+            shown = list(page.items[:rows])
+
+        title = _sample_title(key)
+        heading = [title] if "," in keys else []
+        domain_lines.extend(
+            [*heading, f"total: {chunk.total}", *(repr(item) for item in shown), ""]
+        )
+        to_frame = getattr(dataframe_module, f"to_{name.removesuffix('_em')}_dataframe")
+        frame = to_frame(page).head(rows).reset_index(drop=True)
+        expected_fields = request.result_fields or tuple(page.items[0].__dataclass_fields__)
+        if len(frame.columns) != len(expected_fields):
+            raise ValueError(f"{key}: 数据示例必须保留全部返回字段")
+        rendered_frame = _frame_text(
+            frame, max_cols=None, max_colwidth=None, line_width=_SAMPLE_FRAME_WIDTH
+        )
+        frame_lines.extend([*heading, *(line.rstrip() for line in rendered_frame.splitlines()), ""])
+
+    return domain_lines[:-1], frame_lines[:-1]
+
+
+def render_sample_note(name: str) -> list[str]:
+    """在输出之外用一处简短说明保留来源，不重复倾倒采集日志。"""
+    spec = _SAMPLE_SPECS.get(name)
+    if spec is None or spec[0] != "live_report":
+        return []
+    data = json.loads((_FIXTURE_DIR / spec[1]).read_text(encoding="utf-8"))
+    date = data["_provenance"]["captured_at"][:10]
+    doc_dir = (_REPO_ROOT / _DOC_REGISTRY[name][1]).parent
+    fixture_link = Path(os.path.relpath(_FIXTURE_DIR / spec[1], doc_dir)).as_posix()
+    return [
+        f"> 来源：东方财富，采集于 {date}。[原始请求与响应]({fixture_link})。",
+        "",
+        "以下取真实响应前两条，不足两条按实际展示；`total` 是采集时的总数。DataFrame 使用接口默认中文列，宽表按列分栏显示全部字段。",
+    ]
+
+
+def _sync_sample_note(text: str, name: str) -> str:
+    note = render_sample_note(name)
+    if not note:
+        return text
+    match = _data_example_span(text, "领域模型")
+    if match is None:
+        raise ValueError("找不到领域模型数据示例章节")
+    body = match.group(2)
+    fence = _DATA_FENCE_RE.search(body)
+    if fence is None:
+        raise ValueError("领域模型数据示例章节没有代码块")
+    new_body = "\n" + "\n".join(note) + "\n\n" + body[fence.start() :]
+    return text[: match.start(2)] + new_body + text[match.end(2) :]
+
+
+def _sample_readability_errors(lines: list[str]) -> list[str]:
+    errors = []
+    for number, line in enumerate(lines, 1):
+        if re.search(r"\b(?:captured_at|source|query|response_sha256|fields)\s*=", line):
+            errors.append(f"第 {number} 行含采集元数据或字段列表，应移到来源说明")
+    return errors
+
+
 def _generate_sample(name: str) -> tuple[list[str], list[str]]:
     """按 spec 从固定 fixture 生成领域模型与 DataFrame 数据示例。"""
     kind, fixture, key, rows = _SAMPLE_SPECS[name]
     data = json.loads((_FIXTURE_DIR / fixture).read_text(encoding="utf-8"))
+    if kind == "live_report":
+        return _live_report_sample(name, data, key, rows)
     if kind == "stock_info":
         info = to_stock_info(data["info"][key], "sh")
         return [repr(info)], _frame_text(to_stock_info_dataframe(info)).split("\n")
@@ -1038,6 +1320,7 @@ def sync_doc(text: str, info: dict[str, Any], meta: dict[str, str]) -> str:
         domain, frame = _generate_sample(name)
         text = _replace_data_example(text, "领域模型", domain)
         text = _replace_data_example(text, "DataFrame", frame)
+        text = _sync_sample_note(text, name)
     for dataset in DATASETS.get(name, ()):
         text = sync_field_table(text, dataset)
     return text
@@ -1278,6 +1561,11 @@ def check_doc(info: dict[str, Any], module: Path, doc: Path) -> list[str]:
     name = str(info["name"])
     unified = bool(DATASETS.get(name))
     errors: list[str] = []
+    for marker in re.findall(
+        r"\b(?:TODO|TBD|FIXME)\b|<真实[^>\n]*>|动态字段见 page\.fields|待填写|待补充",
+        text,
+    ):
+        errors.append(f"{doc}: 正式文档仍含占位内容 {marker!r}")
 
     expected_target = "\n" + "\n".join(render_targets(meta)) + "\n\n"
     if _section(text, "目标地址") != expected_target:
@@ -1317,11 +1605,23 @@ def check_doc(info: dict[str, Any], module: Path, doc: Path) -> list[str]:
         ):
             errors.append(f"{doc}: 缺少与{kind}示例一一对应的数据示例")
 
-    if name in _SAMPLE_SPECS:
+    if name not in _SAMPLE_SPECS:
+        errors.append(f"{doc}: 缺少有来源记录的固定数据样例 fixture")
+    else:
         domain, frame = _generate_sample(name)
         for kind, expected_data in (("领域模型", domain), ("DataFrame", frame)):
             if not _check_data_example(text, kind, expected_data):
                 errors.append(f"{doc}: {kind}数据示例与 fixture 不一致")
+            if _SAMPLE_SPECS[name][0] == "live_report":
+                span = _data_example_span(text, kind)
+                fence = _DATA_FENCE_RE.search(span.group(2)) if span else None
+                if fence:
+                    errors.extend(
+                        f"{doc}: {kind}数据示例{error}"
+                        for error in _sample_readability_errors(fence.group(1).splitlines())
+                    )
+        if render_sample_note(name) and _sync_sample_note(text, name) != text:
+            errors.append(f"{doc}: 数据示例来源说明与采集记录不一致")
 
     for token in re.findall(r"每页 \d+ 条", meta["限量"]):
         if token not in text:

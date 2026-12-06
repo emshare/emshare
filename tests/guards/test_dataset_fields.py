@@ -21,6 +21,8 @@ _DOCS = {
     "pledge_data_em": "docs/interfaces/eastmoney/ashare_pledge/pledge_data_em.md",
     "stock_connect_em": "docs/interfaces/eastmoney/stock_connect/stock_connect_em.md",
     "stock_notices_em": "docs/interfaces/eastmoney/ashare_notices/stock_notices_em.md",
+    "stock_dividend_em": "docs/interfaces/eastmoney/ashare_corporate_actions/stock_dividend_em.md",
+    "stock_restricted_release_em": "docs/interfaces/eastmoney/ashare_corporate_actions/stock_restricted_release_em.md",
 }
 
 

@@ -20,6 +20,7 @@ jobs:
           uv sync --locked --extra pandas
           uv run ruff check .
           uv run ruff format --check .
+          # 发布同样执行通用接口验收守卫，不能仅验证构建成功。
           uv run pytest
       - name: Build sdist and wheel
         run: uv build

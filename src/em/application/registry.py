@@ -65,6 +65,18 @@ from em.channels.eastmoney.ashare_boards.board_industry_list.board_industry_list
     board_industry_list_request,
 )
 from em.channels.eastmoney.ashare_boards.board_kline.board_kline_em import board_kline_request
+from em.channels.eastmoney.ashare_corporate_actions.stock_dividend_em import (
+    stock_dividend_request,
+)
+from em.channels.eastmoney.ashare_corporate_actions.stock_repurchase_em import (
+    stock_repurchase_request,
+)
+from em.channels.eastmoney.ashare_corporate_actions.stock_restricted_release_em import (
+    stock_restricted_release_request,
+)
+from em.channels.eastmoney.ashare_corporate_actions.stock_suspension_em import (
+    stock_suspension_request,
+)
 from em.channels.eastmoney.ashare_earnings.earnings_express.earnings_express_em import (
     earnings_express_request,
 )
@@ -106,6 +118,9 @@ from em.channels.eastmoney.ashare_stocks.stock_limit_pool.stock_limit_pool_em im
 )
 from em.channels.eastmoney.ashare_stocks.stock_list.stock_list_em import stock_list_request
 from em.channels.eastmoney.ashare_stocks.stock_trends.stock_trends_em import trends_request
+from em.channels.eastmoney.ashare_stocks.stock_valuation.stock_valuation_em import (
+    stock_valuation_request,
+)
 from em.channels.eastmoney.fund_market.fund_list.fund_list_em import fund_list_request
 from em.channels.eastmoney.hk_market.hk_stock_list.hk_stock_list_em import hk_stock_list_request
 from em.channels.eastmoney.source import EastMoneySource
@@ -152,9 +167,14 @@ __all__ = [
     "stock_bid_ask_request",
     "stock_changes_request",
     "stock_connect_request",
+    "stock_dividend_request",
     "stock_info_request",
     "stock_limit_pool_request",
     "stock_list_request",
     "stock_notice_request",
+    "stock_repurchase_request",
+    "stock_restricted_release_request",
+    "stock_suspension_request",
+    "stock_valuation_request",
     "trends_request",
 ]

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 from types import ModuleType
 
@@ -40,7 +41,8 @@ def test_build_doc_contains_mechanical_sections() -> None:
     assert "## 输出参数" in content
     assert "| `fields` |" in content
     assert "## 接口示例（领域模型）" in content
-    assert "TODO：填入真实响应片段。" in content
+    assert "TODO：填入真实响应片段。" not in content
+    assert "某机构" not in content
 
 
 def test_output_block_renders_container_and_item_tables() -> None:
@@ -215,6 +217,31 @@ def test_check_detects_data_sample_drift(tmp_path: Path) -> None:
     assert any("数据示例与 fixture 不一致" in error for error in errors)
 
 
+def test_live_sample_is_captured_upstream_data() -> None:
+    domain, frame = tool._generate_sample("stock_valuation_em")
+    assert domain[0].startswith("total: ")
+    note = "\n".join(tool.render_sample_note("stock_valuation_em"))
+    assert "东方财富" in note and "采集于" in note
+    assert "captured_at=" not in "\n".join(domain + frame)
+    assert "2026-12-04" in "\n".join(domain)
+    assert "19.37" in "\n".join(frame)
+    assert "TODO" not in "\n".join(domain + frame)
+
+
+def test_live_sample_rejects_request_drift() -> None:
+    fixture = json.loads((ROOT / "tests/fixtures/eastmoney/corporate_actions.json").read_text())
+    fixture["valuation"]["request"]["params"]["filter"] = '(SECURITY_CODE="000001")'
+    with pytest.raises(ValueError, match="查询条件与实际上游请求不一致"):
+        tool._live_report_sample("stock_valuation_em", fixture, "valuation", 1)
+
+
+def test_live_sample_rejects_response_tampering() -> None:
+    fixture = json.loads((ROOT / "tests/fixtures/eastmoney/corporate_actions.json").read_text())
+    fixture["valuation"]["response"]["result"]["data"][0]["CLOSE_PRICE"] = 1.0
+    with pytest.raises(ValueError, match="响应哈希不匹配"):
+        tool._live_report_sample("stock_valuation_em", fixture, "valuation", 1)
+
+
 def test_check_detects_target_drift(tmp_path: Path) -> None:
     source = ROOT / "docs/interfaces/eastmoney/ashare_shareholders/shareholder_data_em.md"
     doc = tmp_path / "target.md"
@@ -274,3 +301,138 @@ def test_check_detects_example_drift(tmp_path: Path) -> None:
     )
     errors = tool.check_doc(interface_info("shareholder_data_em"), MODULE, doc)
     assert any("领域模型示例" in error for error in errors)
+
+
+@pytest.mark.parametrize("field", ["captured_at", "source", "capture_tool", "transport"])
+def test_live_sample_rejects_missing_provenance(field: str) -> None:
+    fixture = json.loads((ROOT / "tests/fixtures/eastmoney/corporate_actions.json").read_text())
+    del fixture["_provenance"][field]
+    with pytest.raises(ValueError, match="在线样例缺少"):
+        tool._live_report_sample("stock_valuation_em", fixture, "valuation", 1)
+
+
+def test_live_sample_rejects_reordered_positional_columns() -> None:
+    fixture = json.loads((ROOT / "tests/fixtures/eastmoney/corporate_actions.json").read_text())
+    rows = fixture["dividend_report"]["response"]["result"]["data"]
+    rows[0] = dict(reversed(list(rows[0].items())))
+    with pytest.raises(ValueError, match="响应哈希不匹配"):
+        tool._live_report_sample("stock_dividend_em", fixture, "dividend_report", 1)
+
+
+def test_build_doc_rejects_missing_sample(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delitem(tool._SAMPLE_SPECS, "shareholder_data_em")
+    with pytest.raises(ValueError, match="缺少真实上游响应 fixture"):
+        tool.build_doc(interface_info("shareholder_data_em"), MODULE)
+
+
+def test_check_doc_rejects_missing_sample(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delitem(tool._SAMPLE_SPECS, "shareholder_data_em")
+    doc = ROOT / "docs/interfaces/eastmoney/ashare_shareholders/shareholder_data_em.md"
+    errors = tool.check_doc(interface_info("shareholder_data_em"), MODULE, doc)
+    assert any("缺少有来源记录的固定数据样例 fixture" in error for error in errors)
+
+
+@pytest.mark.parametrize(
+    "name", [name for name, spec in tool._SAMPLE_SPECS.items() if spec[0] == "live_report"]
+)
+def test_printed_examples_match_displayed_samples(
+    name: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """读者粘贴简短调用后的完整默认输出必须与文档一致。"""
+    from em.application import market_data
+
+    _, fixture, keys, _ = tool._SAMPLE_SPECS[name]
+    data = json.loads((tool._FIXTURE_DIR / fixture).read_text())
+    request_builder = getattr(tool.registry, f"{name.removesuffix('_em')}_request")
+    cases = []
+    for key in keys.split(","):
+        sample = data[key]
+        query_type = getattr(tool.query_models, tool._LIVE_QUERY_TYPES[name])
+        request = request_builder(query_type(**sample["query"]))
+        cases.append((request, sample))
+
+    client = object()
+    monkeypatch.setattr(market_data, "_build_client", lambda _: client)
+
+    def replay(actual_client, request):
+        assert actual_client is client
+        matches = [
+            sample
+            for expected, sample in cases
+            if request.url() == expected.url()
+            and request.params() == expected.params()
+            and request.result_fields == expected.result_fields
+            and request.latest_of == expected.latest_of
+        ]
+        assert len(matches) == 1, "公开入口生成的请求必须与该案例一致"
+        chunk = tool.to_report_chunk(matches[0]["response"], request.mapper)
+        if request.result_fields:
+            return tool.DataRecordPage(request.result_fields, chunk.total, chunk.items)
+        return tool.ReportPage(chunk.total, chunk.items)
+
+    # 只替换联网取数，公开入口、请求构造、正式映射与 DataFrame 转换均正常执行。
+    monkeypatch.setattr(market_data, "fetch_data_records", replay)
+    monkeypatch.setattr(market_data, "fetch_report", replay)
+    info = interface_info(name)
+    domain, frame = tool._generate_sample(name)
+    for code, expected in (
+        (tool.render_domain_example(info), domain),
+        (tool.render_dataframe_example(info), frame),
+    ):
+        exec("\n".join(code), {})
+        actual = "\n".join(line.rstrip() for line in capsys.readouterr().out.splitlines())
+        assert actual == "\n".join(expected)
+
+
+def test_check_rejects_metadata_in_displayed_output(tmp_path: Path) -> None:
+    module, doc = tool._DOC_REGISTRY["stock_valuation_em"]
+    text = (ROOT / doc).read_text()
+    domain, _ = tool._generate_sample("stock_valuation_em")
+    domain[0] = "query={} | " + domain[0]
+    text = tool._replace_data_example(text, "领域模型", domain)
+    target = tmp_path / "noisy.md"
+    target.write_text(text)
+    errors = tool.check_doc(interface_info("stock_valuation_em"), ROOT / module, target)
+    assert any("含采集元数据或字段列表" in error for error in errors)
+
+
+@pytest.mark.parametrize(
+    "name", [name for name, spec in tool._SAMPLE_SPECS.items() if spec[0] == "live_report"]
+)
+def test_new_examples_keep_native_complete_output(name: str) -> None:
+    info = interface_info(name)
+    code = "\n".join(tool.render_dataframe_example(info))
+    assert "columns =" not in code
+    assert "rename(" not in code
+    assert "preview" not in code
+    assert "option_context" not in code
+    assert "import pandas" not in code
+    domain_code = "\n".join(tool.render_domain_example(info))
+    assert "pprint" not in domain_code
+    assert "for item in page.items[:2]" in domain_code
+
+
+def test_kline_reference_is_accepted_without_column_or_line_limits() -> None:
+    domain, frame = tool._generate_sample("stock_kline_em")
+    assert (
+        len(
+            tool.to_kline_dataframe(
+                tool.to_kline_series(
+                    json.loads((tool._FIXTURE_DIR / "kline_daily.json").read_text()), "day", "qfq"
+                )
+            ).columns
+        )
+        == 11
+    )
+    assert tool._sample_readability_errors(domain + frame) == []
+
+
+@pytest.mark.parametrize("placeholder", ["TODO", "TBD", "<真实返回片段>", "动态字段见 page.fields"])
+def test_formal_doc_rejects_placeholders_in_any_section(tmp_path: Path, placeholder: str) -> None:
+    module, doc = tool._DOC_REGISTRY["stock_valuation_em"]
+    text = (ROOT / doc).read_text()
+    text = text.replace("## 描述\n", f"## 描述\n\n{placeholder}\n", 1)
+    target = tmp_path / "unfinished.md"
+    target.write_text(text)
+    errors = tool.check_doc(interface_info("stock_valuation_em"), ROOT / module, target)
+    assert any("正式文档仍含占位内容" in error for error in errors)
