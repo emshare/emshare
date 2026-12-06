@@ -220,7 +220,7 @@ class EastMoneySource:
                 f"数据中心拒绝了查询（报表 {request.report}）："
                 f"code={data.get('code')} {str(data.get('message') or '')[:120]}"
             )
-        return to_report_chunk(data, request.mapper)
+        return to_report_chunk(data, request.mapper, request.identity_columns)
 
     def fetch_notice_page(self, request: NoticeRequest) -> tuple[int, tuple[StockNotice, ...]]:
         """取公告接口一页，返回上游总条数和逐条映射结果。"""

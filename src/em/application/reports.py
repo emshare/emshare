@@ -15,7 +15,7 @@ from em.application import registry
 from em.application.pagination import PageRetryGuard
 from em.channels.eastmoney.datacenter import ReportChunk
 from em.channels.eastmoney.request import DatacenterRequest, NoticeRequest
-from em.core.errors import ChannelError, UpstreamBusyError
+from em.core.errors import ChannelError, IncompleteReportError, UpstreamBusyError
 from em.core.transport import HttpClient
 from em.domain.models import DataRecord, DataRecordPage, ReportPage, StockNotice
 
@@ -40,7 +40,8 @@ def fetch_report(client: HttpClient, request: DatacenterRequest[T]) -> ReportPag
     - ``request.latest_of`` 非空（查询没给日期）：先查该日期列的最新值，再过滤到那一天；表为空时返回空页。
     - 查无数据（9201）返回 ``total=0`` 的空页；查询写错抛 ``QueryRejectedError``，不重试。
     - 各页报告的总数不一致、或取到的条数与总数不等，说明翻页期间上游有增删，整轮重取一次，
-      仍不一致记 warning 并返回最后一轮的结果。
+      声明 ``identity_columns`` 的报表仍不一致抛 ``IncompleteReportError``，partial 保留最后一轮；
+      其他既有报表保留告警返回行为。身份重复同样整轮重取，不能以条数相等视为完整。
     - ``request.distinct`` 为 True 时按上游原始整行去重（只对已知会重复返回同一行的报表打开）。
     """
     source = registry.EastMoneySource(client)
@@ -56,7 +57,8 @@ def fetch_report(client: HttpClient, request: DatacenterRequest[T]) -> ReportPag
         totals = {c.total for c in chunks if c.pages}
         rows = sum(len(c.items) for c in chunks)
         total = chunks[0].total
-        if len(totals) <= 1 and (request.max_items > 0 or rows == total):
+        reason = _incomplete_reason(chunks, request) if request.identity_columns else ""
+        if len(totals) <= 1 and (request.max_items > 0 or rows == total) and not reason:
             break
         if attempt < _ROUND_ATTEMPTS:
             log.info(
@@ -65,17 +67,47 @@ def fetch_report(client: HttpClient, request: DatacenterRequest[T]) -> ReportPag
                 sorted(totals),
                 rows,
             )
+            if reason:
+                log.info("报表 %s 完整性检查：%s", request.report, reason)
         else:
             log.warning(
-                "报表 %s 翻页结果不一致：上游总数 %d，取到 %d（翻页期间上游持续增删）",
+                "报表 %s 翻页结果不一致：上游总数 %d，取到 %d；%s",
                 request.report,
                 total,
                 rows,
+                reason or "翻页期间上游持续增删",
             )
     page = _merge(chunks, request.distinct)
+    if request.identity_columns and reason:
+        raise IncompleteReportError(request.report, page, len(page.items), page.total, reason)
     if request.max_items > 0:
         page = ReportPage(total=page.total, items=page.items[: request.max_items])
     return page
+
+
+def _incomplete_reason(chunks: list[ReportChunk[T]], request: DatacenterRequest[T]) -> str:
+    """声明身份的报表严格检查页数、总数及记录身份，保留相同数值的不同真实记录。"""
+    totals = {chunk.total for chunk in chunks}
+    pages = {chunk.pages for chunk in chunks}
+    if len(totals) != 1 or len(pages) != 1:
+        return "各页总数或页数不一致"
+    total = chunks[0].total
+    expected_pages = chunks[0].pages
+    limit = _page_limit(request)
+    if limit is not None:
+        expected_pages = min(expected_pages, limit)
+    if len(chunks) != max(1, expected_pages):
+        return "分页缺失"
+    rows = sum(len(chunk.items) for chunk in chunks)
+    expected_rows = min(total, request.max_items) if request.max_items > 0 else total
+    if (request.max_items <= 0 and rows != expected_rows) or rows < expected_rows:
+        return "返回条数与上游总数不一致"
+    identities = [identity for chunk in chunks for identity in chunk.identities]
+    if len(identities) != rows:
+        return "缺少记录身份"
+    if len(set(identities)) != len(identities):
+        return "记录身份重复，可能存在重复页或分页漂移"
+    return ""
 
 
 def _page_limit(request: DatacenterRequest[Any]) -> int | None:
@@ -153,7 +185,14 @@ def fetch_data_records(
     client: HttpClient, request: DatacenterRequest[DataRecord]
 ) -> DataRecordPage:
     """取完一张宽字段数据中心报表并保留领域字段名。"""
-    page = fetch_report(client, request)
+    try:
+        page = fetch_report(client, request)
+    except IncompleteReportError as exc:
+        if isinstance(exc.partial, ReportPage):
+            exc.partial = DataRecordPage(
+                request.result_fields, exc.partial.total, exc.partial.items
+            )
+        raise
     return DataRecordPage(fields=request.result_fields, total=page.total, items=page.items)
 
 

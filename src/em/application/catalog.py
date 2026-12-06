@@ -2191,7 +2191,17 @@ _INTERFACES: tuple[Interface, ...] = (
         category="stock",
         desc="单只 A 股历史市值、股本与估值指标（收盘价、PE/PB/PEG/PCF/PS）",
         documented=True,
-        inputs=(Param("code", "str", False, '"300766"', "6 位 A 股代码"),),
+        inputs=(
+            Param("code", "str", False, '"300766"', "6 位 A 股代码"),
+            Param(
+                "start_date",
+                "str | None",
+                False,
+                "None",
+                "交易起始日 YYYYMMDD；只给起始取到北京时间今天；两端留空取全部历史",
+            ),
+            Param("end_date", "str | None", False, "None", "交易结束日 YYYYMMDD；只给结束只查该日"),
+        ),
         outputs=_fields_with_sources("stock_valuation_em", _STOCK_VALUATION_FIELDS),
         container_fields=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
         example=(
@@ -2208,7 +2218,26 @@ _INTERFACES: tuple[Interface, ...] = (
         category="stock",
         desc="A 股回购计划、回购价格与实施进度",
         documented=True,
-        inputs=(),
+        inputs=(
+            Param("code", "str | None", False, "None", "6 位 A 股代码；留空不限制股票"),
+            Param(
+                "start_date",
+                "str | None",
+                False,
+                "None",
+                "最新公告起始日 YYYYMMDD；只给起始取到北京时间今天；两端留空不限制日期",
+            ),
+            Param(
+                "end_date", "str | None", False, "None", "最新公告结束日 YYYYMMDD；只给结束只查该日"
+            ),
+            Param(
+                "progress",
+                "str | None",
+                False,
+                "None",
+                "001 董事会预案 / 002 股东大会通过 / 003 股东大会否决 / 004 实施中 / 005 停止实施 / 006 完成实施，也接受对应中文进度；留空不限",
+            ),
+        ),
         outputs=_fields_with_sources("stock_repurchase_em", _STOCK_REPURCHASE_FIELDS),
         container_fields=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
         example=(
@@ -2588,7 +2617,14 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="大宗交易明细（按证券类型、股票代码和交易日期区间查询；代码留空可查市场每日明细）",
         documented=True,
         inputs=(
-            *_DATE_RANGE_PARAMS,
+            Param(
+                "start_date",
+                "str | None",
+                False,
+                "None",
+                "起始日期 YYYYMMDD；只给起始取到北京时间今天；日期全空时有代码查该证券历史、无代码查该类型最近交易日",
+            ),
+            Param("end_date", "str | None", False, "None", "结束日期 YYYYMMDD；只给结束只查该日"),
             Param(
                 "security_type",
                 "str",
@@ -2601,7 +2637,7 @@ _INTERFACES: tuple[Interface, ...] = (
                 "str | None",
                 False,
                 "None",
-                "6 位 A 股代码；日期留空时查询该股全部可用历史，日期范围可与代码组合",
+                "6 位证券代码，需与 security_type 匹配；日期留空查该证券全部可用历史，可与日期范围组合",
             ),
         ),
         outputs=_fields_with_sources("block_trade_detail_em", _BLOCK_TRADE_DETAIL_FIELDS),

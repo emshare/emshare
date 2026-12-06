@@ -14,6 +14,7 @@ PUBLIC_ERRORS = (
     "EmptyResponseError",
     "HttpStatusError",
     "IncompleteSnapshotError",
+    "IncompleteReportError",
     "InterfaceNotFoundError",
     "InvalidContentError",
     "NetworkError",

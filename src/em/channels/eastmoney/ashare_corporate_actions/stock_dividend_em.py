@@ -16,6 +16,7 @@ from em.channels.eastmoney.datacenter import (
     required_text,
     safe_value,
     text,
+    validate_text_query,
 )
 from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import DataRecord
@@ -99,6 +100,7 @@ _DETAIL_FIELDS = (
 
 
 def stock_dividend_request(query: StockDividendQuery) -> DatacenterRequest[DataRecord]:
+    validate_text_query(query)
     if query.dataset == "report":
         if query.report_date:
             period = dash_date(query.report_date, "report_date")
@@ -115,7 +117,8 @@ def stock_dividend_request(query: StockDividendQuery) -> DatacenterRequest[DataR
             _REPORT_FIELDS,
             raw_columns=_RAW_COLUMNS,
             filter=f"(REPORT_DATE='{period}')",
-            sort=(("PLAN_NOTICE_DATE", -1),),
+            sort=(("PLAN_NOTICE_DATE", -1), ("SECURITY_CODE", 1), ("REPORT_DATE", -1)),
+            identity_columns=("SECURITY_CODE", "REPORT_DATE"),
         )
     if query.dataset == "detail":
         code = safe_value(query.code or "", "code")
@@ -126,7 +129,8 @@ def stock_dividend_request(query: StockDividendQuery) -> DatacenterRequest[DataR
             _DETAIL_FIELDS,
             raw_columns=_RAW_COLUMNS,
             filter=f'(SECURITY_CODE="{code}")',
-            sort=(("REPORT_DATE", -1),),
+            sort=(("REPORT_DATE", -1), ("PLAN_NOTICE_DATE", -1)),
+            identity_columns=("SECURITY_CODE", "REPORT_DATE"),
         )
     raise ValueError(f"dataset 必须是 report 或 detail，收到 {query.dataset!r}")
 

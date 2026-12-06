@@ -19,6 +19,7 @@ from em.channels.eastmoney.datacenter import (
     pct_of_ratio,
     required_text,
     safe_value,
+    validate_text_query,
 )
 from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import BlockTrade
@@ -57,6 +58,7 @@ BLOCK_TRADE_DETAIL = ReportSpec(
     ),
     sort=(("SECURITY_CODE", 1), ("TRADE_DATE", -1), ("DAILY_RANK", 1)),
     key_columns=("DAILY_RANK",),
+    identity_columns=("SECURITY_CODE", "TRADE_DATE", "DAILY_RANK"),
 )
 
 __all__ = ["BLOCK_TRADE_DETAIL", "block_trade_detail_request", "normalize_security_type"]
@@ -69,6 +71,7 @@ def normalize_security_type(security_type: str) -> str:
 
 def block_trade_detail_request(query: BlockTradeDetailQuery) -> DatacenterRequest[BlockTrade]:
     """按日取市场明细，或按代码取个股历史明细。"""
+    validate_text_query(query)
     kind = equals(
         "SECURITY_TYPE_WEB",
         config.BLOCK_TRADE_SECURITY_TYPES[normalize_security_type(query.security_type)],
@@ -76,7 +79,7 @@ def block_trade_detail_request(query: BlockTradeDetailQuery) -> DatacenterReques
     if query.code:
         code = safe_value(query.code, "code")
         if len(code) != 6 or not code.isdigit():
-            raise ValueError(f"code 必须是 6 位 A 股代码，收到 {query.code!r}")
+            raise ValueError(f"code 必须是 6 位证券代码，收到 {query.code!r}")
         kind += f'(SECURITY_CODE="{code}")'
     span = date_span(query.start_date, query.end_date)
     if span is None and not query.code:

@@ -20,6 +20,7 @@ from em.channels.eastmoney.datacenter import (
     required_text,
     safe_value,
     text,
+    validate_text_query,
 )
 from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import DataRecord
@@ -97,6 +98,7 @@ def _code(value: str | None) -> str:
 def stock_restricted_release_request(
     query: StockRestrictedReleaseQuery,
 ) -> DatacenterRequest[DataRecord]:
+    validate_text_query(query)
     if query.dataset == "summary":
         market_code = _MARKETS.get(query.market)
         if market_code is None:
@@ -111,6 +113,7 @@ def stock_restricted_release_request(
             filter=filter_text,
             sort=(("FREE_DATE", 1),),
             quote_columns=_QUOTE_COLUMNS,
+            identity_columns=("INDEX_CODE", "FREE_DATE"),
             latest_of="" if span else "FREE_DATE",
             latest_filter=(
                 market_filter + f"(FREE_DATE<='{beijing_today()}')" if not span else None
@@ -126,6 +129,7 @@ def stock_restricted_release_request(
             sort=(("FREE_DATE", 1), ("CURRENT_FREE_SHARES", 1)),
             latest_of="" if span else "FREE_DATE",
             latest_filter=f"(FREE_DATE<='{beijing_today()}')" if not span else None,
+            identity_columns=("SECURITY_CODE", "FREE_DATE", "FREE_SHARES_TYPE"),
         )
     if query.dataset == "queue":
         code = _code(query.code)
@@ -134,6 +138,7 @@ def stock_restricted_release_request(
             _QUEUE_COLUMNS,
             filter=f'(SECURITY_CODE="{code}")',
             sort=(("FREE_DATE", -1),),
+            identity_columns=("SECURITY_CODE", "FREE_DATE", "FREE_SHARES_TYPE"),
         )
     if query.dataset == "stockholders":
         code = _code(query.code)
@@ -145,6 +150,7 @@ def stock_restricted_release_request(
             _STOCKHOLDER_COLUMNS,
             filter=f"(SECURITY_CODE=\"{code}\")(FREE_DATE='{free_date}')",
             sort=(("ADD_LISTING_SHARES", -1),),
+            identity_columns=("SECURITY_CODE", "FREE_DATE", "HOLDER_CODE", "FREE_SHARES_TYPE"),
         )
     raise ValueError(
         f"dataset 必须是 summary、detail、queue 或 stockholders，收到 {query.dataset!r}"

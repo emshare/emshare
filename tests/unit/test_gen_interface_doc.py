@@ -219,7 +219,7 @@ def test_check_detects_data_sample_drift(tmp_path: Path) -> None:
 
 def test_live_sample_is_captured_upstream_data() -> None:
     domain, frame = tool._generate_sample("stock_valuation_em")
-    assert domain[0].startswith("total: ")
+    assert domain[:2] == ["历史估值", "total: 1869"]
     note = "\n".join(tool.render_sample_note("stock_valuation_em"))
     assert "东方财富" in note and "采集于" in note
     assert "captured_at=" not in "\n".join(domain + frame)

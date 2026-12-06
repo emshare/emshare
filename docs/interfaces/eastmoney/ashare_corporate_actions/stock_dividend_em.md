@@ -23,7 +23,9 @@
 
 ## 参数与日期规则
 
-默认 `dataset="report"`，查询日期留空取最近半年报或年报期。`report_date` 使用 `YYYYMMDD`，仅接受半年末 `0630` 或年末 `1231`。`dataset="detail"` 时需提供 6 位 A 股代码，结果按报告期倒序。
+默认 `dataset="report"`，查询日期留空取最近半年报或年报期。`report_date` 使用 `YYYYMMDD`，仅接受半年末 `0630` 或年末 `1231`。`dataset="detail"` 时需提供 6 位 A 股代码，结果按报告期倒序。横截面按预案公告日倒序、证券代码升序、报告期倒序排序，避免同一公告日的记录在分页边界漂移。证券代码与报告期共同作为记录身份；重复页、缺页或总数漂移整轮重取一次后仍不完整时抛 `IncompleteReportError`，异常 `partial` 保留最后一轮领域记录。
+
+本轮真实采集、字段及展示复核、故障注入和自动检查结果见 [修复验收记录](../../../corporate-actions-fixes-acceptance-2026-12-06.md)。
 
 ## 输入参数 `StockDividendQuery`
 
@@ -101,6 +103,8 @@ DataFrame 默认使用完整中文列，顺序与领域字段一致，可通过 
 | `ex_dividend_date` | `ALL[11]` | — | 除权除息日 |
 | `progress` | `ALL[13]` | — | 方案进度 |
 | `latest_notice_date` | `ALL[15]` | — | 最新公告日期 |
+
+查询日期、代码等文本参数传入数字、布尔值、列表等错误类型会在创建 HTTP 客户端前抛 `ValueError`；可选文本参数只把 `None` 或空字符串视为留空。自定义列名不得彼此重名，也不得与保留的默认列名冲突，冲突时抛 `ValueError`，空结果同样校验。
 
 ## 接口示例（领域模型）
 

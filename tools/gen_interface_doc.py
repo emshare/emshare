@@ -399,17 +399,27 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
     "block_trade_detail_em": (
         "live_report",
         "corporate_actions.json",
-        "block_trade_detail",
+        "block_trade_detail,block_trade_bshare,block_trade_fund,block_trade_bond",
         2,
     ),
-    "stock_valuation_em": ("live_report", "corporate_actions.json", "valuation", 2),
+    "stock_valuation_em": (
+        "live_report",
+        "corporate_actions.json",
+        "valuation,valuation_bounded",
+        2,
+    ),
     "stock_dividend_em": (
         "live_report",
         "corporate_actions.json",
         "dividend_report,dividend_detail",
         2,
     ),
-    "stock_repurchase_em": ("live_report", "corporate_actions.json", "repurchase", 2),
+    "stock_repurchase_em": (
+        "live_report",
+        "corporate_actions.json",
+        "repurchase,repurchase_filtered",
+        2,
+    ),
     "stock_restricted_release_em": (
         "live_report",
         "corporate_actions.json",
@@ -662,6 +672,11 @@ _LIVE_QUERY_TYPES = {
 
 # 展示沿用 K 线文档：简短调用、每条记录一行、完整中文表格。
 _SAMPLE_TITLES = {
+    "valuation_bounded": "指定交易日区间估值",
+    "repurchase_filtered": "按代码、公告日和进度筛选回购",
+    "block_trade_bshare": "B 股大宗交易（bshare）",
+    "block_trade_fund": "基金大宗交易（fund）",
+    "block_trade_bond": "债券大宗交易（bond）",
     "valuation": "历史估值",
     "dividend_report": "市场分红方案（report）",
     "dividend_detail": "个股历史分红（detail）",

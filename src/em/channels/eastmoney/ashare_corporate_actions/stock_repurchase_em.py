@@ -8,11 +8,16 @@
 
 from em.channels.eastmoney.datacenter import (
     Column,
+    between,
+    date_span,
     day,
+    equals,
     number,
     record_request,
     required_text,
+    safe_value,
     text,
+    validate_text_query,
 )
 from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import DataRecord
@@ -55,10 +60,29 @@ _FIELDS = (
 
 
 def stock_repurchase_request(query: StockRepurchaseQuery) -> DatacenterRequest[DataRecord]:
+    validate_text_query(query)
+    filter_text = ""
+    if query.code:
+        code = safe_value(query.code, "code")
+        if len(code) != 6 or not code.isascii() or not code.isdigit():
+            raise ValueError(f"code 必须是 6 位 A 股代码，收到 {query.code!r}")
+        filter_text += equals("DIM_SCODE", code)
+    if query.progress:
+        progress = next(
+            (key for key, label in _PROGRESS.items() if label == query.progress), query.progress
+        )
+        if progress not in _PROGRESS:
+            raise ValueError("progress 必须是 001～006 或对应中文进度")
+        filter_text += equals("REPURPROGRESS", progress)
+    span = date_span(query.start_date, query.end_date)
+    if span:
+        filter_text += between("UPD", *span)
     return record_request(
         "RPTA_WEB_GETHGLIST_NEW",
         _FIELDS,
-        sort=(("UPD", -1), ("DIM_DATE", -1), ("DIM_SCODE", -1)),
+        filter=filter_text,
+        sort=(("UPD", -1), ("DIM_DATE", -1), ("DIM_SCODE", -1), ("REPURCODE", -1)),
+        identity_columns=("REPURCODE",),
     )
 
 

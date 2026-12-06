@@ -127,6 +127,8 @@ class StockValuationQuery:
     """单只 A 股的历史市值与估值数据。"""
 
     code: str = "300766"
+    start_date: str | None = None  # 交易日期范围 YYYYMMDD；两端留空取全部历史
+    end_date: str | None = None
 
 
 @dataclass(frozen=True)
@@ -140,7 +142,12 @@ class StockDividendQuery:
 
 @dataclass(frozen=True)
 class StockRepurchaseQuery:
-    """A 股回购计划与实施进度。"""
+    """A 股回购计划与实施进度；日期按最新公告日筛选。"""
+
+    code: str | None = None
+    start_date: str | None = None  # 最新公告日期范围 YYYYMMDD
+    end_date: str | None = None
+    progress: str | None = None  # 001～006 或对应中文进度；留空不限制
 
 
 @dataclass(frozen=True)
@@ -319,7 +326,7 @@ class BlockTradeDetailQuery:
     start_date: str | None = None
     end_date: str | None = None
     security_type: str = "ashare"
-    code: str | None = None  # 留空查市场明细；提供代码则查该股全部历史
+    code: str | None = None  # 6 位证券代码需与 security_type 匹配；留空查市场明细
 
 
 @dataclass(frozen=True)

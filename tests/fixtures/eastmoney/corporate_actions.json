@@ -1,6 +1,6 @@
 {
   "_provenance": {
-    "captured_at": "2026-12-06T09:01:27Z",
+    "captured_at": "2026-12-06T12:15:37Z",
     "source": "EastMoney Data Center",
     "transport": "emshare HttpClient and EastMoneySource",
     "capture_tool": "tools/capture_live_interface_samples.py",
@@ -8,9 +8,12 @@
   },
   "valuation": {
     "query": {
-      "code": "300766"
+      "code": "300766",
+      "start_date": null,
+      "end_date": null
     },
     "resolved_date": null,
+    "captured_at": "2026-12-06T12:15:35Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -71,6 +74,74 @@
     },
     "response_sha256": "80031d2355c935d409ac7966a2515a62671ac24d59b4a3aee4bb03acbb8d2e2b"
   },
+  "valuation_bounded": {
+    "query": {
+      "code": "300766",
+      "start_date": "20261130",
+      "end_date": "20261204"
+    },
+    "resolved_date": null,
+    "captured_at": "2026-12-06T12:15:35Z",
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_VALUEANALYSIS_DET",
+        "columns": "TRADE_DATE,CLOSE_PRICE,CHANGE_RATE,TOTAL_MARKET_CAP,NOTLIMITED_MARKETCAP_A,TOTAL_SHARES,FREE_SHARES_A,PE_TTM,PE_LAR,PB_MRQ,PEG_CAR,PCF_OCF_TTM,PS_TTM,SECURITY_CODE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "TRADE_DATE",
+        "sortTypes": "-1",
+        "filter": "(SECURITY_CODE=\"300766\")(TRADE_DATE>='2026-11-30')(TRADE_DATE<='2026-12-04')"
+      }
+    },
+    "response": {
+      "version": "6f7266121eb9e9e0e35b4df743c9e923",
+      "result": {
+        "pages": 3,
+        "data": [
+          {
+            "TRADE_DATE": "2026-12-04 00:00:00",
+            "CLOSE_PRICE": 19.37,
+            "CHANGE_RATE": -5.419921875,
+            "TOTAL_MARKET_CAP": 8544000329.41,
+            "NOTLIMITED_MARKETCAP_A": 6932678696.06,
+            "TOTAL_SHARES": 441094493,
+            "FREE_SHARES_A": 357908038,
+            "PE_TTM": 796.19690612,
+            "PE_LAR": -244.18050739,
+            "PB_MRQ": 5.42455579,
+            "PEG_CAR": 62.025483780412,
+            "PCF_OCF_TTM": 110.05887326,
+            "PS_TTM": 13.97410099,
+            "SECURITY_CODE": "300766"
+          },
+          {
+            "TRADE_DATE": "2026-12-03 00:00:00",
+            "CLOSE_PRICE": 20.48,
+            "CHANGE_RATE": 1.99203187251,
+            "TOTAL_MARKET_CAP": 9033615216.64,
+            "NOTLIMITED_MARKETCAP_A": 7329956618.24,
+            "TOTAL_SHARES": 441094493,
+            "FREE_SHARES_A": 357908038,
+            "PE_TTM": 841.8230582,
+            "PE_LAR": -258.17329847,
+            "PB_MRQ": 5.73541056,
+            "PEG_CAR": 65.579861013039,
+            "PCF_OCF_TTM": 116.36580921,
+            "PS_TTM": 14.7748884,
+            "SECURITY_CODE": "300766"
+          }
+        ],
+        "count": 5
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "f1eaa884d49f66acf82ebd0c1aabb14fc0095eaf370b8ced5a91f162547bffe2"
+  },
   "dividend_report": {
     "query": {
       "dataset": "report",
@@ -78,6 +149,7 @@
       "code": null
     },
     "resolved_date": null,
+    "captured_at": "2026-12-06T12:15:35Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -87,8 +159,8 @@
         "pageSize": "2",
         "source": "WEB",
         "client": "WEB",
-        "sortColumns": "PLAN_NOTICE_DATE",
-        "sortTypes": "-1",
+        "sortColumns": "PLAN_NOTICE_DATE,SECURITY_CODE,REPORT_DATE",
+        "sortTypes": "-1,1,-1",
         "filter": "(REPORT_DATE='2025-12-31')"
       }
     },
@@ -177,6 +249,7 @@
       "code": "600000"
     },
     "resolved_date": null,
+    "captured_at": "2026-12-06T12:15:35Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -186,8 +259,8 @@
         "pageSize": "2",
         "source": "WEB",
         "client": "WEB",
-        "sortColumns": "REPORT_DATE",
-        "sortTypes": "-1",
+        "sortColumns": "REPORT_DATE,PLAN_NOTICE_DATE",
+        "sortTypes": "-1,-1",
         "filter": "(SECURITY_CODE=\"600000\")"
       }
     },
@@ -270,24 +343,29 @@
     "response_sha256": "8c75f520f41d28df9873da68e2ea33a02f28b72b6a0048ef09b49afc90b808de"
   },
   "repurchase": {
-    "query": {},
+    "query": {
+      "code": null,
+      "start_date": null,
+      "end_date": null,
+      "progress": null
+    },
     "resolved_date": null,
-    "captured_at": "2026-12-06T11:25:15Z",
+    "captured_at": "2026-12-06T12:15:35Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
         "reportName": "RPTA_WEB_GETHGLIST_NEW",
-        "columns": "DIM_SCODE,SECURITYSHORTNAME,NEWPRICE,REPURPRICECAP,REPURNUMLOWER,REPURNUMCAP,ZSZXX,ZSZSX,REPURAMOUNTLOWER,REPURAMOUNTLIMIT,REPURSTARTDATE,REPURPROGRESS,REPURPRICELOWER1,REPURPRICECAP1,REPURNUM,REPURAMOUNT,UPD",
+        "columns": "DIM_SCODE,SECURITYSHORTNAME,NEWPRICE,REPURPRICECAP,REPURNUMLOWER,REPURNUMCAP,ZSZXX,ZSZSX,REPURAMOUNTLOWER,REPURAMOUNTLIMIT,REPURSTARTDATE,REPURPROGRESS,REPURPRICELOWER1,REPURPRICECAP1,REPURNUM,REPURAMOUNT,UPD,REPURCODE",
         "pageNumber": "1",
         "pageSize": "2",
         "source": "WEB",
         "client": "WEB",
-        "sortColumns": "UPD,DIM_DATE,DIM_SCODE",
-        "sortTypes": "-1,-1,-1"
+        "sortColumns": "UPD,DIM_DATE,DIM_SCODE,REPURCODE",
+        "sortTypes": "-1,-1,-1,-1"
       }
     },
     "response": {
-      "version": "fea5892f456dc8e4701e6fe1e06bc0bf",
+      "version": "1c137a45782e67c67dc0225b8082518a",
       "result": {
         "pages": 3007,
         "data": [
@@ -308,7 +386,8 @@
             "REPURPRICECAP1": null,
             "REPURNUM": null,
             "REPURAMOUNT": null,
-            "UPD": "2026-12-05 00:00:00"
+            "UPD": "2026-12-05 00:00:00",
+            "REPURCODE": "16842"
           },
           {
             "DIM_SCODE": "688646",
@@ -327,7 +406,8 @@
             "REPURPRICECAP1": null,
             "REPURNUM": null,
             "REPURAMOUNT": null,
-            "UPD": "2026-12-05 00:00:00"
+            "UPD": "2026-12-05 00:00:00",
+            "REPURCODE": "17027"
           }
         ],
         "count": 6013
@@ -336,7 +416,64 @@
       "message": "ok",
       "code": 0
     },
-    "response_sha256": "69d8441d7ac5cdeb127f4a58616024e599641d7ceba2e8abcb4990edb6cfde17"
+    "response_sha256": "eedd76da7133f6d5d828e20143493a9b89786b73f7747cccf477ffe33227da5a"
+  },
+  "repurchase_filtered": {
+    "query": {
+      "code": "605060",
+      "start_date": "20261205",
+      "end_date": "20261205",
+      "progress": "004"
+    },
+    "resolved_date": null,
+    "captured_at": "2026-12-06T12:15:35Z",
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPTA_WEB_GETHGLIST_NEW",
+        "columns": "DIM_SCODE,SECURITYSHORTNAME,NEWPRICE,REPURPRICECAP,REPURNUMLOWER,REPURNUMCAP,ZSZXX,ZSZSX,REPURAMOUNTLOWER,REPURAMOUNTLIMIT,REPURSTARTDATE,REPURPROGRESS,REPURPRICELOWER1,REPURPRICECAP1,REPURNUM,REPURAMOUNT,UPD,REPURCODE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "UPD,DIM_DATE,DIM_SCODE,REPURCODE",
+        "sortTypes": "-1,-1,-1,-1",
+        "filter": "(DIM_SCODE=\"605060\")(REPURPROGRESS=\"004\")(UPD>='2026-12-05')(UPD<='2026-12-05')"
+      }
+    },
+    "response": {
+      "version": "d97ede3f30fe755ebaa881af468e7cf2",
+      "result": {
+        "pages": 1,
+        "data": [
+          {
+            "DIM_SCODE": "605060",
+            "SECURITYSHORTNAME": "联德股份",
+            "NEWPRICE": 28.48,
+            "REPURPRICECAP": 40,
+            "REPURNUMLOWER": 625000,
+            "REPURNUMCAP": 1250000,
+            "ZSZXX": 0.259786683958,
+            "ZSZSX": 0.519573367916,
+            "REPURAMOUNTLOWER": 25000000,
+            "REPURAMOUNTLIMIT": 50000000,
+            "REPURSTARTDATE": "2026-12-01 00:00:00",
+            "REPURPROGRESS": "004",
+            "REPURPRICELOWER1": 28.3,
+            "REPURPRICECAP1": 30.26,
+            "REPURNUM": 170000,
+            "REPURAMOUNT": 5014100,
+            "UPD": "2026-12-05 00:00:00",
+            "REPURCODE": "17185"
+          }
+        ],
+        "count": 1
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "60074d39b4504e17e6c699c98ab49d2622757e2789b67caabde9defc38a191df"
   },
   "restricted_summary": {
     "query": {
@@ -348,7 +485,7 @@
       "free_date": null
     },
     "resolved_date": "2026-12-04",
-    "captured_at": "2026-12-06T11:25:15Z",
+    "captured_at": "2026-12-06T12:15:36Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -389,7 +526,7 @@
     },
     "response_sha256": "569af6e7d906290a81eaf73a19ff4d6607bb363627920e728302b1a4af0e3fdf",
     "date_lookup": {
-      "captured_at": "2026-12-06T11:25:15Z",
+      "captured_at": "2026-12-06T12:15:35Z",
       "request": {
         "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
         "params": {
@@ -432,7 +569,7 @@
       "free_date": null
     },
     "resolved_date": "2026-12-04",
-    "captured_at": "2026-12-06T10:30:19Z",
+    "captured_at": "2026-12-06T12:15:36Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -487,7 +624,7 @@
     },
     "response_sha256": "c0c5045970f2c65d62b549540e715eb2e555ca8f0adf6d622fd88a7457cd3429",
     "date_lookup": {
-      "captured_at": "2026-12-06T10:30:19Z",
+      "captured_at": "2026-12-06T12:15:36Z",
       "request": {
         "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
         "params": {
@@ -530,6 +667,7 @@
       "free_date": null
     },
     "resolved_date": null,
+    "captured_at": "2026-12-06T12:15:36Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -593,7 +731,7 @@
       "date": "20261202"
     },
     "resolved_date": null,
-    "captured_at": "2026-12-06T10:30:19Z",
+    "captured_at": "2026-12-06T12:15:36Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -658,6 +796,7 @@
       "code": "600000"
     },
     "resolved_date": null,
+    "captured_at": "2026-12-06T12:15:36Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -732,6 +871,255 @@
     },
     "response_sha256": "3961f87f0c73bd97f5742756a30199b4de1fa5254a688d20f363140ab0cc1bfb"
   },
+  "block_trade_bshare": {
+    "query": {
+      "start_date": null,
+      "end_date": null,
+      "security_type": "bshare",
+      "code": "900905"
+    },
+    "resolved_date": null,
+    "captured_at": "2026-12-06T12:15:37Z",
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_DATA_BLOCKTRADE",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,SECUCODE,TRADE_DATE,CHANGE_RATE,CLOSE_PRICE,DEAL_PRICE,PREMIUM_RATIO,DEAL_VOLUME,DEAL_AMT,TURNOVER_RATE,BUYER_CODE,BUYER_NAME,SELLER_CODE,SELLER_NAME,CHANGE_RATE_1DAYS,CHANGE_RATE_5DAYS,CHANGE_RATE_10DAYS,CHANGE_RATE_20DAYS,DAILY_RANK,SECURITY_TYPE_WEB",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "SECURITY_CODE,TRADE_DATE,DAILY_RANK",
+        "sortTypes": "1,-1,1",
+        "filter": "(SECURITY_TYPE_WEB=\"2\")(SECURITY_CODE=\"900905\")"
+      }
+    },
+    "response": {
+      "version": "60d6a80a2154ae84cdc228a0af1a698b",
+      "result": {
+        "pages": 9,
+        "data": [
+          {
+            "SECURITY_CODE": "900905",
+            "SECURITY_NAME_ABBR": "老凤祥B",
+            "SECUCODE": "900905.SH",
+            "TRADE_DATE": "2026-06-23 00:00:00",
+            "CHANGE_RATE": -0.3862,
+            "CLOSE_PRICE": 3.095,
+            "DEAL_PRICE": 3.05,
+            "PREMIUM_RATIO": -0.014539579968,
+            "DEAL_VOLUME": 2186300,
+            "DEAL_AMT": 6659600,
+            "TURNOVER_RATE": null,
+            "BUYER_CODE": "10087361",
+            "BUYER_NAME": "国泰海通证券股份有限公司国际部",
+            "SELLER_CODE": "10087361",
+            "SELLER_NAME": "国泰海通证券股份有限公司国际部",
+            "CHANGE_RATE_1DAYS": null,
+            "CHANGE_RATE_5DAYS": null,
+            "CHANGE_RATE_10DAYS": null,
+            "CHANGE_RATE_20DAYS": null,
+            "DAILY_RANK": 1,
+            "SECURITY_TYPE_WEB": "2"
+          },
+          {
+            "SECURITY_CODE": "900905",
+            "SECURITY_NAME_ABBR": "老凤祥B",
+            "SECUCODE": "900905.SH",
+            "TRADE_DATE": "2026-06-18 00:00:00",
+            "CHANGE_RATE": 1.3399,
+            "CLOSE_PRICE": 3.101,
+            "DEAL_PRICE": 3.05,
+            "PREMIUM_RATIO": -0.016446307643,
+            "DEAL_VOLUME": 2186300,
+            "DEAL_AMT": 6659600,
+            "TURNOVER_RATE": null,
+            "BUYER_CODE": "10087361",
+            "BUYER_NAME": "国泰海通证券股份有限公司国际部",
+            "SELLER_CODE": "10025084",
+            "SELLER_NAME": "国泰海通证券股份有限公司深圳人民南路证券营业部",
+            "CHANGE_RATE_1DAYS": null,
+            "CHANGE_RATE_5DAYS": null,
+            "CHANGE_RATE_10DAYS": null,
+            "CHANGE_RATE_20DAYS": null,
+            "DAILY_RANK": 1,
+            "SECURITY_TYPE_WEB": "2"
+          }
+        ],
+        "count": 18
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "d99d774fd998a49660ce914dbc9130e92c264d54e124728bcb88c208a0019e9e"
+  },
+  "block_trade_fund": {
+    "query": {
+      "start_date": null,
+      "end_date": null,
+      "security_type": "fund",
+      "code": "159352"
+    },
+    "resolved_date": null,
+    "captured_at": "2026-12-06T12:15:37Z",
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_DATA_BLOCKTRADE",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,SECUCODE,TRADE_DATE,CHANGE_RATE,CLOSE_PRICE,DEAL_PRICE,PREMIUM_RATIO,DEAL_VOLUME,DEAL_AMT,TURNOVER_RATE,BUYER_CODE,BUYER_NAME,SELLER_CODE,SELLER_NAME,CHANGE_RATE_1DAYS,CHANGE_RATE_5DAYS,CHANGE_RATE_10DAYS,CHANGE_RATE_20DAYS,DAILY_RANK,SECURITY_TYPE_WEB",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "SECURITY_CODE,TRADE_DATE,DAILY_RANK",
+        "sortTypes": "1,-1,1",
+        "filter": "(SECURITY_TYPE_WEB=\"3\")(SECURITY_CODE=\"159352\")"
+      }
+    },
+    "response": {
+      "version": "a083aadbd73d5cd40a83890c9e0fa541",
+      "result": {
+        "pages": 29,
+        "data": [
+          {
+            "SECURITY_CODE": "159352",
+            "SECURITY_NAME_ABBR": "南方中证A500ETF",
+            "SECUCODE": "159352.SZ",
+            "TRADE_DATE": "2026-11-17 00:00:00",
+            "CHANGE_RATE": -0.1876,
+            "CLOSE_PRICE": 1.064,
+            "DEAL_PRICE": 1.06,
+            "PREMIUM_RATIO": -0.003759398496,
+            "DEAL_VOLUME": 78947400,
+            "DEAL_AMT": 84000000,
+            "TURNOVER_RATE": null,
+            "BUYER_CODE": "10021768",
+            "BUYER_NAME": "华泰证券股份有限公司南京长江路证券营业部",
+            "SELLER_CODE": "0",
+            "SELLER_NAME": "机构专用",
+            "CHANGE_RATE_1DAYS": null,
+            "CHANGE_RATE_5DAYS": null,
+            "CHANGE_RATE_10DAYS": null,
+            "CHANGE_RATE_20DAYS": null,
+            "DAILY_RANK": 14,
+            "SECURITY_TYPE_WEB": "3"
+          },
+          {
+            "SECURITY_CODE": "159352",
+            "SECURITY_NAME_ABBR": "南方中证A500ETF",
+            "SECUCODE": "159352.SZ",
+            "TRADE_DATE": "2026-11-12 00:00:00",
+            "CHANGE_RATE": -1.4427,
+            "CLOSE_PRICE": 1.093,
+            "DEAL_PRICE": 1.11,
+            "PREMIUM_RATIO": 0.015553522415,
+            "DEAL_VOLUME": 40577100,
+            "DEAL_AMT": 45000000,
+            "TURNOVER_RATE": null,
+            "BUYER_CODE": "10021768",
+            "BUYER_NAME": "华泰证券股份有限公司南京长江路证券营业部",
+            "SELLER_CODE": "0",
+            "SELLER_NAME": "机构专用",
+            "CHANGE_RATE_1DAYS": null,
+            "CHANGE_RATE_5DAYS": null,
+            "CHANGE_RATE_10DAYS": null,
+            "CHANGE_RATE_20DAYS": null,
+            "DAILY_RANK": 18,
+            "SECURITY_TYPE_WEB": "3"
+          }
+        ],
+        "count": 58
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "86389f115b7145b2bf3598c6ebb6199d37510959cfc519da1165b5a738c83b84"
+  },
+  "block_trade_bond": {
+    "query": {
+      "start_date": null,
+      "end_date": null,
+      "security_type": "bond",
+      "code": "123088"
+    },
+    "resolved_date": null,
+    "captured_at": "2026-12-06T12:15:37Z",
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_DATA_BLOCKTRADE",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,SECUCODE,TRADE_DATE,CHANGE_RATE,CLOSE_PRICE,DEAL_PRICE,PREMIUM_RATIO,DEAL_VOLUME,DEAL_AMT,TURNOVER_RATE,BUYER_CODE,BUYER_NAME,SELLER_CODE,SELLER_NAME,CHANGE_RATE_1DAYS,CHANGE_RATE_5DAYS,CHANGE_RATE_10DAYS,CHANGE_RATE_20DAYS,DAILY_RANK,SECURITY_TYPE_WEB",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "SECURITY_CODE,TRADE_DATE,DAILY_RANK",
+        "sortTypes": "1,-1,1",
+        "filter": "(SECURITY_TYPE_WEB=\"4\")(SECURITY_CODE=\"123088\")"
+      }
+    },
+    "response": {
+      "version": "633cc2d5a10b8b25b9c7e396a66144ab",
+      "result": {
+        "pages": 13,
+        "data": [
+          {
+            "SECURITY_CODE": "123088",
+            "SECURITY_NAME_ABBR": "威唐转债",
+            "SECUCODE": "123088.SZ",
+            "TRADE_DATE": "2026-12-03 00:00:00",
+            "CHANGE_RATE": 0.004357184562,
+            "CLOSE_PRICE": 114.758,
+            "DEAL_PRICE": 112.47,
+            "PREMIUM_RATIO": -0.019937607836,
+            "DEAL_VOLUME": 626,
+            "DEAL_AMT": 704062.2,
+            "TURNOVER_RATE": null,
+            "BUYER_CODE": "10028535",
+            "BUYER_NAME": "南京证券股份有限公司南京热河路证券营业部",
+            "SELLER_CODE": "10061517",
+            "SELLER_NAME": "民生证券股份有限公司南京太平南路证券营业部",
+            "CHANGE_RATE_1DAYS": null,
+            "CHANGE_RATE_5DAYS": null,
+            "CHANGE_RATE_10DAYS": null,
+            "CHANGE_RATE_20DAYS": null,
+            "DAILY_RANK": 1,
+            "SECURITY_TYPE_WEB": "4"
+          },
+          {
+            "SECURITY_CODE": "123088",
+            "SECURITY_NAME_ABBR": "威唐转债",
+            "SECUCODE": "123088.SZ",
+            "TRADE_DATE": "2026-12-02 00:00:00",
+            "CHANGE_RATE": 0.010458336602,
+            "CLOSE_PRICE": 114.753,
+            "DEAL_PRICE": 112.46,
+            "PREMIUM_RATIO": -0.0199820484,
+            "DEAL_VOLUME": 614,
+            "DEAL_AMT": 690504.4,
+            "TURNOVER_RATE": null,
+            "BUYER_CODE": "10028535",
+            "BUYER_NAME": "南京证券股份有限公司南京热河路证券营业部",
+            "SELLER_CODE": "10030460",
+            "SELLER_NAME": "中国银河证券股份有限公司南京王府大街证券营业部",
+            "CHANGE_RATE_1DAYS": null,
+            "CHANGE_RATE_5DAYS": null,
+            "CHANGE_RATE_10DAYS": null,
+            "CHANGE_RATE_20DAYS": null,
+            "DAILY_RANK": 11,
+            "SECURITY_TYPE_WEB": "4"
+          }
+        ],
+        "count": 26
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "fe557b3bcde5b81bb16622cd9f08afa12236443e06e7fb22b7e21e746633bc72"
+  },
   "restricted_stockholders": {
     "query": {
       "dataset": "stockholders",
@@ -742,11 +1130,12 @@
       "free_date": "20200904"
     },
     "resolved_date": null,
+    "captured_at": "2026-12-06T12:15:37Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
         "reportName": "RPT_LIFT_GD",
-        "columns": "LIMITED_HOLDER_NAME,ADD_LISTING_SHARES,ACTUAL_LISTED_SHARES,ADD_LISTING_CAP,LOCK_MONTH,RESIDUAL_LIMITED_SHARES,FREE_SHARES_TYPE,PLAN_FEATURE,SECURITY_CODE,FREE_DATE",
+        "columns": "LIMITED_HOLDER_NAME,ADD_LISTING_SHARES,ACTUAL_LISTED_SHARES,ADD_LISTING_CAP,LOCK_MONTH,RESIDUAL_LIMITED_SHARES,FREE_SHARES_TYPE,PLAN_FEATURE,SECURITY_CODE,FREE_DATE,HOLDER_CODE",
         "pageNumber": "1",
         "pageSize": "2",
         "source": "WEB",
@@ -757,7 +1146,7 @@
       }
     },
     "response": {
-      "version": "e0c84216a9782a7cac58e964291402a8",
+      "version": "2731d043091b49e0bd9e4e545a83baf5",
       "result": {
         "pages": 1,
         "data": [
@@ -771,7 +1160,8 @@
             "FREE_SHARES_TYPE": "定向增发机构配售股份",
             "PLAN_FEATURE": "实施",
             "SECURITY_CODE": "600000",
-            "FREE_DATE": "2020-09-04 00:00:00"
+            "FREE_DATE": "2020-09-04 00:00:00",
+            "HOLDER_CODE": "10010407"
           },
           {
             "LIMITED_HOLDER_NAME": "上海国鑫投资发展有限公司",
@@ -783,7 +1173,8 @@
             "FREE_SHARES_TYPE": "定向增发机构配售股份",
             "PLAN_FEATURE": "实施",
             "SECURITY_CODE": "600000",
-            "FREE_DATE": "2020-09-04 00:00:00"
+            "FREE_DATE": "2020-09-04 00:00:00",
+            "HOLDER_CODE": "10015359"
           }
         ],
         "count": 2
@@ -792,6 +1183,6 @@
       "message": "ok",
       "code": 0
     },
-    "response_sha256": "7c7b061251e7a54f7be76ab0d632b41c02b08f3b15d5f217a34de86d5611feb4"
+    "response_sha256": "254b3c1db052ff94c36620dfed73a8f03c2ebea36d044b9aa0701fc94a6c9d48"
   }
 }

@@ -14,6 +14,7 @@ from em.channels.eastmoney.datacenter import (
     equals,
     required_text,
     text,
+    validate_text_query,
 )
 from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import DataRecord
@@ -47,6 +48,7 @@ _FIELDS = (
 
 
 def stock_suspension_request(query: StockSuspensionQuery) -> DatacenterRequest[DataRecord]:
+    validate_text_query(query)
     date = dash_date(query.date, "date") if query.date else beijing_today()
     # DATETIME 是本表必填的特殊参数，单独使用会混入查询日之后才开始的停牌。
     # 保留上游当日预计复牌的事件，并在上游排除未来才开始的停牌，确保分页总数一致。
@@ -57,6 +59,7 @@ def stock_suspension_request(query: StockSuspensionQuery) -> DatacenterRequest[D
         raw_columns=_RAW_COLUMNS,
         filter=equals("MARKET", "全部") + date_filter,
         sort=(("SUSPEND_START_DATE", -1),),
+        identity_columns=("SECURITY_CODE", "SUSPEND_START_TIME"),
     )
 
 

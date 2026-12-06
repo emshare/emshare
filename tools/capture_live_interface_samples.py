@@ -111,6 +111,11 @@ def capture_samples(
                 registry.stock_valuation_request,
             ),
             (
+                "valuation_bounded",
+                StockValuationQuery(code="300766", start_date="20261130", end_date="20261204"),
+                registry.stock_valuation_request,
+            ),
+            (
                 "dividend_report",
                 StockDividendQuery(dataset="report", report_date="20251231"),
                 registry.stock_dividend_request,
@@ -121,6 +126,13 @@ def capture_samples(
                 registry.stock_dividend_request,
             ),
             ("repurchase", StockRepurchaseQuery(), registry.stock_repurchase_request),
+            (
+                "repurchase_filtered",
+                StockRepurchaseQuery(
+                    code="605060", start_date="20261205", end_date="20261205", progress="004"
+                ),
+                registry.stock_repurchase_request,
+            ),
             (
                 "restricted_summary",
                 StockRestrictedReleaseQuery(dataset="summary"),
@@ -148,6 +160,20 @@ def capture_samples(
             ),
         )
 
+        specifications = (
+            *specifications,
+            *(
+                (
+                    f"block_trade_{kind}",
+                    BlockTradeDetailQuery(security_type=kind, code=code),
+                    registry.block_trade_detail_request,
+                )
+                for kind, code in (("bshare", "900905"), ("fund", "159352"), ("bond", "123088"))
+            ),
+        )
+        known = {name for name, _, _ in specifications} | {"restricted_stockholders"}
+        if names is not None and names - known:
+            raise ValueError(f"未知案例：{', '.join(sorted(names - known))}")
         queue_item = None
         for name, query, build_request in specifications:
             if (
@@ -207,10 +233,6 @@ def main() -> int:
         parser.error("在线抓取会访问东财；确认后请显式传入 --write")
 
     names = set(args.only) if args.only else None
-    if names is not None:
-        known = set(json.loads(_FIXTURE.read_text(encoding="utf-8"))) - {"_provenance"}
-        if names - known:
-            parser.error(f"未知案例：{', '.join(sorted(names - known))}")
     settings = (
         Settings(proxy_api="", proxy_enabled=False, proxy_mode="never") if args.direct else None
     )

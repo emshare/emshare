@@ -37,6 +37,10 @@ queue 需要 6 位股票代码并保留未来及历史批次；stockholders 还�
 
 未来记录中的数量和市值按上游原值返回，不表示已经实施。
 
+各 dataset 按其上游记录身份检查分页完整性，股东明细包含股东代码与限售股类型；重复页、缺页或总数漂移整轮重取一次后仍不完整时抛 `IncompleteReportError`，异常 `partial` 保留最后一轮领域记录。
+
+本轮真实采集、字段及展示复核、故障注入和自动检查结果见 [修复验收记录](../../../corporate-actions-fixes-acceptance-2026-12-06.md)。
+
 ## 输入参数 `StockRestrictedReleaseQuery`
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
@@ -131,6 +135,8 @@ DataFrame 默认使用完整中文列，顺序与领域字段一致，可通过 
 | `remaining_shares` | `RESIDUAL_LIMITED_SHARES` | 股 | 剩余未解禁数量 |
 | `category` | `FREE_SHARES_TYPE` | — | 限售股类型 |
 | `progress` | `PLAN_FEATURE` | — | 实施进度 |
+
+查询日期、代码等文本参数传入数字、布尔值、列表等错误类型会在创建 HTTP 客户端前抛 `ValueError`；可选文本参数只把 `None` 或空字符串视为留空。自定义列名不得彼此重名，也不得与保留的默认列名冲突，冲突时抛 `ValueError`，空结果同样校验。
 
 ## 接口示例（领域模型）
 

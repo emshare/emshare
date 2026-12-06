@@ -62,6 +62,18 @@ class IncompleteSnapshotError(EmError):
         self.total = total
 
 
+class IncompleteReportError(EmError):
+    """报表整轮重取后仍有缺页、总数漂移或重复身份；partial 保留最后一轮记录。"""
+
+    def __init__(self, report: str, partial: object, fetched: int, total: int, reason: str) -> None:
+        super().__init__(f"报表 {report} 不完整：已取 {fetched} / {total} 条；{reason}")
+        self.report = report
+        self.partial = partial
+        self.fetched = fetched
+        self.total = total
+        self.reason = reason
+
+
 class ChannelError(EmError):
     """上游渠道异常基类。"""
 

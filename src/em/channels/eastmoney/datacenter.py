@@ -7,7 +7,7 @@
 import json
 import re
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Generic, TypeVar
 
@@ -157,6 +157,7 @@ class ReportSpec(Generic[T]):
     sort: tuple[tuple[str, int], ...] = ()  # (列, 1 升序 / -1 降序)
     key_columns: tuple[str, ...] = ()
     distinct: bool = False
+    identity_columns: tuple[str, ...] = ()
 
     def map_row(self, row: dict[str, Any]) -> T:
         values: dict[str, Any] = {}
@@ -175,6 +176,7 @@ class ReportSpec(Generic[T]):
                 *(c.sources() for c in self.columns),
                 self.key_columns,
                 filter_columns(filter),
+                self.identity_columns,
                 (latest_of,) if latest_of else (),
             ),
             mapper=self.map_row,
@@ -183,6 +185,7 @@ class ReportSpec(Generic[T]):
             sort_types=tuple(t for _, t in self.sort),
             latest_of=latest_of,
             distinct=self.distinct,
+            identity_columns=self.identity_columns,
         )
 
 
@@ -200,6 +203,7 @@ def record_request(
     latest_of: str = "",
     latest_filter: str | None = None,
     max_items: int = 0,
+    identity_columns: tuple[str, ...] = (),
 ) -> DatacenterRequest[DataRecord]:
     """构造有序记录请求。
 
@@ -225,6 +229,7 @@ def record_request(
             *(column.sources() for column in columns),
             required_columns,
             filter_columns(filter),
+            identity_columns,
         ),
         mapper=map_row,
         filter=filter,
@@ -237,6 +242,7 @@ def record_request(
         latest_of=latest_of,
         latest_filter=latest_filter,
         max_items=max_items,
+        identity_columns=identity_columns,
     )
 
 
@@ -251,6 +257,7 @@ def all_columns_record_request(
     quote_columns: str = "",
     latest_of: str = "",
     latest_filter: str | None = None,
+    identity_columns: tuple[str, ...] = (),
 ) -> DatacenterRequest[DataRecord]:
     """按上游 ``columns=ALL`` 的列顺序映射字段。
 
@@ -291,6 +298,7 @@ def all_columns_record_request(
         quote_columns=quote_columns,
         latest_of=latest_of,
         latest_filter=latest_filter,
+        identity_columns=identity_columns,
     )
 
 
@@ -302,9 +310,17 @@ _BEIJING = timezone(timedelta(hours=8))
 _QUARTER_ENDS = ("0331", "0630", "0930", "1231")
 
 
+def validate_text_query(query: Any) -> None:
+    """本批纯文本查询在应用默认值前校验，避免 0 / False 被误认成未传。"""
+    for field in fields(query):
+        value = getattr(query, field.name)
+        if value is not None and not isinstance(value, str):
+            raise ValueError(f"{field.name} 必须是字符串或 None，收到 {value!r}")
+
+
 def dash_date(value: str, name: str = "date") -> str:
     """``YYYYMMDD`` → ``YYYY-MM-DD``。格式不对在本地报错：上游对其他写法只回 9501 语法错误。"""
-    if not _YMD_RE.match(value or ""):
+    if not isinstance(value, str) or not _YMD_RE.fullmatch(value):
         raise ValueError(f"{name} 必须是 YYYYMMDD 格式，收到 {value!r}")
     try:
         datetime.strptime(value, "%Y%m%d")
@@ -326,6 +342,9 @@ def date_span(
     都留空返回 None（调用方决定取全部历史或最近一天）；只给 ``start`` 时取到北京时间今天；
     只给 ``end`` 时只取那一天。
     """
+    for value, name in ((start, "start_date"), (end, "end_date")):
+        if value is not None and not isinstance(value, str):
+            raise ValueError(f"{name} 必须是字符串或 None，收到 {value!r}")
     if not start and not end:
         return None
     if start:
@@ -343,6 +362,8 @@ def date_span(
 
 def report_period(value: str | None, now: datetime | None = None) -> str:
     """报告期 ``YYYYMMDD``（季末）→ ``YYYY-MM-DD``；留空取北京时间今天之前最近的季末。"""
+    if value is not None and not isinstance(value, str):
+        raise ValueError(f"report_date 必须是字符串或 None，收到 {value!r}")
     if not value:
         today = (now or datetime.now(_BEIJING)).astimezone(_BEIJING).date()
         return last_quarter_end(today).isoformat()
@@ -363,7 +384,7 @@ def last_quarter_end(today: date) -> date:
 
 def safe_value(value: str, name: str) -> str:
     """拼进过滤条件的取值（代码 / 名称）：不得含引号或括号，否则会改写过滤语法。"""
-    if not value or not _SAFE_VALUE_RE.match(value):
+    if not isinstance(value, str) or not value or not _SAFE_VALUE_RE.fullmatch(value):
         raise ValueError(f"{name} 不合法：{value!r}")
     return value
 
@@ -453,14 +474,21 @@ class ReportChunk(Generic[T]):
     pages: int
     items: tuple[T, ...]
     keys: tuple[str, ...]
+    identities: tuple[str, ...] = ()
 
 
-def to_report_chunk(data: dict[str, Any], mapper: Callable[[dict[str, Any]], T]) -> ReportChunk[T]:
+def to_report_chunk(
+    data: dict[str, Any],
+    mapper: Callable[[dict[str, Any]], T],
+    identity_columns: tuple[str, ...] = (),
+) -> ReportChunk[T]:
     """把单页响应映射为 ``ReportChunk``；9201 查无数据时 ``result`` 为 null，映射为空页。"""
     result = data.get("result")
     if not isinstance(result, dict):
         return ReportChunk(total=0, pages=0, items=(), keys=())
     rows = [row for row in (result.get("data") or []) if isinstance(row, dict)]
+    if any(column not in row for row in rows for column in identity_columns):
+        raise InvalidContentError("报表响应缺少记录身份列，无法校验分页完整性")
     return ReportChunk(
         total=int(result.get("count") or 0),
         pages=int(result.get("pages") or 0),
@@ -468,4 +496,12 @@ def to_report_chunk(data: dict[str, Any], mapper: Callable[[dict[str, Any]], T])
         keys=tuple(
             json.dumps(row, sort_keys=True, ensure_ascii=False, default=str) for row in rows
         ),
+        identities=tuple(
+            json.dumps(
+                [row[column] for column in identity_columns], ensure_ascii=False, default=str
+            )
+            for row in rows
+        )
+        if identity_columns
+        else (),
     )

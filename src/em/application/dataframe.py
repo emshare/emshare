@@ -700,6 +700,12 @@ def to_board_changes_dataframe(
     )
 
 
+def _check_unique_columns(columns: list[str]) -> None:
+    if len(columns) != len(set(columns)):
+        duplicates = sorted({name for name in columns if columns.count(name) > 1})
+        raise ValueError(f"自定义列名冲突：{', '.join(duplicates)}")
+
+
 def _records_frame(
     items: tuple[object, ...], naming: dict[str, str], fields: tuple[str, ...]
 ) -> pd.DataFrame:
@@ -710,6 +716,7 @@ def _records_frame(
         raise ImportError(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
+    _check_unique_columns([naming[f] for f in fields])
     rows = [{naming[f]: getattr(item, f) for f in fields} for item in items]
     return pd.DataFrame(rows, columns=[naming[f] for f in fields])  # type: ignore[no-any-return, unused-ignore]
 
@@ -1453,6 +1460,7 @@ def to_data_record_dataframe(
         ) from exc
     naming = columns or {}
     output_columns = [naming.get(field, field) for field in page.fields]
+    _check_unique_columns(output_columns)
     rows = [
         {naming.get(field, field): value for field, value in record.as_dict().items()}
         for record in page.items

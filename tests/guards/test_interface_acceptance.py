@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+from dataclasses import fields as dataclass_fields
 from dataclasses import replace
 from pathlib import Path
 
@@ -61,6 +62,7 @@ def test_new_public_dataframe_contract(name, key, monkeypatch) -> None:
         assert request.params() == expected_request.params()
         assert request.result_fields == expected_request.result_fields
         assert request.latest_of == expected_request.latest_of
+        assert request.identity_columns == expected_request.identity_columns
         return state["page"]
 
     monkeypatch.setattr(market_data, "_build_client", build_client)
@@ -104,6 +106,17 @@ def test_new_public_dataframe_contract(name, key, monkeypatch) -> None:
     state["page"] = replace(page, total=0, items=())
     empty = public(query, settings)
     assert empty.empty and list(empty.columns) == list(frame.columns)
+    for current_page in (page, state["page"]):
+        state["page"] = current_page
+        for conflicting in (
+            {field: "重复列" for field in fields},
+            {**{field: naming[field] for field in fields}, fields[0]: naming[fields[1]]},
+        ):
+            with pytest.raises(ValueError, match="列名冲突"):
+                public(query, settings, columns=conflicting)
+        if isinstance(page, DataRecordPage):
+            with pytest.raises(ValueError, match="列名冲突"):
+                public(query, settings, columns={fields[0]: naming[fields[1]]})
 
 
 @pytest.mark.parametrize("name,key", _CASES, ids=[f"{name}/{key}" for name, key in _CASES])
@@ -126,3 +139,32 @@ def test_full_column_mappings_reject_same_width_schema_drift(name, key) -> None:
     renamed["UNEXPECTED_COLUMN"] = value
     with pytest.raises(InvalidContentError, match="列名或顺序变化"):
         request.mapper(renamed)
+
+
+@pytest.mark.parametrize("name,key", _CASES, ids=[f"{name}/{key}" for name, key in _CASES])
+def test_text_query_types_fail_before_client_creation(name, key, monkeypatch) -> None:
+    _, fixture, _, _ = _tool._SAMPLE_SPECS[name]
+    sample = json.loads((_tool._FIXTURE_DIR / fixture).read_text(encoding="utf-8"))[key]
+    query_type = getattr(_tool.query_models, _tool._LIVE_QUERY_TYPES[name])
+    original = query_type(**sample["query"])
+    monkeypatch.setattr(
+        market_data, "_build_client", lambda _: pytest.fail("非法查询不得创建客户端")
+    )
+    for field in dataclass_fields(original):
+        for bad in (0, False, 20261202, 1.5, [], {}, b"20261202"):
+            query = replace(original, **{field.name: bad})
+            with pytest.raises(ValueError, match=field.name):
+                getattr(em, name)(query)
+
+
+@pytest.mark.parametrize("name,key", _CASES, ids=[f"{name}/{key}" for name, key in _CASES])
+def test_registered_reports_have_real_unique_identity_columns(name, key) -> None:
+    _, fixture, _, _ = _tool._SAMPLE_SPECS[name]
+    sample = json.loads((_tool._FIXTURE_DIR / fixture).read_text(encoding="utf-8"))[key]
+    query_type = getattr(_tool.query_models, _tool._LIVE_QUERY_TYPES[name])
+    request = getattr(_tool.registry, f"{name.removesuffix('_em')}_request")(
+        query_type(**sample["query"])
+    )
+    assert request.identity_columns, "本批报表必须声明真实上游身份，不能只检查条数"
+    chunk = _tool.to_report_chunk(sample["response"], request.mapper, request.identity_columns)
+    assert len(chunk.identities) == len(chunk.items) == len(set(chunk.identities))

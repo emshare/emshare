@@ -236,6 +236,7 @@ class DatacenterRequest(Generic[T]):
     再用 ``on_day`` 过滤到那一天；``latest_filter`` 可替换取最新值时的过滤条件
     （例如排除只用于结果过滤的股东类型）；``max_items`` 为最多返回条数，0 表示不限制。
     ``distinct`` 为 True 时整行去重（只对已知会重复返回同一行的报表打开）。
+    ``identity_columns`` 声明原始记录身份，分页后检查唯一性；持续不完整时显式失败。
     """
 
     report: str
@@ -255,6 +256,7 @@ class DatacenterRequest(Generic[T]):
     quote_columns: str = ""
     host: str = config.DATACENTER_HOST
     computed_columns: tuple[str, ...] = ()
+    identity_columns: tuple[str, ...] = ()
 
     def url(self) -> str:
         return f"{self.host}{config.DATACENTER_PATH}"

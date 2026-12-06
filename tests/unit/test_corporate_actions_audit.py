@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 from dataclasses import replace
@@ -22,6 +23,15 @@ _DATA = json.loads(
     ).read_text(encoding="utf-8")
 )
 _CALLS = {call["name"]: call for call in _DATA["calls"]}
+_FIXES = json.loads(
+    gzip.decompress(
+        (
+            Path(__file__).resolve().parents[1]
+            / "fixtures/eastmoney/corporate_actions_fixes.json.gz"
+        ).read_bytes()
+    )
+)
+_FIXED_CALLS = {call["name"]: call for call in _FIXES["calls"]}
 
 
 class ReplayClient:
@@ -111,7 +121,7 @@ def test_repurchase_keeps_planned_amount_and_start_date_separate_from_actuals(
         filter=f'(REPURPROGRESS="{progress}")',
         page_size=2,
     )
-    client = ReplayClient(_CALLS["repurchase_named_corrected_" + progress])
+    client = ReplayClient(_FIXED_CALLS["repurchase_status_" + progress])
     chunk = EastMoneySource(client).fetch_report_page(request)
     item = chunk.items[0].as_dict()
     assert client.used
