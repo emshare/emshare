@@ -85,9 +85,19 @@ def test_shareholder_analysis_requests_computed_columns_after_semicolon() -> Non
     "dataset",
     ["holdings", "free_holdings", "holder_change", "holder_analysis", "holder_statistics"],
 )
-def test_shareholder_blank_report_date_uses_latest_period(dataset: str) -> None:
+def test_shareholder_market_wide_blank_report_date_uses_last_quarter_end(dataset: str) -> None:
     request = shareholder_request(ShareholderQuery(dataset=dataset))
+    expected = datacenter.report_period(None)
+    assert request.latest_of == ""
+    assert f"(END_DATE='{expected}')" in request.filter
+    assert expected.endswith(("03-31", "06-30", "09-30", "12-31"))
+
+
+@pytest.mark.parametrize("dataset", ["holdings", "free_holdings", "holder_analysis"])
+def test_shareholder_blank_report_date_with_code_uses_stock_latest(dataset: str) -> None:
+    request = shareholder_request(ShareholderQuery(dataset=dataset, code="600519"))
     assert request.latest_of == "END_DATE"
+    assert "END_DATE='" not in request.filter
 
 
 def test_shareholder_holdings_uses_upstream_page_limit() -> None:
@@ -462,7 +472,7 @@ def test_public_shareholder_dataframe_merges_pages_with_schema(
     assert [call["pageNumber"] for call in client.calls] == ["1", "2"]
 
 
-def test_public_shareholder_blank_period_uses_latest_lookup(
+def test_public_shareholder_blank_period_with_code_uses_latest_lookup(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     def respond(params: dict[str, Any]) -> dict[str, Any]:
@@ -503,10 +513,51 @@ def test_public_shareholder_blank_period_uses_latest_lookup(
 
     client = OfflineClient(respond)
     monkeypatch.setattr(market_data, "_build_client", lambda _settings: client)
-    page = em.shareholder_data_em(ShareholderQuery(), Settings())
+    page = em.shareholder_data_em(ShareholderQuery(code="600519"), Settings())
     assert page.total == len(page.items) == 1
     assert page.items[0].as_dict()["code"] == "600519"
     assert len(client.calls) == 2
+
+
+def test_public_shareholder_market_blank_period_uses_last_quarter_end(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    expected = datacenter.report_period(None)
+    calls: list[dict[str, Any]] = []
+
+    def respond(params: dict[str, Any]) -> dict[str, Any]:
+        calls.append(params)
+        assert params["pageSize"] == "50"
+        assert f"(END_DATE='{expected}')" in params["filter"]
+        return {
+            "code": 0,
+            "result": {
+                "count": 1,
+                "pages": 1,
+                "data": [
+                    {
+                        "SECURITY_CODE": "600519",
+                        "SECURITY_NAME_ABBR": "贵州茅台",
+                        "HOLDER_NAME": "测试股东",
+                        "HOLDER_NEWTYPE": "个人",
+                        "RANK": 1,
+                        "END_DATE": f"{expected} 00:00:00",
+                        "HOLD_NUM": 100,
+                        "HOLD_NUM_CHANGE": 10,
+                        "HOLD_RATIO_CHANGE": 1.0,
+                        "HOLDNUM_CHANGE_NAME": "新进",
+                        "HOLDER_MARKET_CAP": 1000,
+                        "NOTICE_DATE": "2026-10-01 00:00:00",
+                    }
+                ],
+            },
+        }
+
+    client = OfflineClient(respond)
+    monkeypatch.setattr(market_data, "_build_client", lambda _settings: client)
+    page = em.shareholder_data_em(ShareholderQuery(), Settings())
+    assert page.total == len(page.items) == 1
+    assert len(calls) == 1
 
 
 def test_public_shareholder_limit_stops_extra_pages(

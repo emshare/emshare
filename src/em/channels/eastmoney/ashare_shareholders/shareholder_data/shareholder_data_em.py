@@ -2,8 +2,8 @@
 
 目标地址：https://data.eastmoney.com/gdhs/ https://data.eastmoney.com/gdfx/
 字段样本：tests/fixtures/eastmoney/unified_reports_comprehensive.json（shareholder_* 案例）
-限量：holdings 每页 50 条，其余报表每页 500 条，自动翻页；limit 可截断；有报告期的报表留空时取该报表最新报告期
-最近人工校验：2026-12-04
+限量：holdings 每页 50 条，其余报表每页 500 条，自动翻页；limit 可截断；有报告期的报表留空时取最近季末（指定 code 的个股报表取该股最新报告期）
+最近人工校验：2026-12-06
 """
 
 from em.channels.eastmoney import config
@@ -13,6 +13,7 @@ from em.channels.eastmoney.datacenter import (
     day,
     number,
     record_request,
+    report_period,
     required_text,
     safe_value,
 )
@@ -125,20 +126,28 @@ _TEAM_FIELDS = (
 
 # 股东分析报表要求 filter 必须包含 END_DATE；用足够早的下界配合倒序排序取最新报告期。
 _EARLIEST_REPORT_DAY = "1990-01-01"
+# 这些报表的 END_DATE 是报告期。全市场查询留空报告期时取最近季末，而不是全表 MAX(END_DATE)：
+# 上游存在稀疏的特别披露日甚至未来日期，按 MAX 取会把它们误当成最新报告期（可能只返回几条）。
+_MARKET_QUARTER_DATASETS = frozenset(
+    {"holdings", "free_holdings", "holder_change", "holder_analysis", "holder_statistics"}
+)
 
 
 def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord]:
-    """按股东数据族选择报表；有报告期的报表未给日期时取最新报告期，完整翻页由应用层处理。"""
+    """按股东数据族选择报表；未给日期时取最近季末（指定 code 的个股报表取该股最新报告期）。"""
     if query.limit is not None and query.limit < 0:
         raise ValueError(f"limit 不能为负数：{query.limit}")
+    code = safe_value(query.code, "code") if query.code else ""
+    dataset = query.dataset
     report_date = query.report_date
     if report_date:
         span = date_span(report_date, report_date)
         assert span is not None
         dashed = span[0]
+    elif not code and dataset in _MARKET_QUARTER_DATASETS:
+        dashed = report_period(None)
     else:
         dashed = ""
-    code = safe_value(query.code, "code") if query.code else ""
     filters: list[str] = []
     fields: tuple[Column, ...]
     computed_fields: tuple[Column, ...] = ()
@@ -147,7 +156,6 @@ def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord
     latest_of = ""
     latest_filter: str | None = None
     page_size = config.DATACENTER_PAGE_SIZE
-    dataset = query.dataset
 
     if dataset == "count":
         report = "RPT_HOLDERNUMLATEST" if not dashed else "RPT_HOLDERNUM_DET"

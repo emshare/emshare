@@ -2718,7 +2718,7 @@ _INTERFACES: tuple[Interface, ...] = (
                 "str | None",
                 False,
                 "None",
-                "报告期 YYYYMMDD，持股报表一般使用季末；留空时 count 取各股最新，其他报表取最新报告期；holder_teamwork 不使用",
+                "报告期 YYYYMMDD，持股报表一般使用季末；留空时 count 取各股最新，未给 code 的其他报表取最近季末，给了 code 的个股报表取该股最新报告期；holder_teamwork 不使用",
             ),
             Param(
                 "code",

@@ -627,7 +627,7 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     ap.add_argument(
         "--report-date",
         default=None,
-        help="报告期 YYYYMMDD（shareholder 预设，留空取最新报告期）",
+        help="报告期 YYYYMMDD（shareholder 预设；留空时未给 --code 取最近季末，给了 --code 取该股最新报告期）",
     )
     ap.add_argument(
         "--holder-type", default="个人", help="股东类型（shareholder holdings / holder_teamwork）"

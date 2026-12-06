@@ -1,7 +1,7 @@
 {
   "_meta": {
     "captured_date": "2026-12-03",
-    "description": "全部新增 dataset、分支、默认参数及前两页的真实响应；经项目 HttpClient 直连；无代理凭证。 2026-12-04 清理冗余 key/quote 列后，部分请求参数按当前构建器重建；payload 仍为原始真实响应。",
+    "description": "全部新增 dataset、分支、默认参数及前两页的真实响应；经项目 HttpClient 直连；无代理凭证。 2026-12-04 清理冗余 key/quote 列后，部分请求参数按当前构建器重建；payload 仍为原始真实响应。 2026-12-06 按“全市场留空报告期取最近季末”重建 shareholder_default 请求，并重取前两页。",
     "page_size": 2,
     "expected_nonempty": 53,
     "expected_errors": [
@@ -5747,11 +5747,11 @@
         "holder_type": "个人",
         "change_type": "新进"
       },
-      "captured_at": "2026-12-03T11:59:20.989196+00:00",
+      "captured_at": "2026-12-06T00:33:13.550587+00:00",
       "status": "nonempty",
       "calls": [
         {
-          "utc": "2026-12-03T11:59:24.160622+00:00",
+          "utc": "2026-12-06T00:33:13.550587+00:00",
           "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
           "params": {
             "reportName": "RPT_DMSK_HOLDERS",
@@ -5762,43 +5762,43 @@
             "client": "WEB",
             "sortColumns": "NOTICE_DATE,SECURITY_CODE,RANK",
             "sortTypes": "-1,1,1",
-            "filter": "(HOLDER_NEWTYPE=\"个人\")(HOLDNUM_CHANGE_NAME=\"新进\")"
+            "filter": "(HOLDER_NEWTYPE=\"个人\")(HOLDNUM_CHANGE_NAME=\"新进\")(END_DATE='2026-09-30')"
           },
           "payload": {
-            "version": "03386eb37aa893b0045c6359a6f98a8e",
+            "version": "47e84c6bbc3329fb9c5fd7a8baa4306c",
             "result": {
-              "pages": 508452,
+              "pages": 2562,
               "data": [
                 {
-                  "SECURITY_CODE": "002131",
-                  "SECURITY_NAME_ABBR": "利欧股份",
-                  "HOLDER_NAME": "李川城",
+                  "SECURITY_CODE": "000028",
+                  "SECURITY_NAME_ABBR": "国药一致",
+                  "HOLDER_NAME": "黄旺扬",
                   "HOLDER_NEWTYPE": "个人",
                   "RANK": 10,
-                  "END_DATE": "2026-11-30 00:00:00",
-                  "HOLD_NUM": 10660600,
+                  "END_DATE": "2026-09-30 00:00:00",
+                  "HOLD_NUM": 1311200,
                   "HOLD_NUM_CHANGE": null,
                   "HOLD_RATIO_CHANGE": null,
                   "HOLDNUM_CHANGE_NAME": "新进",
-                  "HOLDER_MARKET_CAP": 43388642,
-                  "NOTICE_DATE": "2026-12-04 00:00:00"
+                  "HOLDER_MARKET_CAP": 25778192,
+                  "NOTICE_DATE": "2026-10-31 00:00:00"
                 },
                 {
-                  "SECURITY_CODE": "603281",
-                  "SECURITY_NAME_ABBR": "江瀚新材",
-                  "HOLDER_NAME": "陈圣云",
+                  "SECURITY_CODE": "000069",
+                  "SECURITY_NAME_ABBR": "华侨城A",
+                  "HOLDER_NAME": "梁弢",
                   "HOLDER_NEWTYPE": "个人",
                   "RANK": 10,
-                  "END_DATE": "2026-11-27 00:00:00",
-                  "HOLD_NUM": 9811760,
+                  "END_DATE": "2026-09-30 00:00:00",
+                  "HOLD_NUM": 23130876,
                   "HOLD_NUM_CHANGE": null,
                   "HOLD_RATIO_CHANGE": null,
                   "HOLDNUM_CHANGE_NAME": "新进",
-                  "HOLDER_MARKET_CAP": 157282512.8,
-                  "NOTICE_DATE": "2026-12-04 00:00:00"
+                  "HOLDER_MARKET_CAP": 45567825.72,
+                  "NOTICE_DATE": "2026-10-31 00:00:00"
                 }
               ],
-              "count": 1016903
+              "count": 5123
             },
             "success": true,
             "message": "ok",
@@ -5806,7 +5806,7 @@
           }
         },
         {
-          "utc": "2026-12-03T11:59:27.798803+00:00",
+          "utc": "2026-12-06T00:33:13.550587+00:00",
           "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
           "params": {
             "reportName": "RPT_DMSK_HOLDERS",
@@ -5817,43 +5817,43 @@
             "client": "WEB",
             "sortColumns": "NOTICE_DATE,SECURITY_CODE,RANK",
             "sortTypes": "-1,1,1",
-            "filter": "(HOLDER_NEWTYPE=\"个人\")(HOLDNUM_CHANGE_NAME=\"新进\")"
+            "filter": "(HOLDER_NEWTYPE=\"个人\")(HOLDNUM_CHANGE_NAME=\"新进\")(END_DATE='2026-09-30')"
           },
           "payload": {
-            "version": "cd7947ca02e1e2fc106e287a4e896912",
+            "version": "4639a591d7671b56b684554bbfd7953c",
             "result": {
-              "pages": 508452,
+              "pages": 2562,
               "data": [
                 {
-                  "SECURITY_CODE": "688291",
-                  "SECURITY_NAME_ABBR": "金橙子",
-                  "HOLDER_NAME": "孙云伟",
+                  "SECURITY_CODE": "000488",
+                  "SECURITY_NAME_ABBR": "ST晨鸣",
+                  "HOLDER_NAME": "李明海",
                   "HOLDER_NEWTYPE": "个人",
-                  "RANK": 10,
-                  "END_DATE": "2026-12-01 00:00:00",
-                  "HOLD_NUM": 494062,
+                  "RANK": 8,
+                  "END_DATE": "2026-09-30 00:00:00",
+                  "HOLD_NUM": 9305269,
                   "HOLD_NUM_CHANGE": null,
                   "HOLD_RATIO_CHANGE": null,
                   "HOLDNUM_CHANGE_NAME": "新进",
-                  "HOLDER_MARKET_CAP": 14456254.12,
-                  "NOTICE_DATE": "2026-12-04 00:00:00"
+                  "HOLDER_MARKET_CAP": 19820222.97,
+                  "NOTICE_DATE": "2026-10-31 00:00:00"
                 },
                 {
-                  "SECURITY_CODE": "839562",
-                  "SECURITY_NAME_ABBR": "金橙子",
-                  "HOLDER_NAME": "孙云伟",
+                  "SECURITY_CODE": "000625",
+                  "SECURITY_NAME_ABBR": "长安汽车",
+                  "HOLDER_NAME": "王丽芳",
                   "HOLDER_NEWTYPE": "个人",
-                  "RANK": 10,
-                  "END_DATE": "2026-12-01 00:00:00",
-                  "HOLD_NUM": 494062,
+                  "RANK": 6,
+                  "END_DATE": "2026-09-30 00:00:00",
+                  "HOLD_NUM": 29009108,
                   "HOLD_NUM_CHANGE": null,
                   "HOLD_RATIO_CHANGE": null,
                   "HOLDNUM_CHANGE_NAME": "新进",
-                  "HOLDER_MARKET_CAP": null,
-                  "NOTICE_DATE": "2026-12-04 00:00:00"
+                  "HOLDER_MARKET_CAP": 206254757.88,
+                  "NOTICE_DATE": "2026-10-31 00:00:00"
                 }
               ],
-              "count": 1016903
+              "count": 5123
             },
             "success": true,
             "message": "ok",

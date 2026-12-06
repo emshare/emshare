@@ -405,7 +405,7 @@ class ShareholderQuery:
     ``dataset``：``count`` 股东户数 / ``holdings`` 十大股东明细 / ``free_holdings`` 十大流通股东明细 /
     ``holder_change`` 股东变动明细 / ``holder_statistics`` 股东统计 / ``holder_analysis`` 持股分析 /
     ``holder_teamwork`` 股东协同。报告期为 ``YYYYMMDD``；持股报表一般使用季末，户数支持其他统计日。
-    留空时 ``count`` 取各股最新数据，其他有报告期的报表取最新报告期；``holder_teamwork`` 不使用报告期、没有股票过滤，可能返回大量记录。
+    留空时 ``count`` 取各股最新数据；``holdings`` / ``free_holdings`` / ``holder_analysis`` 给了 ``code`` 时取该股最新报告期，未给 ``code`` 时与其他有报告期的报表一样取最近季末；``holder_teamwork`` 不使用报告期、没有股票过滤，可能返回大量记录。
     ``code`` 仅用于 ``count`` / ``holdings`` / ``free_holdings`` / ``holder_analysis``。
     ``limit`` 为最多返回条数：``None`` 时 ``holder_change`` / ``holder_statistics`` 默认取 10000 条、
     ``holder_teamwork`` 默认取 5000 条，其他数据集不限制；``0`` 表示不限制。
