@@ -42,7 +42,7 @@
 | `dataset` | `str` | 否 | `"holdings"` | count / holdings / free_holdings / holder_change / holder_analysis / holder_statistics / holder_teamwork |
 | `report_date` | `str \| None` | 否 | `None` | 报告期 YYYYMMDD，持股报表一般使用季末；留空时 count 取各股最新，未给 code 的其他报表取最近季末，给了 code 的个股报表取该股最新报告期；holder_teamwork 不使用 |
 | `code` | `str \| None` | 否 | `None` | 股票代码；支持 holdings、free_holdings、holder_analysis、count |
-| `holder_type` | `str` | 否 | `"个人"` | 股东类型过滤，仅 holdings / holder_teamwork 使用；“其它”会按上游写法“其他”归一 |
+| `holder_type` | `str` | 否 | `"个人"` | 股东类型过滤，仅 holdings / holder_teamwork 使用；“其它”会按上游写法“其他”归一（忽略首尾空白） |
 | `change_type` | `str` | 否 | `"新进"` | 持股变动过滤，仅 holdings 使用：新进 / 增加 / 不变 / 减少 |
 | `limit` | `int \| None` | 否 | `None` | 最多返回条数；None 时 holdings / free_holdings / holder_change / holder_analysis / holder_statistics 默认 10000 条、holder_teamwork 默认 5000 条，其他数据集不限制；0 表示不限制 |
 

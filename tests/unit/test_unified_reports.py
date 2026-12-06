@@ -121,6 +121,8 @@ def test_shareholder_holder_type_alias_uses_upstream_spelling() -> None:
     assert '(HOLDER_NEWTYPE="其他")' in holdings.filter
     teamwork = shareholder_request(ShareholderQuery(dataset="holder_teamwork", holder_type="其它"))
     assert '(HOLDER_TYPE="其他")' in teamwork.filter
+    padded = shareholder_request(ShareholderQuery(dataset="holdings", holder_type=" 其它 "))
+    assert '(HOLDER_NEWTYPE="其他")' in padded.filter
 
 
 def test_shareholder_analysis_latest_lookup_keeps_required_end_date() -> None:

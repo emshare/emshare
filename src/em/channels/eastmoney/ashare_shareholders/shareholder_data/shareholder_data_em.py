@@ -142,7 +142,8 @@ def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord
     if query.limit is not None and query.limit < 0:
         raise ValueError(f"limit 不能为负数：{query.limit}")
     code = safe_value(query.code, "code") if query.code else ""
-    holder_type = _HOLDER_TYPE_ALIASES.get(query.holder_type, query.holder_type)
+    holder_type = (query.holder_type or "").strip()
+    holder_type = _HOLDER_TYPE_ALIASES.get(holder_type, holder_type)
     dataset = query.dataset
     report_date = query.report_date
     if report_date:

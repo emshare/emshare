@@ -59,7 +59,12 @@ def test_unknown_scope_falls_back_to_all() -> None:
 
 
 def test_stock_list_request_rejects_invalid_pagination() -> None:
-    with pytest.raises(ValueError, match="page"):
-        stock_list_request(MarketQuery(page=0))
-    with pytest.raises(ValueError, match="size"):
-        stock_list_request(MarketQuery(size=0))
+    for query in (
+        MarketQuery(page=0),
+        MarketQuery(size=0),
+        MarketQuery(page="1"),  # type: ignore[arg-type]
+        MarketQuery(size=1.5),  # type: ignore[arg-type]
+        MarketQuery(page=True),
+    ):
+        with pytest.raises(ValueError):
+            stock_list_request(query)

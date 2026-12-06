@@ -67,6 +67,12 @@ def test_secid_of_by_market() -> None:
     assert secid_of(TrendQuery(code="000001", market="nope")) == "0.000001"
 
 
+def test_trends_request_rejects_invalid_ndays() -> None:
+    for ndays in (0, -1, "5", 5.0, True):
+        with pytest.raises(ValueError, match="ndays"):
+            trends_request(TrendQuery(ndays=ndays))  # type: ignore[arg-type]
+
+
 def test_trends_request_params() -> None:
     request = trends_request(TrendQuery(code="000001", market="sz", ndays=5))
     assert request.url() == f"{config.KLINE_HOST}{config.TRENDS_PATH}"

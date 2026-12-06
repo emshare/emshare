@@ -2732,7 +2732,7 @@ _INTERFACES: tuple[Interface, ...] = (
                 "str",
                 False,
                 '"个人"',
-                "股东类型过滤，仅 holdings / holder_teamwork 使用；“其它”会按上游写法“其他”归一",
+                "股东类型过滤，仅 holdings / holder_teamwork 使用；“其它”会按上游写法“其他”归一（忽略首尾空白）",
             ),
             Param(
                 "change_type",

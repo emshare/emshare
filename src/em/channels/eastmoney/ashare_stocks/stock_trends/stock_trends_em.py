@@ -7,7 +7,7 @@
 """
 
 from em.channels.eastmoney import config
-from em.channels.eastmoney.request import TrendsRequest
+from em.channels.eastmoney.request import TrendsRequest, positive_int
 from em.domain.queries import TrendQuery
 
 
@@ -17,6 +17,7 @@ def secid_of(query: TrendQuery) -> str:
 
 
 def trends_request(query: TrendQuery) -> TrendsRequest:
+    positive_int(query.ndays, "ndays")
     return TrendsRequest(
         host=config.KLINE_HOST,
         secid=secid_of(query),

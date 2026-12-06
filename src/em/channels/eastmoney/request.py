@@ -23,10 +23,8 @@ class ClistRequest:
     page_size: int = 20
 
     def __post_init__(self) -> None:
-        if self.page < 1:
-            raise ValueError(f"page 必须从 1 起，收到 {self.page}")
-        if self.page_size < 1:
-            raise ValueError(f"size 必须为正整数，收到 {self.page_size}")
+        positive_int(self.page, "page")
+        positive_int(self.page_size, "size")
 
     def url(self) -> str:
         return f"{self.host}{config.CLIST_PATH}"
@@ -348,6 +346,15 @@ class NoticeRequest:
 
     def with_page(self, page: int) -> "NoticeRequest":
         return replace(self, page=page)
+
+
+def positive_int(value: Any, name: str) -> int:
+    """校验正整数参数；``bool`` 虽是 ``int`` 子类，也视为非法。"""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError(f"{name} 必须是整数，收到 {value!r}")
+    if value < 1:
+        raise ValueError(f"{name} 必须从 1 起，收到 {value}")
+    return value
 
 
 def check_kline_range(beg: str, end: str) -> None:
