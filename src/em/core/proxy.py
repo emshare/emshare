@@ -583,7 +583,7 @@ class ProxyPool:
                     and elapsed > self._PRIMARY_SLOW_SEC
                 ):
                     with self._lock:
-                        self._primary_off_until = now + self._PRIMARY_FAILOVER_SEC
+                        self._primary_off_until = time.monotonic() + self._PRIMARY_FAILOVER_SEC
                     log.warning(
                         "主源回源 %.1fs 超过 %.0fs（疑似限流），降级备用源 %.0fs",
                         elapsed,
