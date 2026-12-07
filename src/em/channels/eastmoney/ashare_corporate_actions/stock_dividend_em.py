@@ -1,9 +1,9 @@
 """A 股分红配送预案和个股历史分红（数据中心 RPT_SHAREBONUS_DET）。
 
 目标地址：https://data.eastmoney.com/yjfp/
-字段样本：tests/fixtures/eastmoney/corporate_actions.json（2026-12-06 在线上游响应，保留请求 / 原始行 / 响应哈希）
+字段样本：tests/fixtures/eastmoney/corporate_actions.json（2026-12-07 在线上游响应，保留请求 / 原始行 / 响应哈希）
 限量：上游全列报表，自动翻完全部页
-最近人工校验：2026-12-06（在线响应与字段映射复核）
+最近人工校验：2026-12-07（在线响应与字段映射复核）
 """
 
 from em.channels.eastmoney.datacenter import (

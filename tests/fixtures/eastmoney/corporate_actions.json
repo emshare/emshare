@@ -1,6 +1,6 @@
 {
   "_provenance": {
-    "captured_at": "2026-12-06T12:15:37Z",
+    "captured_at": "2026-12-07T01:50:15Z",
     "source": "EastMoney Data Center",
     "transport": "emshare HttpClient and EastMoneySource",
     "capture_tool": "tools/capture_live_interface_samples.py",
@@ -13,7 +13,7 @@
       "end_date": null
     },
     "resolved_date": null,
-    "captured_at": "2026-12-06T12:15:35Z",
+    "captured_at": "2026-12-07T01:50:13Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -81,7 +81,7 @@
       "end_date": "20261204"
     },
     "resolved_date": null,
-    "captured_at": "2026-12-06T12:15:35Z",
+    "captured_at": "2026-12-07T01:50:13Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -149,7 +149,7 @@
       "code": null
     },
     "resolved_date": null,
-    "captured_at": "2026-12-06T12:15:35Z",
+    "captured_at": "2026-12-07T01:50:13Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -165,7 +165,7 @@
       }
     },
     "response": {
-      "version": "f52c14cd607648056fb948e0cea958d8",
+      "version": "99e8b3535ed6d6855a977643746837e9",
       "result": {
         "pages": 1825,
         "data": [
@@ -187,7 +187,7 @@
             "IMPL_PLAN_PROFILE": "10派1.30元(含税,扣税后1.17元)",
             "NOTICE_DATE": "2026-07-21 00:00:00",
             "MARKET_TYPE": "069001002002",
-            "EX_DIVIDEND_DAYS": 130,
+            "EX_DIVIDEND_DAYS": 131,
             "IS_KCB": null,
             "BASIC_EPS": 0.1826,
             "BVPS": 7.2348696712,
@@ -219,7 +219,7 @@
             "IMPL_PLAN_PROFILE": "10转4股派3.00元(含税,扣税后2.70元)",
             "NOTICE_DATE": "2026-07-01 00:00:00",
             "MARKET_TYPE": "069001002002",
-            "EX_DIVIDEND_DAYS": 151,
+            "EX_DIVIDEND_DAYS": 152,
             "IS_KCB": null,
             "BASIC_EPS": 0.4,
             "BVPS": 8.548641117874,
@@ -240,7 +240,7 @@
       "message": "ok",
       "code": 0
     },
-    "response_sha256": "1fca2aa41365df90c77013a2706461421012b4985b348b9f6fd4e98e26f8a50e"
+    "response_sha256": "360c56d20d9f681aecc3fee65302ab9b2225eef2fca69a2c9afb46699b6fd803"
   },
   "dividend_detail": {
     "query": {
@@ -249,7 +249,7 @@
       "code": "600000"
     },
     "resolved_date": null,
-    "captured_at": "2026-12-06T12:15:35Z",
+    "captured_at": "2026-12-07T01:50:13Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -265,7 +265,7 @@
       }
     },
     "response": {
-      "version": "966eee9ec817490f17b6193d08ff9f01",
+      "version": "6ce02df4d55325c9ff37b1d37e5fc68c",
       "result": {
         "pages": 13,
         "data": [
@@ -287,7 +287,7 @@
             "IMPL_PLAN_PROFILE": "10派4.20元(含税,扣税后3.78元)",
             "NOTICE_DATE": "2026-07-10 00:00:00",
             "MARKET_TYPE": "069001001001",
-            "EX_DIVIDEND_DAYS": 143,
+            "EX_DIVIDEND_DAYS": 144,
             "IS_KCB": null,
             "BASIC_EPS": 1.52,
             "BVPS": 22.13,
@@ -319,7 +319,7 @@
             "IMPL_PLAN_PROFILE": "10派4.10元(含税,扣税后3.69元)",
             "NOTICE_DATE": "2025-07-10 00:00:00",
             "MARKET_TYPE": "069001001001",
-            "EX_DIVIDEND_DAYS": 508,
+            "EX_DIVIDEND_DAYS": 509,
             "IS_KCB": null,
             "BASIC_EPS": 1.36,
             "BVPS": 22.36,
@@ -340,7 +340,7 @@
       "message": "ok",
       "code": 0
     },
-    "response_sha256": "8c75f520f41d28df9873da68e2ea33a02f28b72b6a0048ef09b49afc90b808de"
+    "response_sha256": "f30f945f84c4fa2deb8c080979f5424f57b338d23a682931a870dc2cfda597c7"
   },
   "repurchase": {
     "query": {
@@ -350,7 +350,7 @@
       "progress": null
     },
     "resolved_date": null,
-    "captured_at": "2026-12-06T12:15:35Z",
+    "captured_at": "2026-12-07T01:50:13Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -426,7 +426,7 @@
       "progress": "004"
     },
     "resolved_date": null,
-    "captured_at": "2026-12-06T12:15:35Z",
+    "captured_at": "2026-12-07T01:50:13Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -484,8 +484,8 @@
       "code": null,
       "free_date": null
     },
-    "resolved_date": "2026-12-04",
-    "captured_at": "2026-12-06T12:15:36Z",
+    "resolved_date": "2026-12-07",
+    "captured_at": "2026-12-07T01:50:14Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -497,25 +497,25 @@
         "client": "WEB",
         "sortColumns": "FREE_DATE",
         "sortTypes": "1",
-        "filter": "(INDEX_CODE=\"000300\")(FREE_DATE='2026-12-04')",
+        "filter": "(INDEX_CODE=\"000300\")(FREE_DATE='2026-12-07')",
         "quoteColumns": "f2~03~INDEX_CODE,f3~03~INDEX_CODE,f124~03~INDEX_CODE"
       }
     },
     "response": {
-      "version": "f413530667700b1c4bed158d83ecf31f",
+      "version": "795eeb3202e8c62c3e8090183ca8e7f2",
       "result": {
         "pages": 1,
         "data": [
           {
-            "FREE_DATE": "2026-12-04 00:00:00",
-            "LIFT_ORG_NUM": 4,
-            "PLAN_LIFT_NUM": 10492.2724,
-            "LIFT_NUM": 10479.1474,
-            "MARKET_CAP": 94021.677134,
+            "FREE_DATE": "2026-12-07 00:00:00",
+            "LIFT_ORG_NUM": 10,
+            "PLAN_LIFT_NUM": 56396.2671,
+            "LIFT_NUM": 56387.2671,
+            "MARKET_CAP": 5953432.109604,
             "INDEX_CODE": "000300",
-            "f2": 4005.79,
-            "f3": -1.33,
-            "f124": 1796371899
+            "f2": 4002.19,
+            "f3": -0.09,
+            "f124": 1796608194
           }
         ],
         "count": 1
@@ -524,9 +524,9 @@
       "message": "ok",
       "code": 0
     },
-    "response_sha256": "569af6e7d906290a81eaf73a19ff4d6607bb363627920e728302b1a4af0e3fdf",
+    "response_sha256": "e8cdad8d940638f96ee37e7e47a9d1d761863c0a3268fb57de8e5c555913a3e2",
     "date_lookup": {
-      "captured_at": "2026-12-06T12:15:35Z",
+      "captured_at": "2026-12-07T01:50:14Z",
       "request": {
         "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
         "params": {
@@ -538,25 +538,25 @@
           "client": "WEB",
           "sortColumns": "FREE_DATE",
           "sortTypes": "-1",
-          "filter": "(INDEX_CODE=\"000300\")(FREE_DATE<='2026-12-06')"
+          "filter": "(INDEX_CODE=\"000300\")(FREE_DATE<='2026-12-07')"
         }
       },
       "response": {
-        "version": "bdf65fae9545801392c9b9f4ff859b2c",
+        "version": "5e8b1040ca72342c7ed14ae9f6f6875c",
         "result": {
-          "pages": 3993,
+          "pages": 3994,
           "data": [
             {
-              "FREE_DATE": "2026-12-04 00:00:00"
+              "FREE_DATE": "2026-12-07 00:00:00"
             }
           ],
-          "count": 3993
+          "count": 3994
         },
         "success": true,
         "message": "ok",
         "code": 0
       },
-      "response_sha256": "4a8a5ddb16d2a4eef420a7cca1c9f744f4990e999eba0d37d8c11c5aa9649c9a"
+      "response_sha256": "ea15c7759f671b440609a57c7c4a548f9ced772c47ccd3d5c75b4e57416d9c45"
     }
   },
   "restricted_detail": {
@@ -568,8 +568,8 @@
       "code": null,
       "free_date": null
     },
-    "resolved_date": "2026-12-04",
-    "captured_at": "2026-12-06T12:15:36Z",
+    "resolved_date": "2026-12-07",
+    "captured_at": "2026-12-07T01:50:14Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -581,50 +581,50 @@
         "client": "WEB",
         "sortColumns": "FREE_DATE,CURRENT_FREE_SHARES",
         "sortTypes": "1,1",
-        "filter": "(FREE_DATE='2026-12-04')"
+        "filter": "(FREE_DATE='2026-12-07')"
       }
     },
     "response": {
-      "version": "b49c875892f95dff6bb06c329adb0436",
+      "version": "15fe98b014f69b71955245c16ee036a0",
       "result": {
-        "pages": 2,
+        "pages": 5,
         "data": [
           {
-            "SECURITY_CODE": "920924",
-            "SECURITY_NAME_ABBR": "广脉科技",
-            "FREE_DATE": "2026-12-04 00:00:00",
+            "SECURITY_CODE": "603900",
+            "SECURITY_NAME_ABBR": "莱绅通灵",
+            "FREE_DATE": "2026-12-07 00:00:00",
             "FREE_SHARES_TYPE": "股权激励限售股份",
-            "ABLE_FREE_SHARES": 27.5,
-            "CURRENT_FREE_SHARES": 14.375,
-            "LIFT_MARKET_CAP": 214.90625,
-            "FREE_RATIO": 0.002192721136,
-            "NEW": 14.95,
-            "B20_ADJCHRATE": 24.76340694,
-            "A20_ADJCHRATE": -5.5
+            "ABLE_FREE_SHARES": 18,
+            "CURRENT_FREE_SHARES": 18,
+            "LIFT_MARKET_CAP": 86.94,
+            "FREE_RATIO": 0.000525204199,
+            "NEW": 4.83,
+            "B20_ADJCHRATE": -9.38086304,
+            "A20_ADJCHRATE": 0
           },
           {
-            "SECURITY_CODE": "000010",
-            "SECURITY_NAME_ABBR": "*ST美丽",
-            "FREE_DATE": "2026-12-04 00:00:00",
-            "FREE_SHARES_TYPE": "定向增发机构配售股份",
-            "ABLE_FREE_SHARES": 188.7224,
-            "CURRENT_FREE_SHARES": 188.7224,
-            "LIFT_MARKET_CAP": 171.737384,
-            "FREE_RATIO": 0.001979611843,
-            "NEW": 0.91,
-            "B20_ADJCHRATE": -16.36363636,
-            "A20_ADJCHRATE": -1.09
+            "SECURITY_CODE": "002824",
+            "SECURITY_NAME_ABBR": "和胜股份",
+            "FREE_DATE": "2026-12-07 00:00:00",
+            "FREE_SHARES_TYPE": "股权激励限售股份",
+            "ABLE_FREE_SHARES": 35.1192,
+            "CURRENT_FREE_SHARES": 35.1192,
+            "LIFT_MARKET_CAP": 542.59164,
+            "FREE_RATIO": 0.001552745037,
+            "NEW": 15.45,
+            "B20_ADJCHRATE": -12.95774648,
+            "A20_ADJCHRATE": 0
           }
         ],
-        "count": 4
+        "count": 10
       },
       "success": true,
       "message": "ok",
       "code": 0
     },
-    "response_sha256": "c0c5045970f2c65d62b549540e715eb2e555ca8f0adf6d622fd88a7457cd3429",
+    "response_sha256": "a1ad2de301699033fc95806374ec2f66f3bb33970a6c29f0a16156baf7df1f08",
     "date_lookup": {
-      "captured_at": "2026-12-06T12:15:36Z",
+      "captured_at": "2026-12-07T01:50:14Z",
       "request": {
         "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
         "params": {
@@ -636,25 +636,25 @@
           "client": "WEB",
           "sortColumns": "FREE_DATE",
           "sortTypes": "-1",
-          "filter": "(FREE_DATE<='2026-12-06')"
+          "filter": "(FREE_DATE<='2026-12-07')"
         }
       },
       "response": {
-        "version": "5110860a79279aeb83bc12374683e5ec",
+        "version": "b73d57fa6686b81f562addadbeb664e6",
         "result": {
-          "pages": 29031,
+          "pages": 29041,
           "data": [
             {
-              "FREE_DATE": "2026-12-04 00:00:00"
+              "FREE_DATE": "2026-12-07 00:00:00"
             }
           ],
-          "count": 29031
+          "count": 29041
         },
         "success": true,
         "message": "ok",
         "code": 0
       },
-      "response_sha256": "897684d7e180fcbf191230b79782ac1bfdeca60809b3cfdd69f36f6eb4f32c0b"
+      "response_sha256": "a8c73558010b030c6193273060850f4aad15471fb234329025ff8e89cded764c"
     }
   },
   "restricted_queue": {
@@ -667,7 +667,7 @@
       "free_date": null
     },
     "resolved_date": null,
-    "captured_at": "2026-12-06T12:15:36Z",
+    "captured_at": "2026-12-07T01:50:14Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -731,7 +731,7 @@
       "date": "20261202"
     },
     "resolved_date": null,
-    "captured_at": "2026-12-06T12:15:36Z",
+    "captured_at": "2026-12-07T01:50:14Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -796,7 +796,7 @@
       "code": "600000"
     },
     "resolved_date": null,
-    "captured_at": "2026-12-06T12:15:36Z",
+    "captured_at": "2026-12-07T01:50:14Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -879,7 +879,7 @@
       "code": "900905"
     },
     "resolved_date": null,
-    "captured_at": "2026-12-06T12:15:37Z",
+    "captured_at": "2026-12-07T01:50:14Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -962,7 +962,7 @@
       "code": "159352"
     },
     "resolved_date": null,
-    "captured_at": "2026-12-06T12:15:37Z",
+    "captured_at": "2026-12-07T01:50:15Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -1045,7 +1045,7 @@
       "code": "123088"
     },
     "resolved_date": null,
-    "captured_at": "2026-12-06T12:15:37Z",
+    "captured_at": "2026-12-07T01:50:15Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
@@ -1130,7 +1130,7 @@
       "free_date": "20200904"
     },
     "resolved_date": null,
-    "captured_at": "2026-12-06T12:15:37Z",
+    "captured_at": "2026-12-07T01:50:15Z",
     "request": {
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {

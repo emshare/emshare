@@ -31,7 +31,7 @@
 
 summary 和 detail 留空日期时，先从各自报表查询不晚于北京时间今天的最近解禁日；summary 的日期查找也按 market 过滤。休市日或当天无解禁时取此前最近一天，没有符合条件的日期则返回空结果。显式传入日期范围仍可查询未来计划，不受默认日期上限影响。
 
-2026-12-06 实测默认日期均为 2026-12-04，另以 2026-12-07 的未来计划验证显式筛选有效，见 [日期行为验收记录](../../../corporate-action-dates-validation-2026-12-06.md)。
+2026-12-06 实测默认日期均为 2026-12-04，另以 2026-12-07 的未来计划验证显式筛选有效，见 [日期行为验收记录](../../../corporate-action-dates-validation-2026-12-06.md)。2026-12-07 再次直连采集，summary / detail 默认均解析到上游当天 2026-12-07，完整复核见 [新增接口全量复核记录](../../../corporate-actions-revalidation-2026-12-07.md)。
 
 queue 需要 6 位股票代码并保留未来及历史批次；stockholders 还需提供对应批次的 `free_date`。汇总的指数列来自所选市场的当前行情派生列，不是解禁日的历史指数；全部股票对应沪深 300、沪市对应上证指数、深市对应深证成指、科创板对应科创 50、创业板对应创业板指数，京市指数列为空。
 
@@ -39,7 +39,7 @@ queue 需要 6 位股票代码并保留未来及历史批次；stockholders 还�
 
 各 dataset 按其上游记录身份检查分页完整性，股东明细包含股东代码与限售股类型；重复页、缺页或总数漂移整轮重取一次后仍不完整时抛 `IncompleteReportError`，异常 `partial` 保留最后一轮领域记录。
 
-本轮真实采集、字段及展示复核、故障注入和自动检查结果见 [修复验收记录](../../../corporate-actions-fixes-acceptance-2026-12-06.md)。
+字段缺失防护、完整分页真网复核和质量检查见 [新增接口全量复核记录](../../../corporate-actions-revalidation-2026-12-07.md)。
 
 ## 输入参数 `StockRestrictedReleaseQuery`
 
@@ -182,19 +182,19 @@ for item in page.items[:2]:
 
 ## 数据示例（领域模型）
 
-> 来源：东方财富，采集于 2026-12-06。[原始请求与响应](../../../../tests/fixtures/eastmoney/corporate_actions.json)。
+> 来源：东方财富，采集于 2026-12-07。[原始请求与响应](../../../../tests/fixtures/eastmoney/corporate_actions.json)。
 
 以下取真实响应前两条，不足两条按实际展示；`total` 是采集时的总数。DataFrame 使用接口默认中文列，宽表按列分栏显示全部字段。
 
 ```text
 市场解禁汇总（summary）
 total: 1
-{'free_date': '2026-12-04', 'company_count': 4.0, 'planned_shares': 104922724.0, 'actual_shares': 104791474.0, 'actual_market_value': 940216771.34, 'index_price': 4005.79, 'index_change_pct': -1.33}
+{'free_date': '2026-12-07', 'company_count': 10.0, 'planned_shares': 563962671.0, 'actual_shares': 563872671.0, 'actual_market_value': 59534321096.04, 'index_price': 4002.19, 'index_change_pct': -0.09}
 
 市场解禁明细（detail）
-total: 4
-{'code': '920924', 'name': '广脉科技', 'free_date': '2026-12-04', 'category': '股权激励限售股份', 'planned_shares': 275000.0, 'actual_shares': 143750.0, 'actual_market_value': 2149062.5, 'float_market_cap_pct': 0.002192721136, 'pre_free_close': 14.95, 'change_before_20d': 24.76340694, 'change_after_20d': -5.5}
-{'code': '000010', 'name': '*ST美丽', 'free_date': '2026-12-04', 'category': '定向增发机构配售股份', 'planned_shares': 1887224.0, 'actual_shares': 1887224.0, 'actual_market_value': 1717373.84, 'float_market_cap_pct': 0.001979611843, 'pre_free_close': 0.91, 'change_before_20d': -16.36363636, 'change_after_20d': -1.09}
+total: 10
+{'code': '603900', 'name': '莱绅通灵', 'free_date': '2026-12-07', 'category': '股权激励限售股份', 'planned_shares': 180000.0, 'actual_shares': 180000.0, 'actual_market_value': 869400.0, 'float_market_cap_pct': 0.000525204199, 'pre_free_close': 4.83, 'change_before_20d': -9.38086304, 'change_after_20d': 0.0}
+{'code': '002824', 'name': '和胜股份', 'free_date': '2026-12-07', 'category': '股权激励限售股份', 'planned_shares': 351192.0, 'actual_shares': 351192.0, 'actual_market_value': 5425916.4, 'float_market_cap_pct': 0.001552745037, 'pre_free_close': 15.45, 'change_before_20d': -12.95774648, 'change_after_20d': 0.0}
 
 个股解禁批次（queue）
 total: 4
@@ -248,12 +248,12 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 ```text
 市场解禁汇总（summary）
          解禁日期  解禁家数       计划解禁股数       实际解禁股数        实际解禁市值   对应指数点位  对应指数涨跌幅
-0  2026-12-04   4.0  104922724.0  104791474.0  9.402168e+08  4005.79    -1.33
+0  2026-12-07  10.0  563962671.0  563872671.0  5.953432e+10  4002.19    -0.09
 
 市场解禁明细（detail）
-       代码     名称        解禁日期       限售股类型     计划解禁股数     实际解禁股数      实际解禁市值    流通市值占比  解禁前收盘价    前20日涨跌幅  后20日涨跌幅
-0  920924   广脉科技  2026-12-04    股权激励限售股份   275000.0   143750.0  2149062.50  0.002193   14.95  24.763407    -5.50
-1  000010  *ST美丽  2026-12-04  定向增发机构配售股份  1887224.0  1887224.0  1717373.84  0.001980    0.91 -16.363636    -1.09
+       代码    名称        解禁日期     限售股类型    计划解禁股数    实际解禁股数     实际解禁市值    流通市值占比  解禁前收盘价    前20日涨跌幅  后20日涨跌幅
+0  603900  莱绅通灵  2026-12-07  股权激励限售股份  180000.0  180000.0   869400.0  0.000525    4.83  -9.380863      0.0
+1  002824  和胜股份  2026-12-07  股权激励限售股份  351192.0  351192.0  5425916.4  0.001553   15.45 -12.957746      0.0
 
 个股解禁批次（queue）
          解禁日期   股东数        计划解禁股数        实际解禁股数  未解禁股数        实际解禁市值     总市值占比    流通市值占比  解禁前收盘价       限售股类型   前20日涨跌幅   后20日涨跌幅

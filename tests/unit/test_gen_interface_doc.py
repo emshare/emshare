@@ -482,4 +482,11 @@ def test_live_samples_replay_the_capture_day_in_a_future_process(monkeypatch) ->
 
     monkeypatch.setattr("em.channels.eastmoney.datacenter.datetime", FutureDatetime)
     domain, _ = tool._generate_sample("stock_restricted_release_em")
-    assert "2026-12-04" in "\n".join(domain)
+    fixture = json.loads((ROOT / "tests/fixtures/eastmoney/corporate_actions.json").read_text())
+    rendered = "\n".join(domain)
+    for key in ("restricted_summary", "restricted_detail"):
+        assert (
+            fixture[key]["date_lookup"]["response"]["result"]["data"][0]["FREE_DATE"][:10]
+            in rendered
+        )
+    assert "2040-01-01" not in rendered

@@ -6,7 +6,7 @@
 
 import json
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, fields
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Generic, TypeVar
@@ -143,6 +143,12 @@ def filter_columns(filter: str) -> tuple[str, ...]:
     return unique_columns(_FILTER_COLUMN_RE.findall(filter))
 
 
+def _require_response_columns(row: dict[str, Any], columns: Iterable[str]) -> None:
+    missing = [column for column in columns if column not in row]
+    if missing:
+        raise InvalidContentError(f"报表响应缺少请求字段：{', '.join(missing)}")
+
+
 @dataclass(frozen=True)
 class ReportSpec(Generic[T]):
     """一张数据中心报表：报表名、模型、列映射、默认排序。各接口据此拼请求，解析由 ``map_row`` 完成。
@@ -160,6 +166,14 @@ class ReportSpec(Generic[T]):
     identity_columns: tuple[str, ...] = ()
 
     def map_row(self, row: dict[str, Any]) -> T:
+        if self.identity_columns:
+            _require_response_columns(
+                row,
+                unique_columns(
+                    (source for column in self.columns for source in column.sources()),
+                    self.identity_columns,
+                ),
+            )
         values: dict[str, Any] = {}
         for column in self.columns:
             if isinstance(column.source, tuple):
@@ -170,6 +184,19 @@ class ReportSpec(Generic[T]):
 
     def request(self, filter: str = "", latest_of: str = "") -> DatacenterRequest[T]:
         """拼单页请求；``latest_of`` 非空表示查询没给日期，取该列最新的一天（见 ``DatacenterRequest``）。"""
+        response_columns = unique_columns(
+            *(column.sources() for column in self.columns),
+            self.key_columns,
+            filter_columns(filter),
+            self.identity_columns,
+            (latest_of,) if latest_of else (),
+        )
+
+        def map_row(row: dict[str, Any]) -> T:
+            if self.identity_columns:
+                _require_response_columns(row, response_columns)
+            return self.map_row(row)
+
         return DatacenterRequest(
             report=self.report,
             columns=unique_columns(
@@ -179,7 +206,7 @@ class ReportSpec(Generic[T]):
                 self.identity_columns,
                 (latest_of,) if latest_of else (),
             ),
-            mapper=self.map_row,
+            mapper=map_row,
             filter=filter,
             sort_columns=tuple(c for c, _ in self.sort),
             sort_types=tuple(t for _, t in self.sort),
@@ -213,8 +240,20 @@ def record_request(
     """
 
     output_columns = (*columns, *computed_columns, *derived_columns)
+    quote_response_columns = tuple(
+        column.split("~", 1)[0] for column in quote_columns.split(",") if column
+    )
+    response_columns = unique_columns(
+        *(column.sources() for column in output_columns),
+        required_columns,
+        filter_columns(filter),
+        identity_columns,
+        quote_response_columns,
+    )
 
     def map_row(row: dict[str, Any]) -> DataRecord:
+        if identity_columns:
+            _require_response_columns(row, response_columns)
         values: list[Any] = []
         for column in output_columns:
             if isinstance(column.source, tuple):

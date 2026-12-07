@@ -29,7 +29,7 @@
 
 分页完整性按（证券代码、交易日、当日序号）检查。重复身份、缺页或总数漂移会整轮重取一次，仍不完整抛 `IncompleteReportError`，异常 `partial` 保留最后一轮领域记录；数值完全相同而序号不同的真实成交全部保留。
 
-本轮四类代码采集、记录身份和分页回归见 [修复验收记录](../../../corporate-actions-fixes-acceptance-2026-12-06.md)。
+四类证券完整分页真网复核、字段缺失防护和质量检查见 [新增接口全量复核记录](../../../corporate-actions-revalidation-2026-12-07.md)。
 
 ## 字段处理
 
@@ -126,7 +126,7 @@ for item in page.items[:2]:
 
 ## 数据示例（领域模型）
 
-> 来源：东方财富，采集于 2026-12-06。[原始请求与响应](../../../../tests/fixtures/eastmoney/corporate_actions.json)。
+> 来源：东方财富，采集于 2026-12-07。[原始请求与响应](../../../../tests/fixtures/eastmoney/corporate_actions.json)。
 
 以下取真实响应前两条，不足两条按实际展示；`total` 是采集时的总数。DataFrame 使用接口默认中文列，宽表按列分栏显示全部字段。
 

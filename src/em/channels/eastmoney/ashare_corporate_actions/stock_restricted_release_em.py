@@ -1,9 +1,9 @@
 """A 股限售股解禁日历、个股解禁批次和股东明细。
 
 目标地址：https://data.eastmoney.com/dxf/marketStatistics.html
-字段样本：tests/fixtures/eastmoney/corporate_actions.json（2026-12-06 在线上游响应，保留请求 / 原始行 / 响应哈希）
+字段样本：tests/fixtures/eastmoney/corporate_actions.json（2026-12-07 在线上游响应，保留请求 / 原始行 / 响应哈希）
 限量：数据中心自动翻完全部页
-最近人工校验：2026-12-06（在线响应与字段映射复核）
+最近人工校验：2026-12-07（在线响应与字段映射复核）
 """
 
 from em.channels.eastmoney.datacenter import (

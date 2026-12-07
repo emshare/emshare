@@ -20,7 +20,7 @@
 
 按证券代码与停牌开始时间检查记录身份；重复页、缺页或总数漂移整轮重取一次后仍不完整时抛 `IncompleteReportError`，异常 `partial` 保留最后一轮领域记录。
 
-本轮真实采集、字段及展示复核、故障注入和自动检查结果见 [修复验收记录](../../../corporate-actions-fixes-acceptance-2026-12-06.md)。
+完整分页真网复核、字段缺失防护和质量检查见 [新增接口全量复核记录](../../../corporate-actions-revalidation-2026-12-07.md)。
 
 ## 输入参数 `StockSuspensionQuery`
 
@@ -69,7 +69,7 @@ for item in page.items[:2]:
 
 ## 数据示例（领域模型）
 
-> 来源：东方财富，采集于 2026-12-06。[原始请求与响应](../../../../tests/fixtures/eastmoney/corporate_actions.json)。
+> 来源：东方财富，采集于 2026-12-07。[原始请求与响应](../../../../tests/fixtures/eastmoney/corporate_actions.json)。
 
 以下取真实响应前两条，不足两条按实际展示；`total` 是采集时的总数。DataFrame 使用接口默认中文列，宽表按列分栏显示全部字段。
 
