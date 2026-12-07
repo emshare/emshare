@@ -30,3 +30,9 @@ GitHub 仓库使用 `testpypi` 环境；正式 PyPI 继续使用现有 `publish.
 TestPyPI 工作流全部通过后，为**通过验收的同一个提交**创建 `v<版本>` 标签与正式 GitHub Release。`publish.yml` 检查标签与包版本一致，从成功的 TestPyPI 运行下载同批文件，再通过现有 PyPI Trusted Publishing 上传正式 PyPI。GitHub 预发布不会触发正式上传。
 
 正式 Release 触发后，仍需确认 `Publish to PyPI` 工作流完成，并从正式 PyPI 安装指定版本验证。TestPyPI 未通过、产物已过期或标签指向了不同提交时，正式发布会停止。
+
+## 对外发布说明
+
+GitHub Release、PyPI 包描述、README 和公开 CHANGELOG 只说明使用者可见的功能、修复、用法、兼容性与限制。Release 正文保持简短，可以按新增功能、行为修复列出要点。
+
+不得附加“发布验证”、CI 状态、测试数量、TestPyPI 安装矩阵、响应回放统计、产物哈希、验收链接或“完整更新日志”尾注。这些内容保留在 Actions、PR 和维护者验收记录中。创建 Release 前单独审阅正文，不直接复制内部验收报告或 PR 的验证段落。
