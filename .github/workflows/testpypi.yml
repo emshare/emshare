@@ -1,0 +1,134 @@
+name: TestPyPI acceptance
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testpypi-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.3"
+          python-version: "3.13"
+          enable-cache: true
+      - name: Read version
+        id: version
+        run: |
+          python3 - <<'PY'
+          import os, tomllib
+          with open("pyproject.toml", "rb") as source:
+              version = tomllib.load(source)["project"]["version"]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"version={version}\n")
+          PY
+      - name: Quality gate
+        run: |
+          uv sync --locked --extra pandas
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run mypy src
+          uv run python tools/gen_interface_doc.py --all --check
+          uv run pytest -q
+      - name: Build and inspect distributions
+        env:
+          PACKAGE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          uv build
+          uvx twine check --strict dist/*
+          uv run python tools/check_distribution.py --version "$PACKAGE_VERSION"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: testpypi-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 90
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: testpypi-dist
+          path: dist/
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.3"
+      - name: Publish to TestPyPI
+        run: >-
+          uv publish --trusted-publishing always
+          --publish-url https://test.pypi.org/legacy/
+          --check-url https://test.pypi.org/simple/ dist/*
+
+  install:
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        distribution: [wheel, sdist]
+    env:
+      PACKAGE_VERSION: ${{ needs.build.outputs.version }}
+      EM_ENV_FILE: none
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.3"
+          python-version: ${{ matrix.python-version }}
+      - name: Install in a clean environment
+        env:
+          DISTRIBUTION: ${{ matrix.distribution }}
+        run: |
+          uv venv "$RUNNER_TEMP/package-smoke"
+          package_python="$RUNNER_TEMP/package-smoke/bin/python"
+          uv pip install --python "$package_python" requests urllib3 pandas pytest setuptools wheel
+          if [ "$DISTRIBUTION" = wheel ]; then
+            format_option=--only-binary=:all:
+          else
+            format_option=--no-binary=:all:
+          fi
+          # TestPyPI supplies only emshare; dependencies come from normal PyPI.
+          for attempt in 1 2 3 4 5; do
+            if uv pip install --python "$package_python" --no-cache --no-deps \
+              --no-build-isolation "$format_option" \
+              --index-url https://test.pypi.org/simple/ "emshare==$PACKAGE_VERSION"; then
+              break
+            fi
+            if [ "$attempt" = 5 ]; then exit 1; fi
+            sleep 10
+          done
+      - name: Verify installed version, resources, CLI and all live-query replays
+        working-directory: ${{ runner.temp }}
+        run: |
+          package_python="$RUNNER_TEMP/package-smoke/bin/python"
+          "$package_python" - <<'PY'
+          import importlib.resources, os
+          from pathlib import Path
+          import em
+          assert em.__version__ == os.environ["PACKAGE_VERSION"]
+          assert not Path(em.__file__).resolve().is_relative_to(Path(os.environ["GITHUB_WORKSPACE"]))
+          for name in ("py.typed", "env.example"):
+              assert importlib.resources.files("em").joinpath(name).is_file()
+          print(em.__version__, em.__file__)
+          PY
+          "$RUNNER_TEMP/package-smoke/bin/emshare" --version
+          "$RUNNER_TEMP/package-smoke/bin/emshare" --help
+          "$package_python" -m pytest --import-mode=importlib -o pythonpath= -q \
+            "$GITHUB_WORKSPACE/tests/unit/test_corporate_actions_revalidation.py"

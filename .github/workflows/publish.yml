@@ -3,34 +3,57 @@ name: Publish to PyPI
 on:
   release:
     types: [published]
-  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
 
 jobs:
-  build:
+  accepted-distributions:
+    if: github.event.release.prerelease == false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
         with:
           version: "0.11.3"
-      - name: Quality gate
+          python-version: "3.13"
+      - name: Require the tested release version
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          # --locked：uv.lock 过期时直接报错，不悄悄重新解析；
-          # --extra pandas：不装 pandas 的话 df_* 的测试会被 importorskip 整体跳过。
-          uv sync --locked --extra pandas
-          uv run ruff check .
-          uv run ruff format --check .
-          # 发布同样执行通用接口验收守卫，不能仅验证构建成功。
-          uv run pytest
-      - name: Build sdist and wheel
-        run: uv build
+          python3 - <<'PY'
+          import os, tomllib
+          with open("pyproject.toml", "rb") as source:
+              version = tomllib.load(source)["project"]["version"]
+          assert os.environ["RELEASE_TAG"] == "v" + version, "Release tag must match package version"
+          PY
+      - name: Download exactly the artifacts accepted on TestPyPI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          accepted_run=$(gh api \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/testpypi.yml/runs?head_sha=$GITHUB_SHA&event=workflow_dispatch&status=success&per_page=20" \
+            --jq '.workflow_runs[0].id // empty')
+          if [ -z "$accepted_run" ]; then
+            echo "This commit needs a successful TestPyPI acceptance run before publishing."
+            exit 1
+          fi
+          gh run download "$accepted_run" --repo "$GITHUB_REPOSITORY" \
+            --name testpypi-dist --dir dist
+      - name: Validate accepted distributions
+        run: |
+          uvx twine check --strict dist/*
+          package_version=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          python3 tools/check_distribution.py --version "$package_version"
       - uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist/
+          if-no-files-found: error
 
   publish:
-    needs: build
+    needs: accepted-distributions
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -43,5 +66,5 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           version: "0.11.3"
-      - name: Publish
+      - name: Publish accepted files to PyPI
         run: uv publish --trusted-publishing always dist/*
