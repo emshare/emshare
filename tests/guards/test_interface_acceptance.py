@@ -14,6 +14,7 @@ import pytest
 
 import em
 from em.application import dataframe, market_data
+from em.channels.eastmoney.datacenter import to_report_chunk
 from em.core.errors import InvalidContentError
 from em.core.settings import Settings
 from em.domain.models import DataRecordPage, ReportPage
@@ -139,6 +140,39 @@ def test_full_column_mappings_reject_same_width_schema_drift(name, key) -> None:
     renamed["UNEXPECTED_COLUMN"] = value
     with pytest.raises(InvalidContentError, match="列名或顺序变化"):
         request.mapper(renamed)
+
+
+@pytest.mark.parametrize("name,key", _CASES, ids=[f"{name}/{key}" for name, key in _CASES])
+def test_named_mappings_reject_missing_fields_but_preserve_explicit_nulls(name, key) -> None:
+    _, fixture, _, _ = _tool._SAMPLE_SPECS[name]
+    sample = json.loads((_tool._FIXTURE_DIR / fixture).read_text(encoding="utf-8"))[key]
+    query_type = getattr(_tool.query_models, _tool._LIVE_QUERY_TYPES[name])
+    request = getattr(_tool.registry, f"{name.removesuffix('_em')}_request")(
+        query_type(**sample["query"])
+    )
+    if request.columns == ("ALL",):
+        return
+    row = sample["response"]["result"]["data"][0]
+    # 请求选择的展示、筛选和身份字段都必须存在；行情派生列也必须检查。
+    required = set(request.columns)
+    required.update(
+        value.split("~", 1)[0]
+        for value in request.quote_columns.split(",")
+        if value.startswith(("f2~", "f3~", "f124~"))
+    )
+    assert required
+    for column in sorted(required):
+        missing = dict(row)
+        del missing[column]
+        with pytest.raises(InvalidContentError, match=f"缺少请求字段.*{column}"):
+            request.mapper(missing)
+        explicit_null = {**row, column: None}
+        request.mapper(explicit_null)
+    for column in request.identity_columns:
+        missing_response = json.loads(json.dumps(sample["response"]))
+        del missing_response["result"]["data"][0][column]
+        with pytest.raises(InvalidContentError, match="缺少记录身份列"):
+            to_report_chunk(missing_response, request.mapper, request.identity_columns)
 
 
 @pytest.mark.parametrize("name,key", _CASES, ids=[f"{name}/{key}" for name, key in _CASES])

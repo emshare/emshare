@@ -7,6 +7,7 @@ from datetime import datetime
 from typing import Any, Generic, TypeVar
 
 from em.channels.eastmoney import config
+from em.core.errors import InvalidContentError
 
 T = TypeVar("T")
 
@@ -388,5 +389,7 @@ def unique_columns(*groups: Iterable[str]) -> tuple[str, ...]:
 
 def _day_of(column: str, row: dict[str, Any]) -> str | None:
     """``2026-11-06 00:00:00`` → ``2026-11-06``。"""
-    value = row.get(column)
+    if column not in row:
+        raise InvalidContentError(f"默认日期响应缺少请求字段：{column}")
+    value = row[column]
     return str(value)[:10] if value else None

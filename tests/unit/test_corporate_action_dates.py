@@ -229,6 +229,11 @@ def test_documented_default_date_has_a_real_bounded_lookup(monkeypatch, key) -> 
     response = lookup["response"]
     assert response["code"] == 0 and response["success"] is True
     assert response["result"]["data"][0]["FREE_DATE"][:10] == sample["resolved_date"]
-    assert sample["resolved_date"] == "2026-12-04" and sample["resolved_date"] <= cutoff
+    assert sample["resolved_date"] <= cutoff
+    assert lookup["request"]["params"]["filter"].endswith(f"(FREE_DATE<='{cutoff}')")
+    assert all(
+        row["FREE_DATE"][:10] == sample["resolved_date"]
+        for row in sample["response"]["result"]["data"]
+    )
     payload = json.dumps(response, ensure_ascii=False, separators=(",", ":")).encode()
     assert hashlib.sha256(payload).hexdigest() == lookup["response_sha256"]

@@ -1,9 +1,9 @@
 """A 股回购计划与实施进度（数据中心 RPTA_WEB_GETHGLIST_NEW）。
 
 目标地址：https://data.eastmoney.com/gphg/hglist.html
-字段样本：tests/fixtures/eastmoney/corporate_actions.json（2026-12-06 在线上游响应，保留请求 / 原始行 / 响应哈希）
+字段样本：tests/fixtures/eastmoney/corporate_actions.json（2026-12-07 在线上游响应，保留请求 / 原始行 / 响应哈希）
 限量：数据中心自动翻完全部页
-最近人工校验：2026-12-06（在线响应与字段映射复核）
+最近人工校验：2026-12-07（在线响应与字段映射复核）
 """
 
 from em.channels.eastmoney.datacenter import (

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import json
 from pathlib import Path
 
@@ -33,8 +34,11 @@ from em.domain.queries import (
 )
 
 _FIXTURE = json.loads(
-    (Path(__file__).resolve().parents[1] / "fixtures/eastmoney/corporate_actions.json").read_text(
-        encoding="utf-8"
+    gzip.decompress(
+        (
+            Path(__file__).resolve().parents[1]
+            / "fixtures/eastmoney/corporate_actions_regression.json.gz"
+        ).read_bytes()
     )
 )
 
@@ -178,6 +182,7 @@ def test_restricted_release_dataset_filters() -> None:
         StockRestrictedReleaseQuery(dataset="detail", start_date="20261201", end_date="20261201")
     )
     assert detail.filter == "(FREE_DATE>='2026-12-01')(FREE_DATE<='2026-12-01')"
+    # 明确数值断言使用归档的真实证据；文档样本可随采集日刷新。
     detail_sample_query = StockRestrictedReleaseQuery(dataset="detail")
     detail_sample_request = stock_restricted_release_request(detail_sample_query)
     detail_sample_request = detail_sample_request.on_day(
@@ -213,6 +218,12 @@ def test_restricted_release_dataset_filters() -> None:
         stock_restricted_release_request(
             StockRestrictedReleaseQuery(dataset="stockholders", code="600000")
         )
+
+
+def test_default_date_lookup_rejects_missing_date_field() -> None:
+    request = stock_restricted_release_request(StockRestrictedReleaseQuery(dataset="detail"))
+    with pytest.raises(InvalidContentError, match="默认日期响应缺少请求字段：FREE_DATE"):
+        request.latest_lookup().mapper({})
 
 
 def test_suspension_today_and_explicit_day_requests(monkeypatch) -> None:

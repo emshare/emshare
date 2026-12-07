@@ -3,7 +3,7 @@
 目标地址：https://data.eastmoney.com/dzjy/dzjy_mrmx.html
 字段样本：tests/fixtures/eastmoney/corporate_actions.json（按代码查询的在线原始响应；每日明细另见 datacenter_block_trade.json）
 限量：数据中心单页最多 500 条，自动翻完全部页
-最近人工校验：2026-12-06（按代码查询的在线响应与映射复核）
+最近人工校验：2026-12-07（按代码查询的在线响应与映射复核）
 """
 
 from em.channels.eastmoney import config
