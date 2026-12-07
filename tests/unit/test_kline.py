@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from em.application import registry
 from em.channels.eastmoney import config
 from em.channels.eastmoney.ashare_stocks.stock_kline.stock_kline_em import (
     kline_request,
@@ -12,7 +13,9 @@ from em.channels.eastmoney.ashare_stocks.stock_kline.stock_kline_em import (
     normalize_period,
     secid_of,
 )
-from em.channels.eastmoney.mapping import to_kline_series
+from em.channels.eastmoney.mapping import is_security_not_found, to_kline_series
+from em.channels.eastmoney.source import EastMoneySource, _is_valid_kline, _is_valid_payload
+from em.core.errors import SecurityNotFoundError
 from em.domain.queries import KlineQuery
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "eastmoney" / "kline_daily.json"
@@ -139,3 +142,36 @@ def test_kline_request_minute_periods_mapping() -> None:
         params = request.params()
         assert params["klt"] == klt
         assert request.period == period
+
+
+# ---------------------------------------------------------------- 查无此券
+
+
+class _FakeClient:
+    def __init__(self, text: str) -> None:
+        self._text = text
+
+    def get_text(self, url, params, headers, validator=None, read_timeout=None) -> str:
+        assert validator is None or validator(self._text)
+        return self._text
+
+
+def test_kline_validator_accepts_not_found_but_generic_does_not() -> None:
+    """rc=100/102 且 data=null 是合法协议，kline 专属校验器接受，通用校验器不接受。"""
+    text_100 = '{"rc":100,"data":null}'
+    text_102 = '{"rc":102,"data":null}'
+    assert _is_valid_kline(text_100) is True
+    assert _is_valid_kline(text_102) is True
+    assert _is_valid_payload(text_100) is False  # 通用校验会把它当劫持页
+    assert _is_valid_kline("<html>502</html>") is False
+    assert _is_valid_kline('{"rc":0,"data":{"klines":[]}}') is True
+    assert not is_security_not_found({"rc": 100, "data": {"klines": []}})  # 有 data 不算查无
+
+
+def test_fetch_kline_raises_not_found_on_rc100() -> None:
+    """kline 端点回 rc=100/data=null 时抛 SecurityNotFoundError，不抛 InvalidContentError。"""
+    text = '{"rc":100,"data":null}'
+    source = EastMoneySource(_FakeClient(text))
+    request = registry.kline_request(KlineQuery(code="999999", market="sz"))
+    with pytest.raises(SecurityNotFoundError, match=r"secid=0\.999999"):
+        source.fetch_kline(request)

@@ -78,7 +78,16 @@ def _is_valid_payload(text: str) -> bool:
 
 
 def _is_valid_stock_get(text: str) -> bool:
-    """stock/get 的协议校验：rc==0，或上游明确回复“查无此券”（rc 100 / 102 且 data 为 null）。
+    """stock/get 的协议校验：rc==0，或上游明确回复"查无此券"（rc 100 / 102 且 data 为 null）。
+
+    后者是正常协议而非劫持页：若按 rc!=0 判失败，会把好 IP 拉黑并换 IP 重试到耗尽。
+    """
+    data = parse_jsonp(text)
+    return is_ok(data) or is_security_not_found(data)
+
+
+def _is_valid_kline(text: str) -> bool:
+    """kline 的协议校验：rc==0，或上游明确回复"查无此券"（rc 100 / 102 且 data 为 null）。
 
     后者是正常协议而非劫持页：若按 rc!=0 判失败，会把好 IP 拉黑并换 IP 重试到耗尽。
     """
@@ -152,7 +161,11 @@ class EastMoneySource:
 
     def fetch_kline(self, request: KlineRequest) -> KlineSeries:
         # 全量序列（单请求无分页）：用更大的读预算，避免首轮就被判超时
-        data = _fetch_json(self._client, request, config.KLINE_READ_TIMEOUT_SEC)
+        data = _fetch_json(self._client, request, config.KLINE_READ_TIMEOUT_SEC, _is_valid_kline)
+        if is_security_not_found(data):
+            raise SecurityNotFoundError(
+                f"证券不存在：secid={request.secid}（上游 rc={data.get('rc')}）"
+            )
         return to_kline_series(data, request.period, request.adjust)
 
     def fetch_trends(self, request: TrendsRequest) -> TrendSeries:

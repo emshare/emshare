@@ -214,12 +214,14 @@ class HttpClient:
                 return text
             except ChannelError as exc:
                 if isinstance(exc, UpstreamBusyError):
-                    # 9701 是上游报表繁忙，不是出口质量问题：不淘汰 IP、不触发代理路由切换。
+                    # 9701 是上游报表繁忙，不归咎出口；若本次是直连探测，
+                    # 解除单飞并等待下一次冷却后重探，不能遗留永久在途状态。
+                    self._router.abandon(host, proxy)
                     self._record_timing(proxy, wait, time.monotonic() - t1, failed=True)
                     last_exc = exc
                     busy_failures += 1
                     busy_limit = 2 if self._router.can_rotate else 1
-                    if busy_failures >= busy_limit:
+                    if busy_failures >= busy_limit or attempt >= self._policy.max_retries:
                         break
                     log.debug(
                         "请求失败(%s): 上游繁忙，重试 [%d/%d]",
