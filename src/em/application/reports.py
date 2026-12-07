@@ -219,19 +219,60 @@ def _fetch_notice_page(
 
 
 def fetch_notices(client: HttpClient, request: NoticeRequest) -> ReportPage[StockNotice]:
-    """按公告 API 的 total_hits 翻页；日期都留空时只取最近一天。"""
+    """按公告 API 的 total_hits 翻页；日期都留空时只取最近一天。
+
+    每轮固定首页总量，检查后续页总量、条数和真实公告身份；不完整时整轮重取一次，
+    仍不完整抛 ``IncompleteReportError``，``partial`` 保留最后一轮的原始记录顺序。
+    """
     source = registry.EastMoneySource(client)
     retry_guard = PageRetryGuard()
     if not request.start_date and not request.end_date:
-        _, first = _fetch_notice_page(source, replace(request, page=1), retry_guard)
-        latest = next((item.notice_date for item in first if item.notice_date), None)
-        if latest is None:
-            return ReportPage(total=0, items=())
-        request = replace(request, start_date=latest, end_date=latest, page=1)
-    total, first = _fetch_notice_page(source, request, retry_guard)
-    pages = -(-total // request.page_size)
-    records = list(first)
+        for attempt in range(1, _ROUND_ATTEMPTS + 1):
+            total, first = _fetch_notice_page(source, request.with_page(1), retry_guard)
+            latest = next((item.notice_date for item in first if item.notice_date), None)
+            if latest is not None:
+                request = replace(request, start_date=latest, end_date=latest, page=1)
+                break
+            if total == 0 and not first:
+                return ReportPage(total=0, items=())
+            if attempt == _ROUND_ATTEMPTS:
+                raise IncompleteReportError(
+                    "stock_notices",
+                    ReportPage(total=total, items=first),
+                    len(first),
+                    total,
+                    "缺少可用于确定默认日期的公告日期",
+                )
+    for attempt in range(1, _ROUND_ATTEMPTS + 1):
+        page, reason = _fetch_notice_round(source, request)
+        if not reason:
+            return page
+        if attempt < _ROUND_ATTEMPTS:
+            log.info("公告分页不完整（%s），整轮重取", reason)
+    raise IncompleteReportError("stock_notices", page, len(page.items), page.total, reason)
+
+
+def _fetch_notice_round(
+    source: registry.EastMoneySource, request: NoticeRequest
+) -> tuple[ReportPage[StockNotice], str]:
+    retry_guard = PageRetryGuard()
+    total, first = _fetch_notice_page(source, request.with_page(1), retry_guard)
+    chunks = [(total, first)]
+    pages = max(1, -(-total // request.page_size))
     for page_number in range(2, pages + 1):
-        _, items = _fetch_notice_page(source, request.with_page(page_number), retry_guard)
-        records.extend(items)
-    return ReportPage(total=total, items=tuple(records))
+        chunks.append(_fetch_notice_page(source, request.with_page(page_number), retry_guard))
+    records = tuple(item for _, items in chunks for item in items)
+    page = ReportPage(total=total, items=records)
+    if any(chunk_total != total for chunk_total, _ in chunks):
+        return page, "各页总数不一致"
+    if total < 0 or len(records) != total:
+        return page, "返回条数与上游总数不一致"
+    for index, (_, items) in enumerate(chunks):
+        expected = min(request.page_size, max(0, total - index * request.page_size))
+        if len(items) != expected:
+            return page, "单页条数与上游总数不一致"
+    # 来源层把真实 art_code 放在详情 URL 的末段；同一公告即使关联不同证券，身份仍相同。
+    identities = [item.url.rsplit("/", 1)[-1] for item in records]
+    if len(set(identities)) != len(identities):
+        return page, "公告身份重复，可能存在重复页或分页漂移"
+    return page, ""
