@@ -40,7 +40,9 @@ def test_revalidation_preserves_complete_real_responses_and_fixed_regression_sam
         if "date_lookup" in sample:
             records.append(sample["date_lookup"])
     for record in records:
-        assert datetime.fromisoformat(record["captured_at"]).tzinfo is not None
+        assert (
+            datetime.fromisoformat(record["captured_at"].replace("Z", "+00:00")).tzinfo is not None
+        )
         assert record["request"]["url"] == ("https://datacenter-web.eastmoney.com/api/data/v1/get")
         payload = json.dumps(record["response"], ensure_ascii=False, separators=(",", ":")).encode()
         assert hashlib.sha256(payload).hexdigest() == record["response_sha256"]
@@ -74,7 +76,7 @@ class _ReplayClient:
 
 @pytest.mark.parametrize("check", _EVIDENCE["checks"], ids=lambda check: check["case"])
 def test_live_full_pagination_replays_through_public_domain_and_dataframe(check, monkeypatch):
-    now = datetime.fromisoformat(_CALLS[check["case"]][0]["captured_at"])
+    now = datetime.fromisoformat(_CALLS[check["case"]][0]["captured_at"].replace("Z", "+00:00"))
 
     class CaptureDatetime(datetime):
         @classmethod
