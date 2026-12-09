@@ -18,6 +18,9 @@ em/                                          # 东方财富行情抓取
 │   │   ├── transport.py                     # HttpClient（重试 + 代理 + 异常归类）
 │   │   ├── env.py                           # .env 加载：import em 时自动读取（只取 EM_ 变量；含 & 不被 bash 截断）
 │   │   ├── defaults.py                      # 默认值常量
+│   │   ├── budget.py                        # 共享绝对时间预算（锁等待 / 新请求 / 重试）
+│   │   ├── fixed_proxy.py                   # 固定出口路由（无采购 / TTL / 自动换 IP）
+│   │   ├── session.py                       # 统一网络会话策略与有界代理连接管理
 │   │   └── __init__.py
 │   ├── channels/eastmoney/                  # 东财渠道适配
 │   │   ├── ashare_boards/                   # 沪深京板块
@@ -25,16 +28,24 @@ em/                                          # 东方财富行情抓取
 │   │   │   ├── board_fund_flow/             # 板块历史资金流（board_fund_flow_em.py）
 │   │   │   ├── board_kline/                 # 板块历史 K 线（board_kline_em.py）
 │   │   │   ├── board_industry_list/         # 板块列表（board_industry_list_em.py）
+│   │   │   ├── board_fund_flow_rank/        # 板块资金流排行（board_fund_flow_rank_em.py）
+│   │   │   ├── board_fund_flow_component/   # 板块成分股资金流（board_fund_flow_component_em.py）
 │   │   │   └── board_changes/               # 板块异动（board_changes_em.py，push2ex）
 │   │   ├── ashare_stocks/                   # 沪深京个股
 │   │   │   ├── stock_list/                  # 全市场列表（stock_list_em.py）
 │   │   │   ├── stock_kline/                 # 历史 K 线（stock_kline_em.py）
 │   │   │   ├── stock_trends/                # 分时行情（stock_trends_em.py）
-│   │   │   ├── stock_fund_flow/             # 个股历史资金流（stock_fund_flow_em.py）
+│   │   │   ├── stock_fund_flow/             # 个股资金流族：历史资金流、排行、主力排名（stock_fund_flow_em.py）
 │   │   │   ├── stock_limit_pool/            # 涨跌停股池（stock_limit_pool_em.py，push2ex）
 │   │   │   ├── stock_info/                  # 个股基本信息（stock_info_em.py，stock/get）
+│   │   │   ├── stock_valuation/             # 个股历史估值（stock_valuation_em.py）
 │   │   │   ├── stock_bid_ask/               # 个股五档盘口（stock_bid_ask_em.py，stock/get）
 │   │   │   └── stock_changes/               # 盘口异动（stock_changes_em.py，push2ex）
+│   │   ├── ashare_corporate_actions/        # 公司行动
+│   │   │   ├── stock_dividend/              # 分红送配（stock_dividend_em.py）
+│   │   │   ├── stock_repurchase/            # 股票回购（stock_repurchase_em.py）
+│   │   │   ├── stock_restricted_release/    # 限售股解禁（stock_restricted_release_em.py）
+│   │   │   └── stock_suspension/            # 停复牌（stock_suspension_em.py）
 │   │   ├── ashare_billboard/                # 龙虎榜（数据中心）
 │   │   │   ├── billboard_detail/            # 龙虎榜详情（billboard_detail_em.py）
 │   │   │   ├── billboard_stock_stats/       # 个股上榜统计（billboard_stock_stats_em.py）
@@ -58,23 +69,31 @@ em/                                          # 东方财富行情抓取
 │   │   │   ├── earnings_express/            # 业绩快报（earnings_express_em.py）
 │   │   │   ├── earnings_forecast/           # 业绩预告（earnings_forecast_em.py）
 │   │   │   └── earnings_schedule/           # 预约披露时间（earnings_schedule_em.py）
-│   │   ├── ashare_financial_statements/     # 三大财务报表（数据中心）
+│   │   ├── ashare_financial_statements/     # 财务报表与指标（数据中心）
+│   │   │   ├── stock_financial_indicator/   # 主要财务指标（stock_financial_indicator_em.py）
 │   │   │   ├── balance_sheet/               # 资产负债表（balance_sheet_em.py）
 │   │   │   ├── income_statement/            # 利润表（income_statement_em.py）
 │   │   │   └── cash_flow_statement/         # 现金流量表（cash_flow_statement_em.py）
-│   │   ├── ashare_shareholders/             # 股东统一查询
-│   │   │   └── shareholder_data/            # 股东数据（shareholder_data_em.py）
+│   │   ├── ashare_research/                 # 研报、盈利预测与机构调研
+│   │   │   ├── stock_profit_forecast/       # 分析师盈利预测（stock_profit_forecast_em.py）
+│   │   │   ├── stock_research_report/       # 个股研报（stock_research_report_em.py）
+│   │   │   └── institution_research/        # 机构调研（institution_research_em.py）
+│   │   ├── ashare_shareholders/             # 股东与董监高行为
+│   │   │   ├── shareholder_data/            # 股东数据（shareholder_data_em.py）
+│   │   │   └── shareholder_behavior/        # 股东大会、增减持与一致行动人（shareholder_behavior_em.py）
 │   │   ├── ashare_pledge/                   # 股权质押统一查询
 │   │   │   └── pledge_data/                 # 质押数据（pledge_data_em.py）
 │   │   ├── ashare_notices/                  # A 股公告统一查询
 │   │   │   └── stock_notice/                # 公告数据（stock_notice_em.py）
 │   │   ├── ashare_indices/                  # 沪深京指数
-│   │   │   └── index_list/                  # 指数列表（index_list_em.py）
+│   │   │   ├── index_list/                  # 指数列表（index_list_em.py）
+│   │   │   └── index_fund_flow/             # 大盘指数资金流（index_fund_flow_em.py）
 │   │   ├── hk_market/                       # 港股市场
 │   │   │   └── hk_stock_list/               # 港股列表（hk_stock_list_em.py）
 │   │   ├── us_market/.gitkeep               # 美股市场（占位）
 │   │   ├── fund_market/                     # 基金市场
-│   │   │   └── fund_list/                   # 场内基金列表（fund_list_em.py）
+│   │   │   ├── fund_list/                   # 场内基金列表（fund_list_em.py）
+│   │   │   └── fund_holdings/               # 机构投资者持仓（fund_holdings_em.py）
 │   │   ├── bond_market/.gitkeep             # 债券市场（占位）
 │   │   ├── global_indices/.gitkeep          # 全球指数（占位）
 │   │   ├── forex_market/.gitkeep            # 外汇市场（占位）
@@ -84,18 +103,27 @@ em/                                          # 东方财富行情抓取
 │   │   ├── special_quotes/.gitkeep          # 特色行情（占位）
 │   │   ├── stock_connect/                   # 沪深港通统一查询
 │   │   │   └── stock_connect_em.py          # 沪深港通（stock_connect_em.py）
+│   │   ├── fund_flow_rankings.py            # 资金流排行公共请求构造与响应映射（跨分组共用）
 │   │   ├── config.py                        # 域名 / 请求头 / 字段集 / 周期与复权映射
 │   │   ├── request.py                       # ClistRequest / KlineRequest / TrendsRequest / FundFlowRequest / LimitPoolRequest / StockGetRequest / StockChangesRequest / BoardChangesRequest / DatacenterRequest / NoticeRequest
 │   │   ├── datacenter.py                    # 数据中心报表公共部分：列映射 / 单位换算 / 过滤条件 / 单页解析
 │   │   ├── mapping.py                       # JSONP 解析 + f* -> 领域模型
+│   │   ├── network.py                       # 东财网络故障判据（注入通用传输层）
 │   │   ├── source.py                        # 取数来源
 │   │   └── __init__.py
 │   ├── application/                         # 组合根
 │   │   ├── registry.py                      # 唯一的渠道入口登记
 │   │   ├── market_data.py                   # board_constituent_em/industry_list/board_kline/market/index_list/hk_stock_list/fund_list/limit_pool/stock_info/bid_ask/stock_changes/board_changes/billboard_*（10 个龙虎榜接口）/block_trade_*（6 个大宗交易接口）/earnings_*（4 个业绩接口）/三大报表/kline/trends/fund_flow + _df 版
 │   │   ├── reports.py                       # 数据中心报表翻页（并发取页、条数校验、取最近一天）
+│   │   ├── fund_flows.py                    # 五项资金流入口与排行自动翻页
+│   │   ├── research.py                      # 研报自动翻页与跨页一致性校验
+│   │   ├── pagination.py                    # 分页任务内共享的重试终止信号
+│   │   ├── dataset_fields.py                # 数据中心统一查询的 dataset 字段元数据
 │   │   ├── dataframe.py                     # 领域模型 -> DataFrame（中文列名）
 │   │   ├── catalog.py                       # 接口检索：search/interface_info/list_categories
+│   │   ├── resolve.py                       # 中文名 -> 代码解析（东财搜索接口）
+│   │   ├── convenience.py                   # 面向自然语言的高层便捷接口
+│   │   ├── ledger.py                        # 代理观测账本落盘（JSONL）
 │   │   ├── hints.py                         # 出口被封且代理用不上时的配置指引（库异常与命令行共用）
 │   │   └── __init__.py
 │   ├── cli.py                               # 命令行入口

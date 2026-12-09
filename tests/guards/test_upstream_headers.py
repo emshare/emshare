@@ -18,6 +18,15 @@ import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _MODULES = {
+    "src/em/channels/eastmoney/ashare_research/stock_profit_forecast/stock_profit_forecast_em.py": (
+        "docs/interfaces/eastmoney/ashare_research/stock_profit_forecast_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_research/stock_research_report/stock_research_report_em.py": (
+        "docs/interfaces/eastmoney/ashare_research/stock_research_report_em.md"
+    ),
+    "src/em/channels/eastmoney/ashare_financial_statements/stock_financial_indicator/stock_financial_indicator_em.py": (
+        "docs/interfaces/eastmoney/ashare_financial_statements/stock_financial_indicator_em.md"
+    ),
     "src/em/channels/eastmoney/ashare_shareholders/shareholder_data/shareholder_data_em.py": (
         "docs/interfaces/eastmoney/ashare_shareholders/shareholder_data_em.md"
     ),
@@ -150,16 +159,16 @@ _MODULES = {
     "src/em/channels/eastmoney/ashare_stocks/stock_valuation/stock_valuation_em.py": (
         "docs/interfaces/eastmoney/ashare_stocks/stock_valuation_em.md"
     ),
-    "src/em/channels/eastmoney/ashare_corporate_actions/stock_dividend_em.py": (
+    "src/em/channels/eastmoney/ashare_corporate_actions/stock_dividend/stock_dividend_em.py": (
         "docs/interfaces/eastmoney/ashare_corporate_actions/stock_dividend_em.md"
     ),
-    "src/em/channels/eastmoney/ashare_corporate_actions/stock_repurchase_em.py": (
+    "src/em/channels/eastmoney/ashare_corporate_actions/stock_repurchase/stock_repurchase_em.py": (
         "docs/interfaces/eastmoney/ashare_corporate_actions/stock_repurchase_em.md"
     ),
-    "src/em/channels/eastmoney/ashare_corporate_actions/stock_restricted_release_em.py": (
+    "src/em/channels/eastmoney/ashare_corporate_actions/stock_restricted_release/stock_restricted_release_em.py": (
         "docs/interfaces/eastmoney/ashare_corporate_actions/stock_restricted_release_em.md"
     ),
-    "src/em/channels/eastmoney/ashare_corporate_actions/stock_suspension_em.py": (
+    "src/em/channels/eastmoney/ashare_corporate_actions/stock_suspension/stock_suspension_em.py": (
         "docs/interfaces/eastmoney/ashare_corporate_actions/stock_suspension_em.md"
     ),
 }

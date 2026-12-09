@@ -1,5 +1,6 @@
 """单位口径：统一「元 / % / 股」等，把渠道的放大整数在 mapping 内还原。"""
 
+import math
 from typing import Annotated
 
 # 换算系数
@@ -22,9 +23,10 @@ def scaled(value: object, factor: float = SCALED_INT) -> float | None:
     if value is None or isinstance(value, bool):
         return None
     try:
-        return float(value) / factor  # type: ignore[arg-type]
-    except (TypeError, ValueError):
+        result = float(value) / factor  # type: ignore[arg-type]
+    except (OverflowError, TypeError, ValueError):
         return None
+    return result if math.isfinite(result) else None
 
 
 def as_float(value: object) -> float | None:
@@ -32,6 +34,7 @@ def as_float(value: object) -> float | None:
     if value is None or isinstance(value, bool):
         return None
     try:
-        return float(value)  # type: ignore[arg-type]
-    except (TypeError, ValueError):
+        result = float(value)  # type: ignore[arg-type]
+    except (OverflowError, TypeError, ValueError):
         return None
+    return result if math.isfinite(result) else None

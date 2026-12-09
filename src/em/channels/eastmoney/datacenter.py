@@ -45,7 +45,7 @@ def integer(value: Any) -> int | None:
 
 
 def day(value: Any) -> str | None:
-    """``2026-11-06 00:00:00`` → ``2026-11-06``。"""
+    """日期截断：``2026-11-06 00:00:00`` → ``2026-11-06``。"""
     s = text(value)
     return s[:10] if s else None
 
@@ -241,7 +241,7 @@ def record_request(
 
     output_columns = (*columns, *computed_columns, *derived_columns)
     quote_response_columns = tuple(
-        column.split("~", 1)[0] for column in quote_columns.split(",") if column
+        _quote_response_column(column) for column in quote_columns.split(",") if column
     )
     response_columns = unique_columns(
         *(column.sources() for column in output_columns),
@@ -283,6 +283,16 @@ def record_request(
         max_items=max_items,
         identity_columns=identity_columns,
     )
+
+
+def _quote_response_column(column: str) -> str:
+    """返回 ``quoteColumns`` 实际输出的字段名。
+
+    三段式条目用第一段作为结果别名（例如 ``status~07~BOARD_CODE``）；
+    四段式条目用末段显式别名（例如 ``f2~01~SECURITY_CODE~CLOSE_PRICE``）。
+    """
+    parts = column.split("~")
+    return parts[-1] if len(parts) >= 4 else parts[0]
 
 
 def all_columns_record_request(

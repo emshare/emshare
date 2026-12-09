@@ -897,6 +897,128 @@ _DATA_RECORD_PAGE_FIELDS = (
         "翻完全部页的记录，保留上游排序；每项可用 as_dict() 读取",
     ),
 )
+_RECORD_PAGE_CONTAINER_FIELDS = (
+    ("fields", "tuple[str, ...]", "—", "当前结果的领域字段顺序"),
+    ("total", "int", "—", "上游查询的总记录数"),
+    (
+        "items",
+        "tuple[DataRecord, ...]",
+        "—",
+        "page 留空时自动翻页取得完整结果；指定 page 时仅取该页。记录保留上游顺序，可用 as_dict() 读取",
+    ),
+)
+_FLOW_RANK_BASE_FIELDS = (
+    ("sequence", "int", "—", "按上游排序的查询结果全局序号"),
+    ("code", "str | None", "—", "证券或板块代码（f12）"),
+    ("name", "str | None", "—", "证券或板块名称（f14）"),
+    ("price", "float | None", "依市场", "最新价（f2）；A 股元、沪 B 股美元、深 B 股港元"),
+    ("change_pct", "float | None", "%", "所选周期涨跌幅；上游原值为百分数"),
+    (
+        "main_net_inflow",
+        "float | None",
+        "元",
+        "所选周期主力净流入金额（今日 f62 / 5日 f164 / 10日 f174）",
+    ),
+    ("main_net_pct", "float | None", "%", "主力净流入净占比；不缩放"),
+    ("xlarge_net_inflow", "float | None", "元", "超大单净流入金额"),
+    ("xlarge_net_pct", "float | None", "%", "超大单净流入净占比；不缩放"),
+    ("large_net_inflow", "float | None", "元", "大单净流入金额"),
+    ("large_net_pct", "float | None", "%", "大单净流入净占比；不缩放"),
+    ("medium_net_inflow", "float | None", "元", "中单净流入金额"),
+    ("medium_net_pct", "float | None", "%", "中单净流入净占比；不缩放"),
+    ("small_net_inflow", "float | None", "元", "小单净流入金额"),
+    ("small_net_pct", "float | None", "%", "小单净流入净占比；不缩放"),
+)
+_MAIN_FLOW_RANK_FIELDS = (
+    ("sequence", "int", "—", "按上游排序的查询结果全局序号"),
+    ("code", "str | None", "—", "证券代码（f12）"),
+    ("name", "str | None", "—", "证券简称（f14）"),
+    ("price", "float | None", "依市场", "最新价（f2）；A 股元、沪 B 股美元、深 B 股港元"),
+    ("today_main_net_pct", "float | None", "%", "今日主力净流入净占比（f184）"),
+    ("today_rank", "int | None", "名次", "今日排行榜名次（f225）"),
+    ("today_change_pct", "float | None", "%", "今日涨跌幅（f3）"),
+    ("five_day_main_net_pct", "float | None", "%", "5日主力净流入净占比（f165）"),
+    ("five_day_rank", "int | None", "名次", "5日排行榜名次（f263）"),
+    ("five_day_change_pct", "float | None", "%", "5日涨跌幅（f109）"),
+    ("ten_day_main_net_pct", "float | None", "%", "10日主力净流入净占比（f175）"),
+    ("ten_day_rank", "int | None", "名次", "10日排行榜名次（f264）"),
+    ("ten_day_change_pct", "float | None", "%", "10日涨跌幅（f160）"),
+    ("industry", "str | None", "—", "所属板块（f100）"),
+)
+_MARKET_FUND_FLOW_FIELDS = (
+    ("date", "str | None", "—", "交易日期 YYYY-MM-DD"),
+    ("sh_close", "float | None", "点", "上证指数收盘点位（f62）"),
+    ("sh_change_pct", "float | None", "%", "上证指数涨跌幅（f63）"),
+    ("sz_close", "float | None", "点", "深证指数收盘点位（f64）"),
+    ("sz_change_pct", "float | None", "%", "深证指数涨跌幅（f65）"),
+    ("main_net_inflow", "float | None", "元", "主力净流入金额（f52）"),
+    ("main_net_pct", "float | None", "%", "主力净流入净占比（f57）"),
+    ("xlarge_net_inflow", "float | None", "元", "超大单净流入金额（f56）"),
+    ("xlarge_net_pct", "float | None", "%", "超大单净流入净占比（f61）"),
+    ("large_net_inflow", "float | None", "元", "大单净流入金额（f55）"),
+    ("large_net_pct", "float | None", "%", "大单净流入净占比（f60）"),
+    ("medium_net_inflow", "float | None", "元", "中单净流入金额（f54）"),
+    ("medium_net_pct", "float | None", "%", "中单净流入净占比（f59）"),
+    ("small_net_inflow", "float | None", "元", "小单净流入金额（f53）"),
+    ("small_net_pct", "float | None", "%", "小单净流入净占比（f58）"),
+)
+_MARKET_FUND_FLOW_PAGE_FIELDS = (
+    ("fields", "tuple[str, ...]", "—", "大盘历史资金流领域字段顺序"),
+    ("total", "int", "—", "本次响应返回的交易日条数"),
+    ("items", "tuple[DataRecord, ...]", "—", "单请求返回的日线记录，按上游日期顺序排列"),
+)
+_STOCK_PROFIT_FORECAST_FIELDS = (
+    ("code", "str", "—", "股票代码（SECURITY_CODE）"),
+    ("name", "str | None", "—", "股票简称（SECURITY_NAME_ABBR）"),
+    ("research_count", "int | None", "篇", "研报数（RATING_ORG_NUM）"),
+    ("buy_rating_count", "int | None", "篇", "买入评级机构数（RATING_BUY_NUM）"),
+    ("add_rating_count", "int | None", "篇", "增持评级机构数（RATING_ADD_NUM）"),
+    ("neutral_rating_count", "int | None", "篇", "中性评级机构数（RATING_NEUTRAL_NUM）"),
+    ("reduce_rating_count", "int | None", "篇", "减持评级机构数（RATING_REDUCE_NUM）"),
+    ("sell_rating_count", "int | None", "篇", "卖出评级机构数（RATING_SALE_NUM）"),
+    ("year_1", "int | None", "年", "第 1 组预测年度（YEAR1）"),
+    ("year_mark_1", "str | None", "—", "年度 1 标记；上游 A 表示实际、E 表示预测（YEAR_MARK1）"),
+    ("eps_1", "float | None", "元/股", "年度 1 每股收益（EPS1）"),
+    ("year_2", "int | None", "年", "第 2 组预测年度（YEAR2）"),
+    ("year_mark_2", "str | None", "—", "年度 2 标记；上游 A 表示实际、E 表示预测（YEAR_MARK2）"),
+    ("eps_2", "float | None", "元/股", "年度 2 每股收益（EPS2）"),
+    ("year_3", "int | None", "年", "第 3 组预测年度（YEAR3）"),
+    ("year_mark_3", "str | None", "—", "年度 3 标记；上游 A 表示实际、E 表示预测（YEAR_MARK3）"),
+    ("eps_3", "float | None", "元/股", "年度 3 每股收益（EPS3）"),
+    ("year_4", "int | None", "年", "第 4 组预测年度（YEAR4）"),
+    ("year_mark_4", "str | None", "—", "年度 4 标记；上游 A 表示实际、E 表示预测（YEAR_MARK4）"),
+    ("eps_4", "float | None", "元/股", "年度 4 每股收益（EPS4）"),
+    ("industry", "str | None", "—", "行业板块（INDUSTRY_BOARD）"),
+)
+_STOCK_RESEARCH_REPORT_FIELDS = (
+    (
+        "sequence",
+        "int",
+        "—",
+        "查询结果中的全局序号，按页码连续编号；显式请求后续页时保留其全局位置",
+    ),
+    ("code", "str | None", "—", "股票代码（stockCode）"),
+    ("name", "str | None", "—", "股票简称（stockName）"),
+    ("title", "str | None", "—", "研报标题（title）"),
+    ("rating", "str | None", "—", "东财评级（emRatingName）"),
+    ("organization", "str | None", "—", "机构简称（orgSName）"),
+    ("monthly_report_count", "int | None", "篇", "近一月个股研报数（count）"),
+    ("forecast_base_year", "int", "年", "上游 currentYear，滚动预测字段的基准年"),
+    ("eps_this_year", "float | None", "元/股", "基准年度预测每股收益（predictThisYearEps）"),
+    ("pe_this_year", "float | None", "倍", "基准年度预测市盈率（predictThisYearPe）"),
+    ("eps_next_year", "float | None", "元/股", "下一年度预测每股收益（predictNextYearEps）"),
+    ("pe_next_year", "float | None", "倍", "下一年度预测市盈率（predictNextYearPe）"),
+    (
+        "eps_year_after_next",
+        "float | None",
+        "元/股",
+        "下两年度预测每股收益（predictNextTwoYearEps）",
+    ),
+    ("pe_year_after_next", "float | None", "倍", "下两年度预测市盈率（predictNextTwoYearPe）"),
+    ("industry", "str | None", "—", "行业（indvInduName）"),
+    ("publish_date", "str | None", "—", "发布日期 YYYY-MM-DD（publishDate）"),
+    ("pdf_url", "str | None", "—", "由 infoCode 拼接的报告 PDF 地址"),
+)
 _NOTICE_PAGE_FIELDS = (
     ("total", "int", "—", "本次日期范围内上游 total_hits"),
     ("items", "tuple[StockNotice, ...]", "—", "解析后的公告元组，按上游顺序合并"),
@@ -2215,7 +2337,7 @@ _INTERFACES: tuple[Interface, ...] = (
     ),
     Interface(
         name="stock_repurchase_em",
-        category="stock",
+        category="corporate_action",
         desc="A 股回购计划、回购价格与实施进度",
         documented=True,
         inputs=(
@@ -2251,7 +2373,7 @@ _INTERFACES: tuple[Interface, ...] = (
     ),
     Interface(
         name="stock_suspension_em",
-        category="stock",
+        category="corporate_action",
         desc="A 股停牌时间、原因、期限与预计复牌日期；日期留空取北京时间今天",
         documented=True,
         inputs=(
@@ -2953,6 +3075,125 @@ _INTERFACES: tuple[Interface, ...] = (
         dataframe_variant="df_shareholder_data_em",
     ),
     Interface(
+        name="institution_research_em",
+        category="research",
+        desc="机构调研明细或机构调研统计；调研明细按调研日期筛选，统计按公告日期筛选",
+        documented=True,
+        inputs=(
+            Param("dataset", "str", False, '"detail"', "detail 调研明细 / statistics 调研统计"),
+            Param(
+                "date",
+                "str | None",
+                False,
+                "None",
+                "严格下界 YYYYMMDD；detail 对应调研日期，statistics 对应公告日期；留空取滚动近期窗口",
+            ),
+            Param("limit", "int | None", False, "None", "最多返回条数；None 或 0 表示不限制"),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import institution_research_em\n"
+            "from em.domain.queries import InstitutionResearchQuery\n\n"
+            'page = institution_research_em(InstitutionResearchQuery(dataset="detail", date="20261125", limit=2))\n'
+            "print(page.total)\n"
+            "for item in page.items:\n"
+            "    print(item.as_dict())"
+        ),
+        dataframe_variant="df_institution_research_em",
+    ),
+    Interface(
+        name="fund_holdings_em",
+        category="fund",
+        desc="指定报告期的机构投资者持仓汇总或单只基金逐股票持仓明细；两类结果字段与请求来源不同",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"market"',
+                "market 按股票汇总 / fund_detail 单只基金持仓明细",
+            ),
+            Param(
+                "report_date",
+                "str | None",
+                False,
+                "None",
+                "报告期 YYYYMMDD，必须为季末；留空取最近已结束季末",
+            ),
+            Param("code", "str | None", False, "None", "基金代码；fund_detail 必填"),
+            Param(
+                "investor_type",
+                "str",
+                False,
+                '"基金持仓"',
+                "market 的投资者类别：基金持仓 / QFII持仓 / 社保持仓 / 券商持仓 / 保险持仓 / 信托持仓",
+            ),
+            Param("limit", "int | None", False, "None", "最多返回条数；None 或 0 表示不限制"),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import fund_holdings_em\n"
+            "from em.domain.queries import FundHoldingsQuery\n\n"
+            'page = fund_holdings_em(FundHoldingsQuery(dataset="fund_detail", report_date="20260930", code="005827"))\n'
+            "print(page.total)\n"
+            "for item in page.items:\n"
+            "    print(item.as_dict())"
+        ),
+        dataframe_variant="df_fund_holdings_em",
+    ),
+    Interface(
+        name="shareholder_behavior_em",
+        category="shareholder",
+        desc="股东大会、十大流通股东分析/变动/统计/协同、股东增减持、一致行动人与董监高持股行为；由 dataset 选择上游报表",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"free_analysis"',
+                "free_analysis / free_change / free_statistics / free_teamwork / meeting / executive_change / action_in_concert / management_detail / management_person",
+            ),
+            Param(
+                "report_date",
+                "str | None",
+                False,
+                "None",
+                "报告期 YYYYMMDD；适用于流通股东专题与一致行动人，留空取最近已结束季末",
+            ),
+            Param("code", "str | None", False, "None", "股票代码；management_person 必填"),
+            Param(
+                "person_name", "str | None", False, "None", "董监高人员姓名；management_person 必填"
+            ),
+            Param(
+                "holder_type",
+                "str",
+                False,
+                '"社保"',
+                "free_change / free_statistics / free_teamwork 股东类型筛选，可传全部 / 个人 / 基金 / QFII / 社保 / 券商 / 信托 / 其他",
+            ),
+            Param(
+                "direction",
+                "str",
+                False,
+                '"全部"',
+                "executive_change 的方向：全部 / 股东增持 / 股东减持",
+            ),
+            Param("limit", "int | None", False, "None", "最多返回条数；None 或 0 表示不限制"),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import shareholder_behavior_em\n"
+            "from em.domain.queries import ShareholderBehaviorQuery\n\n"
+            'page = shareholder_behavior_em(ShareholderBehaviorQuery(dataset="free_analysis", report_date="20260930", limit=2))\n'
+            "print(page.total)\n"
+            "for item in page.items:\n"
+            "    print(item.as_dict())"
+        ),
+        dataframe_variant="df_shareholder_behavior_em",
+    ),
+    Interface(
         name="pledge_data_em",
         category="pledge",
         desc="股权质押市场概况、上市公司质押比例、明细、行业和机构分布；由 dataset 选择报表，日期留空取最近交易日",
@@ -3042,8 +3283,90 @@ _INTERFACES: tuple[Interface, ...] = (
         dataframe_variant="df_stock_connect_em",
     ),
     Interface(
+        name="stock_financial_indicator_em",
+        category="financial_statements",
+        desc="单只 A 股主要财务指标；report 为报告期累计口径，quarterly 为上游单季度口径，保留原值",
+        documented=True,
+        inputs=(
+            Param("code", "str", False, '"301389"', "6 位 A 股代码"),
+            Param("market", "str", False, '"sz"', "市场：sz 深市 / sh 沪市 / bj 北交所"),
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"report"',
+                "report 按报告期 / quarterly 按单季度；使用上游原始口径，不自行拆分或重算",
+            ),
+            Param(
+                "start_date",
+                "str | None",
+                False,
+                "None",
+                "报告期起始日 YYYYMMDD；两端留空取全部历史，只给起始取到北京时间今天",
+            ),
+            Param(
+                "end_date",
+                "str | None",
+                False,
+                "None",
+                "报告期结束日 YYYYMMDD；只给结束只查该日，范围包含两端",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_financial_indicator_em\n"
+            "from em.domain.queries import StockFinancialIndicatorQuery\n\n"
+            'page = stock_financial_indicator_em(StockFinancialIndicatorQuery(code="301389"))\n'
+            "for record in page.items[:2]:\n"
+            "    print(record.as_dict())"
+        ),
+        dataframe_variant="df_stock_financial_indicator_em",
+    ),
+    Interface(
+        name="stock_profit_forecast_em",
+        category="research",
+        desc="东方财富分析师盈利预测汇总；自动翻页返回全量当前年度 EPS 与评级统计",
+        documented=True,
+        inputs=(
+            Param("industry", "str | None", False, "None", "行业板块名称；留空查询全市场"),
+            Param("page", "int | None", False, "None", "留空自动翻完；指定正整数时只取对应上游页"),
+            Param("size", "int", False, "500", "每页条数，必须为正整数；全量模式按此页长翻页"),
+        ),
+        outputs=tuple(Field(*f) for f in _STOCK_PROFIT_FORECAST_FIELDS),
+        container_fields=tuple(Field(*f) for f in _RECORD_PAGE_CONTAINER_FIELDS),
+        example=(
+            "from em import stock_profit_forecast_em\n"
+            "from em.domain.queries import StockProfitForecastQuery\n\n"
+            "page = stock_profit_forecast_em(StockProfitForecastQuery(page=1, size=2))\n"
+            "for record in page.items:\n"
+            "    print(record.as_dict())"
+        ),
+        dataframe_variant="df_stock_profit_forecast_em",
+    ),
+    Interface(
+        name="stock_research_report_em",
+        category="research",
+        desc="指定 A 股的个股研报与滚动盈利预测；从 2000 年起自动翻页取全量",
+        documented=True,
+        inputs=(
+            Param("code", "str", False, '"000001"', "6 位 A 股代码"),
+            Param("page", "int | None", False, "None", "留空自动翻完；指定正整数时只取对应上游页"),
+            Param("size", "int", False, "100", "上游页长，必须为正整数；实际最大页长为100"),
+        ),
+        outputs=tuple(Field(*f) for f in _STOCK_RESEARCH_REPORT_FIELDS),
+        container_fields=tuple(Field(*f) for f in _RECORD_PAGE_CONTAINER_FIELDS),
+        example=(
+            "from em import stock_research_report_em\n"
+            "from em.domain.queries import StockResearchReportQuery\n\n"
+            'page = stock_research_report_em(StockResearchReportQuery(code="000001", page=1, size=2))\n'
+            "for record in page.items:\n"
+            "    print(record.as_dict())"
+        ),
+        dataframe_variant="df_stock_research_report_em",
+    ),
+    Interface(
         name="stock_dividend_em",
-        category="stock",
+        category="corporate_action",
         desc="A 股分红送配市场预案与指定股票历史分红详情；由 dataset 选择口径",
         documented=True,
         inputs=(
@@ -3069,7 +3392,7 @@ _INTERFACES: tuple[Interface, ...] = (
     ),
     Interface(
         name="stock_restricted_release_em",
-        category="stock",
+        category="corporate_action",
         desc="限售股解禁市场日历、解禁明细、个股解禁批次和股东详情；由 dataset 选择报表",
         documented=True,
         inputs=(
@@ -3127,7 +3450,248 @@ _INTERFACES: tuple[Interface, ...] = (
         ),
         dataframe_variant="df_stock_notices_em",
     ),
+    Interface(
+        name="stock_fund_flow_individual_rank_em",
+        category="fund_flow",
+        desc="个股资金流排行；含沪深 A/B 股，支持今日、3日、5日、10日",
+        documented=True,
+        inputs=(
+            Param("indicator", "str", False, '"今日"', "今日 / 3日 / 5日 / 10日"),
+            Param("page", "int | None", False, "None", "留空自动翻完；指定正整数时只取一页"),
+            Param("size", "int", False, "100", "每页条数，应用上限 100"),
+        ),
+        outputs=tuple(Field(*f) for f in _FLOW_RANK_BASE_FIELDS),
+        container_fields=tuple(Field(*f) for f in _RECORD_PAGE_CONTAINER_FIELDS),
+        example=(
+            "from em import stock_fund_flow_individual_rank_em\n"
+            "from em.domain.queries import StockFundFlowRankQuery\n\n"
+            'page = stock_fund_flow_individual_rank_em(StockFundFlowRankQuery(indicator="今日", page=1, size=2))\n'
+            "print(page.total)\n"
+            "for item in page.items:\n    print(item.as_dict())"
+        ),
+        dataframe_variant="df_stock_fund_flow_individual_rank_em",
+    ),
+    Interface(
+        name="stock_fund_flow_main_em",
+        category="fund_flow",
+        desc="主力净流入排名；返回今日、5日、10日主力净占比排名",
+        documented=True,
+        inputs=(
+            Param(
+                "symbol",
+                "str",
+                False,
+                '"全部股票"',
+                "全部股票 / 沪深A股 / 沪市A股 / 科创板 / 深市A股 / 创业板 / 沪市B股 / 深市B股",
+            ),
+            Param("page", "int | None", False, "None", "留空自动翻完；指定正整数时只取一页"),
+            Param("size", "int", False, "100", "每页条数，应用上限 100"),
+        ),
+        outputs=tuple(Field(*f) for f in _MAIN_FLOW_RANK_FIELDS),
+        container_fields=tuple(Field(*f) for f in _RECORD_PAGE_CONTAINER_FIELDS),
+        example=(
+            "from em import stock_fund_flow_main_em\n"
+            "from em.domain.queries import StockMainFundFlowQuery\n\n"
+            "page = stock_fund_flow_main_em(StockMainFundFlowQuery(page=1, size=2))\n"
+            "print(page.total)\n"
+            "for item in page.items:\n    print(item.as_dict())"
+        ),
+        dataframe_variant="df_stock_fund_flow_main_em",
+    ),
+    Interface(
+        name="index_fund_flow_em",
+        category="fund_flow",
+        desc="上证与深证大盘历史资金流日线，返回双指数行情和主力/各单资金流",
+        documented=True,
+        inputs=(
+            Param("period", "str", False, '"daily"', "仅支持 daily 日线"),
+            Param("limit", "int", False, "0", "最大交易日数；0 表示上游全部可用历史"),
+            Param(
+                "indices",
+                "tuple[str, str]",
+                False,
+                '("1.000001", "0.399001")',
+                "固定为上证与深证指数 secid，按此顺序返回两市点位与涨跌幅",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _MARKET_FUND_FLOW_FIELDS),
+        container_fields=tuple(Field(*f) for f in _MARKET_FUND_FLOW_PAGE_FIELDS),
+        example=(
+            "from em import index_fund_flow_em\n"
+            "from em.domain.queries import IndexFundFlowQuery\n\n"
+            'page = index_fund_flow_em(IndexFundFlowQuery(period="daily", limit=10, indices=("1.000001", "0.399001")))\n'
+            "print(page.total)\n"
+            "for item in page.items[-2:]:\n    print(item.as_dict())"
+        ),
+        dataframe_variant="df_index_fund_flow_em",
+    ),
+    Interface(
+        name="board_fund_flow_rank_em",
+        category="fund_flow",
+        desc="行业、概念、地域板块资金流排行；支持今日、5日和10日",
+        documented=True,
+        inputs=(
+            Param("indicator", "str", False, '"今日"', "今日 / 5日 / 10日"),
+            Param(
+                "sector_type", "str", False, '"行业资金流"', "行业资金流 / 概念资金流 / 地域资金流"
+            ),
+            Param("page", "int | None", False, "None", "留空自动翻完；指定正整数时只取一页"),
+            Param("size", "int", False, "100", "每页条数，应用上限 100"),
+        ),
+        outputs=tuple(
+            Field(*f)
+            for f in (
+                *(
+                    (name, typ, "点", "板块指数最新点位（f2）")
+                    if name == "price"
+                    else (name, typ, unit, desc)
+                    for name, typ, unit, desc in _FLOW_RANK_BASE_FIELDS
+                ),
+                (
+                    "leader_name",
+                    "str | None",
+                    "—",
+                    "所选周期主力净流入最大个股（今日 f204 / 5日 f257 / 10日 f260）",
+                ),
+                (
+                    "leader_code",
+                    "str | None",
+                    "—",
+                    "所选周期主力净流入最大个股代码（今日 f205 / 5日 f258 / 10日 f261）",
+                ),
+            )
+        ),
+        container_fields=tuple(Field(*f) for f in _RECORD_PAGE_CONTAINER_FIELDS),
+        example=(
+            "from em import board_fund_flow_rank_em\n"
+            "from em.domain.queries import BoardFundFlowRankQuery\n\n"
+            "page = board_fund_flow_rank_em(BoardFundFlowRankQuery(page=1, size=2))\n"
+            "print(page.total)\n"
+            "for item in page.items:\n    print(item.as_dict())"
+        ),
+        dataframe_variant="df_board_fund_flow_rank_em",
+    ),
+    Interface(
+        name="board_fund_flow_component_em",
+        category="fund_flow",
+        desc="指定板块的成分股资金流排行；symbol 可传板块代码或精确名称",
+        documented=True,
+        inputs=(
+            Param(
+                "symbol", "str", False, '"BK1034"', "板块代码（如 BK1034）或精确名称（如 电源设备）"
+            ),
+            Param("indicator", "str", False, '"今日"', "今日 / 5日 / 10日"),
+            Param("page", "int | None", False, "None", "留空自动翻完；指定正整数时只取一页"),
+            Param("size", "int", False, "100", "每页条数，应用上限 100"),
+        ),
+        outputs=tuple(Field(*f) for f in _FLOW_RANK_BASE_FIELDS),
+        container_fields=tuple(Field(*f) for f in _RECORD_PAGE_CONTAINER_FIELDS),
+        example=(
+            "from em import board_fund_flow_component_em\n"
+            "from em.domain.queries import BoardFundFlowComponentQuery\n\n"
+            'page = board_fund_flow_component_em(BoardFundFlowComponentQuery(symbol="BK1034", page=1, size=2))\n'
+            "print(page.total)\n"
+            "for item in page.items:\n    print(item.as_dict())"
+        ),
+        dataframe_variant="df_board_fund_flow_component_em",
+    ),
 )
+
+
+@dataclass(frozen=True)
+class Paging:
+    """接口分页契约：页长与翻页方式，供文档限量渲染与守卫共用。
+
+    ``mode`` 取值：``paginated``（按页取数）、``single_call``（单次返回全部）、
+    ``per_dataset``（各 dataset 页长不同）。``sizes`` 记录该接口允许出现的页长，
+    供守卫核对溯源与文档中的页长数字。
+    """
+
+    mode: str
+    default_size: int | None = None
+    max_size: int | None = None
+    automatic: bool = True
+    sizes: tuple[int, ...] = ()
+
+
+def _paging(mode: str, *sizes: int, default: int | None = None, automatic: bool = True) -> Paging:
+    return Paging(
+        mode=mode,
+        default_size=default,
+        max_size=max(sizes) if sizes else None,
+        automatic=automatic,
+        sizes=tuple(sorted(set(sizes))),
+    )
+
+
+# 接口 -> 分页契约；新增接口必须登记，由 tests/guards/test_paging_metadata.py 校验。
+_PAGING: dict[str, Paging] = {
+    "balance_sheet_em": _paging("paginated", 500),
+    "billboard_branch_active_em": _paging("paginated", 500),
+    "billboard_branch_rank_em": _paging("paginated", 500),
+    "billboard_branch_stats_em": _paging("paginated", 500),
+    "billboard_branch_trades_em": _paging("paginated", 500),
+    "billboard_detail_em": _paging("paginated", 500),
+    "billboard_institution_em": _paging("paginated", 500),
+    "billboard_institution_stats_em": _paging("paginated", 500),
+    "billboard_stock_dates_em": _paging("paginated", 500),
+    "billboard_stock_em": _paging("paginated", 500),
+    "billboard_stock_stats_em": _paging("paginated", 500),
+    "block_trade_branch_active_em": _paging("paginated", 500),
+    "block_trade_branch_rank_em": _paging("paginated", 500),
+    "block_trade_detail_em": _paging("paginated", 500),
+    "block_trade_market_daily_em": _paging("paginated", 500),
+    "block_trade_stock_daily_em": _paging("paginated", 500),
+    "block_trade_stock_stats_em": _paging("paginated", 500),
+    "board_changes_em": _paging("single_call"),
+    "board_constituent_em": _paging("paginated", 8, 100, default=8, automatic=False),
+    "board_fund_flow_component_em": _paging("paginated", 100, default=100),
+    "board_fund_flow_em": _paging("single_call"),
+    "board_fund_flow_rank_em": _paging("paginated", 100, default=100),
+    "board_industry_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
+    "board_kline_em": _paging("single_call"),
+    "cash_flow_statement_em": _paging("paginated", 500),
+    "earnings_express_em": _paging("paginated", 500),
+    "earnings_forecast_em": _paging("paginated", 500),
+    "earnings_report_em": _paging("paginated", 500),
+    "earnings_schedule_em": _paging("paginated", 500),
+    "fund_holdings_em": _paging("paginated", 500),
+    "fund_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
+    "hk_stock_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
+    "income_statement_em": _paging("paginated", 500),
+    "index_fund_flow_em": _paging("single_call"),
+    "index_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
+    "institution_research_em": _paging("per_dataset", 50, 500, default=50),
+    "pledge_data_em": _paging("paginated", 500),
+    "shareholder_behavior_em": _paging("paginated", 500),
+    "shareholder_data_em": _paging("per_dataset", 50, 500),
+    "stock_bid_ask_em": _paging("single_call"),
+    "stock_changes_em": _paging("single_call"),
+    "stock_connect_em": _paging("per_dataset", 500, 1000, 2000),
+    "stock_dividend_em": _paging("paginated", 500),
+    "stock_financial_indicator_em": _paging("paginated", 50),
+    "stock_fund_flow_em": _paging("single_call"),
+    "stock_fund_flow_individual_rank_em": _paging("paginated", 100, default=100),
+    "stock_fund_flow_main_em": _paging("paginated", 100, default=100),
+    "stock_info_em": _paging("single_call"),
+    "stock_kline_em": _paging("single_call"),
+    "stock_limit_pool_em": _paging("single_call"),
+    "stock_list_all_em": _paging("paginated", 100, default=100),
+    "stock_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
+    "stock_notices_em": _paging("paginated", 100, default=100),
+    "stock_profit_forecast_em": _paging("paginated", 500),
+    "stock_repurchase_em": _paging("paginated", 500),
+    "stock_research_report_em": _paging("paginated", 100, default=100),
+    "stock_restricted_release_em": _paging("paginated", 500),
+    "stock_suspension_em": _paging("paginated", 500),
+    "stock_trends_em": _paging("single_call"),
+    "stock_valuation_em": _paging("paginated", 500),
+}
+
+
+def paging_spec(name: str) -> Paging | None:
+    """返回接口的分页契约；未登记时返回 ``None``。"""
+    return _PAGING.get(name)
 
 
 # ------------------------------------------------------------------ 打分检索

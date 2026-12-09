@@ -2,7 +2,7 @@
 
 目标地址：https://data.eastmoney.com/bkzj/BK0438.html
 字段样本：tests/fixtures/eastmoney/clist_board.json（成分股案例）
-限量：单页最多 50 条（上游 pz 上限），全量需翻页
+限量：默认 8 条/页；上游单页 pz 硬上限 100（超出静默截断）；全量需翻页
 最近人工校验：2026-12-04
 """
 

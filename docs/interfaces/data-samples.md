@@ -16,6 +16,29 @@
 
 这些步骤每次都执行。缺少证据、发现错误或展示不合格时，状态是“未验收”，必须修正或如实列出限制，不能以“已有守卫”作为完成依据。无须每次改一套展示规则，也不能通过新增豁免、删列、改原始值或放宽守卫来通过验收。
 
+## 新增接口检查单
+
+新增接口先用脚手架生成模块与文档骨架，再补齐下列登记点；任一项遗漏都会被守卫拦下：
+
+```bash
+python tools/new_interface.py --name <name>_em --group <渠道分组> --desc "<中文说明>" --query <Query>
+python tools/sync_docs_index.py --write   # 同步 README / overview / eastmoney 索引
+pytest tests/guards                        # 剩余待补项会一次性列出
+```
+
+| 登记点 | 位置 | 守卫 |
+| --- | --- | --- |
+| 接口元数据（类目、参数、字段、示例） | `src/em/application/catalog.py` 的 `_INTERFACES` | `test_new_interface_registration_checklist` |
+| 分页契约（页长、自动翻页、单次全量） | `src/em/application/catalog.py` 的 `_PAGING` | `test_paging_metadata.py` |
+| 请求构造器导入与导出 | `src/em/application/registry.py` | `test_interface_acceptance.py` |
+| 公共面导出（`<name>_em` / `df_<name>_em`） | `src/em/__init__.py` | `test_interface_doc_mechanical.py` |
+| 文档注册与样例注册 | `tools/gen_interface_doc.py` | `test_interface_doc_mechanical.py` |
+| 真实响应 fixture | `tests/fixtures/eastmoney/` | `test_interface_doc_mechanical.py` |
+| README / overview / eastmoney 索引 | 自动生成 | `test_docs_index_sync.py` |
+| 目录树与分组归属 | 两份 `directory_tree.md` | `test_docs_coverage.py`、`test_naming_conventions.py` |
+
+分页契约是限量说明的唯一事实源：新文档的「限量」由 `paging_spec` 渲染，既有文档的页长数字须落在契约允许的集合内。合并多个接口到同一模块时，非主接口必须在 `_PROVENANCE_OVERRIDES` 登记目标地址、样本与限量，否则守卫失败。
+
 全列位置映射还须固定真实响应的列名与顺序，不能只校验列数；默认日期样例需保留实际查找请求和响应，文档回放按采集日重建动态默认值。
 
 通用守卫从注册表发现新增接口及全部 dataset，无需再向某个测试清单逐个添加接口名：
@@ -54,6 +77,61 @@ uv run pytest tests/guards tests/unit/test_gen_interface_doc.py tests/unit/test_
 ```
 
 采集脚本仅在本次选择的全部案例成功后覆盖固定样本。可通过 `--only suspension restricted_summary restricted_detail` 只刷新相关案例，配合 `--direct` 使用直连；其余原始响应和采集时间保持原样。新采集案例分别保存采集时间，默认日期还保留查找请求、完整响应与哈希。其他协议需扩展采集器和重放器，保留同等来源与请求校验；禁止把新接口加入旧格式豁免清单。
+
+主要财务指标的两个 dataset 使用同一采集器，分别登记 `financial_indicator_report` 和 `financial_indicator_quarterly`，写入独立样本：
+
+```bash
+uv run python tools/capture_live_interface_samples.py --write --direct --only financial_indicator_report financial_indicator_quarterly --output tests/fixtures/eastmoney/financial_indicators.json
+```
+
+该接口的字段语义仍存在证据缺口，详见 [主要财务指标交付记录](../financial-indicators-acceptance-2026-12-07.md)；样例更新或守卫通过不改变未验收状态。
+
+
+机构调研、基金持仓及股东/董监高行为的 13 个 dataset 共用一份独立样本，分别保存每个 dataset 的完整原始响应和请求哈希；基金持仓汇总另保存末页响应以核对总数：
+
+```bash
+uv run python tools/capture_live_interface_samples.py --write --direct --only research_detail research_statistics fund_market fund_detail shareholder_free_analysis shareholder_free_change shareholder_free_statistics shareholder_free_teamwork shareholder_meeting shareholder_executive_change shareholder_action_in_concert shareholder_management_detail shareholder_management_person --output tests/fixtures/eastmoney/research_holdings_behavior.json
+```
+
+
+一致行动人使用 `datacenter.eastmoney.com/api/data/get` 的 `var mwUyirVm=...` 响应；采集器重放保留该包络并用正式兼容解析器映射，不得转换或改写原始 JSON。样例只展示公开接口实际映射的业务字段；上游 Python 包装层额外生成的“序号”是本地行号，不作为原始字段伪造。
+
+这批接口的排序与身份字段修改还可独立采集相邻两页并复取首页，原始正文、解析响应及两种哈希写入 `tests/fixtures/eastmoney/research_holdings_behavior_pagination_validation.json.gz`：
+
+```bash
+uv run python tools/capture_research_holdings_behavior_pagination_validation.py --write --direct
+uv run pytest -q tests/unit/test_research_holdings_behavior_pagination_validation.py
+```
+
+该补证固定为每页 50 条的相邻页和首页重复查询，覆盖 7 个受影响 dataset，不代表全部历史或长期并发下的快照一致性。字段值变化后仍须重新审阅映射与文档，不可仅替换哈希。
+
+这批接口的完整分页验收另以 15 个指定查询覆盖全部 13 个 dataset，逐页保存独立 fixture，并通过正式公开入口回放；每个场景完成后立即落盘。报告期和筛选范围见 [机构调研、基金持仓与股东行为验收记录](../research-holdings-behavior-acceptance-2026-12-08.md)：
+
+```bash
+uv run python tools/capture_research_holdings_behavior_full_validation.py --write --direct
+uv run pytest -q tests/unit/test_research_holdings_behavior_full_validation.py
+```
+
+全量证据保存在 `tests/fixtures/eastmoney/research_holdings_behavior_full_validation/`。发现身份碰撞时的原始响应保存在 `research_holdings_behavior_identity_probe/`；源站涨幅比例展示依据保存在 `research_holdings_behavior_source_evidence/`。完整翻完指定查询不等于枚举所有报告期和参数组合。
+
+
+个股研报与分析师盈利预测的首页样例由正式请求构造器采集，两个案例分别登记 `profit_forecast` 与 `research_report`，写入独立样本：
+
+```bash
+uv run python tools/capture_live_research_samples.py --write --direct --only profit_forecast research_report
+uv run python tools/capture_live_research_pagination.py --write --direct
+```
+
+首页样例保存在 `tests/fixtures/eastmoney/research_reports_live.json`；完整分页证据保存在 `tests/fixtures/eastmoney/research_reports_pagination_probe.json.gz`，逐页保留请求、原始响应与哈希，回放测试逐页校验 SHA-256、请求参数、源响应总数与身份唯一性。
+
+
+五项资金流排行入口的首页证据保留在 `tests/fixtures/eastmoney/fund_flow_rankings_probe.json`，官网字段脚本依据保留在 `fund_flow_rankings_page_scripts.json`。追加采集写入新文件而不覆盖既有证据：
+
+```bash
+uv run python tools/capture_fund_flow_rankings.py --write --direct --output tests/fixtures/eastmoney/fund_flow_rankings_validation.json
+```
+
+资金流完整分页、页长边界、其他周期与市场分支、`limit=0` 全历史及排序参数仍缺真实上游验证；样例更新或守卫通过不改变未验收状态，详见 [研报、盈利预测与资金流排行验收记录](../research-and-fund-flow-acceptance-2026-12-08.md)。
 
 ## 展示标准
 

@@ -1,6 +1,6 @@
 # A 股分红送配查询
 
-> 渠道：[eastmoney](../eastmoney.md) ｜ 源码：`src/em/channels/eastmoney/ashare_corporate_actions/stock_dividend_em.py`
+> 渠道：[eastmoney](../eastmoney.md) ｜ 源码：`src/em/channels/eastmoney/ashare_corporate_actions/stock_dividend/stock_dividend_em.py`
 
 ## 接口名称
 

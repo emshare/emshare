@@ -316,10 +316,11 @@ def test_list_categories() -> None:
         {"类目": "block_trade", "接口数": 6},
         {"类目": "board", "接口数": 2},
         {"类目": "changes", "接口数": 2},
+        {"类目": "corporate_action", "接口数": 4},
         {"类目": "earnings", "接口数": 4},
-        {"类目": "financial_statements", "接口数": 3},
-        {"类目": "fund", "接口数": 1},
-        {"类目": "fund_flow", "接口数": 2},
+        {"类目": "financial_statements", "接口数": 4},
+        {"类目": "fund", "接口数": 2},
+        {"类目": "fund_flow", "接口数": 7},
         {"类目": "hk", "接口数": 1},
         {"类目": "index", "接口数": 1},
         {"类目": "kline", "接口数": 2},
@@ -327,8 +328,9 @@ def test_list_categories() -> None:
         {"类目": "notice", "接口数": 1},
         {"类目": "pledge", "接口数": 1},
         {"类目": "pool", "接口数": 1},
-        {"类目": "shareholder", "接口数": 1},
-        {"类目": "stock", "接口数": 7},
+        {"类目": "research", "接口数": 3},
+        {"类目": "shareholder", "接口数": 2},
+        {"类目": "stock", "接口数": 3},
         {"类目": "stock_connect", "接口数": 1},
         {"类目": "trends", "接口数": 1},
     ]
@@ -534,7 +536,7 @@ def test_interface_info_billboard_reports_cover_model_fields(
 
 
 def model_query_name(interface: str) -> str:
-    """billboard_branch_rank_em -> BillboardBranchRankQuery。"""
+    """接口名 -> Query 类名映射：billboard_branch_rank_em -> BillboardBranchRankQuery。"""
     stem = interface.removesuffix("_em")
     return "".join(part.capitalize() for part in stem.split("_")) + "Query"
 
@@ -717,7 +719,7 @@ def test_financials_scope_param_lists_every_value() -> None:
     units = {f["name"]: f["unit"] for f in interface_info("cash_flow_statement_em")["outputs"]}
     assert units["operating_net"] == "元" and units["operating_net_share"] == "%"
     assert len(search("earnings", category="earnings")) == 4
-    assert len(search("statement", category="financial_statements")) == 3  # 类目名也参与匹配
+    assert len(search("statement", category="financial_statements")) == 4  # 类目名也参与匹配
 
 
 def test_search_board_kline_by_keyword() -> None:
@@ -759,7 +761,7 @@ def test_list_categories_df_returns_dataframe() -> None:
     df = list_categories_df()
     assert isinstance(df, pd.DataFrame)
     assert list(df.columns) == ["类目", "接口数"]
-    assert len(df) == 19
+    assert len(df) == len(list_categories())
 
 
 def test_interface_info_df_returns_param_and_field_tables() -> None:

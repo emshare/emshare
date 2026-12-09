@@ -17,6 +17,10 @@ from em.application.dataset_fields import DATASETS
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _DOCS = {
+    "institution_research_em": "docs/interfaces/eastmoney/ashare_research/institution_research_em.md",
+    "fund_holdings_em": "docs/interfaces/eastmoney/fund_market/fund_holdings_em.md",
+    "shareholder_behavior_em": "docs/interfaces/eastmoney/ashare_shareholders/shareholder_behavior_em.md",
+    "stock_financial_indicator_em": "docs/interfaces/eastmoney/ashare_financial_statements/stock_financial_indicator_em.md",
     "shareholder_data_em": "docs/interfaces/eastmoney/ashare_shareholders/shareholder_data_em.md",
     "pledge_data_em": "docs/interfaces/eastmoney/ashare_pledge/pledge_data_em.md",
     "stock_connect_em": "docs/interfaces/eastmoney/stock_connect/stock_connect_em.md",

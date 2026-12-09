@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from em.application import registry
 from em.domain.models import (
     BalanceSheet,
     BillboardBranchActive,
@@ -1469,6 +1470,169 @@ def to_data_record_dataframe(
 
 
 # 新增估值与公司行动接口沿用行情 / K 线的默认中文列名；领域字段仍为英文。
+STOCK_FINANCIAL_INDICATOR_COLUMNS_ZH = {
+    field.field: field.label
+    for schema in registry.FINANCIAL_INDICATOR_SCHEMAS.values()
+    for field in schema
+}
+
+
+def to_stock_financial_indicator_dataframe(
+    page: DataRecordPage, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """按所选财务指标口径输出全部中文列，保留列序、空值和自定义列名。"""
+    return _named_record_dataframe(page, STOCK_FINANCIAL_INDICATOR_COLUMNS_ZH, columns)
+
+
+STOCK_PROFIT_FORECAST_COLUMNS_ZH = {
+    "code": "股票代码",
+    "name": "股票简称",
+    "research_count": "研报数",
+    "buy_rating_count": "买入评级数",
+    "add_rating_count": "增持评级数",
+    "neutral_rating_count": "中性评级数",
+    "reduce_rating_count": "减持评级数",
+    "sell_rating_count": "卖出评级数",
+    "year_1": "预测年度1",
+    "year_mark_1": "年度1口径",
+    "eps_1": "年度1每股收益",
+    "year_2": "预测年度2",
+    "year_mark_2": "年度2口径",
+    "eps_2": "年度2每股收益",
+    "year_3": "预测年度3",
+    "year_mark_3": "年度3口径",
+    "eps_3": "年度3每股收益",
+    "year_4": "预测年度4",
+    "year_mark_4": "年度4口径",
+    "eps_4": "年度4每股收益",
+    "industry": "行业",
+}
+
+
+def to_stock_profit_forecast_dataframe(
+    page: DataRecordPage, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """输出完整盈利预测中文列；A/E 标记与空评级数均按上游原值保留。"""
+    return _named_record_dataframe(page, STOCK_PROFIT_FORECAST_COLUMNS_ZH, columns)
+
+
+STOCK_RESEARCH_REPORT_COLUMNS_ZH = {
+    "sequence": "序号",
+    "code": "股票代码",
+    "name": "股票简称",
+    "title": "报告名称",
+    "rating": "东财评级",
+    "organization": "机构",
+    "monthly_report_count": "近一月个股研报数",
+    "forecast_base_year": "预测基准年度",
+    "eps_this_year": "本年度预测收益",
+    "pe_this_year": "本年度预测市盈率",
+    "eps_next_year": "下一年度预测收益",
+    "pe_next_year": "下一年度预测市盈率",
+    "eps_year_after_next": "下两年度预测收益",
+    "pe_year_after_next": "下两年度预测市盈率",
+    "industry": "行业",
+    "publish_date": "日期",
+    "pdf_url": "报告PDF链接",
+}
+
+
+def to_stock_research_report_dataframe(
+    page: DataRecordPage, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """输出当前年度滚动研报数据的完整中文列。"""
+    return _named_record_dataframe(page, STOCK_RESEARCH_REPORT_COLUMNS_ZH, columns)
+
+
+FUND_FLOW_RANK_COLUMNS_ZH = {
+    "sequence": "序号",
+    "code": "代码",
+    "name": "名称",
+    "price": "最新价",
+    "change_pct": "涨跌幅",
+    "main_net_inflow": "主力净流入净额",
+    "main_net_pct": "主力净流入净占比",
+    "xlarge_net_inflow": "超大单净流入净额",
+    "xlarge_net_pct": "超大单净流入净占比",
+    "large_net_inflow": "大单净流入净额",
+    "large_net_pct": "大单净流入净占比",
+    "medium_net_inflow": "中单净流入净额",
+    "medium_net_pct": "中单净流入净占比",
+    "small_net_inflow": "小单净流入净额",
+    "small_net_pct": "小单净流入净占比",
+    "leader_name": "主力净流入最大个股",
+    "leader_code": "主力净流入最大个股代码",
+}
+MAIN_FUND_FLOW_COLUMNS_ZH = {
+    "sequence": "序号",
+    "code": "代码",
+    "name": "名称",
+    "price": "最新价",
+    "today_main_net_pct": "今日排行榜主力净占比",
+    "today_rank": "今日排行榜名次",
+    "today_change_pct": "今日排行榜涨跌幅",
+    "five_day_main_net_pct": "5日排行榜主力净占比",
+    "five_day_rank": "5日排行榜名次",
+    "five_day_change_pct": "5日排行榜涨跌幅",
+    "ten_day_main_net_pct": "10日排行榜主力净占比",
+    "ten_day_rank": "10日排行榜名次",
+    "ten_day_change_pct": "10日排行榜涨跌幅",
+    "industry": "所属板块",
+}
+MARKET_FUND_FLOW_COLUMNS_ZH = {
+    "date": "日期",
+    "sh_close": "上证收盘点位",
+    "sh_change_pct": "上证涨跌幅",
+    "sz_close": "深证收盘点位",
+    "sz_change_pct": "深证涨跌幅",
+    "main_net_inflow": "主力净流入净额",
+    "main_net_pct": "主力净流入净占比",
+    "xlarge_net_inflow": "超大单净流入净额",
+    "xlarge_net_pct": "超大单净流入净占比",
+    "large_net_inflow": "大单净流入净额",
+    "large_net_pct": "大单净流入净占比",
+    "medium_net_inflow": "中单净流入净额",
+    "medium_net_pct": "中单净流入净占比",
+    "small_net_inflow": "小单净流入净额",
+    "small_net_pct": "小单净流入净占比",
+}
+STOCK_FUND_FLOW_INDIVIDUAL_RANK_COLUMNS_ZH = FUND_FLOW_RANK_COLUMNS_ZH
+STOCK_FUND_FLOW_SECTOR_RANK_COLUMNS_ZH = FUND_FLOW_RANK_COLUMNS_ZH
+STOCK_FUND_FLOW_SECTOR_SUMMARY_COLUMNS_ZH = FUND_FLOW_RANK_COLUMNS_ZH
+STOCK_FUND_FLOW_MAIN_COLUMNS_ZH = MAIN_FUND_FLOW_COLUMNS_ZH
+STOCK_FUND_FLOW_MARKET_COLUMNS_ZH = MARKET_FUND_FLOW_COLUMNS_ZH
+
+
+def to_stock_fund_flow_individual_rank_dataframe(
+    page: DataRecordPage, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    return _named_record_dataframe(page, FUND_FLOW_RANK_COLUMNS_ZH, columns)
+
+
+def to_stock_fund_flow_main_dataframe(
+    page: DataRecordPage, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    return _named_record_dataframe(page, MAIN_FUND_FLOW_COLUMNS_ZH, columns)
+
+
+def to_index_fund_flow_dataframe(
+    page: DataRecordPage, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    return _named_record_dataframe(page, MARKET_FUND_FLOW_COLUMNS_ZH, columns)
+
+
+def to_board_fund_flow_rank_dataframe(
+    page: DataRecordPage, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    return _named_record_dataframe(page, FUND_FLOW_RANK_COLUMNS_ZH, columns)
+
+
+def to_board_fund_flow_component_dataframe(
+    page: DataRecordPage, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    return _named_record_dataframe(page, FUND_FLOW_RANK_COLUMNS_ZH, columns)
+
+
 STOCK_VALUATION_COLUMNS_ZH = {
     "date": "日期",
     "close": "收盘价",
@@ -1568,6 +1732,221 @@ def _named_record_dataframe(
     if missing:
         raise ValueError(f"缺少领域字段的默认中文列名：{', '.join(sorted(missing))}")
     return to_data_record_dataframe(page, {**defaults, **(columns or {})})
+
+
+INSTITUTION_RESEARCH_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "detail": {
+        "code": "代码",
+        "name": "名称",
+        "latest_price": "最新价",
+        "change_pct": "涨跌幅",
+        "institution": "调研机构",
+        "institution_type": "机构类型",
+        "investigators": "调研人员",
+        "reception_method": "接待方式",
+        "receptionist": "接待人员",
+        "venue": "接待地点",
+        "research_date": "调研日期",
+        "notice_date": "公告日期",
+    },
+    "statistics": {
+        "code": "代码",
+        "name": "名称",
+        "latest_price": "最新价",
+        "change_pct": "涨跌幅",
+        "institution_count": "接待机构数量",
+        "reception_method": "接待方式",
+        "receptionist": "接待人员",
+        "venue": "接待地点",
+        "research_date": "接待日期",
+        "notice_date": "公告日期",
+    },
+}
+
+FUND_HOLDINGS_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "market": {
+        "code": "股票代码",
+        "name": "股票简称",
+        "fund_count": "持有基金家数",
+        "shares": "持股总数",
+        "market_value": "持股市值",
+        "change_type": "持股变化",
+        "shares_change": "持股变动数值",
+        "shares_change_pct": "持股变动比例",
+    },
+    "fund_detail": {
+        "code": "股票代码",
+        "name": "股票简称",
+        "shares": "持股数",
+        "market_value": "持股市值",
+        "total_shares_pct": "占总股本比例",
+        "float_shares_pct": "占流通股本比例",
+    },
+}
+
+SHAREHOLDER_BEHAVIOR_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "free_analysis": {
+        "rank": "序号",
+        "holder_name": "股东名称",
+        "holder_type": "股东类型",
+        "code": "股票代码",
+        "name": "股票简称",
+        "report_date": "报告期",
+        "shares": "期末持股-数量",
+        "shares_change": "期末持股-数量变化",
+        "shares_change_pct": "期末持股-数量变化比例",
+        "change_type": "期末持股-持股变动",
+        "market_value": "期末持股-流通市值",
+        "notice_date": "公告日",
+        "change_after_10d": "公告日后涨跌幅-10个交易日",
+        "change_after_30d": "公告日后涨跌幅-30个交易日",
+        "change_after_60d": "公告日后涨跌幅-60个交易日",
+    },
+    "free_change": {
+        "holder_name": "股东名称",
+        "holder_type": "股东类型",
+        "total_holdings": "期末持股只数统计-总持有",
+        "new_holdings": "期末持股只数统计-新进",
+        "increased_holdings": "期末持股只数统计-增加",
+        "unchanged_holdings": "期末持股只数统计-不变",
+        "reduced_holdings": "期末持股只数统计-减少",
+        "market_value": "流通市值统计",
+        "stocks": "持有个股",
+    },
+    "free_statistics": {
+        "holder_name": "股东名称",
+        "holder_type": "股东类型",
+        "statistics_count": "统计次数",
+        "avg_change_10d": "公告日后涨幅统计-10个交易日-平均涨幅",
+        "max_change_10d": "公告日后涨幅统计-10个交易日-最大涨幅",
+        "min_change_10d": "公告日后涨幅统计-10个交易日-最小涨幅",
+        "avg_change_30d": "公告日后涨幅统计-30个交易日-平均涨幅",
+        "max_change_30d": "公告日后涨幅统计-30个交易日-最大涨幅",
+        "min_change_30d": "公告日后涨幅统计-30个交易日-最小涨幅",
+        "avg_change_60d": "公告日后涨幅统计-60个交易日-平均涨幅",
+        "max_change_60d": "公告日后涨幅统计-60个交易日-最大涨幅",
+        "min_change_60d": "公告日后涨幅统计-60个交易日-最小涨幅",
+        "stocks": "持有个股",
+    },
+    "free_teamwork": {
+        "holder_name": "股东名称",
+        "holder_type": "股东类型",
+        "co_holder_name": "协同股东名称",
+        "co_holder_type": "协同股东类型",
+        "cooperation_count": "协同次数",
+        "stocks": "个股详情",
+    },
+    "meeting": {
+        "code": "代码",
+        "name": "简称",
+        "meeting_title": "股东大会名称",
+        "start_date": "召开开始日",
+        "equity_record_date": "股权登记日",
+        "onsite_record_date": "现场登记日",
+        "web_start_date": "网络投票时间-开始日",
+        "web_end_date": "网络投票时间-结束日",
+        "decision_notice_date": "决议公告日",
+        "notice_date": "公告日",
+        "serial_number": "序列号",
+        "proposal": "提案",
+    },
+    "executive_change": {
+        "code": "代码",
+        "name": "名称",
+        "price": "最新价",
+        "change_pct": "涨跌幅",
+        "holder_name": "股东名称",
+        "change_direction": "持股变动信息-增减",
+        "shares_change_wan": "持股变动信息-变动数量",
+        "shares_change_total_pct": "持股变动信息-占总股本比例",
+        "shares_change_float_pct": "持股变动信息-占流通股比例",
+        "shares_after_wan": "变动后持股情况-持股总数",
+        "shares_after_total_pct": "变动后持股情况-占总股本比例",
+        "float_shares_after_wan": "变动后持股情况-持流通股数",
+        "float_shares_after_pct": "变动后持股情况-占流通股比例",
+        "change_start_date": "变动开始日",
+        "change_end_date": "变动截止日",
+        "notice_date": "公告日",
+    },
+    "action_in_concert": {
+        "code": "股票代码",
+        "name": "股票简称",
+        "acting_in_concert": "一致行动人",
+        "holder_ranks": "股东排名",
+        "shares": "持股数量",
+        "holding_pct": "持股比例",
+        "shares_change_pct": "持股数量变动",
+        "industry": "行业",
+        "notice_date": "公告日期",
+    },
+    "management_detail": {
+        "date": "日期",
+        "code": "代码",
+        "name": "名称",
+        "person": "变动人",
+        "shares_change": "变动股数",
+        "average_price": "成交均价",
+        "amount": "变动金额",
+        "reason": "变动原因",
+        "change_pct": "变动比例",
+        "shares_after": "变动后持股数",
+        "share_type": "持股种类",
+        "executive_name": "董监高人员姓名",
+        "position": "职务",
+        "relationship": "变动人与董监高的关系",
+        "shares_before": "开始时持有",
+        "shares_end": "结束后持有",
+    },
+    "management_person": {
+        "date": "日期",
+        "code": "代码",
+        "name": "名称",
+        "person": "变动人",
+        "shares_change": "变动股数",
+        "average_price": "成交均价",
+        "amount": "变动金额",
+        "reason": "变动原因",
+        "change_pct": "变动比例",
+        "shares_after": "变动后持股数",
+        "share_type": "持股种类",
+        "executive_name": "董监高人员姓名",
+        "position": "职务",
+        "relationship": "变动人与董监高的关系",
+        "shares_before": "开始时持有",
+        "shares_end": "结束后持有",
+    },
+}
+
+
+def _dataset_record_dataframe(
+    page: DataRecordPage,
+    dataset: str,
+    defaults: dict[str, dict[str, str]],
+    columns: dict[str, str] | None,
+) -> pd.DataFrame:
+    try:
+        naming = defaults[dataset]
+    except KeyError:
+        raise ValueError(f"不支持的 dataset：{dataset}") from None
+    return _named_record_dataframe(page, naming, columns)
+
+
+def to_institution_research_dataframe(
+    page: DataRecordPage, dataset: str, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    return _dataset_record_dataframe(page, dataset, INSTITUTION_RESEARCH_COLUMNS_ZH, columns)
+
+
+def to_fund_holdings_dataframe(
+    page: DataRecordPage, dataset: str, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    return _dataset_record_dataframe(page, dataset, FUND_HOLDINGS_COLUMNS_ZH, columns)
+
+
+def to_shareholder_behavior_dataframe(
+    page: DataRecordPage, dataset: str, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    return _dataset_record_dataframe(page, dataset, SHAREHOLDER_BEHAVIOR_COLUMNS_ZH, columns)
 
 
 def to_stock_valuation_dataframe(

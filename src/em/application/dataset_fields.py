@@ -9,6 +9,31 @@
 from dataclasses import dataclass
 from typing import Literal
 
+from em.application.registry import FINANCIAL_INDICATOR_SCHEMAS
+from em.channels.eastmoney.ashare_research.institution_research.institution_research_em import (
+    _DETAIL_FIELDS as _INSTITUTION_DETAIL_FIELDS,
+)
+from em.channels.eastmoney.ashare_research.institution_research.institution_research_em import (
+    _STATISTICS_FIELDS as _INSTITUTION_STATISTICS_FIELDS,
+)
+from em.channels.eastmoney.ashare_shareholders.shareholder_behavior.shareholder_behavior_em import (
+    _ACTION_IN_CONCERT_FIELDS,
+    _EXECUTIVE_CHANGE_FIELDS,
+    _FREE_ANALYSIS_FIELDS,
+    _FREE_CHANGE_FIELDS,
+    _FREE_STATISTICS_FIELDS,
+    _FREE_TEAMWORK_FIELDS,
+    _MANAGEMENT_FIELDS,
+    _MEETING_FIELDS,
+)
+from em.channels.eastmoney.datacenter import Column
+from em.channels.eastmoney.fund_market.fund_holdings.fund_holdings_em import (
+    _FUND_DETAIL_FIELDS as _FUND_DETAIL_HOLDING_FIELDS,
+)
+from em.channels.eastmoney.fund_market.fund_holdings.fund_holdings_em import (
+    _INDEX_FUND_FLOW_FIELDS as _FUND_INDEX_FUND_FLOW_FIELDS,
+)
+
 DatasetKind = Literal["dataset", "branch"]
 
 
@@ -29,7 +54,40 @@ class Dataset:
     kind: DatasetKind = "dataset"
 
 
+def _reviewed_fields(
+    columns: tuple[Column, ...], facts: dict[str, tuple[str, str]]
+) -> tuple[DatasetField, ...]:
+    """按请求的字段映射与已复核的单位 / 含义生成完整输出顺序。"""
+    result: list[DatasetField] = []
+    for column in columns:
+        if not isinstance(column.source, str):
+            raise TypeError(f"字段映射不支持复合来源：{column.field}")
+        unit, description = facts[column.field]
+        result.append(DatasetField(column.field, column.source, unit, description))
+    if set(facts) != {column.field for column in columns}:
+        raise ValueError("字段说明与正式请求列不一致")
+    return tuple(result)
+
+
 DATASETS: dict[str, tuple[Dataset, ...]] = {
+    "stock_financial_indicator_em": tuple(
+        Dataset(
+            name,
+            "RPT_F10_FINANCE_MAINFINADATA" if name == "report" else "RPT_F10_QTR_MAINFINADATA",
+            tuple(
+                DatasetField(
+                    field.field,
+                    field.source,
+                    field.unit,
+                    field.description
+                    if field.description and field.description.startswith(field.label)
+                    else field.label + (f"；{field.description}" if field.description else ""),
+                )
+                for field in schema
+            ),
+        )
+        for name, schema in FINANCIAL_INDICATOR_SCHEMAS.items()
+    ),
     "shareholder_data_em": (
         Dataset(
             "count",
@@ -556,3 +614,251 @@ DATASETS: dict[str, tuple[Dataset, ...]] = {
         ),
     ),
 }
+
+_INSTITUTION_DETAIL_OUTPUT_FIELDS = (
+    *_INSTITUTION_DETAIL_FIELDS[:2],
+    Column("latest_price", "CLOSE_PRICE"),
+    Column("change_pct", "CHANGE_RATE"),
+    *_INSTITUTION_DETAIL_FIELDS[2:],
+)
+_INSTITUTION_STATISTICS_OUTPUT_FIELDS = (
+    *_INSTITUTION_STATISTICS_FIELDS[:2],
+    Column("latest_price", "CLOSE_PRICE"),
+    Column("change_pct", "CHANGE_RATE"),
+    *_INSTITUTION_STATISTICS_FIELDS[2:],
+)
+
+_INSTITUTION_DETAIL_META = {
+    "code": ("—", "证券代码"),
+    "name": ("—", "证券简称"),
+    "latest_price": ("元", "查询时点最新价"),
+    "change_pct": ("%", "查询时点涨跌幅"),
+    "institution": ("—", "调研机构"),
+    "institution_type": ("—", "机构类型"),
+    "investigators": ("—", "调研人员"),
+    "reception_method": ("—", "接待方式"),
+    "receptionist": ("—", "接待人员"),
+    "venue": ("—", "接待地点"),
+    "research_date": ("—", "调研日期"),
+    "notice_date": ("—", "公告日期"),
+}
+_INSTITUTION_STATISTICS_META = {
+    "code": ("—", "证券代码"),
+    "name": ("—", "证券简称"),
+    "latest_price": ("元", "查询时点最新价"),
+    "change_pct": ("%", "查询时点涨跌幅"),
+    "institution_count": ("家", "接待机构数量"),
+    "reception_method": ("—", "接待方式"),
+    "receptionist": ("—", "接待人员"),
+    "venue": ("—", "接待地点"),
+    "research_date": ("—", "接待日期"),
+    "notice_date": ("—", "公告日期"),
+}
+_FUND_MARKET_META = {
+    "code": ("—", "股票代码"),
+    "name": ("—", "股票简称"),
+    "fund_count": ("家", "持有基金家数"),
+    "shares": ("股", "持股总数"),
+    "market_value": ("元", "持股市值"),
+    "change_type": ("—", "持股变化类别"),
+    "shares_change": ("股", "持股变动数值"),
+    "shares_change_pct": ("%", "持股变动比例"),
+}
+_FUND_DETAIL_META = {
+    "code": ("—", "股票代码"),
+    "name": ("—", "股票简称"),
+    "shares": ("股", "持股数"),
+    "market_value": ("元", "持股市值"),
+    "total_shares_pct": ("%", "占总股本比例"),
+    "float_shares_pct": ("%", "占流通股本比例"),
+}
+_FREE_ANALYSIS_META = {
+    "rank": ("—", "序号"),
+    "holder_name": ("—", "股东名称"),
+    "holder_type": ("—", "股东类型"),
+    "code": ("—", "股票代码"),
+    "name": ("—", "股票简称"),
+    "report_date": ("—", "报告期"),
+    "shares": ("股", "期末持股数量"),
+    "shares_change": ("股", "期末持股数量变化"),
+    "shares_change_pct": ("%", "期末持股数量变化比例"),
+    "change_type": ("—", "期末持股变动类别"),
+    "market_value": ("元", "期末流通市值"),
+    "notice_date": ("—", "公告日"),
+    "change_after_10d": ("%", "公告日后 10 个交易日涨跌幅"),
+    "change_after_30d": ("%", "公告日后 30 个交易日涨跌幅"),
+    "change_after_60d": ("%", "公告日后 60 个交易日涨跌幅"),
+}
+_FREE_CHANGE_META = {
+    "holder_name": ("—", "股东名称"),
+    "holder_type": ("—", "股东类型"),
+    "total_holdings": ("只", "期末持股总数"),
+    "new_holdings": ("只", "期末持股新进数"),
+    "increased_holdings": ("只", "期末持股增加数"),
+    "unchanged_holdings": ("只", "期末持股不变数"),
+    "reduced_holdings": ("只", "期末持股减少数"),
+    "market_value": ("元", "流通市值统计"),
+    "stocks": ("—", "持有个股文本"),
+}
+_FREE_STATISTICS_META = {
+    "holder_name": ("—", "股东名称"),
+    "holder_type": ("—", "股东类型"),
+    "statistics_count": ("次", "统计次数"),
+    "avg_change_10d": ("比例", "公告后 10 个交易日平均涨幅原始比例值；0.0345 对应 3.45%"),
+    "max_change_10d": ("比例", "公告后 10 个交易日最大涨幅原始比例值；0.0345 对应 3.45%"),
+    "min_change_10d": ("比例", "公告后 10 个交易日最小涨幅原始比例值；0.0345 对应 3.45%"),
+    "avg_change_30d": ("比例", "公告后 30 个交易日平均涨幅原始比例值；0.0345 对应 3.45%"),
+    "max_change_30d": ("比例", "公告后 30 个交易日最大涨幅原始比例值；0.0345 对应 3.45%"),
+    "min_change_30d": ("比例", "公告后 30 个交易日最小涨幅原始比例值；0.0345 对应 3.45%"),
+    "avg_change_60d": ("比例", "公告后 60 个交易日平均涨幅原始比例值；0.0345 对应 3.45%"),
+    "max_change_60d": ("比例", "公告后 60 个交易日最大涨幅原始比例值；0.0345 对应 3.45%"),
+    "min_change_60d": ("比例", "公告后 60 个交易日最小涨幅原始比例值；0.0345 对应 3.45%"),
+    "stocks": ("—", "持有个股文本"),
+}
+_FREE_TEAMWORK_META = {
+    "holder_name": ("—", "股东名称"),
+    "holder_type": ("—", "股东类型"),
+    "co_holder_name": ("—", "协同股东名称"),
+    "co_holder_type": ("—", "协同股东类型"),
+    "cooperation_count": ("次", "协同次数"),
+    "stocks": ("—", "协同持仓证券、报告期列表文本"),
+}
+_MEETING_META = {
+    "code": ("—", "股票代码"),
+    "name": ("—", "股票简称"),
+    "meeting_title": ("—", "股东大会名称"),
+    "start_date": ("—", "召开开始日"),
+    "equity_record_date": ("—", "股权登记日"),
+    "onsite_record_date": ("—", "现场登记日"),
+    "decision_notice_date": ("—", "决议公告日"),
+    "notice_date": ("—", "公告日"),
+    "web_start_date": ("—", "网络投票开始日"),
+    "web_end_date": ("—", "网络投票结束日"),
+    "serial_number": ("—", "股东大会序列号"),
+    "proposal": ("—", "提案"),
+}
+_EXECUTIVE_CHANGE_META = {
+    "code": ("—", "股票代码"),
+    "name": ("—", "股票简称"),
+    "price": ("元", "查询时点最新价"),
+    "change_pct": ("%", "查询时点涨跌幅"),
+    "holder_name": ("—", "股东名称"),
+    "change_direction": ("—", "持股变动方向"),
+    "shares_change_wan": ("万股", "持股变动数量"),
+    "shares_change_total_pct": ("%", "占总股本比例"),
+    "shares_change_float_pct": ("%", "占流通股比例"),
+    "shares_after_wan": ("万股", "变动后持股总数"),
+    "shares_after_total_pct": ("%", "变动后占总股本比例"),
+    "float_shares_after_wan": ("万股", "变动后持流通股数"),
+    "float_shares_after_pct": ("%", "变动后占流通股比例"),
+    "change_start_date": ("—", "变动开始日"),
+    "change_end_date": ("—", "变动截止日"),
+    "notice_date": ("—", "公告日"),
+}
+_ACTION_IN_CONCERT_META = {
+    "code": ("—", "股票代码"),
+    "name": ("—", "股票简称"),
+    "acting_in_concert": ("—", "一致行动人"),
+    "holder_ranks": ("—", "股东排名"),
+    "shares": ("股", "持股数量"),
+    "holding_pct": ("%", "持股比例"),
+    "shares_change_pct": ("%", "持股数量变动上游值"),
+    "industry": ("—", "行业"),
+    "notice_date": ("—", "公告日期"),
+}
+_MANAGEMENT_META = {
+    "date": ("—", "变动日期"),
+    "code": ("—", "股票代码"),
+    "name": ("—", "股票简称"),
+    "person": ("—", "变动人"),
+    "shares_change": ("股", "变动股数"),
+    "average_price": ("元/股", "成交均价"),
+    "amount": ("元", "变动金额"),
+    "reason": ("—", "变动原因"),
+    "change_pct": ("%", "变动比例"),
+    "shares_after": ("股", "变动后持股数"),
+    "share_type": ("—", "持股种类"),
+    "executive_name": ("—", "董监高人员姓名"),
+    "position": ("—", "职务"),
+    "relationship": ("—", "变动人与董监高的关系"),
+    "shares_before": ("股", "开始时持有"),
+    "shares_end": ("股", "结束后持有"),
+}
+
+DATASETS.update(
+    {
+        "institution_research_em": (
+            Dataset(
+                "detail",
+                "RPT_ORG_SURVEY",
+                _reviewed_fields(_INSTITUTION_DETAIL_OUTPUT_FIELDS, _INSTITUTION_DETAIL_META),
+            ),
+            Dataset(
+                "statistics",
+                "RPT_ORG_SURVEYNEW",
+                _reviewed_fields(
+                    _INSTITUTION_STATISTICS_OUTPUT_FIELDS, _INSTITUTION_STATISTICS_META
+                ),
+            ),
+        ),
+        "fund_holdings_em": (
+            Dataset(
+                "market",
+                "dataapi/zlsj/list",
+                _reviewed_fields(_FUND_INDEX_FUND_FLOW_FIELDS, _FUND_MARKET_META),
+            ),
+            Dataset(
+                "fund_detail",
+                "RPT_MAINDATA_MAIN_POSITIONDETAILS",
+                _reviewed_fields(_FUND_DETAIL_HOLDING_FIELDS, _FUND_DETAIL_META),
+            ),
+        ),
+        "shareholder_behavior_em": (
+            Dataset(
+                "free_analysis",
+                "RPT_CUSTOM_F10_EH_FREEHOLDERS_JOIN_FREEHOLDER_SHAREANALYSIS",
+                _reviewed_fields(_FREE_ANALYSIS_FIELDS, _FREE_ANALYSIS_META),
+            ),
+            Dataset(
+                "free_change",
+                "RPT_FREEHOLDERS_BASIC_INFO",
+                _reviewed_fields(_FREE_CHANGE_FIELDS, _FREE_CHANGE_META),
+            ),
+            Dataset(
+                "free_statistics",
+                "RPT_COOPFREEHOLDERS_ANALYSIS",
+                _reviewed_fields(_FREE_STATISTICS_FIELDS, _FREE_STATISTICS_META),
+            ),
+            Dataset(
+                "free_teamwork",
+                "RPT_COOPFREEHOLDER",
+                _reviewed_fields(_FREE_TEAMWORK_FIELDS, _FREE_TEAMWORK_META),
+            ),
+            Dataset(
+                "meeting",
+                "RPT_GENERALMEETING_DETAIL",
+                _reviewed_fields(_MEETING_FIELDS, _MEETING_META),
+            ),
+            Dataset(
+                "executive_change",
+                "RPT_SHARE_HOLDER_INCREASE",
+                _reviewed_fields(_EXECUTIVE_CHANGE_FIELDS, _EXECUTIVE_CHANGE_META),
+            ),
+            Dataset(
+                "action_in_concert",
+                "RPTA_WEB_YZXDRINDEX",
+                _reviewed_fields(_ACTION_IN_CONCERT_FIELDS, _ACTION_IN_CONCERT_META),
+            ),
+            Dataset(
+                "management_detail",
+                "RPT_EXECUTIVE_HOLD_DETAILS",
+                _reviewed_fields(_MANAGEMENT_FIELDS, _MANAGEMENT_META),
+            ),
+            Dataset(
+                "management_person",
+                "RPT_EXECUTIVE_HOLD_DETAILS",
+                _reviewed_fields(_MANAGEMENT_FIELDS, _MANAGEMENT_META),
+            ),
+        ),
+    }
+)

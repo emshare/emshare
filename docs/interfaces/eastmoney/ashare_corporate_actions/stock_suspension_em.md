@@ -1,6 +1,6 @@
 # A 股停复牌信息
 
-> 渠道：[eastmoney](../eastmoney.md) ｜ 源码：`src/em/channels/eastmoney/ashare_corporate_actions/stock_suspension_em.py`
+> 渠道：[eastmoney](../eastmoney.md) ｜ 源码：`src/em/channels/eastmoney/ashare_corporate_actions/stock_suspension/stock_suspension_em.py`
 
 ## 接口名称
 

@@ -1,6 +1,6 @@
 # A 股回购计划与实施情况
 
-> 渠道：[eastmoney](../eastmoney.md) ｜ 源码：`src/em/channels/eastmoney/ashare_corporate_actions/stock_repurchase_em.py`
+> 渠道：[eastmoney](../eastmoney.md) ｜ 源码：`src/em/channels/eastmoney/ashare_corporate_actions/stock_repurchase/stock_repurchase_em.py`
 
 ## 接口名称
 
