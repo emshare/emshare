@@ -1329,7 +1329,7 @@
 | `FBCCE_ADD_BALANCE_QOQ` | `FBCCE_ADD_BALANCE_QOQ` | % | 现金及现金等价物净增加额平衡项目 |
 | `FBCCE_ADD_QOQ` | `FBCCE_ADD_QOQ` | % | 现金及现金等价物的净增加额 |
 | `CREDIT_IMPAIRMENT_INCOME_QOQ` | `CREDIT_IMPAIRMENT_INCOME_QOQ` | % | 信用减值损失(新) |
-| `LISTING_STATE` | `LISTING_STATE` | 元 | 上游列名 LISTING_STATE（未核实） |
+| `LISTING_STATE` | `LISTING_STATE` | 元 | 上市状态（概念映射） |
 | `OPINION_TYPE` | `OPINION_TYPE` | 元 | 审计意见(境内) |
 | `OSOPINION_TYPE` | `OSOPINION_TYPE` | 元 | 审计意见(境外) |
 | `DEPOSIT_IOFI_OTHER_YOY` | `DEPOSIT_IOFI_OTHER_YOY` | % | 客户存款和同业及其他金融机构存放款项净增加额 |
@@ -3062,29 +3062,29 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                                     None                                  None                                    None                         None
 1                                     None                                  None                                    None                         None
 
-  信用减值损失(新)（CREDIT_IMPAIRMENT_INCOME_QOQ） 上游列名 LISTING_STATE（未核实） 审计意见(境内) 审计意见(境外) 客户存款和同业及其他金融机构存放款项净增加额（DEPOSIT_IOFI_OTHER_YOY）  \
-0                                    None                       0     None     None                                           None
-1                                    None                       0     None     None                                           None
+  信用减值损失(新)（CREDIT_IMPAIRMENT_INCOME_QOQ） 上市状态（概念映射） 审计意见(境内) 审计意见(境外) 客户存款和同业及其他金融机构存放款项净增加额（DEPOSIT_IOFI_OTHER_YOY） 其中:客户存款净增加额（CUSTOMER_DEPOSIT_ADD_YOY）  \
+0                                    None          0     None     None                                           None                                  None
+1                                    None          0     None     None                                           None                                  None
 
-  其中:客户存款净增加额（CUSTOMER_DEPOSIT_ADD_YOY） 其中:同业及其他金融机构存放款项净增加额（IOFI_ADD_YOY） 向中央银行借款净增加额（LOAN_PBC_ADD_YOY） 存放中央银行和同业款项及其他金融机构净减少额（PBC_IOFI_REDUCE_YOY）  \
-0                                  None                               None                          None                                        None
-1                                  None                               None                          None                                        None
+  其中:同业及其他金融机构存放款项净增加额（IOFI_ADD_YOY） 向中央银行借款净增加额（LOAN_PBC_ADD_YOY） 存放中央银行和同业款项及其他金融机构净减少额（PBC_IOFI_REDUCE_YOY） 其中:存放中央银行款项净减少额（DEPOSIT_PBC_REDUCE_YOY）  \
+0                               None                          None                                        None                                    None
+1                               None                          None                                        None                                    None
 
-  其中:存放中央银行款项净减少额（DEPOSIT_PBC_REDUCE_YOY） 其中:存放同业及其他金融机构款项净减少额（DEPOSIT_IOFI_REDUCE_YOY） 拆入资金及卖出回购金融资产款净增加额（BORROW_REPO_ADD_YOY） 拆入资金净增加额（BORROW_FUND_ADD_YOY）  \
-0                                    None                                          None                                    None                          None
-1                                    None                                          None                                    None                          None
+  其中:存放同业及其他金融机构款项净减少额（DEPOSIT_IOFI_REDUCE_YOY） 拆入资金及卖出回购金融资产款净增加额（BORROW_REPO_ADD_YOY） 拆入资金净增加额（BORROW_FUND_ADD_YOY） 其中:卖出回购金融资产款净增加额（SELL_REPO_ADD_YOY）  \
+0                                          None                                    None                          None                                None
+1                                          None                                    None                          None                                None
 
-  其中:卖出回购金融资产款净增加额（SELL_REPO_ADD_YOY） 拆出资金及买入返售金融资产净减少额（LEND_RESALE_REDUCE_YOY） 其中:拆出资金净减少额（LEND_FUND_REDUCE_YOY） 其中:买入返售金融资产净减少额（BUY_RESALE_REDUCE_YOY）  \
-0                                None                                      None                              None                                   None
-1                                None                                      None                              None                                   None
+  拆出资金及买入返售金融资产净减少额（LEND_RESALE_REDUCE_YOY） 其中:拆出资金净减少额（LEND_FUND_REDUCE_YOY） 其中:买入返售金融资产净减少额（BUY_RESALE_REDUCE_YOY） 存款证净额（NET_CD_YOY）  \
+0                                      None                              None                                   None              None
+1                                      None                              None                                   None              None
 
-  存款证净额（NET_CD_YOY） 交易性金融负债净增加额（TRADE_FINLIAB_ADD_YOY） 交易性金融资产净减少额（TRADE_FINASSET_REDUCE_YOY） 收取利息、手续费及佣金的现金（RECEIVE_INTEREST_COMMISSION_YOY）  \
-0              None                               None                                   None                                            None
-1              None                               None                                   None                                            None
+  交易性金融负债净增加额（TRADE_FINLIAB_ADD_YOY） 交易性金融资产净减少额（TRADE_FINASSET_REDUCE_YOY） 收取利息、手续费及佣金的现金（RECEIVE_INTEREST_COMMISSION_YOY） 其中:收取利息的现金（RECEIVE_INTEREST_YOY）  \
+0                               None                                   None                                            None                             None
+1                               None                                   None                                            None                             None
 
-  其中:收取利息的现金（RECEIVE_INTEREST_YOY） 其中:收取手续费及佣金的现金（RECEIVE_COMMISSION_YOY） 处置抵债资产收到的现金（DISPOSAL_MORTGAGE_ASSET_YOY） 收回的已于以前年度核销的贷款（WITHDRAW_WRITEOFF_LOAN_YOY）  \
-0                             None                                   None                                     None                                       None
-1                             None                                   None                                     None                                       None
+  其中:收取手续费及佣金的现金（RECEIVE_COMMISSION_YOY） 处置抵债资产收到的现金（DISPOSAL_MORTGAGE_ASSET_YOY） 收回的已于以前年度核销的贷款（WITHDRAW_WRITEOFF_LOAN_YOY）  \
+0                                   None                                     None                                       None
+1                                   None                                     None                                       None
 
   收到其他与经营活动有关的现金（RECEIVE_OTHER_OPERATE_YOY） 经营活动现金流入的其他项目（OPERATE_INFLOW_OTHER_YOY） 经营活动现金流入的平衡项目（OPERATE_INFLOW_BALANCE_YOY）  \
 0                                      None                                    None                                      None
