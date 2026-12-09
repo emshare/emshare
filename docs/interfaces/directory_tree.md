@@ -70,10 +70,16 @@ em/                                          # 东方财富行情抓取
 │   │   │   ├── earnings_forecast/           # 业绩预告（earnings_forecast_em.py）
 │   │   │   └── earnings_schedule/           # 预约披露时间（earnings_schedule_em.py）
 │   │   ├── ashare_financial_statements/     # 财务报表与指标（数据中心）
+│   │   │   ├── f10_statement.py             # 完整三表共享请求与公司类型
+│   │   │   ├── f10_statement_fields.py      # 完整三表字段目录
 │   │   │   ├── stock_financial_indicator/   # 主要财务指标（stock_financial_indicator_em.py）
 │   │   │   ├── balance_sheet/               # 资产负债表（balance_sheet_em.py）
 │   │   │   ├── income_statement/            # 利润表（income_statement_em.py）
-│   │   │   └── cash_flow_statement/         # 现金流量表（cash_flow_statement_em.py）
+│   │   │   ├── cash_flow_statement/         # 现金流量表（cash_flow_statement_em.py）
+│   │   │   ├── stock_balance_sheet/         # 完整资产负债表（stock_balance_sheet_em.py）
+│   │   │   ├── stock_income_statement/      # 完整利润表（stock_income_statement_em.py）
+│   │   │   ├── stock_cash_flow_statement/   # 完整现金流量表（stock_cash_flow_statement_em.py）
+│   │   │   └── stock_share_structure/       # 股本结构（stock_share_structure_em.py）
 │   │   ├── ashare_research/                 # 研报、盈利预测与机构调研
 │   │   │   ├── stock_profit_forecast/       # 分析师盈利预测（stock_profit_forecast_em.py）
 │   │   │   ├── stock_research_report/       # 个股研报（stock_research_report_em.py）

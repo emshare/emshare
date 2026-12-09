@@ -80,6 +80,17 @@ def _flow_fixture_client(sample: dict[str, object]):
 
 
 def _sample_page(request, sample: dict[str, object]) -> DataRecordPage | ReportPage:
+    if "dates_request" in sample:
+        from em.channels.eastmoney.ashare_financial_statements.f10_statement import (
+            statement_mapper,
+        )
+        from em.channels.eastmoney.ashare_financial_statements.f10_statement_fields import (
+            TABLE_FIELDS,
+        )
+
+        mapper = statement_mapper("cashflow_quarterly")
+        items = tuple(mapper(row) for row in sample["response"]["data"])
+        return DataRecordPage(TABLE_FIELDS["cashflow_quarterly"], len(items), items)
     request = replace(request, page_size=2)
     response = sample["response"]
     if isinstance(request, FundMarketRequest):
@@ -215,6 +226,12 @@ def test_new_public_dataframe_contract(name, key, monkeypatch) -> None:
     monkeypatch.setattr(market_data, "fetch_profit_forecast_page", fetch)
     monkeypatch.setattr(market_data, "fetch_research_report_page", fetch)
     monkeypatch.setattr(market_data, "fetch_research_reports", fetch)
+    if "dates_request" in sample:
+
+        def fetch_legacy(_client, _query, _company_type):
+            return state["page"]
+
+        monkeypatch.setattr(market_data, "_fetch_legacy_cashflow", fetch_legacy)
     variant = _tool.interface_info(name)["dataframe_variant"]
     assert name in em.__all__ and variant in em.__all__, "两种公开入口均需导出"
     public = getattr(em, variant)
@@ -275,10 +292,20 @@ def test_full_column_mappings_reject_same_width_schema_drift(name, key) -> None:
     kind, fixture, _, _ = _tool._SAMPLE_SPECS[name]
     if kind == "live_research" and name == "stock_research_report_em":
         return
+    # 完整三表是跨行业字段并集，各公司类型的真实响应列序不同；
+    # 改由 test_statement_fields_reject_unknown_and_duplicate_identity 检查字段漂移。
+    if name in {
+        "stock_balance_sheet_em",
+        "stock_income_statement_em",
+        "stock_cash_flow_statement_em",
+    }:
+        return
     data = json.loads((_tool._FIXTURE_DIR / fixture).read_text(encoding="utf-8"))
     sample = _tool._sample_case(data, key, kind)
     if kind == "live_fund_flow":
         _tool._live_fund_flow_sample(name, sample, 2)
+        return
+    if "dates_request" in sample:
         return
     query_type = getattr(_tool.query_models, _tool._LIVE_QUERY_TYPES[name])
     request_builder = _request_builder(name)
@@ -297,6 +324,34 @@ def test_full_column_mappings_reject_same_width_schema_drift(name, key) -> None:
     renamed["UNEXPECTED_COLUMN"] = value
     with pytest.raises(InvalidContentError, match="列名或顺序变化"):
         request.mapper(renamed)
+
+
+@pytest.mark.parametrize(
+    "name,key",
+    [
+        ("stock_balance_sheet_em", "balance_report"),
+        ("stock_income_statement_em", "income_report"),
+        ("stock_income_statement_em", "income_quarterly"),
+        ("stock_cash_flow_statement_em", "cashflow_report"),
+    ],
+)
+def test_statement_fields_reject_unknown_and_duplicate_identity(name, key) -> None:
+    """跨行业字段并集报表：未知字段显式失败，缺失的非本行业字段保留 None。"""
+    data = json.loads((_tool._FIXTURE_DIR / "f10_statements.json").read_text(encoding="utf-8"))
+    sample = _tool._sample_case(data, key, "live_report")
+    query_type = getattr(_tool.query_models, _tool._LIVE_QUERY_TYPES[name])
+    request = _request_builder(name)(query_type(**sample["query"]))
+    row = sample["response"]["result"]["data"][0]
+    unknown = {**row, "UNREGISTERED_FIELD": 1}
+    with pytest.raises(InvalidContentError, match="未登记字段"):
+        request.mapper(unknown)
+    missing_identity = dict(row)
+    del missing_identity["REPORT_DATE"]
+    with pytest.raises(InvalidContentError, match="身份列"):
+        request.mapper(missing_identity)
+    missing_industry = {field: value for field, value in row.items() if field != "NOTICE_DATE"}
+    record = request.mapper(missing_industry)
+    assert record.as_dict()["NOTICE_DATE"] is None
 
 
 @pytest.mark.parametrize("name,key", _CASES, ids=[f"{name}/{key}" for name, key in _CASES])
@@ -519,6 +574,8 @@ def test_registered_reports_have_real_unique_identity_columns(name, key) -> None
             rows = list(rows.values()) if isinstance(rows, dict) else rows
             codes = [row["f12"] for row in rows]
             assert len(codes) == len(set(codes))
+        return
+    if "dates_request" in sample:
         return
     query_type = getattr(_tool.query_models, _tool._LIVE_QUERY_TYPES[name])
     request = getattr(_tool.registry, f"{name.removesuffix('_em')}_request")(

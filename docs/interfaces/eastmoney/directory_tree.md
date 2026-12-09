@@ -58,7 +58,11 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 │   ├── stock_financial_indicator/ # 主要财务指标 │   ├── stock_financial_indicator_em.md
 │   ├── balance_sheet/          # 资产负债表    │   ├── balance_sheet_em.md
 │   ├── income_statement/       # 利润表        │   ├── income_statement_em.md
-│   └── cash_flow_statement/    # 现金流量表    │   └── cash_flow_statement_em.md
+│   ├── cash_flow_statement/    # 现金流量表    │   ├── cash_flow_statement_em.md
+│   ├── stock_balance_sheet/    # 完整资产负债表│   ├── stock_balance_sheet_em.md
+│   ├── stock_income_statement/ # 完整利润表    │   ├── stock_income_statement_em.md
+│   ├── stock_cash_flow_statement/ # 完整现金流量表 │   ├── stock_cash_flow_statement_em.md
+│   └── stock_share_structure/  # 股本结构      │   └── stock_share_structure_em.md
 ├── ashare_research/            # 研报、盈利预测与机构调研 ├── ashare_research/
 │   ├── stock_profit_forecast/  # 分析师盈利预测│   ├── stock_profit_forecast_em.md
 │   ├── stock_research_report/  # 个股研报      │   ├── stock_research_report_em.md

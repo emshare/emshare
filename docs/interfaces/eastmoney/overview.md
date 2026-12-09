@@ -326,12 +326,44 @@
 - 源码：`src/em/channels/eastmoney/ashare_financial_statements/income_statement/income_statement_em.py`
 
 
+### `A 股完整资产负债表`
+接口：`stock_balance_sheet_em`, `df_stock_balance_sheet_em`->（DataFrame版）
+描述：单只 A 股 F10 完整资产负债表；report 全部报告期、yearly 仅年报；按 ORG_TYPE 选择 GBALANCE / BBALANCE / SBALANCE / IBALANCE，保留上游全部科目
+
+- 详情：[stock_balance_sheet_em.md](./ashare_financial_statements/stock_balance_sheet_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_financial_statements/stock_balance_sheet/stock_balance_sheet_em.py`
+
+
+### `A 股完整现金流量表`
+接口：`stock_cash_flow_statement_em`, `df_stock_cash_flow_statement_em`->（DataFrame版）
+描述：单只 A 股 F10 完整现金流量表；report / yearly 使用 GCASHFLOW 等数据中心报表，quarterly 使用旧版 xjllbAjaxNew 单季接口
+
+- 详情：[stock_cash_flow_statement_em.md](./ashare_financial_statements/stock_cash_flow_statement_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_financial_statements/stock_cash_flow_statement/stock_cash_flow_statement_em.py`
+
+
 ### `A 股主要财务指标`
 接口：`stock_financial_indicator_em`, `df_stock_financial_indicator_em`->（DataFrame版）
 描述：单只 A 股主要财务指标；report 为报告期累计口径，quarterly 为上游单季度口径，保留原值
 
 - 详情：[stock_financial_indicator_em.md](./ashare_financial_statements/stock_financial_indicator_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_financial_statements/stock_financial_indicator/stock_financial_indicator_em.py`
+
+
+### `A 股完整利润表`
+接口：`stock_income_statement_em`, `df_stock_income_statement_em`->（DataFrame版）
+描述：单只 A 股 F10 完整利润表；report 全部报告期、yearly 仅年报、quarterly 单季度；对应 GINCOME / BINCOME / SINCOME / IINCOME 及其 QC 单季报表
+
+- 详情：[stock_income_statement_em.md](./ashare_financial_statements/stock_income_statement_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_financial_statements/stock_income_statement/stock_income_statement_em.py`
+
+
+### `A 股股本结构`
+接口：`stock_share_structure_em`, `df_stock_share_structure_em`->（DataFrame版）
+描述：单只 A 股股本结构；RPT_F10_EH_EQUITY，保留变更日期、总股本、流通受限与已流通股份及变动原因
+
+- 详情：[stock_share_structure_em.md](./ashare_financial_statements/stock_share_structure_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_financial_statements/stock_share_structure/stock_share_structure_em.py`
 
 
 ### `A 股分红送配查询`

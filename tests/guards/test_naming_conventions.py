@@ -100,7 +100,8 @@ _GROUP_RULES = (
     (r"^stock_notices_", "ashare_notices"),
     (r"^stock_(dividend|repurchase|restricted_release|suspension)_", "ashare_corporate_actions"),
     (
-        r"^(balance_sheet|income_statement|cash_flow_statement|stock_financial_indicator)_",
+        r"^(balance_sheet|income_statement|cash_flow_statement|stock_financial_indicator|"
+        r"stock_(balance_sheet|income_statement|cash_flow_statement|share_structure))_",
         "ashare_financial_statements",
     ),
     (r"^earnings_", "ashare_earnings"),

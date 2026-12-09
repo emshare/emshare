@@ -9,6 +9,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from em.application import registry
+from em.channels.eastmoney.ashare_financial_statements.f10_statement_fields import (
+    FIELD_LABELS,
+    TABLE_FIELDS,
+)
 from em.domain.models import (
     BalanceSheet,
     BillboardBranchActive,
@@ -1482,6 +1486,77 @@ def to_stock_financial_indicator_dataframe(
 ) -> pd.DataFrame:
     """按所选财务指标口径输出全部中文列，保留列序、空值和自定义列名。"""
     return _named_record_dataframe(page, STOCK_FINANCIAL_INDICATOR_COLUMNS_ZH, columns)
+
+
+def _statement_columns(fieldset: str) -> dict[str, str]:
+    """完整三表的默认中文列；重复标签追加上游列名以保证列名唯一。"""
+    fields = TABLE_FIELDS[fieldset]
+    counts: dict[str, int] = {}
+    for field in fields:
+        label = FIELD_LABELS[field]
+        counts[label] = counts.get(label, 0) + 1
+    return {
+        field: (
+            FIELD_LABELS[field]
+            if counts[FIELD_LABELS[field]] == 1
+            else f"{FIELD_LABELS[field]}（{field}）"
+        )
+        for field in fields
+    }
+
+
+F10_BALANCE_COLUMNS_ZH = _statement_columns("balance")
+F10_INCOME_COLUMNS_ZH = _statement_columns("income")
+F10_INCOME_QUARTERLY_COLUMNS_ZH = _statement_columns("income_quarterly")
+F10_INCOME_ALL_COLUMNS_ZH = {**F10_INCOME_COLUMNS_ZH, **F10_INCOME_QUARTERLY_COLUMNS_ZH}
+F10_CASHFLOW_COLUMNS_ZH = _statement_columns("cashflow")
+F10_CASHFLOW_QUARTERLY_COLUMNS_ZH = _statement_columns("cashflow_quarterly")
+F10_CASHFLOW_ALL_COLUMNS_ZH = {**F10_CASHFLOW_COLUMNS_ZH, **F10_CASHFLOW_QUARTERLY_COLUMNS_ZH}
+
+# 守卫按接口名推导默认中文映射名，这里保留同义别名
+STOCK_BALANCE_SHEET_COLUMNS_ZH = F10_BALANCE_COLUMNS_ZH
+STOCK_INCOME_STATEMENT_COLUMNS_ZH = F10_INCOME_ALL_COLUMNS_ZH
+STOCK_CASH_FLOW_STATEMENT_COLUMNS_ZH = F10_CASHFLOW_ALL_COLUMNS_ZH
+
+STOCK_SHARE_STRUCTURE_COLUMNS_ZH = {
+    "change_date": "变更日期",
+    "total_shares": "总股本（股）",
+    "limited_shares": "流通受限股份（股）",
+    "limited_other_domestic": "其他内资持股(受限)（股）",
+    "limited_domestic_legal": "境内法人持股(受限)（股）",
+    "limited_domestic_natural": "境内自然人持股(受限)（股）",
+    "free_shares": "已流通股份（股）",
+    "listed_a_shares": "已上市流通A股（股）",
+    "change_reason": "变动原因",
+}
+
+
+def to_stock_balance_sheet_dataframe(
+    page: DataRecordPage, dataset: str = "report", columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """完整资产负债表：保留 F10 全部科目与顺序，默认中文列。"""
+    return _named_record_dataframe(page, F10_BALANCE_COLUMNS_ZH, columns)
+
+
+def to_stock_income_statement_dataframe(
+    page: DataRecordPage, dataset: str = "report", columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """完整利润表：按 dataset 选择报告期或单季度字段表，默认中文列。"""
+    return _named_record_dataframe(page, F10_INCOME_ALL_COLUMNS_ZH, columns)
+
+
+def to_stock_cash_flow_statement_dataframe(
+    page: DataRecordPage, dataset: str = "report", columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """完整现金流量表：按 dataset 选择报告期或单季度字段表，默认中文列。"""
+    return _named_record_dataframe(page, F10_CASHFLOW_ALL_COLUMNS_ZH, columns)
+
+
+def to_stock_share_structure_dataframe(
+    page: DataRecordPage, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """股本结构：九项历史变动字段，默认中文列。"""
+    return _named_record_dataframe(page, STOCK_SHARE_STRUCTURE_COLUMNS_ZH, columns)
 
 
 STOCK_PROFIT_FORECAST_COLUMNS_ZH = {

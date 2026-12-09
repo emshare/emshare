@@ -95,12 +95,25 @@ from em.channels.eastmoney.ashare_financial_statements.balance_sheet.balance_she
 from em.channels.eastmoney.ashare_financial_statements.cash_flow_statement.cash_flow_statement_em import (
     cash_flow_statement_request,
 )
+from em.channels.eastmoney.ashare_financial_statements.f10_statement import company_type_request
 from em.channels.eastmoney.ashare_financial_statements.income_statement.income_statement_em import (
     income_statement_request,
+)
+from em.channels.eastmoney.ashare_financial_statements.stock_balance_sheet.stock_balance_sheet_em import (
+    stock_balance_sheet_request,
+)
+from em.channels.eastmoney.ashare_financial_statements.stock_cash_flow_statement.stock_cash_flow_statement_em import (
+    stock_cash_flow_statement_request,
 )
 from em.channels.eastmoney.ashare_financial_statements.stock_financial_indicator.stock_financial_indicator_em import (
     FINANCIAL_INDICATOR_SCHEMAS,
     stock_financial_indicator_request,
+)
+from em.channels.eastmoney.ashare_financial_statements.stock_income_statement.stock_income_statement_em import (
+    stock_income_statement_request,
+)
+from em.channels.eastmoney.ashare_financial_statements.stock_share_structure.stock_share_structure_em import (
+    stock_share_structure_request,
 )
 from em.channels.eastmoney.ashare_indices.index_list.index_list_em import index_list_request
 from em.channels.eastmoney.ashare_notices.stock_notice.stock_notice_em import stock_notice_request
@@ -180,6 +193,7 @@ __all__ = [
     "board_industry_list_request",
     "board_kline_request",
     "cash_flow_statement_request",
+    "company_type_request",
     "earnings_express_request",
     "earnings_forecast_request",
     "earnings_report_request",
@@ -197,13 +211,16 @@ __all__ = [
     "pledge_request",
     "shareholder_behavior_request",
     "shareholder_request",
+    "stock_balance_sheet_request",
     "stock_bid_ask_request",
+    "stock_cash_flow_statement_request",
     "stock_changes_request",
     "stock_connect_request",
     "stock_dividend_request",
     "stock_financial_indicator_request",
     "stock_fund_flow_individual_rank_request",
     "stock_fund_flow_main_request",
+    "stock_income_statement_request",
     "stock_info_request",
     "stock_limit_pool_request",
     "stock_list_request",
@@ -212,6 +229,7 @@ __all__ = [
     "stock_repurchase_request",
     "stock_research_report_request",
     "stock_restricted_release_request",
+    "stock_share_structure_request",
     "stock_suspension_request",
     "stock_valuation_request",
     "trends_request",

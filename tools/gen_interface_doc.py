@@ -120,6 +120,22 @@ _DOC_REGISTRY = {
         "src/em/channels/eastmoney/ashare_financial_statements/stock_financial_indicator/stock_financial_indicator_em.py",
         "docs/interfaces/eastmoney/ashare_financial_statements/stock_financial_indicator_em.md",
     ),
+    "stock_balance_sheet_em": (
+        "src/em/channels/eastmoney/ashare_financial_statements/stock_balance_sheet/stock_balance_sheet_em.py",
+        "docs/interfaces/eastmoney/ashare_financial_statements/stock_balance_sheet_em.md",
+    ),
+    "stock_income_statement_em": (
+        "src/em/channels/eastmoney/ashare_financial_statements/stock_income_statement/stock_income_statement_em.py",
+        "docs/interfaces/eastmoney/ashare_financial_statements/stock_income_statement_em.md",
+    ),
+    "stock_cash_flow_statement_em": (
+        "src/em/channels/eastmoney/ashare_financial_statements/stock_cash_flow_statement/stock_cash_flow_statement_em.py",
+        "docs/interfaces/eastmoney/ashare_financial_statements/stock_cash_flow_statement_em.md",
+    ),
+    "stock_share_structure_em": (
+        "src/em/channels/eastmoney/ashare_financial_statements/stock_share_structure/stock_share_structure_em.py",
+        "docs/interfaces/eastmoney/ashare_financial_statements/stock_share_structure_em.md",
+    ),
     "stock_profit_forecast_em": (
         "src/em/channels/eastmoney/ashare_research/stock_profit_forecast/stock_profit_forecast_em.py",
         "docs/interfaces/eastmoney/ashare_research/stock_profit_forecast_em.md",
@@ -395,6 +411,30 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
         "live_report",
         "financial_indicators.json",
         "financial_indicator_report,financial_indicator_quarterly",
+        2,
+    ),
+    "stock_balance_sheet_em": (
+        "live_report",
+        "f10_statements.json",
+        "balance_report,balance_yearly",
+        2,
+    ),
+    "stock_income_statement_em": (
+        "live_report",
+        "f10_statements.json",
+        "income_report,income_yearly,income_quarterly",
+        2,
+    ),
+    "stock_cash_flow_statement_em": (
+        "live_report",
+        "f10_statements.json",
+        "cashflow_report,cashflow_yearly,cashflow_quarterly",
+        2,
+    ),
+    "stock_share_structure_em": (
+        "live_report",
+        "f10_statements.json",
+        "share_structure",
         2,
     ),
     "stock_profit_forecast_em": (
@@ -802,6 +842,10 @@ _LIVE_QUERY_TYPES = {
     "fund_holdings_em": "FundHoldingsQuery",
     "shareholder_behavior_em": "ShareholderBehaviorQuery",
     "stock_financial_indicator_em": "StockFinancialIndicatorQuery",
+    "stock_balance_sheet_em": "StockBalanceSheetQuery",
+    "stock_income_statement_em": "StockIncomeStatementQuery",
+    "stock_cash_flow_statement_em": "StockCashFlowStatementQuery",
+    "stock_share_structure_em": "StockShareStructureQuery",
     "stock_profit_forecast_em": "StockProfitForecastQuery",
     "stock_research_report_em": "StockResearchReportQuery",
     "stock_fund_flow_individual_rank_em": "StockFundFlowRankQuery",
@@ -835,6 +879,15 @@ _SAMPLE_TITLES = {
     "shareholder_management_person": "人员持股变动明细（management_person）",
     "financial_indicator_report": "按报告期主要财务指标（report）",
     "financial_indicator_quarterly": "按单季度主要财务指标（quarterly）",
+    "balance_report": "完整资产负债表（report）",
+    "balance_yearly": "完整资产负债表（yearly）",
+    "income_report": "完整利润表（report）",
+    "income_yearly": "完整利润表（yearly）",
+    "income_quarterly": "完整利润表（quarterly）",
+    "cashflow_report": "完整现金流量表（report）",
+    "cashflow_yearly": "完整现金流量表（yearly）",
+    "cashflow_quarterly": "完整现金流量表（quarterly，旧版单季接口）",
+    "share_structure": "股本结构",
     "profit_forecast": "分析师盈利预测（profit_forecast）",
     "research_report": "个股研报（research_report）",
     "individual_rank": "个股资金流排行（individual_rank）",
@@ -1400,6 +1453,30 @@ def _live_report_sample(
         digest = hashlib.sha256(digest_payload).hexdigest()
         if digest != sample.get("response_sha256"):
             raise ValueError(f"在线样例 {key!r} 的响应哈希不匹配")
+        if key == "cashflow_quarterly":
+            from em.channels.eastmoney.ashare_financial_statements.f10_statement import (
+                statement_mapper,
+            )
+            from em.channels.eastmoney.ashare_financial_statements.f10_statement_fields import (
+                TABLE_FIELDS,
+            )
+
+            mapper = statement_mapper("cashflow_quarterly")
+            items = tuple(mapper(row) for row in response["data"])
+            page = DataRecordPage(TABLE_FIELDS["cashflow_quarterly"], len(items), items)
+            frame = dataframe_module.to_stock_cash_flow_statement_dataframe(page, "quarterly")
+            title = _sample_title(key)
+            domain_lines.extend(
+                [
+                    title,
+                    f"total: {page.total}",
+                    *(repr(item.as_dict()) for item in items[:rows]),
+                    "",
+                ]
+            )
+            rendered = frame.head(rows).to_string(na_rep="None", line_width=_SAMPLE_FRAME_WIDTH)
+            frame_lines.extend([title, *(line.rstrip() for line in rendered.splitlines()), ""])
+            continue
         query = query_type(**query_data)
         request = _live_sample_request(request_builder, query, sample, provenance, key)
         request = replace(request, page_size=2)

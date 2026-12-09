@@ -3323,6 +3323,168 @@ _INTERFACES: tuple[Interface, ...] = (
         dataframe_variant="df_stock_financial_indicator_em",
     ),
     Interface(
+        name="stock_balance_sheet_em",
+        category="financial_statements",
+        desc="单只 A 股 F10 完整资产负债表；report 全部报告期、yearly 仅年报；按 ORG_TYPE 选择 GBALANCE / BBALANCE / SBALANCE / IBALANCE，保留上游全部科目",
+        documented=True,
+        inputs=(
+            Param("code", "str", False, '"600519"', "6 位 A 股代码；退市股票使用 report"),
+            Param("market", "str", False, '"sh"', "市场：sh 沪市 / sz 深市 / bj 北交所"),
+            Param("dataset", "str", False, '"report"', "report 全部报告期 / yearly 仅年报"),
+            Param(
+                "company_type",
+                "str",
+                False,
+                '"auto"',
+                "auto 按 ORG_TYPE 自动判断；也可指定 general / bank / securities / insurance",
+            ),
+            Param(
+                "start_date",
+                "str | None",
+                False,
+                "None",
+                "报告期起始日 YYYYMMDD；两端留空取全部历史",
+            ),
+            Param("end_date", "str | None", False, "None", "报告期结束日 YYYYMMDD；范围包含两端"),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_balance_sheet_em\n"
+            "from em.domain.queries import StockBalanceSheetQuery\n\n"
+            'page = stock_balance_sheet_em(StockBalanceSheetQuery(code="600519", start_date="20250101"))\n'
+            "for record in page.items[:2]:\n"
+            "    print(record.as_dict())"
+        ),
+        dataframe_variant="df_stock_balance_sheet_em",
+    ),
+    Interface(
+        name="stock_income_statement_em",
+        category="financial_statements",
+        desc="单只 A 股 F10 完整利润表；report 全部报告期、yearly 仅年报、quarterly 单季度；对应 GINCOME / BINCOME / SINCOME / IINCOME 及其 QC 单季报表",
+        documented=True,
+        inputs=(
+            Param("code", "str", False, '"600519"', "6 位 A 股代码"),
+            Param("market", "str", False, '"sh"', "市场：sh / sz / bj"),
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"report"',
+                "report 全部报告期 / yearly 仅年报 / quarterly 单季度",
+            ),
+            Param(
+                "company_type",
+                "str",
+                False,
+                '"auto"',
+                "auto 按 ORG_TYPE 自动判断；也可指定 general / bank / securities / insurance",
+            ),
+            Param(
+                "start_date",
+                "str | None",
+                False,
+                "None",
+                "报告期起始日 YYYYMMDD；两端留空取全部历史",
+            ),
+            Param("end_date", "str | None", False, "None", "报告期结束日 YYYYMMDD；范围包含两端"),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_income_statement_em\n"
+            "from em.domain.queries import StockIncomeStatementQuery\n\n"
+            "page = stock_income_statement_em(\n"
+            '    StockIncomeStatementQuery(code="600519", dataset="quarterly", start_date="20250101")\n'
+            ")\n"
+            "for record in page.items[:2]:\n"
+            "    print(record.as_dict())"
+        ),
+        dataframe_variant="df_stock_income_statement_em",
+    ),
+    Interface(
+        name="stock_cash_flow_statement_em",
+        category="financial_statements",
+        desc="单只 A 股 F10 完整现金流量表；report / yearly 使用 GCASHFLOW 等数据中心报表，quarterly 使用旧版 xjllbAjaxNew 单季接口",
+        documented=True,
+        inputs=(
+            Param("code", "str", False, '"600519"', "6 位 A 股代码"),
+            Param("market", "str", False, '"sh"', "市场：sh / sz / bj"),
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"report"',
+                "report 全部报告期 / yearly 仅年报 / quarterly 单季度",
+            ),
+            Param(
+                "company_type",
+                "str",
+                False,
+                '"auto"',
+                "auto 按 ORG_TYPE 自动判断；也可指定 general / bank / securities / insurance",
+            ),
+            Param(
+                "start_date",
+                "str | None",
+                False,
+                "None",
+                "报告期起始日 YYYYMMDD；两端留空取全部历史",
+            ),
+            Param("end_date", "str | None", False, "None", "报告期结束日 YYYYMMDD；范围包含两端"),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_cash_flow_statement_em\n"
+            "from em.domain.queries import StockCashFlowStatementQuery\n\n"
+            "page = stock_cash_flow_statement_em(\n"
+            '    StockCashFlowStatementQuery(code="600519", dataset="quarterly", start_date="20250101")\n'
+            ")\n"
+            "for record in page.items[:2]:\n"
+            "    print(record.as_dict())"
+        ),
+        dataframe_variant="df_stock_cash_flow_statement_em",
+    ),
+    Interface(
+        name="stock_share_structure_em",
+        category="financial_statements",
+        desc="单只 A 股股本结构；RPT_F10_EH_EQUITY，保留变更日期、总股本、流通受限与已流通股份及变动原因",
+        documented=True,
+        inputs=(
+            Param("code", "str", False, '"603392"', "6 位 A 股代码"),
+            Param("market", "str", False, '"sh"', "市场：sh / sz / bj"),
+        ),
+        outputs=(
+            Field("change_date", "str", "—", "变更日期", "END_DATE"),
+            Field("total_shares", "float", "股", "总股本", "TOTAL_SHARES"),
+            Field("limited_shares", "float", "股", "流通受限股份", "LIMITED_SHARES"),
+            Field("limited_other_domestic", "float", "股", "其他内资持股(受限)", "LIMITED_OTHARS"),
+            Field(
+                "limited_domestic_legal",
+                "float",
+                "股",
+                "境内法人持股(受限)",
+                "LIMITED_DOMESTIC_NOSTATE",
+            ),
+            Field(
+                "limited_domestic_natural",
+                "float",
+                "股",
+                "境内自然人持股(受限)",
+                "LIMITED_DOMESTIC_NATURAL",
+            ),
+            Field("free_shares", "float", "股", "已流通股份", "FREE_SHARES"),
+            Field("listed_a_shares", "float", "股", "已上市流通A股", "LISTED_A_SHARES"),
+            Field("change_reason", "str", "—", "变动原因", "CHANGE_REASON"),
+        ),
+        example=(
+            "from em import stock_share_structure_em\n"
+            "from em.domain.queries import StockShareStructureQuery\n\n"
+            'page = stock_share_structure_em(StockShareStructureQuery(code="603392"))\n'
+            "for record in page.items[:2]:\n"
+            "    print(record.as_dict())"
+        ),
+        dataframe_variant="df_stock_share_structure_em",
+    ),
+    Interface(
         name="stock_profit_forecast_em",
         category="research",
         desc="东方财富分析师盈利预测汇总；自动翻页返回全量当前年度 EPS 与评级统计",
@@ -3670,6 +3832,10 @@ _PAGING: dict[str, Paging] = {
     "stock_connect_em": _paging("per_dataset", 500, 1000, 2000),
     "stock_dividend_em": _paging("paginated", 500),
     "stock_financial_indicator_em": _paging("paginated", 50),
+    "stock_balance_sheet_em": _paging("paginated", 500),
+    "stock_income_statement_em": _paging("paginated", 500),
+    "stock_cash_flow_statement_em": _paging("paginated", 500),
+    "stock_share_structure_em": _paging("paginated", 500),
     "stock_fund_flow_em": _paging("single_call"),
     "stock_fund_flow_individual_rank_em": _paging("paginated", 100, default=100),
     "stock_fund_flow_main_em": _paging("paginated", 100, default=100),

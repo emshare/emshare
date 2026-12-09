@@ -390,6 +390,20 @@ def test_printed_examples_match_displayed_samples(
         cases.append((request, sample))
 
     client = object()
+    if name == "stock_cash_flow_statement_em":
+        legacy = data["cashflow_quarterly"]
+
+        class LegacyClient:
+            def get_text(self, url, params, _headers, validator=None, *, read_timeout=None):
+                if url.endswith("xjllbDateAjaxNew"):
+                    return json.dumps(legacy["dates_response"], ensure_ascii=False)
+                dates = set(params["dates"].split(","))
+                rows = [
+                    row for row in legacy["response"]["data"] if row["REPORT_DATE"][:10] in dates
+                ]
+                return json.dumps({"data": rows}, ensure_ascii=False)
+
+        client = LegacyClient()
     monkeypatch.setattr(market_data, "_build_client", lambda _: client)
 
     if kind == "live_research":

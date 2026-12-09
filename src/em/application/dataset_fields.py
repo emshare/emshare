@@ -10,6 +10,15 @@ from dataclasses import dataclass
 from typing import Literal
 
 from em.application.registry import FINANCIAL_INDICATOR_SCHEMAS
+from em.channels.eastmoney.ashare_financial_statements.f10_statement_fields import (
+    FIELD_LABELS as _F10_LABELS,
+)
+from em.channels.eastmoney.ashare_financial_statements.f10_statement_fields import (
+    IDENTITY_FIELDS as _F10_IDENTITY_FIELDS,
+)
+from em.channels.eastmoney.ashare_financial_statements.f10_statement_fields import (
+    TABLE_FIELDS as _F10_TABLE_FIELDS,
+)
 from em.channels.eastmoney.ashare_research.institution_research.institution_research_em import (
     _DETAIL_FIELDS as _INSTITUTION_DETAIL_FIELDS,
 )
@@ -859,6 +868,46 @@ DATASETS.update(
                 "RPT_EXECUTIVE_HOLD_DETAILS",
                 _reviewed_fields(_MANAGEMENT_FIELDS, _MANAGEMENT_META),
             ),
+        ),
+    }
+)
+
+
+def _f10_unit(field: str) -> str:
+    if field.endswith(("_YOY", "_RATIO", "_QOQ")):
+        return "%"
+    if field in _F10_IDENTITY_FIELDS:
+        return "—"
+    return "元"
+
+
+def _f10_dataset(name: str, report: str, fieldset: str) -> Dataset:
+    """完整三表的一个 dataset：字段名沿用上游列名，保留顺序与完整科目。"""
+    return Dataset(
+        name,
+        report,
+        tuple(
+            DatasetField(field, field, _f10_unit(field), _F10_LABELS[field])
+            for field in _F10_TABLE_FIELDS[fieldset]
+        ),
+    )
+
+
+DATASETS.update(
+    {
+        "stock_balance_sheet_em": (
+            _f10_dataset("report", "RPT_F10_FINANCE_{G/B/S/I}BALANCE", "balance"),
+            _f10_dataset("yearly", "RPT_F10_FINANCE_{G/B/S/I}BALANCE", "balance"),
+        ),
+        "stock_income_statement_em": (
+            _f10_dataset("report", "RPT_F10_FINANCE_{G/B/S/I}INCOME", "income"),
+            _f10_dataset("yearly", "RPT_F10_FINANCE_{G/B/S/I}INCOME", "income"),
+            _f10_dataset("quarterly", "RPT_F10_FINANCE_{G/B/S/I}INCOMEQC", "income_quarterly"),
+        ),
+        "stock_cash_flow_statement_em": (
+            _f10_dataset("report", "RPT_F10_FINANCE_{G/B/S/I}CASHFLOW", "cashflow"),
+            _f10_dataset("yearly", "RPT_F10_FINANCE_{G/B/S/I}CASHFLOW", "cashflow"),
+            _f10_dataset("quarterly", "xjllbAjaxNew", "cashflow_quarterly"),
         ),
     }
 )

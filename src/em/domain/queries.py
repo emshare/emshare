@@ -638,3 +638,61 @@ class ShareholderBehaviorQuery:
     direction: str = "全部"  # executive_change：全部 / 股东增持 / 股东减持
     person_name: str | None = None  # 仅 management_person 使用
     limit: int | None = None  # 最大条数；None 或 0 表示不设上限
+
+
+@dataclass(frozen=True)
+class StockBalanceSheetQuery:
+    """A 股完整资产负债表（F10 全部科目）查询。
+
+    ``dataset``：``report`` 全部报告期 / ``yearly`` 仅年报；退市股票使用 ``report``。
+    ``company_type``：``auto`` 由主要财务指标的 ``ORG_TYPE`` 自动判断，也可显式指定
+    ``general`` / ``bank`` / ``securities`` / ``insurance``。
+    日期为报告期 ``YYYYMMDD``，两端留空取全部历史。
+    """
+
+    code: str = "600519"
+    market: str = "sh"
+    dataset: str = "report"
+    company_type: str = "auto"
+    start_date: str | None = None
+    end_date: str | None = None
+
+
+@dataclass(frozen=True)
+class StockIncomeStatementQuery:
+    """A 股完整利润表（F10 全部科目）查询。
+
+    ``dataset``：``report`` 全部报告期 / ``yearly`` 仅年报 / ``quarterly`` 单季度。
+    其余字段含义同 ``StockBalanceSheetQuery``。
+    """
+
+    code: str = "600519"
+    market: str = "sh"
+    dataset: str = "report"
+    company_type: str = "auto"
+    start_date: str | None = None
+    end_date: str | None = None
+
+
+@dataclass(frozen=True)
+class StockCashFlowStatementQuery:
+    """A 股完整现金流量表（F10 全部科目）查询。
+
+    ``dataset``：``report`` 全部报告期 / ``yearly`` 仅年报 / ``quarterly`` 单季度。
+    其余字段含义同 ``StockBalanceSheetQuery``。
+    """
+
+    code: str = "600519"
+    market: str = "sh"
+    dataset: str = "report"
+    company_type: str = "auto"
+    start_date: str | None = None
+    end_date: str | None = None
+
+
+@dataclass(frozen=True)
+class StockShareStructureQuery:
+    """A 股股本结构查询；``market`` 为 sh / sz / bj。"""
+
+    code: str = "603392"
+    market: str = "sh"

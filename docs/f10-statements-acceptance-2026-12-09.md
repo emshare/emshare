@@ -1,0 +1,60 @@
+# 完整三表与股本结构实施与验收记录（2026-12-09）
+
+## 状态：功能已实现，字段语义未全部验收
+
+本轮补齐完整三表批次中的 11 个上游函数与股本结构，共 12 个上游能力，收敛为 4 个公开接口：
+
+| 接口 | dataset | 上游函数 |
+| --- | --- | --- |
+| `stock_balance_sheet_em` | `report` / `yearly` | `stock_balance_sheet_by_report_em`、`by_yearly_em`、`by_report_delisted_em` |
+| `stock_income_statement_em` | `report` / `yearly` / `quarterly` | `stock_profit_sheet_by_report_em`、`by_yearly_em`、`by_quarterly_em`、`by_report_delisted_em` |
+| `stock_cash_flow_statement_em` | `report` / `yearly` / `quarterly` | `stock_cash_flow_sheet_by_report_em`、`by_yearly_em`、`by_quarterly_em`、`by_report_delisted_em` |
+| `stock_share_structure_em` | 无 dataset | `stock_zh_a_gbjg_em` |
+
+退市股票通过 `report` 的通用企业报表返回，不单独增加 dataset；年度使用 `REPORT_TYPE="年报"` 过滤。
+
+## 数据来源
+
+- 资产负债表、利润表、现金流量表（报告期 / 年度 / 利润表单季）、股本结构使用 `datacenter-web.eastmoney.com` 的 F10 报表。按 `ORG_TYPE` 选择 `G` 通用、`B` 银行、`S` 证券、`I` 保险前缀。
+- 现金流量表单季使用旧版 `emweb.securities.eastmoney.com/PC_HSF10/NewFinanceAnalysis/xjllbAjaxNew`。数据中心 `RPT_F10_FINANCE_GCASHFLOWQC` 对 600519、000002、000333、600887、300750 均返回 `9701`，不能作为可用数据源。
+- 公司类型由 `RPT_F10_FINANCE_MAINFINADATA` 的 `ORG_TYPE` 探测；探测无数据时按通用企业处理。
+- 股本结构使用 `RPT_F10_EH_EQUITY`，输出九项字段：变更日期、总股本、流通受限股份、其他内资持股、境内法人持股、境内自然人持股、已流通股份、已上市流通 A 股、变动原因。
+
+## 真实采集
+
+文档样例保存在 [f10_statements.json](../tests/fixtures/eastmoney/f10_statements.json)，采集于 2026-12-09 UTC，共 9 组：
+
+| 样例 | 上游结果 | 字段数 |
+| --- | --- | ---: |
+| `balance_report` | 600519，报告期 | 319 |
+| `balance_yearly` | 600519，年报 | 319 |
+| `income_report` | 600519，报告期 | 203 |
+| `income_yearly` | 600519，年报 | 203 |
+| `income_quarterly` | 600519，单季 | 299 |
+| `cashflow_report` | 600519，报告期 | 254 |
+| `cashflow_yearly` | 600519，年报 | 254 |
+| `cashflow_quarterly` | 600519，旧版单季 | 253 |
+| `share_structure` | 603392 | 9 |
+
+每组保存领域查询、实际上游请求、完整响应和响应 SHA-256。字段并集来自通用、银行、证券、保险四类真实响应：资产负债表 428 列、利润表 278 列、利润表单季 401 列、现金流量表 470 列、现金流量表单季 675 列。单只股票只返回其公司类型包含的字段，其余字段为 `None`。
+
+另以公开入口实网验证：600519、600036、600030、601318 的资产负债表各返回 7 条（2025 年起），利润表单季 7 条，现金流量表单季 7 条，股本结构 13 条；银行、证券、保险分别命中 `BBALANCE`、`SBALANCE`、`IBALANCE`。
+
+## 字段语义与限制
+
+- 字段标签来自东方财富 F10 财务分析与财务报表页面；页面未展示的新准则字段保留上游列名并标注“未核实”：资产负债表 20 个、利润表 58 个、利润表单季 79 个、现金流量表 2 个、现金流量表单季 1 个，共 160 个。主要是其他综合收益（OCI）明细、代理业务资产/负债等。
+- 金额单位按 F10 报表口径为元；`*_YOY`、`*_RATIO`、`*_QOQ` 按上游百分数保留。未对每一列用正式财报逐项复算，不能宣称所有科目、单位和历史期间均已验收。
+- 字段名沿用上游列名（大写），DataFrame 默认列名使用中文标签；重复标签追加上游列名以保证列名唯一。
+- 跨行业字段并集导致响应列序与并集顺序不同，未按位置映射，而是按字段名映射；响应出现目录外的新字段会抛 `InvalidContentError`，避免静默丢列。
+- 现金流量表单季没有上游总数字段，`total` 为实际映射条数；同一 `SECUCODE` 与 `REPORT_DATE` 重复时抛 `IncompleteReportError`。
+- 退市股票未单独采集 fixture；使用通用企业报表的 `report` 分支，历史报告期行为未逐股验收。
+
+## 检查结果
+
+- 全量 `uv run pytest -q`：**2596 passed**。
+- `uv run pytest -q tests/guards`：**624 passed**。
+- `uv run python tools/gen_interface_doc.py --all --check`：64 个接口通过。
+- `uv run ruff check .`、`uv run ruff format --check .`（392 个文件）、`uv run mypy src`（187 个源文件）通过。
+- `README.md` 已登记 64 个接口；文档索引、overview、eastmoney 功能表与目录树已同步。
+
+本批字段语义验收未完成，不能记作“完美实现”。后续需要东方财富字段字典或正式财报逐项复算，关闭 160 个未核实字段。
