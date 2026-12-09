@@ -74,7 +74,7 @@
 | `NOTICE_DATE` | `NOTICE_DATE` | — | 公告日期 |
 | `UPDATE_DATE` | `UPDATE_DATE` | — | 更新日期 |
 | `CURRENCY` | `CURRENCY` | — | 币种 |
-| `ACCEPT_DEPOSIT_INTERBANK` | `ACCEPT_DEPOSIT_INTERBANK` | 元 | 上游列名 ACCEPT_DEPOSIT_INTERBANK（未核实） |
+| `ACCEPT_DEPOSIT_INTERBANK` | `ACCEPT_DEPOSIT_INTERBANK` | 元 | 吸收存款及同业存放 |
 | `ACCOUNTS_PAYABLE` | `ACCOUNTS_PAYABLE` | 元 | 其中:应付账款 |
 | `ACCOUNTS_RECE` | `ACCOUNTS_RECE` | 元 | 其中:应收账款 |
 | `ACCRUED_EXPENSE` | `ACCRUED_EXPENSE` | 元 | 上游列名 ACCRUED_EXPENSE（未核实） |
@@ -226,7 +226,7 @@
 | `UNASSIGN_RPOFIT` | `UNASSIGN_RPOFIT` | 元 | 未分配利润 |
 | `UNCONFIRM_INVEST_LOSS` | `UNCONFIRM_INVEST_LOSS` | 元 | 未确定的投资损失 |
 | `USERIGHT_ASSET` | `USERIGHT_ASSET` | 元 | 使用权资产 |
-| `ACCEPT_DEPOSIT_INTERBANK_YOY` | `ACCEPT_DEPOSIT_INTERBANK_YOY` | % | 上游列名 ACCEPT_DEPOSIT_INTERBANK_YOY（未核实） |
+| `ACCEPT_DEPOSIT_INTERBANK_YOY` | `ACCEPT_DEPOSIT_INTERBANK_YOY` | % | 吸收存款及同业存放同比增长 |
 | `ACCOUNTS_PAYABLE_YOY` | `ACCOUNTS_PAYABLE_YOY` | % | 其中:应付账款 |
 | `ACCOUNTS_RECE_YOY` | `ACCOUNTS_RECE_YOY` | % | 其中:应收账款 |
 | `ACCRUED_EXPENSE_YOY` | `ACCRUED_EXPENSE_YOY` | % | 上游列名 ACCRUED_EXPENSE_YOY（未核实） |
@@ -509,7 +509,7 @@
 | `NOTICE_DATE` | `NOTICE_DATE` | — | 公告日期 |
 | `UPDATE_DATE` | `UPDATE_DATE` | — | 更新日期 |
 | `CURRENCY` | `CURRENCY` | — | 币种 |
-| `ACCEPT_DEPOSIT_INTERBANK` | `ACCEPT_DEPOSIT_INTERBANK` | 元 | 上游列名 ACCEPT_DEPOSIT_INTERBANK（未核实） |
+| `ACCEPT_DEPOSIT_INTERBANK` | `ACCEPT_DEPOSIT_INTERBANK` | 元 | 吸收存款及同业存放 |
 | `ACCOUNTS_PAYABLE` | `ACCOUNTS_PAYABLE` | 元 | 其中:应付账款 |
 | `ACCOUNTS_RECE` | `ACCOUNTS_RECE` | 元 | 其中:应收账款 |
 | `ACCRUED_EXPENSE` | `ACCRUED_EXPENSE` | 元 | 上游列名 ACCRUED_EXPENSE（未核实） |
@@ -661,7 +661,7 @@
 | `UNASSIGN_RPOFIT` | `UNASSIGN_RPOFIT` | 元 | 未分配利润 |
 | `UNCONFIRM_INVEST_LOSS` | `UNCONFIRM_INVEST_LOSS` | 元 | 未确定的投资损失 |
 | `USERIGHT_ASSET` | `USERIGHT_ASSET` | 元 | 使用权资产 |
-| `ACCEPT_DEPOSIT_INTERBANK_YOY` | `ACCEPT_DEPOSIT_INTERBANK_YOY` | % | 上游列名 ACCEPT_DEPOSIT_INTERBANK_YOY（未核实） |
+| `ACCEPT_DEPOSIT_INTERBANK_YOY` | `ACCEPT_DEPOSIT_INTERBANK_YOY` | % | 吸收存款及同业存放同比增长 |
 | `ACCOUNTS_PAYABLE_YOY` | `ACCOUNTS_PAYABLE_YOY` | % | 其中:应付账款 |
 | `ACCOUNTS_RECE_YOY` | `ACCOUNTS_RECE_YOY` | % | 其中:应收账款 |
 | `ACCRUED_EXPENSE_YOY` | `ACCRUED_EXPENSE_YOY` | % | 上游列名 ACCRUED_EXPENSE_YOY（未核实） |
@@ -1000,17 +1000,17 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 
 ```text
 完整资产负债表（report）
-     证券代码及市场    股票代码  股票简称      机构代码 机构类型         报告期 报告类型    报告期名称     证券类型代码        公告日期        更新日期   币种  上游列名 ACCEPT_DEPOSIT_INTERBANK（未核实）  \
-0  600519.SH  600519  贵州茅台  10002602   通用  2026-09-30  三季报  2026三季报  058001001  2026-10-31  2026-10-31  CNY                        1.727231e+10
-1  600519.SH  600519  贵州茅台  10002602   通用  2026-06-30   中报   2026中报  058001001  2026-08-15  2026-08-15  CNY                        2.542632e+10
+     证券代码及市场    股票代码  股票简称      机构代码 机构类型         报告期 报告类型    报告期名称     证券类型代码        公告日期        更新日期   币种     吸收存款及同业存放  其中:应付账款（ACCOUNTS_PAYABLE）  \
+0  600519.SH  600519  贵州茅台  10002602   通用  2026-09-30  三季报  2026三季报  058001001  2026-10-31  2026-10-31  CNY  1.727231e+10               3.027434e+09
+1  600519.SH  600519  贵州茅台  10002602   通用  2026-06-30   中报   2026中报  058001001  2026-08-15  2026-08-15  CNY  2.542632e+10               3.509016e+09
 
-   其中:应付账款（ACCOUNTS_PAYABLE）  其中:应收账款（ACCOUNTS_RECE） 上游列名 ACCRUED_EXPENSE（未核实） 预收款项（ADVANCE_RECEIVABLES） 代理买卖证券款（AGENT_TRADE_SECURITY）  \
-0               3.027434e+09            3.645384e+08                      None                      None                          None
-1               3.509016e+09            5.708950e+05                      None                      None                          None
+   其中:应收账款（ACCOUNTS_RECE） 上游列名 ACCRUED_EXPENSE（未核实） 预收款项（ADVANCE_RECEIVABLES） 代理买卖证券款（AGENT_TRADE_SECURITY） 代理承销证券款（AGENT_UNDERWRITE_SECURITY）  \
+0            3.645384e+08                      None                      None                          None                               None
+1            5.708950e+05                      None                      None                          None                               None
 
-  代理承销证券款（AGENT_UNDERWRITE_SECURITY） 以摊余成本计量的金融资产（AMORTIZE_COST_FINASSET） 以摊余成本计量的金融负债（AMORTIZE_COST_FINLIAB） 以摊余成本计量的金融资产（非流动）（AMORTIZE_COST_NCFINASSET）  \
-0                               None                                 None                                None                                        None
-1                               None                                 None                                None                                        None
+  以摊余成本计量的金融资产（AMORTIZE_COST_FINASSET） 以摊余成本计量的金融负债（AMORTIZE_COST_FINLIAB） 以摊余成本计量的金融资产（非流动）（AMORTIZE_COST_NCFINASSET）  \
+0                                 None                                None                                        None
+1                                 None                                None                                        None
 
   以摊余成本计量的金融负债（非流动）（AMORTIZE_COST_NCFINLIAB） 其中:指定以公允价值计量且其变动计入当期损益的金融资产（APPOINT_FVTPL_FINASSET） 其中:指定以公允价值计量且其变动计入当期损益的金融负债（APPOINT_FVTPL_FINLIAB）  \
 0                                       None                                                None                                               None
@@ -1116,13 +1116,13 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                       2.712047e+11                       None                             None                      None                            None
 1                       2.512536e+11                       None                             None                      None                            None
 
-  减:库存股（TREASURY_SHARES）  未分配利润（UNASSIGN_RPOFIT） 未确定的投资损失（UNCONFIRM_INVEST_LOSS）  使用权资产（USERIGHT_ASSET）  上游列名 ACCEPT_DEPOSIT_INTERBANK_YOY（未核实）  \
-0                   None            2.196338e+11                            None           2.355442e+08                               19.337945
-1                   None            1.996832e+11                            None           2.218785e+08                               23.225317
+  减:库存股（TREASURY_SHARES）  未分配利润（UNASSIGN_RPOFIT） 未确定的投资损失（UNCONFIRM_INVEST_LOSS）  使用权资产（USERIGHT_ASSET）  吸收存款及同业存放同比增长  其中:应付账款（ACCOUNTS_PAYABLE_YOY）  \
+0                   None            2.196338e+11                            None           2.355442e+08      19.337945                       7.269403
+1                   None            1.996832e+11                            None           2.218785e+08      23.225317                      18.863796
 
-   其中:应付账款（ACCOUNTS_PAYABLE_YOY）  其中:应收账款（ACCOUNTS_RECE_YOY） 上游列名 ACCRUED_EXPENSE_YOY（未核实） 预收款项（ADVANCE_RECEIVABLES_YOY） 代理买卖证券款（AGENT_TRADE_SECURITY_YOY）  \
-0                       7.269403                 1327.785158                          None                          None                              None
-1                      18.863796                  -98.496111                          None                          None                              None
+   其中:应收账款（ACCOUNTS_RECE_YOY） 上游列名 ACCRUED_EXPENSE_YOY（未核实） 预收款项（ADVANCE_RECEIVABLES_YOY） 代理买卖证券款（AGENT_TRADE_SECURITY_YOY）  \
+0                 1327.785158                          None                          None                              None
+1                  -98.496111                          None                          None                              None
 
   代理承销证券款（AGENT_UNDERWRITE_SECURITY_YOY） 以摊余成本计量的金融资产（AMORTIZE_COST_FINASSET_YOY） 以摊余成本计量的金融负债（AMORTIZE_COST_FINLIAB_YOY）  \
 0                                   None                                     None                                    None
@@ -1345,17 +1345,17 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 1                       None                        None                      None
 
 完整资产负债表（yearly）
-     证券代码及市场    股票代码  股票简称      机构代码 机构类型         报告期 报告类型   报告期名称     证券类型代码        公告日期        更新日期   币种  上游列名 ACCEPT_DEPOSIT_INTERBANK（未核实）  \
-0  600519.SH  600519  贵州茅台  10002602   通用  2025-12-31   年报  2025年报  058001001  2026-04-17  2026-10-31  CNY                        1.803838e+10
-1  600519.SH  600519  贵州茅台  10002602   通用  2024-12-31   年报  2024年报  058001001  2025-04-03  2026-04-17  CNY                        2.310286e+10
+     证券代码及市场    股票代码  股票简称      机构代码 机构类型         报告期 报告类型   报告期名称     证券类型代码        公告日期        更新日期   币种     吸收存款及同业存放  其中:应付账款（ACCOUNTS_PAYABLE）  \
+0  600519.SH  600519  贵州茅台  10002602   通用  2025-12-31   年报  2025年报  058001001  2026-04-17  2026-10-31  CNY  1.803838e+10               4.007309e+09
+1  600519.SH  600519  贵州茅台  10002602   通用  2024-12-31   年报  2024年报  058001001  2025-04-03  2026-04-17  CNY  2.310286e+10               3.514969e+09
 
-   其中:应付账款（ACCOUNTS_PAYABLE）  其中:应收账款（ACCOUNTS_RECE） 上游列名 ACCRUED_EXPENSE（未核实） 预收款项（ADVANCE_RECEIVABLES） 代理买卖证券款（AGENT_TRADE_SECURITY）  \
-0               4.007309e+09              2609048.49                      None                      None                          None
-1               3.514969e+09             18974192.75                      None                      None                          None
+   其中:应收账款（ACCOUNTS_RECE） 上游列名 ACCRUED_EXPENSE（未核实） 预收款项（ADVANCE_RECEIVABLES） 代理买卖证券款（AGENT_TRADE_SECURITY） 代理承销证券款（AGENT_UNDERWRITE_SECURITY）  \
+0              2609048.49                      None                      None                          None                               None
+1             18974192.75                      None                      None                          None                               None
 
-  代理承销证券款（AGENT_UNDERWRITE_SECURITY） 以摊余成本计量的金融资产（AMORTIZE_COST_FINASSET） 以摊余成本计量的金融负债（AMORTIZE_COST_FINLIAB） 以摊余成本计量的金融资产（非流动）（AMORTIZE_COST_NCFINASSET）  \
-0                               None                                 None                                None                                        None
-1                               None                                 None                                None                                        None
+  以摊余成本计量的金融资产（AMORTIZE_COST_FINASSET） 以摊余成本计量的金融负债（AMORTIZE_COST_FINLIAB） 以摊余成本计量的金融资产（非流动）（AMORTIZE_COST_NCFINASSET）  \
+0                                 None                                None                                        None
+1                                 None                                None                                        None
 
   以摊余成本计量的金融负债（非流动）（AMORTIZE_COST_NCFINLIAB） 其中:指定以公允价值计量且其变动计入当期损益的金融资产（APPOINT_FVTPL_FINASSET） 其中:指定以公允价值计量且其变动计入当期损益的金融负债（APPOINT_FVTPL_FINLIAB）  \
 0                                       None                                                None                                               None
@@ -1461,13 +1461,13 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                       2.446378e+11                       None                              None                      None                            None
 1                       2.331060e+11                       None                       248513280.0                      None                            None
 
-   减:库存股（TREASURY_SHARES）  未分配利润（UNASSIGN_RPOFIT） 未确定的投资损失（UNCONFIRM_INVEST_LOSS）  使用权资产（USERIGHT_ASSET）  上游列名 ACCEPT_DEPOSIT_INTERBANK_YOY（未核实）  \
-0            1.201126e+08            1.919051e+11                            None           2.217382e+08                              -21.921421
-1                    None            1.827874e+11                            None           4.105942e+08                               91.972017
+   减:库存股（TREASURY_SHARES）  未分配利润（UNASSIGN_RPOFIT） 未确定的投资损失（UNCONFIRM_INVEST_LOSS）  使用权资产（USERIGHT_ASSET）  吸收存款及同业存放同比增长  其中:应付账款（ACCOUNTS_PAYABLE_YOY）  \
+0            1.201126e+08            1.919051e+11                            None           2.217382e+08     -21.921421                      14.006945
+1                    None            1.827874e+11                            None           4.105942e+08      91.972017                      13.639370
 
-   其中:应付账款（ACCOUNTS_PAYABLE_YOY）  其中:应收账款（ACCOUNTS_RECE_YOY） 上游列名 ACCRUED_EXPENSE_YOY（未核实） 预收款项（ADVANCE_RECEIVABLES_YOY） 代理买卖证券款（AGENT_TRADE_SECURITY_YOY）  \
-0                      14.006945                  -86.249489                          None                          None                              None
-1                      13.639370                  -68.571938                          None                          None                              None
+   其中:应收账款（ACCOUNTS_RECE_YOY） 上游列名 ACCRUED_EXPENSE_YOY（未核实） 预收款项（ADVANCE_RECEIVABLES_YOY） 代理买卖证券款（AGENT_TRADE_SECURITY_YOY）  \
+0                  -86.249489                          None                          None                              None
+1                  -68.571938                          None                          None                              None
 
   代理承销证券款（AGENT_UNDERWRITE_SECURITY_YOY） 以摊余成本计量的金融资产（AMORTIZE_COST_FINASSET_YOY） 以摊余成本计量的金融负债（AMORTIZE_COST_FINLIAB_YOY）  \
 0                                   None                                     None                                    None

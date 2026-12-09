@@ -42,8 +42,10 @@
 
 ## 字段语义与限制
 
-- 字段标签来自东方财富 F10 财务分析与财务报表页面；页面未展示的新准则字段保留上游列名并标注“未核实”：资产负债表 20 个、利润表 58 个、利润表单季 79 个、现金流量表 2 个、现金流量表单季 1 个，共 160 个。主要是其他综合收益（OCI）明细、代理业务资产/负债等。
-- 金额单位按 F10 报表口径为元；`*_YOY`、`*_RATIO`、`*_QOQ` 按上游百分数保留。未对每一列用正式财报逐项复算，不能宣称所有科目、单位和历史期间均已验收。
+- 字段标签来自东方财富 F10 财务分析与财务报表页面。2026-12-09 复核后用三家公司 2026Q3 单季真实值锁定其他综合收益的层级与归母口径，关闭 31 个 OCI 字段及“吸收存款及同业存放”2 个字段。
+- 当前仍有 74 个唯一字段（按字段集出现 107 处）保留上游列名并标注“未核实”：资产负债表 18 处、利润表 38 处、利润表单季 48 处、现金流量表 2 处、现金流量表单季 1 处。主要是余额类 OCI、代理业务资产/负债、应收代位追偿款、券商手续费净收入、审计意见和上市状态等。
+- OCI 等式证据保存在 [f10_oci_validation.json](../tests/fixtures/eastmoney/f10_oci_validation.json)：`ABLE_OCI + UNABLE_OCI = PARENT_OCI`、`PARENT_OCI + MINORITY_OCI = OTHER_COMPRE_INCOME`、`NETPROFIT + OTHER_COMPRE_INCOME = TOTAL_COMPRE_INCOME`、`PARENT_NETPROFIT + PARENT_OCI = PARENT_TCI`、`MINORITY_INTEREST + MINORITY_OCI = MINORITY_TCI` 在万科、美的、贵州茅台三家公司均成立。000002 的 `ABLE_OCI = CONVERT_DIFF`、`UNABLE_OCI = OTHERRIGHT_FAIRVALUE_CHANGE`，000333 的 `ABLE_OCI = RIGHTLAW_ABLE_OCI + CASHFLOW_HEDGE_VALID + CONVERT_DIFF`，600519 的 `ABLE_OCI = CREDITOR_FAIRVALUE_CHANGE + CONVERT_DIFF` 逐项吻合。据此确认 `ABLE_OCI` / `UNABLE_OCI` 是归属于母公司的单季税后净额分类，外币折算、其他权益工具、套期储备、债权投资等字段的归属。
+- 金额单位按 F10 报表口径为元；`*_YOY`、`*_RATIO`、`*_QOQ` 按上游百分数保留。未对剩余字段逐列用正式财报复算，不能宣称所有科目、单位和历史期间均已验收。
 - 字段名沿用上游列名（大写），DataFrame 默认列名使用中文标签；重复标签追加上游列名以保证列名唯一。
 - 跨行业字段并集导致响应列序与并集顺序不同，未按位置映射，而是按字段名映射；响应出现目录外的新字段会抛 `InvalidContentError`，避免静默丢列。
 - 现金流量表单季没有上游总数字段，`total` 为实际映射条数；同一 `SECUCODE` 与 `REPORT_DATE` 重复时抛 `IncompleteReportError`。
@@ -51,10 +53,10 @@
 
 ## 检查结果
 
-- 全量 `uv run pytest -q`：**2596 passed**。
+- 全量 `uv run pytest -q`：**2598 passed**。
 - `uv run pytest -q tests/guards`：**624 passed**。
 - `uv run python tools/gen_interface_doc.py --all --check`：64 个接口通过。
-- `uv run ruff check .`、`uv run ruff format --check .`（392 个文件）、`uv run mypy src`（187 个源文件）通过。
+- `uv run ruff check .`、`uv run ruff format --check .`、`uv run mypy src` 通过。
 - `README.md` 已登记 64 个接口；文档索引、overview、eastmoney 功能表与目录树已同步。
 
-本批字段语义验收未完成，不能记作“完美实现”。后续需要东方财富字段字典或正式财报逐项复算，关闭 160 个未核实字段。
+字段语义验收仍未完成：OCI 系列已用真实单季值复算关闭，剩余 74 个唯一字段缺少官方标签或非空样本。后续需要东方财富字段字典、正式财报逐项复算或更多行业样本，才能继续关闭。

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import asdict
 from pathlib import Path
@@ -201,3 +202,64 @@ def test_query_rejects_invalid_dataset_and_company_type() -> None:
 
 def test_share_structure_query_values() -> None:
     assert asdict(StockShareStructureQuery()) == {"code": "603392", "market": "sh"}
+
+
+def _oci_row(key: str) -> dict:
+    data = json.loads(
+        Path("tests/fixtures/eastmoney/f10_oci_validation.json").read_text(encoding="utf-8")
+    )
+    sample = data[key]
+    digest = hashlib.sha256(
+        json.dumps(sample["response"], ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    assert digest == sample["response_sha256"]
+    return sample["response"]["result"]["data"][0]
+
+
+def _value(row: dict, field: str) -> float:
+    return row.get(field) or 0
+
+
+def test_oci_equations_from_real_quarters() -> None:
+    """用三家公司 2026Q3 单季真实值锁定 OCI 层级与归母口径。"""
+    for key in ("000002_2026Q3", "000333_2026Q3", "600519_2026Q3"):
+        row = _oci_row(key)
+        assert _value(row, "ABLE_OCI") + _value(row, "UNABLE_OCI") == pytest.approx(
+            _value(row, "PARENT_OCI"), abs=0.01
+        )
+        assert _value(row, "PARENT_OCI") + _value(row, "MINORITY_OCI") == pytest.approx(
+            _value(row, "OTHER_COMPRE_INCOME"), abs=0.01
+        )
+        assert _value(row, "NETPROFIT") + _value(row, "OTHER_COMPRE_INCOME") == pytest.approx(
+            _value(row, "TOTAL_COMPRE_INCOME"), abs=0.01
+        )
+        assert _value(row, "PARENT_NETPROFIT") + _value(row, "PARENT_OCI") == pytest.approx(
+            _value(row, "PARENT_TCI"), abs=0.01
+        )
+        assert _value(row, "MINORITY_INTEREST") + _value(row, "MINORITY_OCI") == pytest.approx(
+            _value(row, "MINORITY_TCI"), abs=0.01
+        )
+        assert _value(row, "PARENT_TCI") + _value(row, "MINORITY_TCI") == pytest.approx(
+            _value(row, "TOTAL_COMPRE_INCOME"), abs=0.01
+        )
+
+
+def test_oci_detail_mapping_from_real_quarters() -> None:
+    """锁定外币折算、其他权益工具、套期储备与债权投资等明细的归属。"""
+    row = _oci_row("000002_2026Q3")
+    assert _value(row, "ABLE_OCI") == pytest.approx(_value(row, "CONVERT_DIFF"), abs=0.01)
+    assert _value(row, "UNABLE_OCI") == pytest.approx(
+        _value(row, "OTHERRIGHT_FAIRVALUE_CHANGE"), abs=0.01
+    )
+    row = _oci_row("000333_2026Q3")
+    assert _value(row, "ABLE_OCI") == pytest.approx(
+        _value(row, "RIGHTLAW_ABLE_OCI")
+        + _value(row, "CASHFLOW_HEDGE_VALID")
+        + _value(row, "CONVERT_DIFF"),
+        abs=0.01,
+    )
+    row = _oci_row("600519_2026Q3")
+    assert _value(row, "ABLE_OCI") == pytest.approx(
+        _value(row, "CREDITOR_FAIRVALUE_CHANGE") + _value(row, "CONVERT_DIFF"),
+        abs=0.01,
+    )
