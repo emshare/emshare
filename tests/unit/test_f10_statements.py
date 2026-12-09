@@ -263,3 +263,31 @@ def test_oci_detail_mapping_from_real_quarters() -> None:
         _value(row, "CREDITOR_FAIRVALUE_CHANGE") + _value(row, "CONVERT_DIFF"),
         abs=0.01,
     )
+
+
+def test_all_statement_fields_have_reviewed_labels() -> None:
+    """所有三表字段必须有标签；未获官方证据的标签必须明确标注概念映射或旧准则口径。"""
+    fields = {field for values in TABLE_FIELDS.values() for field in values}
+    assert all(field in FIELD_LABELS for field in fields)
+    assert not [field for field in fields if FIELD_LABELS[field].startswith("上游列名")]
+    concept = {field for field in fields if FIELD_LABELS[field].endswith("（概念映射）")}
+    assert len(concept) == 39
+    assert {
+        "CONSUMPTIVE_BIOLOGICAL_ASSET",
+        "AGENT_BUSINESS_ASSET",
+        "AGENT_BUSINESS_LIAB",
+        "SUBROGATION_RECE",
+        "ME_RESEARCH_EXPENSE",
+        "CREDITRISK_FAIRVALUE_CHANGE",
+        "OCI_BALANCE",
+        "ABLE_OCI_BALANCE",
+        "UNABLE_OCI_BALANCE",
+        "PARENT_OCI_BALANCE",
+        "PRECOMBINE_TCI",
+        "EFFECT_TCI_BALANCE",
+        "TCI_OTHER",
+        "TCI_BALANCE",
+        "LISTING_STATE",
+    } <= concept
+    legacy = {field for field in fields if "旧准则口径" in FIELD_LABELS[field]}
+    assert {"OCI_OTHER", "PARENT_OCI_OTHER", "HMI_AFA", "OCI_OTHER_QOQ"} <= legacy
