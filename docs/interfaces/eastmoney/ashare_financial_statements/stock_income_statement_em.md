@@ -292,9 +292,9 @@
 | `FUND_SALE_NI` | `FUND_SALE_NI` | 元 | 其中:基金销售业务净收入 |
 | `BROKER_NI` | `BROKER_NI` | 元 | 其中:证券经纪业务净收入 |
 | `COMMISSION_NI_OTHER` | `COMMISSION_NI_OTHER` | 元 | 其中:手续费及佣金净收入其他项目 |
-| `ASSETMANAGE_FEE_NI` | `ASSETMANAGE_FEE_NI` | 元 | 上游列名 ASSETMANAGE_FEE_NI（未核实） |
-| `BROKER_FEE_NI` | `BROKER_FEE_NI` | 元 | 上游列名 BROKER_FEE_NI（未核实） |
-| `INVESTBANK_FEE_NI` | `INVESTBANK_FEE_NI` | 元 | 上游列名 INVESTBANK_FEE_NI（未核实） |
+| `ASSETMANAGE_FEE_NI` | `ASSETMANAGE_FEE_NI` | 元 | 资产管理业务手续费净收入 |
+| `BROKER_FEE_NI` | `BROKER_FEE_NI` | 元 | 经纪业务手续费净收入 |
+| `INVESTBANK_FEE_NI` | `INVESTBANK_FEE_NI` | 元 | 投资银行业务手续费净收入 |
 | `AGENT_SECURITY_NI_YOY` | `AGENT_SECURITY_NI_YOY` | % | 其中:代理买卖证券业务净收入 |
 | `SECURITY_UNDERWRITE_NI_YOY` | `SECURITY_UNDERWRITE_NI_YOY` | % | 其中:证券承销业务净收入 |
 | `ASSET_MANAGE_NI_YOY` | `ASSET_MANAGE_NI_YOY` | % | 其中:受托客户资产管理业务净收入 |
@@ -304,9 +304,9 @@
 | `FUND_SALE_NI_YOY` | `FUND_SALE_NI_YOY` | % | 其中:基金销售业务净收入 |
 | `BROKER_NI_YOY` | `BROKER_NI_YOY` | % | 其中:证券经纪业务净收入 |
 | `COMMISSION_NI_OTHER_YOY` | `COMMISSION_NI_OTHER_YOY` | % | 其中:手续费及佣金净收入其他项目 |
-| `ASSETMANAGE_FEE_NI_YOY` | `ASSETMANAGE_FEE_NI_YOY` | % | 上游列名 ASSETMANAGE_FEE_NI_YOY（未核实） |
-| `BROKER_FEE_NI_YOY` | `BROKER_FEE_NI_YOY` | % | 上游列名 BROKER_FEE_NI_YOY（未核实） |
-| `INVESTBANK_FEE_NI_YOY` | `INVESTBANK_FEE_NI_YOY` | % | 上游列名 INVESTBANK_FEE_NI_YOY（未核实） |
+| `ASSETMANAGE_FEE_NI_YOY` | `ASSETMANAGE_FEE_NI_YOY` | % | 资产管理业务手续费净收入同比增长 |
+| `BROKER_FEE_NI_YOY` | `BROKER_FEE_NI_YOY` | % | 经纪业务手续费净收入同比增长 |
+| `INVESTBANK_FEE_NI_YOY` | `INVESTBANK_FEE_NI_YOY` | % | 投资银行业务手续费净收入同比增长 |
 | `INSURANCE_INCOME` | `INSURANCE_INCOME` | 元 | 其中:保险业务收入 |
 | `REINSURE_INCOME` | `REINSURE_INCOME` | 元 | 分保费收入 |
 | `REINSURE_PREMIUM` | `REINSURE_PREMIUM` | 元 | 分出保费 |
@@ -577,9 +577,9 @@
 | `FUND_SALE_NI` | `FUND_SALE_NI` | 元 | 其中:基金销售业务净收入 |
 | `BROKER_NI` | `BROKER_NI` | 元 | 其中:证券经纪业务净收入 |
 | `COMMISSION_NI_OTHER` | `COMMISSION_NI_OTHER` | 元 | 其中:手续费及佣金净收入其他项目 |
-| `ASSETMANAGE_FEE_NI` | `ASSETMANAGE_FEE_NI` | 元 | 上游列名 ASSETMANAGE_FEE_NI（未核实） |
-| `BROKER_FEE_NI` | `BROKER_FEE_NI` | 元 | 上游列名 BROKER_FEE_NI（未核实） |
-| `INVESTBANK_FEE_NI` | `INVESTBANK_FEE_NI` | 元 | 上游列名 INVESTBANK_FEE_NI（未核实） |
+| `ASSETMANAGE_FEE_NI` | `ASSETMANAGE_FEE_NI` | 元 | 资产管理业务手续费净收入 |
+| `BROKER_FEE_NI` | `BROKER_FEE_NI` | 元 | 经纪业务手续费净收入 |
+| `INVESTBANK_FEE_NI` | `INVESTBANK_FEE_NI` | 元 | 投资银行业务手续费净收入 |
 | `AGENT_SECURITY_NI_YOY` | `AGENT_SECURITY_NI_YOY` | % | 其中:代理买卖证券业务净收入 |
 | `SECURITY_UNDERWRITE_NI_YOY` | `SECURITY_UNDERWRITE_NI_YOY` | % | 其中:证券承销业务净收入 |
 | `ASSET_MANAGE_NI_YOY` | `ASSET_MANAGE_NI_YOY` | % | 其中:受托客户资产管理业务净收入 |
@@ -589,9 +589,9 @@
 | `FUND_SALE_NI_YOY` | `FUND_SALE_NI_YOY` | % | 其中:基金销售业务净收入 |
 | `BROKER_NI_YOY` | `BROKER_NI_YOY` | % | 其中:证券经纪业务净收入 |
 | `COMMISSION_NI_OTHER_YOY` | `COMMISSION_NI_OTHER_YOY` | % | 其中:手续费及佣金净收入其他项目 |
-| `ASSETMANAGE_FEE_NI_YOY` | `ASSETMANAGE_FEE_NI_YOY` | % | 上游列名 ASSETMANAGE_FEE_NI_YOY（未核实） |
-| `BROKER_FEE_NI_YOY` | `BROKER_FEE_NI_YOY` | % | 上游列名 BROKER_FEE_NI_YOY（未核实） |
-| `INVESTBANK_FEE_NI_YOY` | `INVESTBANK_FEE_NI_YOY` | % | 上游列名 INVESTBANK_FEE_NI_YOY（未核实） |
+| `ASSETMANAGE_FEE_NI_YOY` | `ASSETMANAGE_FEE_NI_YOY` | % | 资产管理业务手续费净收入同比增长 |
+| `BROKER_FEE_NI_YOY` | `BROKER_FEE_NI_YOY` | % | 经纪业务手续费净收入同比增长 |
+| `INVESTBANK_FEE_NI_YOY` | `INVESTBANK_FEE_NI_YOY` | % | 投资银行业务手续费净收入同比增长 |
 | `INSURANCE_INCOME` | `INSURANCE_INCOME` | 元 | 其中:保险业务收入 |
 | `REINSURE_INCOME` | `REINSURE_INCOME` | 元 | 分保费收入 |
 | `REINSURE_PREMIUM` | `REINSURE_PREMIUM` | 元 | 分出保费 |
@@ -1318,53 +1318,49 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                              None                           None                     None                         None                       None
 1                              None                           None                     None                         None                       None
 
-  其中:证券经纪业务净收入（BROKER_NI） 其中:手续费及佣金净收入其他项目（COMMISSION_NI_OTHER） 上游列名 ASSETMANAGE_FEE_NI（未核实） 上游列名 BROKER_FEE_NI（未核实） 上游列名 INVESTBANK_FEE_NI（未核实）  \
-0                    None                                  None                         None                    None                        None
-1                    None                                  None                         None                    None                        None
+  其中:证券经纪业务净收入（BROKER_NI） 其中:手续费及佣金净收入其他项目（COMMISSION_NI_OTHER） 资产管理业务手续费净收入 经纪业务手续费净收入 投资银行业务手续费净收入 其中:代理买卖证券业务净收入（AGENT_SECURITY_NI_YOY）  \
+0                    None                                  None         None       None         None                                  None
+1                    None                                  None         None       None         None                                  None
 
-  其中:代理买卖证券业务净收入（AGENT_SECURITY_NI_YOY） 其中:证券承销业务净收入（SECURITY_UNDERWRITE_NI_YOY） 其中:受托客户资产管理业务净收入（ASSET_MANAGE_NI_YOY） 其中:财务顾问净收入（FINANCE_ADVISER_NI_YOY）  \
-0                                  None                                     None                                  None                               None
-1                                  None                                     None                                  None                               None
+  其中:证券承销业务净收入（SECURITY_UNDERWRITE_NI_YOY） 其中:受托客户资产管理业务净收入（ASSET_MANAGE_NI_YOY） 其中:财务顾问净收入（FINANCE_ADVISER_NI_YOY） 其中:保荐业务净收入（RECOMMEND_NI_YOY）  \
+0                                     None                                  None                               None                         None
+1                                     None                                  None                               None                         None
 
-  其中:保荐业务净收入（RECOMMEND_NI_YOY） 其中:基金管理业务净收入（FUND_MANAGE_NI_YOY） 其中:基金销售业务净收入（FUND_SALE_NI_YOY） 其中:证券经纪业务净收入（BROKER_NI_YOY）  \
-0                         None                             None                           None                        None
-1                         None                             None                           None                        None
+  其中:基金管理业务净收入（FUND_MANAGE_NI_YOY） 其中:基金销售业务净收入（FUND_SALE_NI_YOY） 其中:证券经纪业务净收入（BROKER_NI_YOY） 其中:手续费及佣金净收入其他项目（COMMISSION_NI_OTHER_YOY） 资产管理业务手续费净收入同比增长  \
+0                             None                           None                        None                                      None             None
+1                             None                           None                        None                                      None             None
 
-  其中:手续费及佣金净收入其他项目（COMMISSION_NI_OTHER_YOY） 上游列名 ASSETMANAGE_FEE_NI_YOY（未核实） 上游列名 BROKER_FEE_NI_YOY（未核实） 上游列名 INVESTBANK_FEE_NI_YOY（未核实）  \
-0                                      None                             None                        None                            None
-1                                      None                             None                        None                            None
+  经纪业务手续费净收入同比增长 投资银行业务手续费净收入同比增长 其中:保险业务收入（INSURANCE_INCOME） 分保费收入（REINSURE_INCOME） 分出保费（REINSURE_PREMIUM） 减:提取未到期责任准备金（EXTRACT_UNEXPIRE_RESERVE）  \
+0           None             None                        None                   None                   None                                   None
+1           None             None                        None                   None                   None                                   None
 
-  其中:保险业务收入（INSURANCE_INCOME） 分保费收入（REINSURE_INCOME） 分出保费（REINSURE_PREMIUM） 减:提取未到期责任准备金（EXTRACT_UNEXPIRE_RESERVE） 其中:已赚保费平衡项目（EARNED_PREMIUM_BALANCE）  \
-0                        None                   None                   None                                   None                                None
-1                        None                   None                   None                                   None                                None
+  其中:已赚保费平衡项目（EARNED_PREMIUM_BALANCE） 银行业务利息净收入（BANK_INTEREST_NI） 其中:银行业务利息收入（BANK_INTEREST_INCOME） 其中:银行业务利息支出（BANK_INTEREST_EXPENSE）  \
+0                                None                        None                              None                               None
+1                                None                        None                              None                               None
 
-  银行业务利息净收入（BANK_INTEREST_NI） 其中:银行业务利息收入（BANK_INTEREST_INCOME） 其中:银行业务利息支出（BANK_INTEREST_EXPENSE） 非保险业务手续费及佣金净收入（UNINSURANCE_CNI）  \
-0                        None                              None                               None                            None
-1                        None                              None                               None                            None
+  非保险业务手续费及佣金净收入（UNINSURANCE_CNI） 其中:非保险业务手续费及佣金收入（UNINSURANCE_CI） 其中:非保险业务手续费及佣金支出（UNINSURANCE_CE） 公允价值变动损益（FAIRVALUE_CHANGE） 赔付支出(元)  \
+0                            None                             None                             None                       None    None
+1                            None                             None                             None                       None    None
 
-  其中:非保险业务手续费及佣金收入（UNINSURANCE_CI） 其中:非保险业务手续费及佣金支出（UNINSURANCE_CE） 公允价值变动损益（FAIRVALUE_CHANGE） 赔付支出(元) 减:摊回赔付支出（AMORTIZE_COMPENSATE_EXPENSE）  \
-0                             None                             None                       None    None                                  None
-1                             None                             None                       None    None                                  None
+  减:摊回赔付支出（AMORTIZE_COMPENSATE_EXPENSE） 提取保险责任准备金（EXTRACT_INSURANCE_RESERVE） 减:摊回保险责任准备金（AMORTIZE_INSURANCE_RESERVE） 减:摊回分保费用（AMORTIZE_REINSURE_EXPENSE）  \
+0                                  None                                 None                                    None                                None
+1                                  None                                 None                                    None                                None
 
-  提取保险责任准备金（EXTRACT_INSURANCE_RESERVE） 减:摊回保险责任准备金（AMORTIZE_INSURANCE_RESERVE） 减:摊回分保费用（AMORTIZE_REINSURE_EXPENSE） 其中:保险业务收入（INSURANCE_INCOME_YOY）  \
-0                                 None                                    None                                None                            None
-1                                 None                                    None                                None                            None
+  其中:保险业务收入（INSURANCE_INCOME_YOY） 分保费收入（REINSURE_INCOME_YOY） 分出保费（REINSURE_PREMIUM_YOY） 减:提取未到期责任准备金（EXTRACT_UNEXPIRE_RESERVE_YOY）  \
+0                            None                       None                       None                                       None
+1                            None                       None                       None                                       None
 
-  分保费收入（REINSURE_INCOME_YOY） 分出保费（REINSURE_PREMIUM_YOY） 减:提取未到期责任准备金（EXTRACT_UNEXPIRE_RESERVE_YOY） 其中:已赚保费平衡项目（EARNED_PREMIUM_BALANCE_YOY）  \
-0                       None                       None                                       None                                    None
-1                       None                       None                                       None                                    None
+  其中:已赚保费平衡项目（EARNED_PREMIUM_BALANCE_YOY） 银行业务利息净收入（BANK_INTEREST_NI_YOY） 其中:银行业务利息收入（BANK_INTEREST_INCOME_YOY） 其中:银行业务利息支出（BANK_INTEREST_EXPENSE_YOY）  \
+0                                    None                            None                                  None                                   None
+1                                    None                            None                                  None                                   None
 
-  银行业务利息净收入（BANK_INTEREST_NI_YOY） 其中:银行业务利息收入（BANK_INTEREST_INCOME_YOY） 其中:银行业务利息支出（BANK_INTEREST_EXPENSE_YOY） 非保险业务手续费及佣金净收入（UNINSURANCE_CNI_YOY）  \
-0                            None                                  None                                   None                                None
-1                            None                                  None                                   None                                None
+  非保险业务手续费及佣金净收入（UNINSURANCE_CNI_YOY） 其中:非保险业务手续费及佣金收入（UNINSURANCE_CI_YOY） 其中:非保险业务手续费及佣金支出（UNINSURANCE_CE_YOY） 公允价值变动损益（FAIRVALUE_CHANGE_YOY）  \
+0                                None                                 None                                 None                           None
+1                                None                                 None                                 None                           None
 
-  其中:非保险业务手续费及佣金收入（UNINSURANCE_CI_YOY） 其中:非保险业务手续费及佣金支出（UNINSURANCE_CE_YOY） 公允价值变动损益（FAIRVALUE_CHANGE_YOY） 赔付支出（COMPENSATE_EXPENSE_YOY）  \
-0                                 None                                 None                           None                         None
-1                                 None                                 None                           None                         None
-
-  减:摊回赔付支出（AMORTIZE_COMPENSATE_EXPENSE_YOY） 提取保险责任准备金（EXTRACT_INSURANCE_RESERVE_YOY） 减:摊回保险责任准备金（AMORTIZE_INSURANCE_RESERVE_YOY）  \
-0                                      None                                     None                                        None
-1                                      None                                     None                                        None
+  赔付支出（COMPENSATE_EXPENSE_YOY） 减:摊回赔付支出（AMORTIZE_COMPENSATE_EXPENSE_YOY） 提取保险责任准备金（EXTRACT_INSURANCE_RESERVE_YOY） 减:摊回保险责任准备金（AMORTIZE_INSURANCE_RESERVE_YOY）  \
+0                         None                                      None                                     None                                        None
+1                         None                                      None                                     None                                        None
 
   减:摊回分保费用（AMORTIZE_REINSURE_EXPENSE_YOY）
 0                                    None
@@ -1547,53 +1543,49 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                              None                           None                     None                         None                       None
 1                              None                           None                     None                         None                       None
 
-  其中:证券经纪业务净收入（BROKER_NI） 其中:手续费及佣金净收入其他项目（COMMISSION_NI_OTHER） 上游列名 ASSETMANAGE_FEE_NI（未核实） 上游列名 BROKER_FEE_NI（未核实） 上游列名 INVESTBANK_FEE_NI（未核实）  \
-0                    None                                  None                         None                    None                        None
-1                    None                                  None                         None                    None                        None
+  其中:证券经纪业务净收入（BROKER_NI） 其中:手续费及佣金净收入其他项目（COMMISSION_NI_OTHER） 资产管理业务手续费净收入 经纪业务手续费净收入 投资银行业务手续费净收入 其中:代理买卖证券业务净收入（AGENT_SECURITY_NI_YOY）  \
+0                    None                                  None         None       None         None                                  None
+1                    None                                  None         None       None         None                                  None
 
-  其中:代理买卖证券业务净收入（AGENT_SECURITY_NI_YOY） 其中:证券承销业务净收入（SECURITY_UNDERWRITE_NI_YOY） 其中:受托客户资产管理业务净收入（ASSET_MANAGE_NI_YOY） 其中:财务顾问净收入（FINANCE_ADVISER_NI_YOY）  \
-0                                  None                                     None                                  None                               None
-1                                  None                                     None                                  None                               None
+  其中:证券承销业务净收入（SECURITY_UNDERWRITE_NI_YOY） 其中:受托客户资产管理业务净收入（ASSET_MANAGE_NI_YOY） 其中:财务顾问净收入（FINANCE_ADVISER_NI_YOY） 其中:保荐业务净收入（RECOMMEND_NI_YOY）  \
+0                                     None                                  None                               None                         None
+1                                     None                                  None                               None                         None
 
-  其中:保荐业务净收入（RECOMMEND_NI_YOY） 其中:基金管理业务净收入（FUND_MANAGE_NI_YOY） 其中:基金销售业务净收入（FUND_SALE_NI_YOY） 其中:证券经纪业务净收入（BROKER_NI_YOY）  \
-0                         None                             None                           None                        None
-1                         None                             None                           None                        None
+  其中:基金管理业务净收入（FUND_MANAGE_NI_YOY） 其中:基金销售业务净收入（FUND_SALE_NI_YOY） 其中:证券经纪业务净收入（BROKER_NI_YOY） 其中:手续费及佣金净收入其他项目（COMMISSION_NI_OTHER_YOY） 资产管理业务手续费净收入同比增长  \
+0                             None                           None                        None                                      None             None
+1                             None                           None                        None                                      None             None
 
-  其中:手续费及佣金净收入其他项目（COMMISSION_NI_OTHER_YOY） 上游列名 ASSETMANAGE_FEE_NI_YOY（未核实） 上游列名 BROKER_FEE_NI_YOY（未核实） 上游列名 INVESTBANK_FEE_NI_YOY（未核实）  \
-0                                      None                             None                        None                            None
-1                                      None                             None                        None                            None
+  经纪业务手续费净收入同比增长 投资银行业务手续费净收入同比增长 其中:保险业务收入（INSURANCE_INCOME） 分保费收入（REINSURE_INCOME） 分出保费（REINSURE_PREMIUM） 减:提取未到期责任准备金（EXTRACT_UNEXPIRE_RESERVE）  \
+0           None             None                        None                   None                   None                                   None
+1           None             None                        None                   None                   None                                   None
 
-  其中:保险业务收入（INSURANCE_INCOME） 分保费收入（REINSURE_INCOME） 分出保费（REINSURE_PREMIUM） 减:提取未到期责任准备金（EXTRACT_UNEXPIRE_RESERVE） 其中:已赚保费平衡项目（EARNED_PREMIUM_BALANCE）  \
-0                        None                   None                   None                                   None                                None
-1                        None                   None                   None                                   None                                None
+  其中:已赚保费平衡项目（EARNED_PREMIUM_BALANCE） 银行业务利息净收入（BANK_INTEREST_NI） 其中:银行业务利息收入（BANK_INTEREST_INCOME） 其中:银行业务利息支出（BANK_INTEREST_EXPENSE）  \
+0                                None                        None                              None                               None
+1                                None                        None                              None                               None
 
-  银行业务利息净收入（BANK_INTEREST_NI） 其中:银行业务利息收入（BANK_INTEREST_INCOME） 其中:银行业务利息支出（BANK_INTEREST_EXPENSE） 非保险业务手续费及佣金净收入（UNINSURANCE_CNI）  \
-0                        None                              None                               None                            None
-1                        None                              None                               None                            None
+  非保险业务手续费及佣金净收入（UNINSURANCE_CNI） 其中:非保险业务手续费及佣金收入（UNINSURANCE_CI） 其中:非保险业务手续费及佣金支出（UNINSURANCE_CE） 公允价值变动损益（FAIRVALUE_CHANGE） 赔付支出(元)  \
+0                            None                             None                             None                       None    None
+1                            None                             None                             None                       None    None
 
-  其中:非保险业务手续费及佣金收入（UNINSURANCE_CI） 其中:非保险业务手续费及佣金支出（UNINSURANCE_CE） 公允价值变动损益（FAIRVALUE_CHANGE） 赔付支出(元) 减:摊回赔付支出（AMORTIZE_COMPENSATE_EXPENSE）  \
-0                             None                             None                       None    None                                  None
-1                             None                             None                       None    None                                  None
+  减:摊回赔付支出（AMORTIZE_COMPENSATE_EXPENSE） 提取保险责任准备金（EXTRACT_INSURANCE_RESERVE） 减:摊回保险责任准备金（AMORTIZE_INSURANCE_RESERVE） 减:摊回分保费用（AMORTIZE_REINSURE_EXPENSE）  \
+0                                  None                                 None                                    None                                None
+1                                  None                                 None                                    None                                None
 
-  提取保险责任准备金（EXTRACT_INSURANCE_RESERVE） 减:摊回保险责任准备金（AMORTIZE_INSURANCE_RESERVE） 减:摊回分保费用（AMORTIZE_REINSURE_EXPENSE） 其中:保险业务收入（INSURANCE_INCOME_YOY）  \
-0                                 None                                    None                                None                            None
-1                                 None                                    None                                None                            None
+  其中:保险业务收入（INSURANCE_INCOME_YOY） 分保费收入（REINSURE_INCOME_YOY） 分出保费（REINSURE_PREMIUM_YOY） 减:提取未到期责任准备金（EXTRACT_UNEXPIRE_RESERVE_YOY）  \
+0                            None                       None                       None                                       None
+1                            None                       None                       None                                       None
 
-  分保费收入（REINSURE_INCOME_YOY） 分出保费（REINSURE_PREMIUM_YOY） 减:提取未到期责任准备金（EXTRACT_UNEXPIRE_RESERVE_YOY） 其中:已赚保费平衡项目（EARNED_PREMIUM_BALANCE_YOY）  \
-0                       None                       None                                       None                                    None
-1                       None                       None                                       None                                    None
+  其中:已赚保费平衡项目（EARNED_PREMIUM_BALANCE_YOY） 银行业务利息净收入（BANK_INTEREST_NI_YOY） 其中:银行业务利息收入（BANK_INTEREST_INCOME_YOY） 其中:银行业务利息支出（BANK_INTEREST_EXPENSE_YOY）  \
+0                                    None                            None                                  None                                   None
+1                                    None                            None                                  None                                   None
 
-  银行业务利息净收入（BANK_INTEREST_NI_YOY） 其中:银行业务利息收入（BANK_INTEREST_INCOME_YOY） 其中:银行业务利息支出（BANK_INTEREST_EXPENSE_YOY） 非保险业务手续费及佣金净收入（UNINSURANCE_CNI_YOY）  \
-0                            None                                  None                                   None                                None
-1                            None                                  None                                   None                                None
+  非保险业务手续费及佣金净收入（UNINSURANCE_CNI_YOY） 其中:非保险业务手续费及佣金收入（UNINSURANCE_CI_YOY） 其中:非保险业务手续费及佣金支出（UNINSURANCE_CE_YOY） 公允价值变动损益（FAIRVALUE_CHANGE_YOY）  \
+0                                None                                 None                                 None                           None
+1                                None                                 None                                 None                           None
 
-  其中:非保险业务手续费及佣金收入（UNINSURANCE_CI_YOY） 其中:非保险业务手续费及佣金支出（UNINSURANCE_CE_YOY） 公允价值变动损益（FAIRVALUE_CHANGE_YOY） 赔付支出（COMPENSATE_EXPENSE_YOY）  \
-0                                 None                                 None                           None                         None
-1                                 None                                 None                           None                         None
-
-  减:摊回赔付支出（AMORTIZE_COMPENSATE_EXPENSE_YOY） 提取保险责任准备金（EXTRACT_INSURANCE_RESERVE_YOY） 减:摊回保险责任准备金（AMORTIZE_INSURANCE_RESERVE_YOY）  \
-0                                      None                                     None                                        None
-1                                      None                                     None                                        None
+  赔付支出（COMPENSATE_EXPENSE_YOY） 减:摊回赔付支出（AMORTIZE_COMPENSATE_EXPENSE_YOY） 提取保险责任准备金（EXTRACT_INSURANCE_RESERVE_YOY） 减:摊回保险责任准备金（AMORTIZE_INSURANCE_RESERVE_YOY）  \
+0                         None                                      None                                     None                                        None
+1                         None                                      None                                     None                                        None
 
   减:摊回分保费用（AMORTIZE_REINSURE_EXPENSE_YOY）
 0                                    None
