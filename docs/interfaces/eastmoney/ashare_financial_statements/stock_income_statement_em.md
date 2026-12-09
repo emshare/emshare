@@ -219,8 +219,8 @@
 | `SETUP_PROFIT_CHANGE_YOY` | `SETUP_PROFIT_CHANGE_YOY` | % | 设定受益计划变动额同比增长 |
 | `RIGHTLAW_UNABLE_OCI` | `RIGHTLAW_UNABLE_OCI` | 元 | 权益法下不能转损益的其他综合收益 |
 | `RIGHTLAW_UNABLE_OCI_YOY` | `RIGHTLAW_UNABLE_OCI_YOY` | % | 权益法下不能转损益的其他综合收益同比增长 |
-| `UNABLE_OCI_OTHER` | `UNABLE_OCI_OTHER` | 元 | 上游列名 UNABLE_OCI_OTHER（未核实） |
-| `UNABLE_OCI_OTHER_YOY` | `UNABLE_OCI_OTHER_YOY` | % | 上游列名 UNABLE_OCI_OTHER_YOY（未核实） |
+| `UNABLE_OCI_OTHER` | `UNABLE_OCI_OTHER` | 元 | 不能重分类进损益的其他综合收益的其他项目 |
+| `UNABLE_OCI_OTHER_YOY` | `UNABLE_OCI_OTHER_YOY` | % | 不能重分类进损益的其他综合收益的其他项目同比增长 |
 | `UNABLE_OCI_BALANCE` | `UNABLE_OCI_BALANCE` | 元 | 上游列名 UNABLE_OCI_BALANCE（未核实） |
 | `UNABLE_OCI_BALANCE_YOY` | `UNABLE_OCI_BALANCE_YOY` | % | 上游列名 UNABLE_OCI_BALANCE_YOY（未核实） |
 | `ABLE_OCI` | `ABLE_OCI` | 元 | 归属于母公司的将重分类进损益的其他综合收益 |
@@ -241,8 +241,8 @@
 | `FINANCE_OCI_AMT_YOY` | `FINANCE_OCI_AMT_YOY` | % | 金融资产重分类计入其他综合收益的金额同比增长 |
 | `CONVERT_DIFF` | `CONVERT_DIFF` | 元 | 外币报表折算差额 |
 | `CONVERT_DIFF_YOY` | `CONVERT_DIFF_YOY` | % | 外币报表折算差额 |
-| `ABLE_OCI_OTHER` | `ABLE_OCI_OTHER` | 元 | 上游列名 ABLE_OCI_OTHER（未核实） |
-| `ABLE_OCI_OTHER_YOY` | `ABLE_OCI_OTHER_YOY` | % | 上游列名 ABLE_OCI_OTHER_YOY（未核实） |
+| `ABLE_OCI_OTHER` | `ABLE_OCI_OTHER` | 元 | 将重分类进损益的其他综合收益的其他项目 |
+| `ABLE_OCI_OTHER_YOY` | `ABLE_OCI_OTHER_YOY` | % | 将重分类进损益的其他综合收益的其他项目同比增长 |
 | `ABLE_OCI_BALANCE` | `ABLE_OCI_BALANCE` | 元 | 上游列名 ABLE_OCI_BALANCE（未核实） |
 | `ABLE_OCI_BALANCE_YOY` | `ABLE_OCI_BALANCE_YOY` | % | 上游列名 ABLE_OCI_BALANCE_YOY（未核实） |
 | `OCI_OTHER` | `OCI_OTHER` | 元 | 上游列名 OCI_OTHER（未核实） |
@@ -263,8 +263,8 @@
 | `TCI_OTHER_YOY` | `TCI_OTHER_YOY` | % | 上游列名 TCI_OTHER_YOY（未核实） |
 | `TCI_BALANCE` | `TCI_BALANCE` | 元 | 上游列名 TCI_BALANCE（未核实） |
 | `TCI_BALANCE_YOY` | `TCI_BALANCE_YOY` | % | 上游列名 TCI_BALANCE_YOY（未核实） |
-| `ACF_END_INCOME` | `ACF_END_INCOME` | 元 | 上游列名 ACF_END_INCOME（未核实） |
-| `ACF_END_INCOME_YOY` | `ACF_END_INCOME_YOY` | % | 上游列名 ACF_END_INCOME_YOY（未核实） |
+| `ACF_END_INCOME` | `ACF_END_INCOME` | 元 | 以摊余成本计量的金融资产终止确认产生的收益 |
+| `ACF_END_INCOME_YOY` | `ACF_END_INCOME_YOY` | % | 以摊余成本计量的金融资产终止确认产生的收益同比增长 |
 | `OPINION_TYPE` | `OPINION_TYPE` | 元 | 审计意见(境内) |
 | `INTEREST_NI` | `INTEREST_NI` | 元 | 利息净收入 |
 | `INTEREST_NI_YOY` | `INTEREST_NI_YOY` | % | 利息净收入 |
@@ -504,8 +504,8 @@
 | `SETUP_PROFIT_CHANGE_YOY` | `SETUP_PROFIT_CHANGE_YOY` | % | 设定受益计划变动额同比增长 |
 | `RIGHTLAW_UNABLE_OCI` | `RIGHTLAW_UNABLE_OCI` | 元 | 权益法下不能转损益的其他综合收益 |
 | `RIGHTLAW_UNABLE_OCI_YOY` | `RIGHTLAW_UNABLE_OCI_YOY` | % | 权益法下不能转损益的其他综合收益同比增长 |
-| `UNABLE_OCI_OTHER` | `UNABLE_OCI_OTHER` | 元 | 上游列名 UNABLE_OCI_OTHER（未核实） |
-| `UNABLE_OCI_OTHER_YOY` | `UNABLE_OCI_OTHER_YOY` | % | 上游列名 UNABLE_OCI_OTHER_YOY（未核实） |
+| `UNABLE_OCI_OTHER` | `UNABLE_OCI_OTHER` | 元 | 不能重分类进损益的其他综合收益的其他项目 |
+| `UNABLE_OCI_OTHER_YOY` | `UNABLE_OCI_OTHER_YOY` | % | 不能重分类进损益的其他综合收益的其他项目同比增长 |
 | `UNABLE_OCI_BALANCE` | `UNABLE_OCI_BALANCE` | 元 | 上游列名 UNABLE_OCI_BALANCE（未核实） |
 | `UNABLE_OCI_BALANCE_YOY` | `UNABLE_OCI_BALANCE_YOY` | % | 上游列名 UNABLE_OCI_BALANCE_YOY（未核实） |
 | `ABLE_OCI` | `ABLE_OCI` | 元 | 归属于母公司的将重分类进损益的其他综合收益 |
@@ -526,8 +526,8 @@
 | `FINANCE_OCI_AMT_YOY` | `FINANCE_OCI_AMT_YOY` | % | 金融资产重分类计入其他综合收益的金额同比增长 |
 | `CONVERT_DIFF` | `CONVERT_DIFF` | 元 | 外币报表折算差额 |
 | `CONVERT_DIFF_YOY` | `CONVERT_DIFF_YOY` | % | 外币报表折算差额 |
-| `ABLE_OCI_OTHER` | `ABLE_OCI_OTHER` | 元 | 上游列名 ABLE_OCI_OTHER（未核实） |
-| `ABLE_OCI_OTHER_YOY` | `ABLE_OCI_OTHER_YOY` | % | 上游列名 ABLE_OCI_OTHER_YOY（未核实） |
+| `ABLE_OCI_OTHER` | `ABLE_OCI_OTHER` | 元 | 将重分类进损益的其他综合收益的其他项目 |
+| `ABLE_OCI_OTHER_YOY` | `ABLE_OCI_OTHER_YOY` | % | 将重分类进损益的其他综合收益的其他项目同比增长 |
 | `ABLE_OCI_BALANCE` | `ABLE_OCI_BALANCE` | 元 | 上游列名 ABLE_OCI_BALANCE（未核实） |
 | `ABLE_OCI_BALANCE_YOY` | `ABLE_OCI_BALANCE_YOY` | % | 上游列名 ABLE_OCI_BALANCE_YOY（未核实） |
 | `OCI_OTHER` | `OCI_OTHER` | 元 | 上游列名 OCI_OTHER（未核实） |
@@ -548,8 +548,8 @@
 | `TCI_OTHER_YOY` | `TCI_OTHER_YOY` | % | 上游列名 TCI_OTHER_YOY（未核实） |
 | `TCI_BALANCE` | `TCI_BALANCE` | 元 | 上游列名 TCI_BALANCE（未核实） |
 | `TCI_BALANCE_YOY` | `TCI_BALANCE_YOY` | % | 上游列名 TCI_BALANCE_YOY（未核实） |
-| `ACF_END_INCOME` | `ACF_END_INCOME` | 元 | 上游列名 ACF_END_INCOME（未核实） |
-| `ACF_END_INCOME_YOY` | `ACF_END_INCOME_YOY` | % | 上游列名 ACF_END_INCOME_YOY（未核实） |
+| `ACF_END_INCOME` | `ACF_END_INCOME` | 元 | 以摊余成本计量的金融资产终止确认产生的收益 |
+| `ACF_END_INCOME_YOY` | `ACF_END_INCOME_YOY` | % | 以摊余成本计量的金融资产终止确认产生的收益同比增长 |
 | `OPINION_TYPE` | `OPINION_TYPE` | 元 | 审计意见(境内) |
 | `INTEREST_NI` | `INTEREST_NI` | 元 | 利息净收入 |
 | `INTEREST_NI_YOY` | `INTEREST_NI_YOY` | % | 利息净收入 |
@@ -709,8 +709,8 @@
 | `INVEST_INCOME_QOQ` | `INVEST_INCOME_QOQ` | % | 加:投资收益 |
 | `INVEST_JOINT_INCOME` | `INVEST_JOINT_INCOME` | 元 | 其中:对联营企业和合营企业的投资收益 |
 | `INVEST_JOINT_INCOME_QOQ` | `INVEST_JOINT_INCOME_QOQ` | % | 其中:对联营企业和合营企业的投资收益 |
-| `ACF_END_INCOME` | `ACF_END_INCOME` | 元 | 上游列名 ACF_END_INCOME（未核实） |
-| `ACF_END_INCOME_QOQ` | `ACF_END_INCOME_QOQ` | % | 上游列名 ACF_END_INCOME_QOQ（未核实） |
+| `ACF_END_INCOME` | `ACF_END_INCOME` | 元 | 以摊余成本计量的金融资产终止确认产生的收益 |
+| `ACF_END_INCOME_QOQ` | `ACF_END_INCOME_QOQ` | % | 以摊余成本计量的金融资产终止确认产生的收益单季环比增长 |
 | `EXCHANGE_INCOME` | `EXCHANGE_INCOME` | 元 | 汇兑收益 |
 | `EXCHANGE_INCOME_QOQ` | `EXCHANGE_INCOME_QOQ` | % | 汇兑收益 |
 | `NET_EXPOSURE_INCOME` | `NET_EXPOSURE_INCOME` | 元 | 净敞口套期收益 |
@@ -779,8 +779,8 @@
 | `SETUP_PROFIT_CHANGE_QOQ` | `SETUP_PROFIT_CHANGE_QOQ` | % | 设定受益计划变动额单季环比增长 |
 | `RIGHTLAW_UNABLE_OCI` | `RIGHTLAW_UNABLE_OCI` | 元 | 权益法下不能转损益的其他综合收益 |
 | `RIGHTLAW_UNABLE_OCI_QOQ` | `RIGHTLAW_UNABLE_OCI_QOQ` | % | 权益法下不能转损益的其他综合收益单季环比增长 |
-| `UNABLE_OCI_OTHER` | `UNABLE_OCI_OTHER` | 元 | 上游列名 UNABLE_OCI_OTHER（未核实） |
-| `UNABLE_OCI_OTHER_QOQ` | `UNABLE_OCI_OTHER_QOQ` | % | 上游列名 UNABLE_OCI_OTHER_QOQ（未核实） |
+| `UNABLE_OCI_OTHER` | `UNABLE_OCI_OTHER` | 元 | 不能重分类进损益的其他综合收益的其他项目 |
+| `UNABLE_OCI_OTHER_QOQ` | `UNABLE_OCI_OTHER_QOQ` | % | 不能重分类进损益的其他综合收益的其他项目单季环比增长 |
 | `UNABLE_OCI_BALANCE` | `UNABLE_OCI_BALANCE` | 元 | 上游列名 UNABLE_OCI_BALANCE（未核实） |
 | `UNABLE_OCI_BALANCE_QOQ` | `UNABLE_OCI_BALANCE_QOQ` | % | 上游列名 UNABLE_OCI_BALANCE_QOQ（未核实） |
 | `ABLE_OCI` | `ABLE_OCI` | 元 | 归属于母公司的将重分类进损益的其他综合收益 |
@@ -801,8 +801,8 @@
 | `FINANCE_OCI_AMT_QOQ` | `FINANCE_OCI_AMT_QOQ` | % | 金融资产重分类计入其他综合收益的金额单季环比增长 |
 | `CONVERT_DIFF` | `CONVERT_DIFF` | 元 | 外币报表折算差额 |
 | `CONVERT_DIFF_QOQ` | `CONVERT_DIFF_QOQ` | % | 外币报表折算差额单季环比增长 |
-| `ABLE_OCI_OTHER` | `ABLE_OCI_OTHER` | 元 | 上游列名 ABLE_OCI_OTHER（未核实） |
-| `ABLE_OCI_OTHER_QOQ` | `ABLE_OCI_OTHER_QOQ` | % | 上游列名 ABLE_OCI_OTHER_QOQ（未核实） |
+| `ABLE_OCI_OTHER` | `ABLE_OCI_OTHER` | 元 | 将重分类进损益的其他综合收益的其他项目 |
+| `ABLE_OCI_OTHER_QOQ` | `ABLE_OCI_OTHER_QOQ` | % | 将重分类进损益的其他综合收益的其他项目单季环比增长 |
 | `ABLE_OCI_BALANCE` | `ABLE_OCI_BALANCE` | 元 | 上游列名 ABLE_OCI_BALANCE（未核实） |
 | `ABLE_OCI_BALANCE_QOQ` | `ABLE_OCI_BALANCE_QOQ` | % | 上游列名 ABLE_OCI_BALANCE_QOQ（未核实） |
 | `OCI_OTHER` | `OCI_OTHER` | 元 | 上游列名 OCI_OTHER（未核实） |
@@ -868,7 +868,7 @@
 | `TOC_OTHER_YOY` | `TOC_OTHER_YOY` | % | 营业总成本其他项目 |
 | `INVEST_INCOME_YOY` | `INVEST_INCOME_YOY` | % | 加:投资收益 |
 | `INVEST_JOINT_INCOME_YOY` | `INVEST_JOINT_INCOME_YOY` | % | 其中:对联营企业和合营企业的投资收益 |
-| `ACF_END_INCOME_YOY` | `ACF_END_INCOME_YOY` | % | 上游列名 ACF_END_INCOME_YOY（未核实） |
+| `ACF_END_INCOME_YOY` | `ACF_END_INCOME_YOY` | % | 以摊余成本计量的金融资产终止确认产生的收益同比增长 |
 | `EXCHANGE_INCOME_YOY` | `EXCHANGE_INCOME_YOY` | % | 汇兑收益 |
 | `NET_EXPOSURE_INCOME_YOY` | `NET_EXPOSURE_INCOME_YOY` | % | 净敞口套期收益 |
 | `FAIRVALUE_CHANGE_INCOME_YOY` | `FAIRVALUE_CHANGE_INCOME_YOY` | % | 加:公允价值变动收益 |
@@ -903,7 +903,7 @@
 | `OTHERRIGHT_FAIRVALUE_CHANGE_YOY` | `OTHERRIGHT_FAIRVALUE_CHANGE_YOY` | % | 其他权益工具投资公允价值变动同比增长 |
 | `SETUP_PROFIT_CHANGE_YOY` | `SETUP_PROFIT_CHANGE_YOY` | % | 设定受益计划变动额同比增长 |
 | `RIGHTLAW_UNABLE_OCI_YOY` | `RIGHTLAW_UNABLE_OCI_YOY` | % | 权益法下不能转损益的其他综合收益同比增长 |
-| `UNABLE_OCI_OTHER_YOY` | `UNABLE_OCI_OTHER_YOY` | % | 上游列名 UNABLE_OCI_OTHER_YOY（未核实） |
+| `UNABLE_OCI_OTHER_YOY` | `UNABLE_OCI_OTHER_YOY` | % | 不能重分类进损益的其他综合收益的其他项目同比增长 |
 | `UNABLE_OCI_BALANCE_YOY` | `UNABLE_OCI_BALANCE_YOY` | % | 上游列名 UNABLE_OCI_BALANCE_YOY（未核实） |
 | `ABLE_OCI_YOY` | `ABLE_OCI_YOY` | % | 归属于母公司的将重分类进损益的其他综合收益同比增长 |
 | `RIGHTLAW_ABLE_OCI_YOY` | `RIGHTLAW_ABLE_OCI_YOY` | % | 权益法下可转损益的其他综合收益同比增长 |
@@ -914,7 +914,7 @@
 | `CREDITOR_IMPAIRMENT_RESERVE_YOY` | `CREDITOR_IMPAIRMENT_RESERVE_YOY` | % | 债权投资信用减值准备同比增长 |
 | `FINANCE_OCI_AMT_YOY` | `FINANCE_OCI_AMT_YOY` | % | 金融资产重分类计入其他综合收益的金额同比增长 |
 | `CONVERT_DIFF_YOY` | `CONVERT_DIFF_YOY` | % | 外币报表折算差额 |
-| `ABLE_OCI_OTHER_YOY` | `ABLE_OCI_OTHER_YOY` | % | 上游列名 ABLE_OCI_OTHER_YOY（未核实） |
+| `ABLE_OCI_OTHER_YOY` | `ABLE_OCI_OTHER_YOY` | % | 将重分类进损益的其他综合收益的其他项目同比增长 |
 | `ABLE_OCI_BALANCE_YOY` | `ABLE_OCI_BALANCE_YOY` | % | 上游列名 ABLE_OCI_BALANCE_YOY（未核实） |
 | `OCI_OTHER_YOY` | `OCI_OTHER_YOY` | % | 上游列名 OCI_OTHER_YOY（未核实） |
 | `OCI_BALANCE_YOY` | `OCI_BALANCE_YOY` | % | 上游列名 OCI_BALANCE_YOY（未核实） |
@@ -1266,9 +1266,9 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                                      None           None               None      None          None             None                 None
 1                                      None           None               None      None          None             None                 None
 
-  上游列名 UNABLE_OCI_OTHER（未核实） 上游列名 UNABLE_OCI_OTHER_YOY（未核实） 上游列名 UNABLE_OCI_BALANCE（未核实） 上游列名 UNABLE_OCI_BALANCE_YOY（未核实）  归属于母公司的将重分类进损益的其他综合收益  \
-0                       None                           None                         None                             None            12138980.07
-1                       None                           None                         None                             None            11538418.03
+  不能重分类进损益的其他综合收益的其他项目 不能重分类进损益的其他综合收益的其他项目同比增长 上游列名 UNABLE_OCI_BALANCE（未核实） 上游列名 UNABLE_OCI_BALANCE_YOY（未核实）  归属于母公司的将重分类进损益的其他综合收益  \
+0                 None                     None                         None                             None            12138980.07
+1                 None                     None                         None                             None            11538418.03
 
    归属于母公司的将重分类进损益的其他综合收益同比增长 权益法下可转损益的其他综合收益 权益法下可转损益的其他综合收益同比增长 其中:可供出售金融资产公允价值变动损益（AFA_FAIRVALUE_CHANGE） 其中:可供出售金融资产公允价值变动损益（AFA_FAIRVALUE_CHANGE_YOY）  \
 0                  36.993616            None                None                                      None                                          None
@@ -1278,9 +1278,9 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0              None                  None     None         None  19376405.09     2181.919621       None           None               None
 1              None                  None     None         None  17107138.79            None       None           None               None
 
-  金融资产重分类计入其他综合收益的金额同比增长  外币报表折算差额（CONVERT_DIFF）  外币报表折算差额（CONVERT_DIFF_YOY） 上游列名 ABLE_OCI_OTHER（未核实） 上游列名 ABLE_OCI_OTHER_YOY（未核实） 上游列名 ABLE_OCI_BALANCE（未核实）  \
-0                   None             -7237425.02                 -173.914017                     None                         None                       None
-1                   None             -5568720.76                 -152.068947                     None                         None                       None
+  金融资产重分类计入其他综合收益的金额同比增长  外币报表折算差额（CONVERT_DIFF）  外币报表折算差额（CONVERT_DIFF_YOY） 将重分类进损益的其他综合收益的其他项目 将重分类进损益的其他综合收益的其他项目同比增长 上游列名 ABLE_OCI_BALANCE（未核实）  \
+0                   None             -7237425.02                 -173.914017                None                    None                       None
+1                   None             -5568720.76                 -152.068947                None                    None                       None
 
   上游列名 ABLE_OCI_BALANCE_YOY（未核实） 上游列名 OCI_OTHER（未核实） 上游列名 OCI_OTHER_YOY（未核实） 上游列名 OCI_BALANCE（未核实） 上游列名 OCI_BALANCE_YOY（未核实）  综合收益总额（TOTAL_COMPRE_INCOME）  \
 0                           None                None                    None                  None                      None                 6.674790e+10
@@ -1294,9 +1294,9 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                         -0.124608                     None                         None                         None                             None
 1                         -3.209706                     None                         None                         None                             None
 
-  上游列名 TCI_OTHER（未核实） 上游列名 TCI_OTHER_YOY（未核实） 上游列名 TCI_BALANCE（未核实） 上游列名 TCI_BALANCE_YOY（未核实） 上游列名 ACF_END_INCOME（未核实） 上游列名 ACF_END_INCOME_YOY（未核实） 审计意见(境内)  \
-0                None                    None                  None                      None                     None                         None     None
-1                None                    None                  None                      None                     None                         None     None
+  上游列名 TCI_OTHER（未核实） 上游列名 TCI_OTHER_YOY（未核实） 上游列名 TCI_BALANCE（未核实） 上游列名 TCI_BALANCE_YOY（未核实） 以摊余成本计量的金融资产终止确认产生的收益 以摊余成本计量的金融资产终止确认产生的收益同比增长 审计意见(境内)  \
+0                None                    None                  None                      None                  None                      None     None
+1                None                    None                  None                      None                  None                      None     None
 
   利息净收入（INTEREST_NI） 利息净收入（INTEREST_NI_YOY） 手续费及佣金净收入（FEE_COMMISSION_NI） 手续费及佣金净收入（FEE_COMMISSION_NI_YOY） 营业收入其他项目（OPERATE_INCOME_OTHER）  \
 0               None                   None                         None                             None                           None
@@ -1495,9 +1495,9 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                                      None           None               None      None          None             None                 None
 1                                      None           None               None      None          None             None                 None
 
-  上游列名 UNABLE_OCI_OTHER（未核实） 上游列名 UNABLE_OCI_OTHER_YOY（未核实） 上游列名 UNABLE_OCI_BALANCE（未核实） 上游列名 UNABLE_OCI_BALANCE_YOY（未核实）  归属于母公司的将重分类进损益的其他综合收益  \
-0                       None                           None                         None                             None             4137381.07
-1                       None                           None                         None                             None            -3854497.18
+  不能重分类进损益的其他综合收益的其他项目 不能重分类进损益的其他综合收益的其他项目同比增长 上游列名 UNABLE_OCI_BALANCE（未核实） 上游列名 UNABLE_OCI_BALANCE_YOY（未核实）  归属于母公司的将重分类进损益的其他综合收益  \
+0                 None                     None                         None                             None             4137381.07
+1                 None                     None                         None                             None            -3854497.18
 
    归属于母公司的将重分类进损益的其他综合收益同比增长 权益法下可转损益的其他综合收益 权益法下可转损益的其他综合收益同比增长 其中:可供出售金融资产公允价值变动损益（AFA_FAIRVALUE_CHANGE） 其中:可供出售金融资产公允价值变动损益（AFA_FAIRVALUE_CHANGE_YOY）  \
 0                 207.339061            None                None                                      None                                          None
@@ -1507,9 +1507,9 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0              None                  None     None         None -4383407.05           None       None           None               None
 1              None                  None     None         None        None           None       None           None               None
 
-  金融资产重分类计入其他综合收益的金额同比增长  外币报表折算差额（CONVERT_DIFF）  外币报表折算差额（CONVERT_DIFF_YOY） 上游列名 ABLE_OCI_OTHER（未核实） 上游列名 ABLE_OCI_OTHER_YOY（未核实） 上游列名 ABLE_OCI_BALANCE（未核实）  \
-0                   None              8520788.12                  321.060951                     None                         None                       None
-1                   None             -3854497.18                 -181.746557                     None                         None                       None
+  金融资产重分类计入其他综合收益的金额同比增长  外币报表折算差额（CONVERT_DIFF）  外币报表折算差额（CONVERT_DIFF_YOY） 将重分类进损益的其他综合收益的其他项目 将重分类进损益的其他综合收益的其他项目同比增长 上游列名 ABLE_OCI_BALANCE（未核实）  \
+0                   None              8520788.12                  321.060951                None                    None                       None
+1                   None             -3854497.18                 -181.746557                None                    None                       None
 
   上游列名 ABLE_OCI_BALANCE_YOY（未核实） 上游列名 OCI_OTHER（未核实） 上游列名 OCI_OTHER_YOY（未核实） 上游列名 OCI_BALANCE（未核实） 上游列名 OCI_BALANCE_YOY（未核实）  综合收益总额（TOTAL_COMPRE_INCOME）  \
 0                           None                None                    None                  None                      None                 8.531025e+10
@@ -1523,9 +1523,9 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                         -3.880000                     None                         None                         None                             None
 1                         11.450683                     None                         None                         None                             None
 
-  上游列名 TCI_OTHER（未核实） 上游列名 TCI_OTHER_YOY（未核实） 上游列名 TCI_BALANCE（未核实） 上游列名 TCI_BALANCE_YOY（未核实） 上游列名 ACF_END_INCOME（未核实） 上游列名 ACF_END_INCOME_YOY（未核实） 审计意见(境内)  \
-0                None                    None                  None                      None                     None                         None     None
-1                None                    None                  None                      None                     None                         None     None
+  上游列名 TCI_OTHER（未核实） 上游列名 TCI_OTHER_YOY（未核实） 上游列名 TCI_BALANCE（未核实） 上游列名 TCI_BALANCE_YOY（未核实） 以摊余成本计量的金融资产终止确认产生的收益 以摊余成本计量的金融资产终止确认产生的收益同比增长 审计意见(境内)  \
+0                None                    None                  None                      None                  None                      None     None
+1                None                    None                  None                      None                  None                      None     None
 
   利息净收入（INTEREST_NI） 利息净收入（INTEREST_NI_YOY） 手续费及佣金净收入（FEE_COMMISSION_NI） 手续费及佣金净收入（FEE_COMMISSION_NI_YOY） 营业收入其他项目（OPERATE_INCOME_OTHER）  \
 0               None                   None                         None                             None                           None
@@ -1652,9 +1652,9 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                 None                     None             -782922.97                -235.163576                               -782922.97
 1                 None                     None              579241.09                  33.272386                                -70355.29
 
-   其中:对联营企业和合营企业的投资收益（INVEST_JOINT_INCOME_QOQ） 上游列名 ACF_END_INCOME（未核实） 上游列名 ACF_END_INCOME_QOQ（未核实） 汇兑收益（EXCHANGE_INCOME） 汇兑收益（EXCHANGE_INCOME_QOQ）  \
-0                                 -1012.813223                     None                         None                  None                      None
-1                                  -180.619656                     None                         None                  None                      None
+   其中:对联营企业和合营企业的投资收益（INVEST_JOINT_INCOME_QOQ） 以摊余成本计量的金融资产终止确认产生的收益 以摊余成本计量的金融资产终止确认产生的收益单季环比增长 汇兑收益（EXCHANGE_INCOME） 汇兑收益（EXCHANGE_INCOME_QOQ）  \
+0                                 -1012.813223                  None                        None                  None                      None
+1                                  -180.619656                  None                        None                  None                      None
 
   净敞口套期收益（NET_EXPOSURE_INCOME） 净敞口套期收益（NET_EXPOSURE_INCOME_QOQ）  加:公允价值变动收益（FAIRVALUE_CHANGE_INCOME）  加:公允价值变动收益（FAIRVALUE_CHANGE_INCOME_QOQ）  \
 0                         None                             None                          98770759.74                               292.575911
@@ -1708,9 +1708,9 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                   None                         None                                  None                                      None           None
 1                   None                         None                                  None                                      None           None
 
-  其他权益工具投资公允价值变动单季环比增长 设定受益计划变动额 设定受益计划变动额单季环比增长 权益法下不能转损益的其他综合收益 权益法下不能转损益的其他综合收益单季环比增长 上游列名 UNABLE_OCI_OTHER（未核实） 上游列名 UNABLE_OCI_OTHER_QOQ（未核实）  \
-0                 None      None            None             None                   None                       None                           None
-1                 None      None            None             None                   None                       None                           None
+  其他权益工具投资公允价值变动单季环比增长 设定受益计划变动额 设定受益计划变动额单季环比增长 权益法下不能转损益的其他综合收益 权益法下不能转损益的其他综合收益单季环比增长 不能重分类进损益的其他综合收益的其他项目 不能重分类进损益的其他综合收益的其他项目单季环比增长  \
+0                 None      None            None             None                   None                 None                       None
+1                 None      None            None             None                   None                 None                       None
 
   上游列名 UNABLE_OCI_BALANCE（未核实） 上游列名 UNABLE_OCI_BALANCE_QOQ（未核实）  归属于母公司的将重分类进损益的其他综合收益  归属于母公司的将重分类进损益的其他综合收益单季环比增长 权益法下可转损益的其他综合收益 权益法下可转损益的其他综合收益单季环比增长  \
 0                         None                             None              600562.04                   -89.555942            None                  None
@@ -1724,9 +1724,9 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0  2269266.30        -70.324241       None             None               None                     None             -1668704.26       12.015734
 1  7646868.71        -19.168600       None             None               None                     None             -1896593.95       48.351622
 
-  上游列名 ABLE_OCI_OTHER（未核实） 上游列名 ABLE_OCI_OTHER_QOQ（未核实） 上游列名 ABLE_OCI_BALANCE（未核实） 上游列名 ABLE_OCI_BALANCE_QOQ（未核实） 上游列名 OCI_OTHER（未核实） 上游列名 OCI_OTHER_QOQ（未核实）  \
-0                     None                         None                       None                           None                None                    None
-1                     None                         None                       None                           None                None                    None
+  将重分类进损益的其他综合收益的其他项目 将重分类进损益的其他综合收益的其他项目单季环比增长 上游列名 ABLE_OCI_BALANCE（未核实） 上游列名 ABLE_OCI_BALANCE_QOQ（未核实） 上游列名 OCI_OTHER（未核实） 上游列名 OCI_OTHER_QOQ（未核实）  \
+0                None                      None                       None                           None                None                    None
+1                None                      None                       None                           None                None                    None
 
   上游列名 OCI_BALANCE（未核实） 上游列名 OCI_BALANCE_QOQ（未核实）  其他综合收益（OTHER_COMPRE_INCOME）  其他综合收益（OTHER_COMPRE_INCOME_QOQ）  归属于母公司股东的其他综合收益（PARENT_OCI）  \
 0                  None                      None                   2780837.50                       -78.767802                    600562.04
@@ -1780,9 +1780,9 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                              None                               None              309.769305                     None                       None
 1                              None                               None              334.978280                     None                 380.930358
 
-  其中:对联营企业和合营企业的投资收益（INVEST_JOINT_INCOME_YOY） 上游列名 ACF_END_INCOME_YOY（未核实） 汇兑收益（EXCHANGE_INCOME_YOY） 净敞口套期收益（NET_EXPOSURE_INCOME_YOY）  \
-0                                        None                         None                      None                             None
-1                                        None                         None                      None                             None
+  其中:对联营企业和合营企业的投资收益（INVEST_JOINT_INCOME_YOY） 以摊余成本计量的金融资产终止确认产生的收益同比增长 汇兑收益（EXCHANGE_INCOME_YOY） 净敞口套期收益（NET_EXPOSURE_INCOME_YOY）  \
+0                                        None                      None                      None                             None
+1                                        None                      None                      None                             None
 
    加:公允价值变动收益（FAIRVALUE_CHANGE_INCOME_YOY）  资产处置收益（ASSET_DISPOSAL_INCOME_YOY）  信用减值损失(新)（CREDIT_IMPAIRMENT_INCOME_YOY） 资产减值损失(新)（ASSET_IMPAIRMENT_INCOME_YOY）  \
 0                              1800.165385                               None                                90.400297                                   None
@@ -1812,17 +1812,17 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0               3.973941                 3.973941                       None                                      None               None          None
 1              -6.689189                -6.689189                       None                                      None               None          None
 
-  权益法下不能转损益的其他综合收益同比增长 上游列名 UNABLE_OCI_OTHER_YOY（未核实） 上游列名 UNABLE_OCI_BALANCE_YOY（未核实）  归属于母公司的将重分类进损益的其他综合收益同比增长 权益法下可转损益的其他综合收益同比增长  \
-0                 None                           None                             None                 132.747528                None
-1                 None                           None                             None                 -22.444673                None
+  权益法下不能转损益的其他综合收益同比增长 不能重分类进损益的其他综合收益的其他项目同比增长 上游列名 UNABLE_OCI_BALANCE_YOY（未核实）  归属于母公司的将重分类进损益的其他综合收益同比增长 权益法下可转损益的其他综合收益同比增长  \
+0                 None                     None                             None                 132.747528                None
+1                 None                     None                             None                 -22.444673                None
 
   其中:可供出售金融资产公允价值变动损益（AFA_FAIRVALUE_CHANGE_YOY） 上游列名 HMI_AFA_YOY（未核实） 现金流量套期储备同比增长 债权投资公允价值变动同比增长 债权投资信用减值准备同比增长 金融资产重分类计入其他综合收益的金额同比增长  \
 0                                          None                  None         None           None           None                   None
 1                                          None                  None         None           None           None                   None
 
-   外币报表折算差额（CONVERT_DIFF_YOY） 上游列名 ABLE_OCI_OTHER_YOY（未核实） 上游列名 ABLE_OCI_BALANCE_YOY（未核实） 上游列名 OCI_OTHER_YOY（未核实） 上游列名 OCI_BALANCE_YOY（未核实）  \
-0                  -84.751279                         None                           None                    None                      None
-1                 -125.579815                         None                           None                    None                      None
+   外币报表折算差额（CONVERT_DIFF_YOY） 将重分类进损益的其他综合收益的其他项目同比增长 上游列名 ABLE_OCI_BALANCE_YOY（未核实） 上游列名 OCI_OTHER_YOY（未核实） 上游列名 OCI_BALANCE_YOY（未核实）  \
+0                  -84.751279                    None                           None                    None                      None
+1                 -125.579815                    None                           None                    None                      None
 
    其他综合收益（OTHER_COMPRE_INCOME_YOY）  归属于母公司股东的其他综合收益（PARENT_OCI_YOY） 归属于少数股东的其他综合收益（MINORITY_OCI_YOY） 上游列名 PARENT_OCI_OTHER_YOY（未核实）  \
 0                       201.932501                       132.747528                             None                           None
