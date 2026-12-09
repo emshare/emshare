@@ -205,8 +205,8 @@
 | `PARENT_OCI_YOY` | `PARENT_OCI_YOY` | % | 归属于母公司股东的其他综合收益 |
 | `MINORITY_OCI` | `MINORITY_OCI` | 元 | 归属于少数股东的其他综合收益 |
 | `MINORITY_OCI_YOY` | `MINORITY_OCI_YOY` | % | 归属于少数股东的其他综合收益 |
-| `PARENT_OCI_OTHER` | `PARENT_OCI_OTHER` | 元 | 上游列名 PARENT_OCI_OTHER（未核实） |
-| `PARENT_OCI_OTHER_YOY` | `PARENT_OCI_OTHER_YOY` | % | 上游列名 PARENT_OCI_OTHER_YOY（未核实） |
+| `PARENT_OCI_OTHER` | `PARENT_OCI_OTHER` | 元 | 归属于母公司股东的其他综合收益—影子会计调整（旧准则口径） |
+| `PARENT_OCI_OTHER_YOY` | `PARENT_OCI_OTHER_YOY` | % | 归属于母公司股东的其他综合收益—影子会计调整同比增长（旧准则口径） |
 | `PARENT_OCI_BALANCE` | `PARENT_OCI_BALANCE` | 元 | 上游列名 PARENT_OCI_BALANCE（未核实） |
 | `PARENT_OCI_BALANCE_YOY` | `PARENT_OCI_BALANCE_YOY` | % | 上游列名 PARENT_OCI_BALANCE_YOY（未核实） |
 | `UNABLE_OCI` | `UNABLE_OCI` | 元 | 归属于母公司的不能重分类进损益的其他综合收益 |
@@ -245,8 +245,8 @@
 | `ABLE_OCI_OTHER_YOY` | `ABLE_OCI_OTHER_YOY` | % | 将重分类进损益的其他综合收益的其他项目同比增长 |
 | `ABLE_OCI_BALANCE` | `ABLE_OCI_BALANCE` | 元 | 上游列名 ABLE_OCI_BALANCE（未核实） |
 | `ABLE_OCI_BALANCE_YOY` | `ABLE_OCI_BALANCE_YOY` | % | 上游列名 ABLE_OCI_BALANCE_YOY（未核实） |
-| `OCI_OTHER` | `OCI_OTHER` | 元 | 上游列名 OCI_OTHER（未核实） |
-| `OCI_OTHER_YOY` | `OCI_OTHER_YOY` | % | 上游列名 OCI_OTHER_YOY（未核实） |
+| `OCI_OTHER` | `OCI_OTHER` | 元 | 权益法下在被投资单位以后将重分类进损益的其他综合收益中享有的份额（旧准则口径） |
+| `OCI_OTHER_YOY` | `OCI_OTHER_YOY` | % | 权益法下在被投资单位以后将重分类进损益的其他综合收益中享有的份额同比增长（旧准则口径） |
 | `OCI_BALANCE` | `OCI_BALANCE` | 元 | 上游列名 OCI_BALANCE（未核实） |
 | `OCI_BALANCE_YOY` | `OCI_BALANCE_YOY` | % | 上游列名 OCI_BALANCE_YOY（未核实） |
 | `TOTAL_COMPRE_INCOME` | `TOTAL_COMPRE_INCOME` | 元 | 综合收益总额 |
@@ -490,8 +490,8 @@
 | `PARENT_OCI_YOY` | `PARENT_OCI_YOY` | % | 归属于母公司股东的其他综合收益 |
 | `MINORITY_OCI` | `MINORITY_OCI` | 元 | 归属于少数股东的其他综合收益 |
 | `MINORITY_OCI_YOY` | `MINORITY_OCI_YOY` | % | 归属于少数股东的其他综合收益 |
-| `PARENT_OCI_OTHER` | `PARENT_OCI_OTHER` | 元 | 上游列名 PARENT_OCI_OTHER（未核实） |
-| `PARENT_OCI_OTHER_YOY` | `PARENT_OCI_OTHER_YOY` | % | 上游列名 PARENT_OCI_OTHER_YOY（未核实） |
+| `PARENT_OCI_OTHER` | `PARENT_OCI_OTHER` | 元 | 归属于母公司股东的其他综合收益—影子会计调整（旧准则口径） |
+| `PARENT_OCI_OTHER_YOY` | `PARENT_OCI_OTHER_YOY` | % | 归属于母公司股东的其他综合收益—影子会计调整同比增长（旧准则口径） |
 | `PARENT_OCI_BALANCE` | `PARENT_OCI_BALANCE` | 元 | 上游列名 PARENT_OCI_BALANCE（未核实） |
 | `PARENT_OCI_BALANCE_YOY` | `PARENT_OCI_BALANCE_YOY` | % | 上游列名 PARENT_OCI_BALANCE_YOY（未核实） |
 | `UNABLE_OCI` | `UNABLE_OCI` | 元 | 归属于母公司的不能重分类进损益的其他综合收益 |
@@ -530,8 +530,8 @@
 | `ABLE_OCI_OTHER_YOY` | `ABLE_OCI_OTHER_YOY` | % | 将重分类进损益的其他综合收益的其他项目同比增长 |
 | `ABLE_OCI_BALANCE` | `ABLE_OCI_BALANCE` | 元 | 上游列名 ABLE_OCI_BALANCE（未核实） |
 | `ABLE_OCI_BALANCE_YOY` | `ABLE_OCI_BALANCE_YOY` | % | 上游列名 ABLE_OCI_BALANCE_YOY（未核实） |
-| `OCI_OTHER` | `OCI_OTHER` | 元 | 上游列名 OCI_OTHER（未核实） |
-| `OCI_OTHER_YOY` | `OCI_OTHER_YOY` | % | 上游列名 OCI_OTHER_YOY（未核实） |
+| `OCI_OTHER` | `OCI_OTHER` | 元 | 权益法下在被投资单位以后将重分类进损益的其他综合收益中享有的份额（旧准则口径） |
+| `OCI_OTHER_YOY` | `OCI_OTHER_YOY` | % | 权益法下在被投资单位以后将重分类进损益的其他综合收益中享有的份额同比增长（旧准则口径） |
 | `OCI_BALANCE` | `OCI_BALANCE` | 元 | 上游列名 OCI_BALANCE（未核实） |
 | `OCI_BALANCE_YOY` | `OCI_BALANCE_YOY` | % | 上游列名 OCI_BALANCE_YOY（未核实） |
 | `TOTAL_COMPRE_INCOME` | `TOTAL_COMPRE_INCOME` | 元 | 综合收益总额 |
@@ -805,7 +805,7 @@
 | `ABLE_OCI_OTHER_QOQ` | `ABLE_OCI_OTHER_QOQ` | % | 将重分类进损益的其他综合收益的其他项目单季环比增长 |
 | `ABLE_OCI_BALANCE` | `ABLE_OCI_BALANCE` | 元 | 上游列名 ABLE_OCI_BALANCE（未核实） |
 | `ABLE_OCI_BALANCE_QOQ` | `ABLE_OCI_BALANCE_QOQ` | % | 上游列名 ABLE_OCI_BALANCE_QOQ（未核实） |
-| `OCI_OTHER` | `OCI_OTHER` | 元 | 上游列名 OCI_OTHER（未核实） |
+| `OCI_OTHER` | `OCI_OTHER` | 元 | 权益法下在被投资单位以后将重分类进损益的其他综合收益中享有的份额（旧准则口径） |
 | `OCI_OTHER_QOQ` | `OCI_OTHER_QOQ` | % | 上游列名 OCI_OTHER_QOQ（未核实） |
 | `OCI_BALANCE` | `OCI_BALANCE` | 元 | 上游列名 OCI_BALANCE（未核实） |
 | `OCI_BALANCE_QOQ` | `OCI_BALANCE_QOQ` | % | 上游列名 OCI_BALANCE_QOQ（未核实） |
@@ -815,7 +815,7 @@
 | `PARENT_OCI_QOQ` | `PARENT_OCI_QOQ` | % | 归属于母公司股东的其他综合收益 |
 | `MINORITY_OCI` | `MINORITY_OCI` | 元 | 归属于少数股东的其他综合收益 |
 | `MINORITY_OCI_QOQ` | `MINORITY_OCI_QOQ` | % | 归属于少数股东的其他综合收益 |
-| `PARENT_OCI_OTHER` | `PARENT_OCI_OTHER` | 元 | 上游列名 PARENT_OCI_OTHER（未核实） |
+| `PARENT_OCI_OTHER` | `PARENT_OCI_OTHER` | 元 | 归属于母公司股东的其他综合收益—影子会计调整（旧准则口径） |
 | `PARENT_OCI_OTHER_QOQ` | `PARENT_OCI_OTHER_QOQ` | % | 上游列名 PARENT_OCI_OTHER_QOQ（未核实） |
 | `PARENT_OCI_BALANCE` | `PARENT_OCI_BALANCE` | 元 | 上游列名 PARENT_OCI_BALANCE（未核实） |
 | `PARENT_OCI_BALANCE_QOQ` | `PARENT_OCI_BALANCE_QOQ` | % | 上游列名 PARENT_OCI_BALANCE_QOQ（未核实） |
@@ -916,12 +916,12 @@
 | `CONVERT_DIFF_YOY` | `CONVERT_DIFF_YOY` | % | 外币报表折算差额 |
 | `ABLE_OCI_OTHER_YOY` | `ABLE_OCI_OTHER_YOY` | % | 将重分类进损益的其他综合收益的其他项目同比增长 |
 | `ABLE_OCI_BALANCE_YOY` | `ABLE_OCI_BALANCE_YOY` | % | 上游列名 ABLE_OCI_BALANCE_YOY（未核实） |
-| `OCI_OTHER_YOY` | `OCI_OTHER_YOY` | % | 上游列名 OCI_OTHER_YOY（未核实） |
+| `OCI_OTHER_YOY` | `OCI_OTHER_YOY` | % | 权益法下在被投资单位以后将重分类进损益的其他综合收益中享有的份额同比增长（旧准则口径） |
 | `OCI_BALANCE_YOY` | `OCI_BALANCE_YOY` | % | 上游列名 OCI_BALANCE_YOY（未核实） |
 | `OTHER_COMPRE_INCOME_YOY` | `OTHER_COMPRE_INCOME_YOY` | % | 其他综合收益 |
 | `PARENT_OCI_YOY` | `PARENT_OCI_YOY` | % | 归属于母公司股东的其他综合收益 |
 | `MINORITY_OCI_YOY` | `MINORITY_OCI_YOY` | % | 归属于少数股东的其他综合收益 |
-| `PARENT_OCI_OTHER_YOY` | `PARENT_OCI_OTHER_YOY` | % | 上游列名 PARENT_OCI_OTHER_YOY（未核实） |
+| `PARENT_OCI_OTHER_YOY` | `PARENT_OCI_OTHER_YOY` | % | 归属于母公司股东的其他综合收益—影子会计调整同比增长（旧准则口径） |
 | `PARENT_OCI_BALANCE_YOY` | `PARENT_OCI_BALANCE_YOY` | % | 上游列名 PARENT_OCI_BALANCE_YOY（未核实） |
 | `TOTAL_COMPRE_INCOME_YOY` | `TOTAL_COMPRE_INCOME_YOY` | % | 综合收益总额 |
 | `PARENT_TCI_YOY` | `PARENT_TCI_YOY` | % | 归属于母公司股东的综合收益总额 |
@@ -1254,21 +1254,21 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                51.53                 0.000000                  30755526.13                       286.047073                  12138980.07
 1                35.57                -1.686014                  27974688.63                       161.570412                  11538418.03
 
-   归属于母公司股东的其他综合收益（PARENT_OCI_YOY）  归属于少数股东的其他综合收益（MINORITY_OCI）  归属于少数股东的其他综合收益（MINORITY_OCI_YOY） 上游列名 PARENT_OCI_OTHER（未核实） 上游列名 PARENT_OCI_OTHER_YOY（未核实）  \
-0                        36.993616                   18616546.06                        2181.91962                       None                           None
-1                         7.887126                   16436270.60                              None                       None                           None
+   归属于母公司股东的其他综合收益（PARENT_OCI_YOY）  归属于少数股东的其他综合收益（MINORITY_OCI）  归属于少数股东的其他综合收益（MINORITY_OCI_YOY） 归属于母公司股东的其他综合收益—影子会计调整（旧准则口径）  \
+0                        36.993616                   18616546.06                        2181.91962                          None
+1                         7.887126                   16436270.60                              None                          None
 
-  上游列名 PARENT_OCI_BALANCE（未核实） 上游列名 PARENT_OCI_BALANCE_YOY（未核实） 归属于母公司的不能重分类进损益的其他综合收益 归属于母公司的不能重分类进损益的其他综合收益同比增长 上游列名 CREDITRISK_FAIRVALUE_CHANGE（未核实）  \
-0                         None                             None                   None                       None                                  None
-1                         None                             None                   None                       None                                  None
+  归属于母公司股东的其他综合收益—影子会计调整同比增长（旧准则口径） 上游列名 PARENT_OCI_BALANCE（未核实） 上游列名 PARENT_OCI_BALANCE_YOY（未核实） 归属于母公司的不能重分类进损益的其他综合收益 归属于母公司的不能重分类进损益的其他综合收益同比增长  \
+0                              None                         None                             None                   None                       None
+1                              None                         None                             None                   None                       None
 
-  上游列名 CREDITRISK_FAIRVALUE_CHANGE_YOY（未核实） 其他权益工具投资公允价值变动 其他权益工具投资公允价值变动同比增长 设定受益计划变动额 设定受益计划变动额同比增长 权益法下不能转损益的其他综合收益 权益法下不能转损益的其他综合收益同比增长  \
-0                                      None           None               None      None          None             None                 None
-1                                      None           None               None      None          None             None                 None
+  上游列名 CREDITRISK_FAIRVALUE_CHANGE（未核实） 上游列名 CREDITRISK_FAIRVALUE_CHANGE_YOY（未核实） 其他权益工具投资公允价值变动 其他权益工具投资公允价值变动同比增长 设定受益计划变动额 设定受益计划变动额同比增长 权益法下不能转损益的其他综合收益  \
+0                                  None                                      None           None               None      None          None             None
+1                                  None                                      None           None               None      None          None             None
 
-  不能重分类进损益的其他综合收益的其他项目 不能重分类进损益的其他综合收益的其他项目同比增长 上游列名 UNABLE_OCI_BALANCE（未核实） 上游列名 UNABLE_OCI_BALANCE_YOY（未核实）  归属于母公司的将重分类进损益的其他综合收益  \
-0                 None                     None                         None                             None            12138980.07
-1                 None                     None                         None                             None            11538418.03
+  权益法下不能转损益的其他综合收益同比增长 不能重分类进损益的其他综合收益的其他项目 不能重分类进损益的其他综合收益的其他项目同比增长 上游列名 UNABLE_OCI_BALANCE（未核实） 上游列名 UNABLE_OCI_BALANCE_YOY（未核实）  归属于母公司的将重分类进损益的其他综合收益  \
+0                 None                 None                     None                         None                             None            12138980.07
+1                 None                 None                     None                         None                             None            11538418.03
 
    归属于母公司的将重分类进损益的其他综合收益同比增长 权益法下可转损益的其他综合收益 权益法下可转损益的其他综合收益同比增长 其中:可供出售金融资产公允价值变动损益（AFA_FAIRVALUE_CHANGE） 其中:可供出售金融资产公允价值变动损益（AFA_FAIRVALUE_CHANGE_YOY）  \
 0                  36.993616            None                None                                      None                                          None
@@ -1282,89 +1282,89 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                   None             -7237425.02                 -173.914017                None                    None                       None
 1                   None             -5568720.76                 -152.068947                None                    None                       None
 
-  上游列名 ABLE_OCI_BALANCE_YOY（未核实） 上游列名 OCI_OTHER（未核实） 上游列名 OCI_OTHER_YOY（未核实） 上游列名 OCI_BALANCE（未核实） 上游列名 OCI_BALANCE_YOY（未核实）  综合收益总额（TOTAL_COMPRE_INCOME）  \
-0                           None                None                    None                  None                      None                 6.674790e+10
-1                           None                None                    None                  None                      None                 4.606131e+10
+  上游列名 ABLE_OCI_BALANCE_YOY（未核实） 权益法下在被投资单位以后将重分类进损益的其他综合收益中享有的份额（旧准则口径） 权益法下在被投资单位以后将重分类进损益的其他综合收益中享有的份额同比增长（旧准则口径） 上游列名 OCI_BALANCE（未核实）  \
+0                           None                                    None                                        None                  None
+1                           None                                    None                                        None                  None
 
-   综合收益总额（TOTAL_COMPRE_INCOME_YOY）  归属于母公司股东的综合收益总额（PARENT_TCI）  归属于母公司股东的综合收益总额（PARENT_TCI_YOY）  归属于少数股东的综合收益总额（MINORITY_TCI）  \
-0                        -0.237454                 6.447956e+10                        -0.241419                  2.268334e+09
-1                        -1.991752                 4.452842e+10                        -1.949278                  1.532886e+09
+  上游列名 OCI_BALANCE_YOY（未核实）  综合收益总额（TOTAL_COMPRE_INCOME）  综合收益总额（TOTAL_COMPRE_INCOME_YOY）  归属于母公司股东的综合收益总额（PARENT_TCI）  归属于母公司股东的综合收益总额（PARENT_TCI_YOY）  \
+0                      None                 6.674790e+10                        -0.237454                 6.447956e+10                        -0.241419
+1                      None                 4.606131e+10                        -1.991752                 4.452842e+10                        -1.949278
 
-   归属于少数股东的综合收益总额（MINORITY_TCI_YOY） 上游列名 PRECOMBINE_TCI（未核实） 上游列名 PRECOMBINE_TCI_YOY（未核实） 上游列名 EFFECT_TCI_BALANCE（未核实） 上游列名 EFFECT_TCI_BALANCE_YOY（未核实）  \
-0                         -0.124608                     None                         None                         None                             None
-1                         -3.209706                     None                         None                         None                             None
+   归属于少数股东的综合收益总额（MINORITY_TCI）  归属于少数股东的综合收益总额（MINORITY_TCI_YOY） 上游列名 PRECOMBINE_TCI（未核实） 上游列名 PRECOMBINE_TCI_YOY（未核实） 上游列名 EFFECT_TCI_BALANCE（未核实）  \
+0                  2.268334e+09                         -0.124608                     None                         None                         None
+1                  1.532886e+09                         -3.209706                     None                         None                         None
 
-  上游列名 TCI_OTHER（未核实） 上游列名 TCI_OTHER_YOY（未核实） 上游列名 TCI_BALANCE（未核实） 上游列名 TCI_BALANCE_YOY（未核实） 以摊余成本计量的金融资产终止确认产生的收益 以摊余成本计量的金融资产终止确认产生的收益同比增长 审计意见(境内)  \
-0                None                    None                  None                      None                  None                      None     None
-1                None                    None                  None                      None                  None                      None     None
+  上游列名 EFFECT_TCI_BALANCE_YOY（未核实） 上游列名 TCI_OTHER（未核实） 上游列名 TCI_OTHER_YOY（未核实） 上游列名 TCI_BALANCE（未核实） 上游列名 TCI_BALANCE_YOY（未核实） 以摊余成本计量的金融资产终止确认产生的收益  \
+0                             None                None                    None                  None                      None                  None
+1                             None                None                    None                  None                      None                  None
 
-  利息净收入（INTEREST_NI） 利息净收入（INTEREST_NI_YOY） 手续费及佣金净收入（FEE_COMMISSION_NI） 手续费及佣金净收入（FEE_COMMISSION_NI_YOY） 营业收入其他项目（OPERATE_INCOME_OTHER）  \
-0               None                   None                         None                             None                           None
-1               None                   None                         None                             None                           None
+  以摊余成本计量的金融资产终止确认产生的收益同比增长 审计意见(境内) 利息净收入（INTEREST_NI） 利息净收入（INTEREST_NI_YOY） 手续费及佣金净收入（FEE_COMMISSION_NI） 手续费及佣金净收入（FEE_COMMISSION_NI_YOY）  \
+0                      None     None               None                   None                         None                             None
+1                      None     None               None                   None                         None                             None
 
-  营业收入其他项目（OPERATE_INCOME_OTHER_YOY） 营业收入平衡项目（OPERATE_INCOME_BALANCE） 营业收入平衡项目（OPERATE_INCOME_BALANCE_YOY） 营业支出（OPERATE_EXPENSE） 营业支出（OPERATE_EXPENSE_YOY）  \
-0                               None                             None                                 None                  None                      None
-1                               None                             None                                 None                  None                      None
+  营业收入其他项目（OPERATE_INCOME_OTHER） 营业收入其他项目（OPERATE_INCOME_OTHER_YOY） 营业收入平衡项目（OPERATE_INCOME_BALANCE） 营业收入平衡项目（OPERATE_INCOME_BALANCE_YOY）  \
+0                           None                               None                             None                                 None
+1                           None                               None                             None                                 None
 
-  业务及管理费（BUSINESS_MANAGE_EXPENSE） 业务及管理费（BUSINESS_MANAGE_EXPENSE_YOY） 营业支出其他项目（OPERATE_EXPENSE_OTHER） 营业支出其他项目（OPERATE_EXPENSE_OTHER_YOY）  \
-0                            None                                None                            None                                None
-1                            None                                None                            None                                None
+  营业支出（OPERATE_EXPENSE） 营业支出（OPERATE_EXPENSE_YOY） 业务及管理费（BUSINESS_MANAGE_EXPENSE） 业务及管理费（BUSINESS_MANAGE_EXPENSE_YOY） 营业支出其他项目（OPERATE_EXPENSE_OTHER）  \
+0                  None                      None                            None                                None                            None
+1                  None                      None                            None                                None                            None
 
-  营业支出平衡项目（OPERATE_EXPENSE_BALANCE） 营业支出平衡项目（OPERATE_EXPENSE_BALANCE_YOY） 审计意见(境外) 其中:代理买卖证券业务净收入（AGENT_SECURITY_NI） 其中:证券承销业务净收入（SECURITY_UNDERWRITE_NI）  \
-0                              None                                  None     None                              None                                 None
-1                              None                                  None     None                              None                                 None
+  营业支出其他项目（OPERATE_EXPENSE_OTHER_YOY） 营业支出平衡项目（OPERATE_EXPENSE_BALANCE） 营业支出平衡项目（OPERATE_EXPENSE_BALANCE_YOY） 审计意见(境外) 其中:代理买卖证券业务净收入（AGENT_SECURITY_NI）  \
+0                                None                              None                                  None     None                              None
+1                                None                              None                                  None     None                              None
 
-  其中:受托客户资产管理业务净收入（ASSET_MANAGE_NI） 其中:财务顾问净收入（FINANCE_ADVISER_NI） 其中:保荐业务净收入（RECOMMEND_NI） 其中:基金管理业务净收入（FUND_MANAGE_NI） 其中:基金销售业务净收入（FUND_SALE_NI）  \
-0                              None                           None                     None                         None                       None
-1                              None                           None                     None                         None                       None
+  其中:证券承销业务净收入（SECURITY_UNDERWRITE_NI） 其中:受托客户资产管理业务净收入（ASSET_MANAGE_NI） 其中:财务顾问净收入（FINANCE_ADVISER_NI） 其中:保荐业务净收入（RECOMMEND_NI） 其中:基金管理业务净收入（FUND_MANAGE_NI）  \
+0                                 None                              None                           None                     None                         None
+1                                 None                              None                           None                     None                         None
 
-  其中:证券经纪业务净收入（BROKER_NI） 其中:手续费及佣金净收入其他项目（COMMISSION_NI_OTHER） 资产管理业务手续费净收入 经纪业务手续费净收入 投资银行业务手续费净收入 其中:代理买卖证券业务净收入（AGENT_SECURITY_NI_YOY）  \
-0                    None                                  None         None       None         None                                  None
-1                    None                                  None         None       None         None                                  None
+  其中:基金销售业务净收入（FUND_SALE_NI） 其中:证券经纪业务净收入（BROKER_NI） 其中:手续费及佣金净收入其他项目（COMMISSION_NI_OTHER） 资产管理业务手续费净收入 经纪业务手续费净收入 投资银行业务手续费净收入  \
+0                       None                    None                                  None         None       None         None
+1                       None                    None                                  None         None       None         None
 
-  其中:证券承销业务净收入（SECURITY_UNDERWRITE_NI_YOY） 其中:受托客户资产管理业务净收入（ASSET_MANAGE_NI_YOY） 其中:财务顾问净收入（FINANCE_ADVISER_NI_YOY） 其中:保荐业务净收入（RECOMMEND_NI_YOY）  \
-0                                     None                                  None                               None                         None
-1                                     None                                  None                               None                         None
+  其中:代理买卖证券业务净收入（AGENT_SECURITY_NI_YOY） 其中:证券承销业务净收入（SECURITY_UNDERWRITE_NI_YOY） 其中:受托客户资产管理业务净收入（ASSET_MANAGE_NI_YOY） 其中:财务顾问净收入（FINANCE_ADVISER_NI_YOY）  \
+0                                  None                                     None                                  None                               None
+1                                  None                                     None                                  None                               None
 
-  其中:基金管理业务净收入（FUND_MANAGE_NI_YOY） 其中:基金销售业务净收入（FUND_SALE_NI_YOY） 其中:证券经纪业务净收入（BROKER_NI_YOY） 其中:手续费及佣金净收入其他项目（COMMISSION_NI_OTHER_YOY） 资产管理业务手续费净收入同比增长  \
-0                             None                           None                        None                                      None             None
-1                             None                           None                        None                                      None             None
+  其中:保荐业务净收入（RECOMMEND_NI_YOY） 其中:基金管理业务净收入（FUND_MANAGE_NI_YOY） 其中:基金销售业务净收入（FUND_SALE_NI_YOY） 其中:证券经纪业务净收入（BROKER_NI_YOY）  \
+0                         None                             None                           None                        None
+1                         None                             None                           None                        None
 
-  经纪业务手续费净收入同比增长 投资银行业务手续费净收入同比增长 其中:保险业务收入（INSURANCE_INCOME） 分保费收入（REINSURE_INCOME） 分出保费（REINSURE_PREMIUM） 减:提取未到期责任准备金（EXTRACT_UNEXPIRE_RESERVE）  \
-0           None             None                        None                   None                   None                                   None
-1           None             None                        None                   None                   None                                   None
+  其中:手续费及佣金净收入其他项目（COMMISSION_NI_OTHER_YOY） 资产管理业务手续费净收入同比增长 经纪业务手续费净收入同比增长 投资银行业务手续费净收入同比增长 其中:保险业务收入（INSURANCE_INCOME） 分保费收入（REINSURE_INCOME）  \
+0                                      None             None           None             None                        None                   None
+1                                      None             None           None             None                        None                   None
 
-  其中:已赚保费平衡项目（EARNED_PREMIUM_BALANCE） 银行业务利息净收入（BANK_INTEREST_NI） 其中:银行业务利息收入（BANK_INTEREST_INCOME） 其中:银行业务利息支出（BANK_INTEREST_EXPENSE）  \
-0                                None                        None                              None                               None
-1                                None                        None                              None                               None
+  分出保费（REINSURE_PREMIUM） 减:提取未到期责任准备金（EXTRACT_UNEXPIRE_RESERVE） 其中:已赚保费平衡项目（EARNED_PREMIUM_BALANCE） 银行业务利息净收入（BANK_INTEREST_NI）  \
+0                   None                                   None                                None                        None
+1                   None                                   None                                None                        None
 
-  非保险业务手续费及佣金净收入（UNINSURANCE_CNI） 其中:非保险业务手续费及佣金收入（UNINSURANCE_CI） 其中:非保险业务手续费及佣金支出（UNINSURANCE_CE） 公允价值变动损益（FAIRVALUE_CHANGE） 赔付支出(元)  \
-0                            None                             None                             None                       None    None
-1                            None                             None                             None                       None    None
+  其中:银行业务利息收入（BANK_INTEREST_INCOME） 其中:银行业务利息支出（BANK_INTEREST_EXPENSE） 非保险业务手续费及佣金净收入（UNINSURANCE_CNI） 其中:非保险业务手续费及佣金收入（UNINSURANCE_CI）  \
+0                              None                               None                            None                             None
+1                              None                               None                            None                             None
 
-  减:摊回赔付支出（AMORTIZE_COMPENSATE_EXPENSE） 提取保险责任准备金（EXTRACT_INSURANCE_RESERVE） 减:摊回保险责任准备金（AMORTIZE_INSURANCE_RESERVE） 减:摊回分保费用（AMORTIZE_REINSURE_EXPENSE）  \
-0                                  None                                 None                                    None                                None
-1                                  None                                 None                                    None                                None
+  其中:非保险业务手续费及佣金支出（UNINSURANCE_CE） 公允价值变动损益（FAIRVALUE_CHANGE） 赔付支出(元) 减:摊回赔付支出（AMORTIZE_COMPENSATE_EXPENSE） 提取保险责任准备金（EXTRACT_INSURANCE_RESERVE）  \
+0                             None                       None    None                                  None                                 None
+1                             None                       None    None                                  None                                 None
 
-  其中:保险业务收入（INSURANCE_INCOME_YOY） 分保费收入（REINSURE_INCOME_YOY） 分出保费（REINSURE_PREMIUM_YOY） 减:提取未到期责任准备金（EXTRACT_UNEXPIRE_RESERVE_YOY）  \
-0                            None                       None                       None                                       None
-1                            None                       None                       None                                       None
+  减:摊回保险责任准备金（AMORTIZE_INSURANCE_RESERVE） 减:摊回分保费用（AMORTIZE_REINSURE_EXPENSE） 其中:保险业务收入（INSURANCE_INCOME_YOY） 分保费收入（REINSURE_INCOME_YOY）  \
+0                                    None                                None                            None                       None
+1                                    None                                None                            None                       None
 
-  其中:已赚保费平衡项目（EARNED_PREMIUM_BALANCE_YOY） 银行业务利息净收入（BANK_INTEREST_NI_YOY） 其中:银行业务利息收入（BANK_INTEREST_INCOME_YOY） 其中:银行业务利息支出（BANK_INTEREST_EXPENSE_YOY）  \
-0                                    None                            None                                  None                                   None
-1                                    None                            None                                  None                                   None
+  分出保费（REINSURE_PREMIUM_YOY） 减:提取未到期责任准备金（EXTRACT_UNEXPIRE_RESERVE_YOY） 其中:已赚保费平衡项目（EARNED_PREMIUM_BALANCE_YOY） 银行业务利息净收入（BANK_INTEREST_NI_YOY）  \
+0                       None                                       None                                    None                            None
+1                       None                                       None                                    None                            None
 
-  非保险业务手续费及佣金净收入（UNINSURANCE_CNI_YOY） 其中:非保险业务手续费及佣金收入（UNINSURANCE_CI_YOY） 其中:非保险业务手续费及佣金支出（UNINSURANCE_CE_YOY） 公允价值变动损益（FAIRVALUE_CHANGE_YOY）  \
-0                                None                                 None                                 None                           None
-1                                None                                 None                                 None                           None
+  其中:银行业务利息收入（BANK_INTEREST_INCOME_YOY） 其中:银行业务利息支出（BANK_INTEREST_EXPENSE_YOY） 非保险业务手续费及佣金净收入（UNINSURANCE_CNI_YOY） 其中:非保险业务手续费及佣金收入（UNINSURANCE_CI_YOY）  \
+0                                  None                                   None                                None                                 None
+1                                  None                                   None                                None                                 None
 
-  赔付支出（COMPENSATE_EXPENSE_YOY） 减:摊回赔付支出（AMORTIZE_COMPENSATE_EXPENSE_YOY） 提取保险责任准备金（EXTRACT_INSURANCE_RESERVE_YOY） 减:摊回保险责任准备金（AMORTIZE_INSURANCE_RESERVE_YOY）  \
-0                         None                                      None                                     None                                        None
-1                         None                                      None                                     None                                        None
+  其中:非保险业务手续费及佣金支出（UNINSURANCE_CE_YOY） 公允价值变动损益（FAIRVALUE_CHANGE_YOY） 赔付支出（COMPENSATE_EXPENSE_YOY） 减:摊回赔付支出（AMORTIZE_COMPENSATE_EXPENSE_YOY）  \
+0                                 None                           None                         None                                      None
+1                                 None                           None                         None                                      None
 
-  减:摊回分保费用（AMORTIZE_REINSURE_EXPENSE_YOY）
-0                                    None
-1                                    None
+  提取保险责任准备金（EXTRACT_INSURANCE_RESERVE_YOY） 减:摊回保险责任准备金（AMORTIZE_INSURANCE_RESERVE_YOY） 减:摊回分保费用（AMORTIZE_REINSURE_EXPENSE_YOY）
+0                                     None                                        None                                    None
+1                                     None                                        None                                    None
 
 完整利润表（yearly）
      证券代码及市场    股票代码  股票简称      机构代码 机构类型         报告期 报告类型   报告期名称     证券类型代码        公告日期        更新日期   币种  营业总收入（TOTAL_OPERATE_INCOME）  \
@@ -1479,21 +1479,21 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                65.66                -4.341492                    -74127.66                        98.076853                   4137381.07
 1                68.64                15.380736                  -3854497.18                      -181.746557                  -3854497.18
 
-   归属于母公司股东的其他综合收益（PARENT_OCI_YOY）  归属于少数股东的其他综合收益（MINORITY_OCI） 归属于少数股东的其他综合收益（MINORITY_OCI_YOY） 上游列名 PARENT_OCI_OTHER（未核实） 上游列名 PARENT_OCI_OTHER_YOY（未核实）  \
-0                       207.339061                   -4211508.73                             None                       None                           None
-1                      -181.746557                          None                             None                       None                           None
+   归属于母公司股东的其他综合收益（PARENT_OCI_YOY）  归属于少数股东的其他综合收益（MINORITY_OCI） 归属于少数股东的其他综合收益（MINORITY_OCI_YOY） 归属于母公司股东的其他综合收益—影子会计调整（旧准则口径）  \
+0                       207.339061                   -4211508.73                             None                          None
+1                      -181.746557                          None                             None                          None
 
-  上游列名 PARENT_OCI_BALANCE（未核实） 上游列名 PARENT_OCI_BALANCE_YOY（未核实） 归属于母公司的不能重分类进损益的其他综合收益 归属于母公司的不能重分类进损益的其他综合收益同比增长 上游列名 CREDITRISK_FAIRVALUE_CHANGE（未核实）  \
-0                         None                             None                   None                       None                                  None
-1                         None                             None                   None                       None                                  None
+  归属于母公司股东的其他综合收益—影子会计调整同比增长（旧准则口径） 上游列名 PARENT_OCI_BALANCE（未核实） 上游列名 PARENT_OCI_BALANCE_YOY（未核实） 归属于母公司的不能重分类进损益的其他综合收益 归属于母公司的不能重分类进损益的其他综合收益同比增长  \
+0                              None                         None                             None                   None                       None
+1                              None                         None                             None                   None                       None
 
-  上游列名 CREDITRISK_FAIRVALUE_CHANGE_YOY（未核实） 其他权益工具投资公允价值变动 其他权益工具投资公允价值变动同比增长 设定受益计划变动额 设定受益计划变动额同比增长 权益法下不能转损益的其他综合收益 权益法下不能转损益的其他综合收益同比增长  \
-0                                      None           None               None      None          None             None                 None
-1                                      None           None               None      None          None             None                 None
+  上游列名 CREDITRISK_FAIRVALUE_CHANGE（未核实） 上游列名 CREDITRISK_FAIRVALUE_CHANGE_YOY（未核实） 其他权益工具投资公允价值变动 其他权益工具投资公允价值变动同比增长 设定受益计划变动额 设定受益计划变动额同比增长 权益法下不能转损益的其他综合收益  \
+0                                  None                                      None           None               None      None          None             None
+1                                  None                                      None           None               None      None          None             None
 
-  不能重分类进损益的其他综合收益的其他项目 不能重分类进损益的其他综合收益的其他项目同比增长 上游列名 UNABLE_OCI_BALANCE（未核实） 上游列名 UNABLE_OCI_BALANCE_YOY（未核实）  归属于母公司的将重分类进损益的其他综合收益  \
-0                 None                     None                         None                             None             4137381.07
-1                 None                     None                         None                             None            -3854497.18
+  权益法下不能转损益的其他综合收益同比增长 不能重分类进损益的其他综合收益的其他项目 不能重分类进损益的其他综合收益的其他项目同比增长 上游列名 UNABLE_OCI_BALANCE（未核实） 上游列名 UNABLE_OCI_BALANCE_YOY（未核实）  归属于母公司的将重分类进损益的其他综合收益  \
+0                 None                 None                     None                         None                             None             4137381.07
+1                 None                 None                     None                         None                             None            -3854497.18
 
    归属于母公司的将重分类进损益的其他综合收益同比增长 权益法下可转损益的其他综合收益 权益法下可转损益的其他综合收益同比增长 其中:可供出售金融资产公允价值变动损益（AFA_FAIRVALUE_CHANGE） 其中:可供出售金融资产公允价值变动损益（AFA_FAIRVALUE_CHANGE_YOY）  \
 0                 207.339061            None                None                                      None                                          None
@@ -1507,89 +1507,89 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                   None              8520788.12                  321.060951                None                    None                       None
 1                   None             -3854497.18                 -181.746557                None                    None                       None
 
-  上游列名 ABLE_OCI_BALANCE_YOY（未核实） 上游列名 OCI_OTHER（未核实） 上游列名 OCI_OTHER_YOY（未核实） 上游列名 OCI_BALANCE（未核实） 上游列名 OCI_BALANCE_YOY（未核实）  综合收益总额（TOTAL_COMPRE_INCOME）  \
-0                           None                None                    None                  None                      None                 8.531025e+10
-1                           None                None                    None                  None                      None                 8.933087e+10
+  上游列名 ABLE_OCI_BALANCE_YOY（未核实） 权益法下在被投资单位以后将重分类进损益的其他综合收益中享有的份额（旧准则口径） 权益法下在被投资单位以后将重分类进损益的其他综合收益中享有的份额同比增长（旧准则口径） 上游列名 OCI_BALANCE（未核实）  \
+0                           None                                    None                                        None                  None
+1                           None                                    None                                        None                  None
 
-   综合收益总额（TOTAL_COMPRE_INCOME_YOY）  归属于母公司股东的综合收益总额（PARENT_TCI）  归属于母公司股东的综合收益总额（PARENT_TCI_YOY）  归属于少数股东的综合收益总额（MINORITY_TCI）  \
-0                        -4.500821                 8.232420e+10                        -4.523189                  2.986046e+09
-1                        15.226702                 8.622429e+10                        15.367530                  3.106582e+09
+  上游列名 OCI_BALANCE_YOY（未核实）  综合收益总额（TOTAL_COMPRE_INCOME）  综合收益总额（TOTAL_COMPRE_INCOME_YOY）  归属于母公司股东的综合收益总额（PARENT_TCI）  归属于母公司股东的综合收益总额（PARENT_TCI_YOY）  \
+0                      None                 8.531025e+10                        -4.500821                 8.232420e+10                        -4.523189
+1                      None                 8.933087e+10                        15.226702                 8.622429e+10                        15.367530
 
-   归属于少数股东的综合收益总额（MINORITY_TCI_YOY） 上游列名 PRECOMBINE_TCI（未核实） 上游列名 PRECOMBINE_TCI_YOY（未核实） 上游列名 EFFECT_TCI_BALANCE（未核实） 上游列名 EFFECT_TCI_BALANCE_YOY（未核实）  \
-0                         -3.880000                     None                         None                         None                             None
-1                         11.450683                     None                         None                         None                             None
+   归属于少数股东的综合收益总额（MINORITY_TCI）  归属于少数股东的综合收益总额（MINORITY_TCI_YOY） 上游列名 PRECOMBINE_TCI（未核实） 上游列名 PRECOMBINE_TCI_YOY（未核实） 上游列名 EFFECT_TCI_BALANCE（未核实）  \
+0                  2.986046e+09                         -3.880000                     None                         None                         None
+1                  3.106582e+09                         11.450683                     None                         None                         None
 
-  上游列名 TCI_OTHER（未核实） 上游列名 TCI_OTHER_YOY（未核实） 上游列名 TCI_BALANCE（未核实） 上游列名 TCI_BALANCE_YOY（未核实） 以摊余成本计量的金融资产终止确认产生的收益 以摊余成本计量的金融资产终止确认产生的收益同比增长 审计意见(境内)  \
-0                None                    None                  None                      None                  None                      None     None
-1                None                    None                  None                      None                  None                      None     None
+  上游列名 EFFECT_TCI_BALANCE_YOY（未核实） 上游列名 TCI_OTHER（未核实） 上游列名 TCI_OTHER_YOY（未核实） 上游列名 TCI_BALANCE（未核实） 上游列名 TCI_BALANCE_YOY（未核实） 以摊余成本计量的金融资产终止确认产生的收益  \
+0                             None                None                    None                  None                      None                  None
+1                             None                None                    None                  None                      None                  None
 
-  利息净收入（INTEREST_NI） 利息净收入（INTEREST_NI_YOY） 手续费及佣金净收入（FEE_COMMISSION_NI） 手续费及佣金净收入（FEE_COMMISSION_NI_YOY） 营业收入其他项目（OPERATE_INCOME_OTHER）  \
-0               None                   None                         None                             None                           None
-1               None                   None                         None                             None                           None
+  以摊余成本计量的金融资产终止确认产生的收益同比增长 审计意见(境内) 利息净收入（INTEREST_NI） 利息净收入（INTEREST_NI_YOY） 手续费及佣金净收入（FEE_COMMISSION_NI） 手续费及佣金净收入（FEE_COMMISSION_NI_YOY）  \
+0                      None     None               None                   None                         None                             None
+1                      None     None               None                   None                         None                             None
 
-  营业收入其他项目（OPERATE_INCOME_OTHER_YOY） 营业收入平衡项目（OPERATE_INCOME_BALANCE） 营业收入平衡项目（OPERATE_INCOME_BALANCE_YOY） 营业支出（OPERATE_EXPENSE） 营业支出（OPERATE_EXPENSE_YOY）  \
-0                               None                             None                                 None                  None                      None
-1                               None                             None                                 None                  None                      None
+  营业收入其他项目（OPERATE_INCOME_OTHER） 营业收入其他项目（OPERATE_INCOME_OTHER_YOY） 营业收入平衡项目（OPERATE_INCOME_BALANCE） 营业收入平衡项目（OPERATE_INCOME_BALANCE_YOY）  \
+0                           None                               None                             None                                 None
+1                           None                               None                             None                                 None
 
-  业务及管理费（BUSINESS_MANAGE_EXPENSE） 业务及管理费（BUSINESS_MANAGE_EXPENSE_YOY） 营业支出其他项目（OPERATE_EXPENSE_OTHER） 营业支出其他项目（OPERATE_EXPENSE_OTHER_YOY）  \
-0                            None                                None                            None                                None
-1                            None                                None                            None                                None
+  营业支出（OPERATE_EXPENSE） 营业支出（OPERATE_EXPENSE_YOY） 业务及管理费（BUSINESS_MANAGE_EXPENSE） 业务及管理费（BUSINESS_MANAGE_EXPENSE_YOY） 营业支出其他项目（OPERATE_EXPENSE_OTHER）  \
+0                  None                      None                            None                                None                            None
+1                  None                      None                            None                                None                            None
 
-  营业支出平衡项目（OPERATE_EXPENSE_BALANCE） 营业支出平衡项目（OPERATE_EXPENSE_BALANCE_YOY） 审计意见(境外) 其中:代理买卖证券业务净收入（AGENT_SECURITY_NI） 其中:证券承销业务净收入（SECURITY_UNDERWRITE_NI）  \
-0                              None                                  None     None                              None                                 None
-1                              None                                  None     None                              None                                 None
+  营业支出其他项目（OPERATE_EXPENSE_OTHER_YOY） 营业支出平衡项目（OPERATE_EXPENSE_BALANCE） 营业支出平衡项目（OPERATE_EXPENSE_BALANCE_YOY） 审计意见(境外) 其中:代理买卖证券业务净收入（AGENT_SECURITY_NI）  \
+0                                None                              None                                  None     None                              None
+1                                None                              None                                  None     None                              None
 
-  其中:受托客户资产管理业务净收入（ASSET_MANAGE_NI） 其中:财务顾问净收入（FINANCE_ADVISER_NI） 其中:保荐业务净收入（RECOMMEND_NI） 其中:基金管理业务净收入（FUND_MANAGE_NI） 其中:基金销售业务净收入（FUND_SALE_NI）  \
-0                              None                           None                     None                         None                       None
-1                              None                           None                     None                         None                       None
+  其中:证券承销业务净收入（SECURITY_UNDERWRITE_NI） 其中:受托客户资产管理业务净收入（ASSET_MANAGE_NI） 其中:财务顾问净收入（FINANCE_ADVISER_NI） 其中:保荐业务净收入（RECOMMEND_NI） 其中:基金管理业务净收入（FUND_MANAGE_NI）  \
+0                                 None                              None                           None                     None                         None
+1                                 None                              None                           None                     None                         None
 
-  其中:证券经纪业务净收入（BROKER_NI） 其中:手续费及佣金净收入其他项目（COMMISSION_NI_OTHER） 资产管理业务手续费净收入 经纪业务手续费净收入 投资银行业务手续费净收入 其中:代理买卖证券业务净收入（AGENT_SECURITY_NI_YOY）  \
-0                    None                                  None         None       None         None                                  None
-1                    None                                  None         None       None         None                                  None
+  其中:基金销售业务净收入（FUND_SALE_NI） 其中:证券经纪业务净收入（BROKER_NI） 其中:手续费及佣金净收入其他项目（COMMISSION_NI_OTHER） 资产管理业务手续费净收入 经纪业务手续费净收入 投资银行业务手续费净收入  \
+0                       None                    None                                  None         None       None         None
+1                       None                    None                                  None         None       None         None
 
-  其中:证券承销业务净收入（SECURITY_UNDERWRITE_NI_YOY） 其中:受托客户资产管理业务净收入（ASSET_MANAGE_NI_YOY） 其中:财务顾问净收入（FINANCE_ADVISER_NI_YOY） 其中:保荐业务净收入（RECOMMEND_NI_YOY）  \
-0                                     None                                  None                               None                         None
-1                                     None                                  None                               None                         None
+  其中:代理买卖证券业务净收入（AGENT_SECURITY_NI_YOY） 其中:证券承销业务净收入（SECURITY_UNDERWRITE_NI_YOY） 其中:受托客户资产管理业务净收入（ASSET_MANAGE_NI_YOY） 其中:财务顾问净收入（FINANCE_ADVISER_NI_YOY）  \
+0                                  None                                     None                                  None                               None
+1                                  None                                     None                                  None                               None
 
-  其中:基金管理业务净收入（FUND_MANAGE_NI_YOY） 其中:基金销售业务净收入（FUND_SALE_NI_YOY） 其中:证券经纪业务净收入（BROKER_NI_YOY） 其中:手续费及佣金净收入其他项目（COMMISSION_NI_OTHER_YOY） 资产管理业务手续费净收入同比增长  \
-0                             None                           None                        None                                      None             None
-1                             None                           None                        None                                      None             None
+  其中:保荐业务净收入（RECOMMEND_NI_YOY） 其中:基金管理业务净收入（FUND_MANAGE_NI_YOY） 其中:基金销售业务净收入（FUND_SALE_NI_YOY） 其中:证券经纪业务净收入（BROKER_NI_YOY）  \
+0                         None                             None                           None                        None
+1                         None                             None                           None                        None
 
-  经纪业务手续费净收入同比增长 投资银行业务手续费净收入同比增长 其中:保险业务收入（INSURANCE_INCOME） 分保费收入（REINSURE_INCOME） 分出保费（REINSURE_PREMIUM） 减:提取未到期责任准备金（EXTRACT_UNEXPIRE_RESERVE）  \
-0           None             None                        None                   None                   None                                   None
-1           None             None                        None                   None                   None                                   None
+  其中:手续费及佣金净收入其他项目（COMMISSION_NI_OTHER_YOY） 资产管理业务手续费净收入同比增长 经纪业务手续费净收入同比增长 投资银行业务手续费净收入同比增长 其中:保险业务收入（INSURANCE_INCOME） 分保费收入（REINSURE_INCOME）  \
+0                                      None             None           None             None                        None                   None
+1                                      None             None           None             None                        None                   None
 
-  其中:已赚保费平衡项目（EARNED_PREMIUM_BALANCE） 银行业务利息净收入（BANK_INTEREST_NI） 其中:银行业务利息收入（BANK_INTEREST_INCOME） 其中:银行业务利息支出（BANK_INTEREST_EXPENSE）  \
-0                                None                        None                              None                               None
-1                                None                        None                              None                               None
+  分出保费（REINSURE_PREMIUM） 减:提取未到期责任准备金（EXTRACT_UNEXPIRE_RESERVE） 其中:已赚保费平衡项目（EARNED_PREMIUM_BALANCE） 银行业务利息净收入（BANK_INTEREST_NI）  \
+0                   None                                   None                                None                        None
+1                   None                                   None                                None                        None
 
-  非保险业务手续费及佣金净收入（UNINSURANCE_CNI） 其中:非保险业务手续费及佣金收入（UNINSURANCE_CI） 其中:非保险业务手续费及佣金支出（UNINSURANCE_CE） 公允价值变动损益（FAIRVALUE_CHANGE） 赔付支出(元)  \
-0                            None                             None                             None                       None    None
-1                            None                             None                             None                       None    None
+  其中:银行业务利息收入（BANK_INTEREST_INCOME） 其中:银行业务利息支出（BANK_INTEREST_EXPENSE） 非保险业务手续费及佣金净收入（UNINSURANCE_CNI） 其中:非保险业务手续费及佣金收入（UNINSURANCE_CI）  \
+0                              None                               None                            None                             None
+1                              None                               None                            None                             None
 
-  减:摊回赔付支出（AMORTIZE_COMPENSATE_EXPENSE） 提取保险责任准备金（EXTRACT_INSURANCE_RESERVE） 减:摊回保险责任准备金（AMORTIZE_INSURANCE_RESERVE） 减:摊回分保费用（AMORTIZE_REINSURE_EXPENSE）  \
-0                                  None                                 None                                    None                                None
-1                                  None                                 None                                    None                                None
+  其中:非保险业务手续费及佣金支出（UNINSURANCE_CE） 公允价值变动损益（FAIRVALUE_CHANGE） 赔付支出(元) 减:摊回赔付支出（AMORTIZE_COMPENSATE_EXPENSE） 提取保险责任准备金（EXTRACT_INSURANCE_RESERVE）  \
+0                             None                       None    None                                  None                                 None
+1                             None                       None    None                                  None                                 None
 
-  其中:保险业务收入（INSURANCE_INCOME_YOY） 分保费收入（REINSURE_INCOME_YOY） 分出保费（REINSURE_PREMIUM_YOY） 减:提取未到期责任准备金（EXTRACT_UNEXPIRE_RESERVE_YOY）  \
-0                            None                       None                       None                                       None
-1                            None                       None                       None                                       None
+  减:摊回保险责任准备金（AMORTIZE_INSURANCE_RESERVE） 减:摊回分保费用（AMORTIZE_REINSURE_EXPENSE） 其中:保险业务收入（INSURANCE_INCOME_YOY） 分保费收入（REINSURE_INCOME_YOY）  \
+0                                    None                                None                            None                       None
+1                                    None                                None                            None                       None
 
-  其中:已赚保费平衡项目（EARNED_PREMIUM_BALANCE_YOY） 银行业务利息净收入（BANK_INTEREST_NI_YOY） 其中:银行业务利息收入（BANK_INTEREST_INCOME_YOY） 其中:银行业务利息支出（BANK_INTEREST_EXPENSE_YOY）  \
-0                                    None                            None                                  None                                   None
-1                                    None                            None                                  None                                   None
+  分出保费（REINSURE_PREMIUM_YOY） 减:提取未到期责任准备金（EXTRACT_UNEXPIRE_RESERVE_YOY） 其中:已赚保费平衡项目（EARNED_PREMIUM_BALANCE_YOY） 银行业务利息净收入（BANK_INTEREST_NI_YOY）  \
+0                       None                                       None                                    None                            None
+1                       None                                       None                                    None                            None
 
-  非保险业务手续费及佣金净收入（UNINSURANCE_CNI_YOY） 其中:非保险业务手续费及佣金收入（UNINSURANCE_CI_YOY） 其中:非保险业务手续费及佣金支出（UNINSURANCE_CE_YOY） 公允价值变动损益（FAIRVALUE_CHANGE_YOY）  \
-0                                None                                 None                                 None                           None
-1                                None                                 None                                 None                           None
+  其中:银行业务利息收入（BANK_INTEREST_INCOME_YOY） 其中:银行业务利息支出（BANK_INTEREST_EXPENSE_YOY） 非保险业务手续费及佣金净收入（UNINSURANCE_CNI_YOY） 其中:非保险业务手续费及佣金收入（UNINSURANCE_CI_YOY）  \
+0                                  None                                   None                                None                                 None
+1                                  None                                   None                                None                                 None
 
-  赔付支出（COMPENSATE_EXPENSE_YOY） 减:摊回赔付支出（AMORTIZE_COMPENSATE_EXPENSE_YOY） 提取保险责任准备金（EXTRACT_INSURANCE_RESERVE_YOY） 减:摊回保险责任准备金（AMORTIZE_INSURANCE_RESERVE_YOY）  \
-0                         None                                      None                                     None                                        None
-1                         None                                      None                                     None                                        None
+  其中:非保险业务手续费及佣金支出（UNINSURANCE_CE_YOY） 公允价值变动损益（FAIRVALUE_CHANGE_YOY） 赔付支出（COMPENSATE_EXPENSE_YOY） 减:摊回赔付支出（AMORTIZE_COMPENSATE_EXPENSE_YOY）  \
+0                                 None                           None                         None                                      None
+1                                 None                           None                         None                                      None
 
-  减:摊回分保费用（AMORTIZE_REINSURE_EXPENSE_YOY）
-0                                    None
-1                                    None
+  提取保险责任准备金（EXTRACT_INSURANCE_RESERVE_YOY） 减:摊回保险责任准备金（AMORTIZE_INSURANCE_RESERVE_YOY） 减:摊回分保费用（AMORTIZE_REINSURE_EXPENSE_YOY）
+0                                     None                                        None                                    None
+1                                     None                                        None                                    None
 
 完整利润表（quarterly）
      证券代码及市场    股票代码  股票简称      机构代码 机构类型         报告期 报告类型    报告期名称     证券类型代码        公告日期        更新日期   币种 审计意见(境内) 审计意见(境外)  营业总收入（TOTAL_OPERATE_INCOME）  \
@@ -1716,25 +1716,25 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0  2269266.30        -70.324241       None             None               None                     None             -1668704.26       12.015734
 1  7646868.71        -19.168600       None             None               None                     None             -1896593.95       48.351622
 
-  将重分类进损益的其他综合收益的其他项目 将重分类进损益的其他综合收益的其他项目单季环比增长 上游列名 ABLE_OCI_BALANCE（未核实） 上游列名 ABLE_OCI_BALANCE_QOQ（未核实） 上游列名 OCI_OTHER（未核实） 上游列名 OCI_OTHER_QOQ（未核实）  \
-0                None                      None                       None                           None                None                    None
-1                None                      None                       None                           None                None                    None
+  将重分类进损益的其他综合收益的其他项目 将重分类进损益的其他综合收益的其他项目单季环比增长 上游列名 ABLE_OCI_BALANCE（未核实） 上游列名 ABLE_OCI_BALANCE_QOQ（未核实） 权益法下在被投资单位以后将重分类进损益的其他综合收益中享有的份额（旧准则口径）  \
+0                None                      None                       None                           None                                    None
+1                None                      None                       None                           None                                    None
 
-  上游列名 OCI_BALANCE（未核实） 上游列名 OCI_BALANCE_QOQ（未核实）  其他综合收益（OTHER_COMPRE_INCOME）  其他综合收益（OTHER_COMPRE_INCOME_QOQ）  归属于母公司股东的其他综合收益（PARENT_OCI）  \
-0                  None                      None                   2780837.50                       -78.767802                    600562.04
-1                  None                      None                  13097266.27                       -11.965487                   5750274.76
+  上游列名 OCI_OTHER_QOQ（未核实） 上游列名 OCI_BALANCE（未核实） 上游列名 OCI_BALANCE_QOQ（未核实）  其他综合收益（OTHER_COMPRE_INCOME）  其他综合收益（OTHER_COMPRE_INCOME_QOQ）  \
+0                    None                  None                      None                   2780837.50                       -78.767802
+1                    None                  None                      None                  13097266.27                       -11.965487
 
-   归属于母公司股东的其他综合收益（PARENT_OCI_QOQ）  归属于少数股东的其他综合收益（MINORITY_OCI）  归属于少数股东的其他综合收益（MINORITY_OCI_QOQ） 上游列名 PARENT_OCI_OTHER（未核实） 上游列名 PARENT_OCI_OTHER_QOQ（未核实）  \
-0                       -89.555942                    2180275.46                        -70.324241                       None                           None
-1                        -0.654243                    7346991.51                        -19.168600                       None                           None
+   归属于母公司股东的其他综合收益（PARENT_OCI）  归属于母公司股东的其他综合收益（PARENT_OCI_QOQ）  归属于少数股东的其他综合收益（MINORITY_OCI）  归属于少数股东的其他综合收益（MINORITY_OCI_QOQ） 归属于母公司股东的其他综合收益—影子会计调整（旧准则口径）  \
+0                    600562.04                       -89.555942                    2180275.46                        -70.324241                          None
+1                   5750274.76                        -0.654243                    7346991.51                        -19.168600                          None
 
-  上游列名 PARENT_OCI_BALANCE（未核实） 上游列名 PARENT_OCI_BALANCE_QOQ（未核实）  综合收益总额（TOTAL_COMPRE_INCOME）  综合收益总额（TOTAL_COMPRE_INCOME_QOQ）  归属于母公司股东的综合收益总额（PARENT_TCI）  \
-0                         None                             None                 2.068659e+10                        15.615381                 1.995115e+10
-1                         None                             None                 1.789260e+10                       -36.480595                 1.728012e+10
+  上游列名 PARENT_OCI_OTHER_QOQ（未核实） 上游列名 PARENT_OCI_BALANCE（未核实） 上游列名 PARENT_OCI_BALANCE_QOQ（未核实）  综合收益总额（TOTAL_COMPRE_INCOME）  综合收益总额（TOTAL_COMPRE_INCOME_QOQ）  \
+0                           None                         None                             None                 2.068659e+10                        15.615381
+1                           None                         None                             None                 1.789260e+10                       -36.480595
 
-   归属于母公司股东的综合收益总额（PARENT_TCI_QOQ）  归属于少数股东的综合收益总额（MINORITY_TCI）  归属于少数股东的综合收益总额（MINORITY_TCI_QOQ） 上游列名 EFFECT_TCI_BALANCE（未核实）  \
-0                        15.457234                  7.354474e+08                         20.077248                         None
-1                       -36.582770                  6.124785e+08                        -33.455749                         None
+   归属于母公司股东的综合收益总额（PARENT_TCI）  归属于母公司股东的综合收益总额（PARENT_TCI_QOQ）  归属于少数股东的综合收益总额（MINORITY_TCI）  归属于少数股东的综合收益总额（MINORITY_TCI_QOQ） 上游列名 EFFECT_TCI_BALANCE（未核实）  \
+0                 1.995115e+10                        15.457234                  7.354474e+08                         20.077248                         None
+1                 1.728012e+10                       -36.582770                  6.124785e+08                        -33.455749                         None
 
   上游列名 EFFECT_TCI_BALANCE_QOQ（未核实） 上游列名 TCI_OTHER（未核实） 上游列名 TCI_OTHER_QOQ（未核实） 上游列名 TCI_BALANCE（未核实） 上游列名 TCI_BALANCE_QOQ（未核实）  \
 0                             None                None                    None                  None                      None
@@ -1812,13 +1812,13 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                                          None                  None         None           None           None                   None
 1                                          None                  None         None           None           None                   None
 
-   外币报表折算差额（CONVERT_DIFF_YOY） 将重分类进损益的其他综合收益的其他项目同比增长 上游列名 ABLE_OCI_BALANCE_YOY（未核实） 上游列名 OCI_OTHER_YOY（未核实） 上游列名 OCI_BALANCE_YOY（未核实）  \
-0                  -84.751279                    None                           None                    None                      None
-1                 -125.579815                    None                           None                    None                      None
+   外币报表折算差额（CONVERT_DIFF_YOY） 将重分类进损益的其他综合收益的其他项目同比增长 上游列名 ABLE_OCI_BALANCE_YOY（未核实） 权益法下在被投资单位以后将重分类进损益的其他综合收益中享有的份额同比增长（旧准则口径） 上游列名 OCI_BALANCE_YOY（未核实）  \
+0                  -84.751279                    None                           None                                        None                      None
+1                 -125.579815                    None                           None                                        None                      None
 
-   其他综合收益（OTHER_COMPRE_INCOME_YOY）  归属于母公司股东的其他综合收益（PARENT_OCI_YOY） 归属于少数股东的其他综合收益（MINORITY_OCI_YOY） 上游列名 PARENT_OCI_OTHER_YOY（未核实）  \
-0                       201.932501                       132.747528                             None                           None
-1                        76.645953                       -22.444673                             None                           None
+   其他综合收益（OTHER_COMPRE_INCOME_YOY）  归属于母公司股东的其他综合收益（PARENT_OCI_YOY） 归属于少数股东的其他综合收益（MINORITY_OCI_YOY） 归属于母公司股东的其他综合收益—影子会计调整同比增长（旧准则口径）  \
+0                       201.932501                       132.747528                             None                              None
+1                        76.645953                       -22.444673                             None                              None
 
   上游列名 PARENT_OCI_BALANCE_YOY（未核实）  综合收益总额（TOTAL_COMPRE_INCOME_YOY）  归属于母公司股东的综合收益总额（PARENT_TCI_YOY）  归属于少数股东的综合收益总额（MINORITY_TCI_YOY）  \
 0                             None                         3.903676                         3.793557                          6.982771
