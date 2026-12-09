@@ -112,8 +112,8 @@
 | `DERIVE_FINASSET` | `DERIVE_FINASSET` | 元 | 衍生金融资产 |
 | `DERIVE_FINLIAB` | `DERIVE_FINLIAB` | 元 | 衍生金融负债 |
 | `DEVELOP_EXPENSE` | `DEVELOP_EXPENSE` | 元 | 开发支出 |
-| `DIV_HOLDSALE_ASSET` | `DIV_HOLDSALE_ASSET` | 元 | 上游列名 DIV_HOLDSALE_ASSET（未核实） |
-| `DIV_HOLDSALE_LIAB` | `DIV_HOLDSALE_LIAB` | 元 | 上游列名 DIV_HOLDSALE_LIAB（未核实） |
+| `DIV_HOLDSALE_ASSET` | `DIV_HOLDSALE_ASSET` | 元 | 持有待售资产（上游冗余列，实际数据在 HOLDSALE_ASSET） |
+| `DIV_HOLDSALE_LIAB` | `DIV_HOLDSALE_LIAB` | 元 | 持有待售负债（上游冗余列，实际数据在 HOLDSALE_LIAB） |
 | `DIVIDEND_PAYABLE` | `DIVIDEND_PAYABLE` | 元 | 其中:应付股利 |
 | `DIVIDEND_RECE` | `DIVIDEND_RECE` | 元 | 其中:应收股利 |
 | `EQUITY_BALANCE` | `EQUITY_BALANCE` | 元 | 股东权益平衡项目 |
@@ -264,8 +264,8 @@
 | `DERIVE_FINASSET_YOY` | `DERIVE_FINASSET_YOY` | % | 衍生金融资产 |
 | `DERIVE_FINLIAB_YOY` | `DERIVE_FINLIAB_YOY` | % | 衍生金融负债 |
 | `DEVELOP_EXPENSE_YOY` | `DEVELOP_EXPENSE_YOY` | % | 开发支出 |
-| `DIV_HOLDSALE_ASSET_YOY` | `DIV_HOLDSALE_ASSET_YOY` | % | 上游列名 DIV_HOLDSALE_ASSET_YOY（未核实） |
-| `DIV_HOLDSALE_LIAB_YOY` | `DIV_HOLDSALE_LIAB_YOY` | % | 上游列名 DIV_HOLDSALE_LIAB_YOY（未核实） |
+| `DIV_HOLDSALE_ASSET_YOY` | `DIV_HOLDSALE_ASSET_YOY` | % | 持有待售资产同比增长（上游冗余列，实际数据在 HOLDSALE_ASSET） |
+| `DIV_HOLDSALE_LIAB_YOY` | `DIV_HOLDSALE_LIAB_YOY` | % | 持有待售负债同比增长（上游冗余列，实际数据在 HOLDSALE_LIAB） |
 | `DIVIDEND_PAYABLE_YOY` | `DIVIDEND_PAYABLE_YOY` | % | 其中:应付股利 |
 | `DIVIDEND_RECE_YOY` | `DIVIDEND_RECE_YOY` | % | 其中:应收股利 |
 | `EQUITY_BALANCE_YOY` | `EQUITY_BALANCE_YOY` | % | 股东权益平衡项目 |
@@ -489,7 +489,7 @@
 | `TIME_DEPOSIT_YOY` | `TIME_DEPOSIT_YOY` | % | 定期存款 |
 | `UC_RESERVE_YOY` | `UC_RESERVE_YOY` | % | 其中:未决赔款准备金 |
 | `UD_RESERVE_YOY` | `UD_RESERVE_YOY` | % | 其中:未到期责任准备金 |
-| `OSOOPINION_TYPE` | `OSOOPINION_TYPE` | 元 | 上游列名 OSOOPINION_TYPE（未核实） |
+| `OSOOPINION_TYPE` | `OSOOPINION_TYPE` | 元 | 审计意见（境外，上游冗余列，实际数据在 OSOPINION_TYPE） |
 
 ### yearly
 
@@ -547,8 +547,8 @@
 | `DERIVE_FINASSET` | `DERIVE_FINASSET` | 元 | 衍生金融资产 |
 | `DERIVE_FINLIAB` | `DERIVE_FINLIAB` | 元 | 衍生金融负债 |
 | `DEVELOP_EXPENSE` | `DEVELOP_EXPENSE` | 元 | 开发支出 |
-| `DIV_HOLDSALE_ASSET` | `DIV_HOLDSALE_ASSET` | 元 | 上游列名 DIV_HOLDSALE_ASSET（未核实） |
-| `DIV_HOLDSALE_LIAB` | `DIV_HOLDSALE_LIAB` | 元 | 上游列名 DIV_HOLDSALE_LIAB（未核实） |
+| `DIV_HOLDSALE_ASSET` | `DIV_HOLDSALE_ASSET` | 元 | 持有待售资产（上游冗余列，实际数据在 HOLDSALE_ASSET） |
+| `DIV_HOLDSALE_LIAB` | `DIV_HOLDSALE_LIAB` | 元 | 持有待售负债（上游冗余列，实际数据在 HOLDSALE_LIAB） |
 | `DIVIDEND_PAYABLE` | `DIVIDEND_PAYABLE` | 元 | 其中:应付股利 |
 | `DIVIDEND_RECE` | `DIVIDEND_RECE` | 元 | 其中:应收股利 |
 | `EQUITY_BALANCE` | `EQUITY_BALANCE` | 元 | 股东权益平衡项目 |
@@ -699,8 +699,8 @@
 | `DERIVE_FINASSET_YOY` | `DERIVE_FINASSET_YOY` | % | 衍生金融资产 |
 | `DERIVE_FINLIAB_YOY` | `DERIVE_FINLIAB_YOY` | % | 衍生金融负债 |
 | `DEVELOP_EXPENSE_YOY` | `DEVELOP_EXPENSE_YOY` | % | 开发支出 |
-| `DIV_HOLDSALE_ASSET_YOY` | `DIV_HOLDSALE_ASSET_YOY` | % | 上游列名 DIV_HOLDSALE_ASSET_YOY（未核实） |
-| `DIV_HOLDSALE_LIAB_YOY` | `DIV_HOLDSALE_LIAB_YOY` | % | 上游列名 DIV_HOLDSALE_LIAB_YOY（未核实） |
+| `DIV_HOLDSALE_ASSET_YOY` | `DIV_HOLDSALE_ASSET_YOY` | % | 持有待售资产同比增长（上游冗余列，实际数据在 HOLDSALE_ASSET） |
+| `DIV_HOLDSALE_LIAB_YOY` | `DIV_HOLDSALE_LIAB_YOY` | % | 持有待售负债同比增长（上游冗余列，实际数据在 HOLDSALE_LIAB） |
 | `DIVIDEND_PAYABLE_YOY` | `DIVIDEND_PAYABLE_YOY` | % | 其中:应付股利 |
 | `DIVIDEND_RECE_YOY` | `DIVIDEND_RECE_YOY` | % | 其中:应收股利 |
 | `EQUITY_BALANCE_YOY` | `EQUITY_BALANCE_YOY` | % | 股东权益平衡项目 |
@@ -924,7 +924,7 @@
 | `TIME_DEPOSIT_YOY` | `TIME_DEPOSIT_YOY` | % | 定期存款 |
 | `UC_RESERVE_YOY` | `UC_RESERVE_YOY` | % | 其中:未决赔款准备金 |
 | `UD_RESERVE_YOY` | `UD_RESERVE_YOY` | % | 其中:未到期责任准备金 |
-| `OSOOPINION_TYPE` | `OSOOPINION_TYPE` | 元 | 上游列名 OSOOPINION_TYPE（未核实） |
+| `OSOOPINION_TYPE` | `OSOOPINION_TYPE` | 元 | 审计意见（境外，上游冗余列，实际数据在 OSOPINION_TYPE） |
 
 ## 接口示例（领域模型）
 
@@ -1032,61 +1032,61 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                         None         92010172.34                         None              6.751237e+09              74467107.49                    None
 1                         None         51479378.82                         None              6.436890e+09              71049838.47                    None
 
-  衍生金融负债（DERIVE_FINLIAB）  开发支出（DEVELOP_EXPENSE） 上游列名 DIV_HOLDSALE_ASSET（未核实） 上游列名 DIV_HOLDSALE_LIAB（未核实） 其中:应付股利（DIVIDEND_PAYABLE） 其中:应收股利（DIVIDEND_RECE）  \
-0                   None           1.349471e+08                         None                        None                      None                   None
-1                   None           1.375373e+08                         None                        None                      None                   None
+  衍生金融负债（DERIVE_FINLIAB）  开发支出（DEVELOP_EXPENSE） 持有待售资产（上游冗余列，实际数据在 HOLDSALE_ASSET） 持有待售负债（上游冗余列，实际数据在 HOLDSALE_LIAB） 其中:应付股利（DIVIDEND_PAYABLE）  \
+0                   None           1.349471e+08                               None                              None                      None
+1                   None           1.375373e+08                               None                              None                      None
 
-   股东权益平衡项目（EQUITY_BALANCE） 股东权益其他项目（EQUITY_OTHER） 应收出口退税（EXPORT_REFUND_RECE） 应付手续费及佣金（FEE_COMMISSION_PAYABLE） 融出资金（FIN_FUND）  应收款项融资（FINANCE_RECE）  \
-0                       0.0                   None                       None                             None           None          6.707853e+08
-1                       0.0                   None                       None                             None           None          2.475749e+09
+  其中:应收股利（DIVIDEND_RECE）  股东权益平衡项目（EQUITY_BALANCE） 股东权益其他项目（EQUITY_OTHER） 应收出口退税（EXPORT_REFUND_RECE） 应付手续费及佣金（FEE_COMMISSION_PAYABLE） 融出资金（FIN_FUND）  \
+0                   None                       0.0                   None                       None                             None           None
+1                   None                       0.0                   None                       None                             None           None
 
-   固定资产（FIXED_ASSET） 固定资产清理（FIXED_ASSET_DISPOSAL） 以公允价值计量且其变动计入其他综合收益的金融资产（FVTOCI_FINASSET） 以公允价值计量且其变动计入其他综合收益的金融资产（非流动）（FVTOCI_NCFINASSET）  \
-0       2.181936e+10                         None                                      None                                             None
-1       2.222089e+10                         None                                      None                                             None
+   应收款项融资（FINANCE_RECE）  固定资产（FIXED_ASSET） 固定资产清理（FIXED_ASSET_DISPOSAL） 以公允价值计量且其变动计入其他综合收益的金融资产（FVTOCI_FINASSET）  \
+0          6.707853e+08       2.181936e+10                         None                                      None
+1          2.475749e+09       2.222089e+10                         None                                      None
 
-  以公允价值计量且其变动计入当期损益的金融资产（FVTPL_FINASSET） 以公允价值计量且其变动计入当期损益的金融负债（FVTPL_FINLIAB）  一般风险准备（GENERAL_RISK_RESERVE） 商誉（GOODWILL） 持有至到期投资（HOLD_MATURITY_INVEST）  \
-0                                   None                                  None                  1.061530e+09         None                          None
-1                                   None                                  None                  1.061530e+09         None                          None
+  以公允价值计量且其变动计入其他综合收益的金融资产（非流动）（FVTOCI_NCFINASSET） 以公允价值计量且其变动计入当期损益的金融资产（FVTPL_FINASSET） 以公允价值计量且其变动计入当期损益的金融负债（FVTPL_FINLIAB）  一般风险准备（GENERAL_RISK_RESERVE）  \
+0                                             None                                   None                                  None                  1.061530e+09
+1                                             None                                   None                                  None                  1.061530e+09
 
-  持有待售资产（HOLDSALE_ASSET） 持有待售负债（HOLDSALE_LIAB） 保险合同准备金（INSURANCE_CONTRACT_RESERVE）  无形资产（INTANGIBLE_ASSET） 其中:应付利息（INTEREST_PAYABLE） 其中:应收利息（INTEREST_RECE）  \
-0                   None                  None                                None            8.522163e+09                      None                   None
-1                   None                  None                                None            8.578744e+09                      None                   None
+  商誉（GOODWILL） 持有至到期投资（HOLD_MATURITY_INVEST） 持有待售资产（HOLDSALE_ASSET） 持有待售负债（HOLDSALE_LIAB） 保险合同准备金（INSURANCE_CONTRACT_RESERVE）  无形资产（INTANGIBLE_ASSET）  \
+0         None                          None                   None                  None                                None            8.522163e+09
+1         None                          None                   None                  None                                None            8.578744e+09
 
-  内部应付款（INTERNAL_PAYABLE） 内部应收款（INTERNAL_RECE）  存货（INVENTORY）  投资性房地产（INVEST_REALESTATE）  租赁负债（LEASE_LIAB）  拆出资金（LEND_FUND）  负债平衡项目（LIAB_BALANCE）  \
-0                    None                 None   6.139082e+10                 2612950.43      1.962897e+08     1.560565e+11                   0.0
-1                    None                 None   6.131721e+10                 2716218.30      1.868295e+08     1.410842e+11                   0.0
+  其中:应付利息（INTEREST_PAYABLE） 其中:应收利息（INTEREST_RECE） 内部应付款（INTERNAL_PAYABLE） 内部应收款（INTERNAL_RECE）  存货（INVENTORY）  投资性房地产（INVEST_REALESTATE）  租赁负债（LEASE_LIAB）  \
+0                      None                   None                    None                 None   6.139082e+10                 2612950.43      1.962897e+08
+1                      None                   None                    None                 None   6.131721e+10                 2716218.30      1.868295e+08
 
-  负债及股东权益平衡项目（LIAB_EQUITY_BALANCE） 负债和股东权益其他项目（LIAB_EQUITY_OTHER） 负债其他项目（LIAB_OTHER）  发放贷款及垫款（LOAN_ADVANCE） 向中央银行借款（LOAN_PBC）  长期股权投资（LONG_EQUITY_INVEST）  \
-0                             None                           None               None           4.092665e+08              None                1.464159e+08
-1                             None                           None               None           4.162872e+08              None                1.471988e+08
+   拆出资金（LEND_FUND）  负债平衡项目（LIAB_BALANCE） 负债及股东权益平衡项目（LIAB_EQUITY_BALANCE） 负债和股东权益其他项目（LIAB_EQUITY_OTHER） 负债其他项目（LIAB_OTHER）  发放贷款及垫款（LOAN_ADVANCE）  \
+0     1.560565e+11                   0.0                             None                           None               None           4.092665e+08
+1     1.410842e+11                   0.0                             None                           None               None           4.162872e+08
 
-  长期借款（LONG_LOAN） 长期应付款（LONG_PAYABLE）  长期待摊费用（LONG_PREPAID_EXPENSE） 长期应收款（LONG_RECE） 长期应付职工薪酬（LONG_STAFFSALARY_PAYABLE）  少数股东权益（MINORITY_EQUITY）  \
-0            None                None                  1.202631e+08             None                               None             9.216876e+09
-1            None                None                  1.278521e+08             None                               None             1.084276e+10
+  向中央银行借款（LOAN_PBC）  长期股权投资（LONG_EQUITY_INVEST） 长期借款（LONG_LOAN） 长期应付款（LONG_PAYABLE）  长期待摊费用（LONG_PREPAID_EXPENSE） 长期应收款（LONG_RECE）  \
+0              None                1.464159e+08            None                None                  1.202631e+08             None
+1              None                1.471988e+08            None                None                  1.278521e+08             None
 
-   货币资金（MONETARYFUNDS）  一年内到期的非流动资产（NONCURRENT_ASSET_1YEAR）  非流动资产平衡项目（NONCURRENT_ASSET_BALANCE） 非流动资产其他项目（NONCURRENT_ASSET_OTHER）  \
-0         4.992681e+10                         1.000000e+09                                  0.0                              None
-1         5.351880e+10                         1.798106e+09                                  0.0                              None
+  长期应付职工薪酬（LONG_STAFFSALARY_PAYABLE）  少数股东权益（MINORITY_EQUITY）  货币资金（MONETARYFUNDS）  一年内到期的非流动资产（NONCURRENT_ASSET_1YEAR）  非流动资产平衡项目（NONCURRENT_ASSET_BALANCE）  \
+0                               None             9.216876e+09         4.992681e+10                         1.000000e+09                                  0.0
+1                               None             1.084276e+10         5.351880e+10                         1.798106e+09                                  0.0
 
-   一年内到期的非流动负债（NONCURRENT_LIAB_1YEAR）  非流动负债平衡项目（NONCURRENT_LIAB_BALANCE） 非流动负债其他项目（NONCURRENT_LIAB_OTHER）  应付票据及应付账款（NOTE_ACCOUNTS_PAYABLE）  \
-0                         65827981.78                                 0.0                             None                      3.027434e+09
-1                         56855365.72                                 0.0                             None                      3.509016e+09
+  非流动资产其他项目（NONCURRENT_ASSET_OTHER）  一年内到期的非流动负债（NONCURRENT_LIAB_1YEAR）  非流动负债平衡项目（NONCURRENT_LIAB_BALANCE） 非流动负债其他项目（NONCURRENT_LIAB_OTHER）  \
+0                              None                         65827981.78                                 0.0                             None
+1                              None                         56855365.72                                 0.0                             None
 
-   应收票据及应收账款（NOTE_ACCOUNTS_RECE） 其中:应付票据（NOTE_PAYABLE） 其中:应收票据（NOTE_RECE） 油气资产（OIL_GAS_ASSET）  其他综合收益（OTHER_COMPRE_INCOME）  其他债权投资（OTHER_CREDITOR_INVEST）  \
-0                   3.645384e+08                  None               None                None                   6360136.45                   2.398881e+09
-1                   5.708950e+05                  None               None                None                   5759574.41                   2.414885e+09
+   应付票据及应付账款（NOTE_ACCOUNTS_PAYABLE）  应收票据及应收账款（NOTE_ACCOUNTS_RECE） 其中:应付票据（NOTE_PAYABLE） 其中:应收票据（NOTE_RECE） 油气资产（OIL_GAS_ASSET）  其他综合收益（OTHER_COMPRE_INCOME）  \
+0                      3.027434e+09                   3.645384e+08                  None               None                None                   6360136.45
+1                      3.509016e+09                   5.708950e+05                  None               None                None                   5759574.41
 
-   其他流动资产（OTHER_CURRENT_ASSET）  其他流动负债（OTHER_CURRENT_LIAB） 其他权益工具投资（OTHER_EQUITY_INVEST） 其中:其他权益工具（OTHER_EQUITY_OTHER） 其他权益工具（OTHER_EQUITY_TOOL）  \
-0                 1.650121e+08                2.543225e+08                          None                          None                      None
-1                 6.006604e+07                3.843949e+08                          None                          None                      None
+   其他债权投资（OTHER_CREDITOR_INVEST）  其他流动资产（OTHER_CURRENT_ASSET）  其他流动负债（OTHER_CURRENT_LIAB） 其他权益工具投资（OTHER_EQUITY_INVEST） 其中:其他权益工具（OTHER_EQUITY_OTHER）  \
+0                   2.398881e+09                 1.650121e+08                2.543225e+08                          None                          None
+1                   2.414885e+09                 6.006604e+07                3.843949e+08                          None                          None
 
-   其他非流动资产（OTHER_NONCURRENT_ASSET）  其他非流动金融资产（OTHER_NONCURRENT_FINASSET） 其他非流动负债（OTHER_NONCURRENT_LIAB） 其中:其他应付款（OTHER_PAYABLE） 其中:其他应收款（OTHER_RECE）  \
-0                     1.613037e+08                          4.016281e+09                           None                    None                 None
-1                     1.158278e+08                          3.917511e+09                           None                    None                 None
+  其他权益工具（OTHER_EQUITY_TOOL）  其他非流动资产（OTHER_NONCURRENT_ASSET）  其他非流动金融资产（OTHER_NONCURRENT_FINASSET） 其他非流动负债（OTHER_NONCURRENT_LIAB） 其中:其他应付款（OTHER_PAYABLE）  \
+0                      None                     1.613037e+08                          4.016281e+09                           None                    None
+1                      None                     1.158278e+08                          3.917511e+09                           None                    None
 
-   归属于母公司股东权益平衡项目（PARENT_EQUITY_BALANCE） 归属于母公司股东权益其他项目（PARENT_EQUITY_OTHER） 其中:永续债（PERPETUAL_BOND） 其中:永续债（PERPETUAL_BOND_PAYBALE）  \
-0                                    0.0                                None                   None                           None
-1                                    0.0                                None                   None                           None
+  其中:其他应收款（OTHER_RECE）  归属于母公司股东权益平衡项目（PARENT_EQUITY_BALANCE） 归属于母公司股东权益其他项目（PARENT_EQUITY_OTHER） 其中:永续债（PERPETUAL_BOND） 其中:永续债（PERPETUAL_BOND_PAYBALE）  \
+0                 None                                    0.0                                None                   None                           None
+1                 None                                    0.0                                None                   None                           None
 
   预计流动负债（PREDICT_CURRENT_LIAB） 预计负债（PREDICT_LIAB） 其中:优先股（PREFERRED_SHARES） 其中:优先股(应付债券)（PREFERRED_SHARES_PAYBALE） 应收保费（PREMIUM_RECE）  预付款项（PREPAYMENT）  \
 0                         None               None                     None                                   None               None       19304585.11
@@ -1152,153 +1152,157 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                             None                             None                   None                     16.161313                    15.159153
 1                             None                             None                   None                     13.853624                     7.399483
 
-  衍生金融资产（DERIVE_FINASSET_YOY） 衍生金融负债（DERIVE_FINLIAB_YOY）  开发支出（DEVELOP_EXPENSE_YOY） 上游列名 DIV_HOLDSALE_ASSET_YOY（未核实） 上游列名 DIV_HOLDSALE_LIAB_YOY（未核实）  \
-0                        None                       None                 -18.705956                             None                            None
-1                        None                       None                  -3.941853                             None                            None
+  衍生金融资产（DERIVE_FINASSET_YOY） 衍生金融负债（DERIVE_FINLIAB_YOY）  开发支出（DEVELOP_EXPENSE_YOY） 持有待售资产同比增长（上游冗余列，实际数据在 HOLDSALE_ASSET）  \
+0                        None                       None                 -18.705956                                   None
+1                        None                       None                  -3.941853                                   None
 
-  其中:应付股利（DIVIDEND_PAYABLE_YOY） 其中:应收股利（DIVIDEND_RECE_YOY） 股东权益平衡项目（EQUITY_BALANCE_YOY） 股东权益其他项目（EQUITY_OTHER_YOY） 应收出口退税（EXPORT_REFUND_RECE_YOY）  \
-0                          None                       None                         None                       None                           None
-1                          None                       None                         None                       None                           None
+  持有待售负债同比增长（上游冗余列，实际数据在 HOLDSALE_LIAB） 其中:应付股利（DIVIDEND_PAYABLE_YOY） 其中:应收股利（DIVIDEND_RECE_YOY） 股东权益平衡项目（EQUITY_BALANCE_YOY） 股东权益其他项目（EQUITY_OTHER_YOY）  \
+0                                  None                          None                       None                         None                       None
+1                                  None                          None                       None                         None                       None
 
-  应付手续费及佣金（FEE_COMMISSION_PAYABLE_YOY） 融出资金（FIN_FUND_YOY） 应收款项融资（FINANCE_RECE_YOY） 固定资产清理（FIXED_ASSET_DISPOSAL_YOY）  固定资产（FIXED_ASSET_YOY）  \
-0                                 None               None                     None                             None               3.063666
-1                                 None               None                     None                             None               2.125873
+  应收出口退税（EXPORT_REFUND_RECE_YOY） 应付手续费及佣金（FEE_COMMISSION_PAYABLE_YOY） 融出资金（FIN_FUND_YOY） 应收款项融资（FINANCE_RECE_YOY） 固定资产清理（FIXED_ASSET_DISPOSAL_YOY）  \
+0                           None                                 None               None                     None                             None
+1                           None                                 None               None                     None                             None
 
-  以公允价值计量且其变动计入其他综合收益的金融资产（FVTOCI_FINASSET_YOY） 以公允价值计量且其变动计入其他综合收益的金融资产（非流动）（FVTOCI_NCFINASSET_YOY） 以公允价值计量且其变动计入当期损益的金融资产（FVTPL_FINASSET_YOY）  \
-0                                          None                                                 None                                       None
-1                                          None                                                 None                                       None
+   固定资产（FIXED_ASSET_YOY） 以公允价值计量且其变动计入其他综合收益的金融资产（FVTOCI_FINASSET_YOY） 以公允价值计量且其变动计入其他综合收益的金融资产（非流动）（FVTOCI_NCFINASSET_YOY）  \
+0               3.063666                                          None                                                 None
+1               2.125873                                          None                                                 None
 
-  以公允价值计量且其变动计入当期损益的金融负债（FVTPL_FINLIAB_YOY）  一般风险准备（GENERAL_RISK_RESERVE_YOY） 商誉（GOODWILL_YOY） 持有至到期投资（HOLD_MATURITY_INVEST_YOY） 持有待售资产（HOLDSALE_ASSET_YOY）  \
-0                                      None                               0.0             None                              None                       None
-1                                      None                               0.0             None                              None                       None
+  以公允价值计量且其变动计入当期损益的金融资产（FVTPL_FINASSET_YOY） 以公允价值计量且其变动计入当期损益的金融负债（FVTPL_FINLIAB_YOY）  一般风险准备（GENERAL_RISK_RESERVE_YOY） 商誉（GOODWILL_YOY）  \
+0                                       None                                      None                               0.0             None
+1                                       None                                      None                               0.0             None
 
-  持有待售负债（HOLDSALE_LIAB_YOY） 保险合同准备金（INSURANCE_CONTRACT_RESERVE_YOY）  无形资产（INTANGIBLE_ASSET_YOY） 其中:应付利息（INTEREST_PAYABLE_YOY） 其中:应收利息（INTEREST_RECE_YOY）  \
-0                      None                                    None                    -1.46906                          None                       None
-1                      None                                    None                    -1.58208                          None                       None
+  持有至到期投资（HOLD_MATURITY_INVEST_YOY） 持有待售资产（HOLDSALE_ASSET_YOY） 持有待售负债（HOLDSALE_LIAB_YOY） 保险合同准备金（INSURANCE_CONTRACT_RESERVE_YOY）  无形资产（INTANGIBLE_ASSET_YOY）  \
+0                              None                       None                      None                                    None                    -1.46906
+1                              None                       None                      None                                    None                    -1.58208
 
-  内部应付款（INTERNAL_PAYABLE_YOY） 内部应收款（INTERNAL_RECE_YOY）  存货（INVENTORY_YOY）  投资性房地产（INVEST_REALESTATE_YOY）  租赁负债（LEASE_LIAB_YOY）  拆出资金（LEND_FUND_YOY）  \
-0                        None                     None           9.903457                     -31.570837             -4.303204            15.253715
-1                        None                     None          11.543163                     -62.388111            -12.366703            11.660652
+  其中:应付利息（INTEREST_PAYABLE_YOY） 其中:应收利息（INTEREST_RECE_YOY） 内部应付款（INTERNAL_PAYABLE_YOY） 内部应收款（INTERNAL_RECE_YOY）  存货（INVENTORY_YOY）  \
+0                          None                       None                        None                     None           9.903457
+1                          None                       None                        None                     None          11.543163
 
-  负债平衡项目（LIAB_BALANCE_YOY） 负债及股东权益平衡项目（LIAB_EQUITY_BALANCE_YOY） 负债和股东权益其他项目（LIAB_EQUITY_OTHER_YOY） 负债其他项目（LIAB_OTHER_YOY）  发放贷款及垫款（LOAN_ADVANCE_YOY）  \
-0                     None                                 None                               None                   None                 -84.980462
-1                     None                                 None                               None                   None                 -80.491322
+   投资性房地产（INVEST_REALESTATE_YOY）  租赁负债（LEASE_LIAB_YOY）  拆出资金（LEND_FUND_YOY） 负债平衡项目（LIAB_BALANCE_YOY） 负债及股东权益平衡项目（LIAB_EQUITY_BALANCE_YOY）  \
+0                     -31.570837             -4.303204            15.253715                     None                                 None
+1                     -62.388111            -12.366703            11.660652                     None                                 None
 
-  向中央银行借款（LOAN_PBC_YOY） 长期股权投资（LONG_EQUITY_INVEST_YOY） 长期借款（LONG_LOAN_YOY） 长期应付款（LONG_PAYABLE_YOY）  长期待摊费用（LONG_PREPAID_EXPENSE_YOY） 长期应收款（LONG_RECE_YOY）  \
-0                  None                           None                None                    None                        -12.400247                 None
-1                  None                           None                None                    None                         -9.695097                 None
+  负债和股东权益其他项目（LIAB_EQUITY_OTHER_YOY） 负债其他项目（LIAB_OTHER_YOY）  发放贷款及垫款（LOAN_ADVANCE_YOY） 向中央银行借款（LOAN_PBC_YOY） 长期股权投资（LONG_EQUITY_INVEST_YOY）  \
+0                               None                   None                 -84.980462                  None                           None
+1                               None                   None                 -80.491322                  None                           None
 
-  长期应付职工薪酬（LONG_STAFFSALARY_PAYABLE_YOY）  少数股东权益（MINORITY_EQUITY_YOY）  货币资金（MONETARYFUNDS_YOY）  一年内到期的非流动资产（NONCURRENT_ASSET_1YEAR_YOY）  \
-0                                   None                     6.737833                -3.528766                               -78.661761
-1                                   None                     3.372163                 3.628469                               150.401520
+  长期借款（LONG_LOAN_YOY） 长期应付款（LONG_PAYABLE_YOY）  长期待摊费用（LONG_PREPAID_EXPENSE_YOY） 长期应收款（LONG_RECE_YOY） 长期应付职工薪酬（LONG_STAFFSALARY_PAYABLE_YOY）  \
+0                None                    None                        -12.400247                 None                                   None
+1                None                    None                         -9.695097                 None                                   None
 
-  非流动资产平衡项目（NONCURRENT_ASSET_BALANCE_YOY） 非流动资产其他项目（NONCURRENT_ASSET_OTHER_YOY）  一年内到期的非流动负债（NONCURRENT_LIAB_1YEAR_YOY）  \
-0                                    None                                  None                               14.587523
-1                                    None                                  None                                2.560741
+   少数股东权益（MINORITY_EQUITY_YOY）  货币资金（MONETARYFUNDS_YOY）  一年内到期的非流动资产（NONCURRENT_ASSET_1YEAR_YOY） 非流动资产平衡项目（NONCURRENT_ASSET_BALANCE_YOY）  \
+0                     6.737833                -3.528766                               -78.661761                                    None
+1                     3.372163                 3.628469                               150.401520                                    None
 
-  非流动负债平衡项目（NONCURRENT_LIAB_BALANCE_YOY） 非流动负债其他项目（NONCURRENT_LIAB_OTHER_YOY）  应付票据及应付账款（NOTE_ACCOUNTS_PAYABLE_YOY）  应收票据及应收账款（NOTE_ACCOUNTS_RECE_YOY）  \
-0                                   None                                 None                              7.269403                         -93.036599
-1                                   None                                 None                             18.863796                         -99.979995
+  非流动资产其他项目（NONCURRENT_ASSET_OTHER_YOY）  一年内到期的非流动负债（NONCURRENT_LIAB_1YEAR_YOY） 非流动负债平衡项目（NONCURRENT_LIAB_BALANCE_YOY） 非流动负债其他项目（NONCURRENT_LIAB_OTHER_YOY）  \
+0                                  None                               14.587523                                   None                                 None
+1                                  None                                2.560741                                   None                                 None
 
-  其中:应付票据（NOTE_PAYABLE_YOY） 其中:应收票据（NOTE_RECE_YOY） 油气资产（OIL_GAS_ASSET_YOY）  其他综合收益（OTHER_COMPRE_INCOME_YOY）  其他债权投资（OTHER_CREDITOR_INVEST_YOY）  \
-0                      None                   None                    None                       702.718076                         382.867945
-1                      None                   None                    None                       639.665108                               None
+   应付票据及应付账款（NOTE_ACCOUNTS_PAYABLE_YOY）  应收票据及应收账款（NOTE_ACCOUNTS_RECE_YOY） 其中:应付票据（NOTE_PAYABLE_YOY） 其中:应收票据（NOTE_RECE_YOY） 油气资产（OIL_GAS_ASSET_YOY）  \
+0                              7.269403                         -93.036599                      None                   None                    None
+1                             18.863796                         -99.979995                      None                   None                    None
 
-   其他流动资产（OTHER_CURRENT_ASSET_YOY）  其他流动负债（OTHER_CURRENT_LIAB_YOY） 其他权益工具投资（OTHER_EQUITY_INVEST_YOY） 其中:其他权益工具（OTHER_EQUITY_OTHER_YOY）  \
-0                       209.872335                      -73.904770                              None                              None
-1                       -18.556932                      -45.533317                              None                              None
+   其他综合收益（OTHER_COMPRE_INCOME_YOY）  其他债权投资（OTHER_CREDITOR_INVEST_YOY）  其他流动资产（OTHER_CURRENT_ASSET_YOY）  其他流动负债（OTHER_CURRENT_LIAB_YOY）  \
+0                       702.718076                         382.867945                       209.872335                      -73.904770
+1                       639.665108                               None                       -18.556932                      -45.533317
 
-  其他权益工具（OTHER_EQUITY_TOOL_YOY）  其他非流动资产（OTHER_NONCURRENT_ASSET_YOY）  其他非流动金融资产（OTHER_NONCURRENT_FINASSET_YOY） 其他非流动负债（OTHER_NONCURRENT_LIAB_YOY）  \
-0                          None                           -10.892791                                 -0.486967                               None
-1                          None                           -38.191917                                 -2.809075                               None
+  其他权益工具投资（OTHER_EQUITY_INVEST_YOY） 其中:其他权益工具（OTHER_EQUITY_OTHER_YOY） 其他权益工具（OTHER_EQUITY_TOOL_YOY）  其他非流动资产（OTHER_NONCURRENT_ASSET_YOY）  \
+0                              None                              None                          None                           -10.892791
+1                              None                              None                          None                           -38.191917
 
-  其中:其他应付款（OTHER_PAYABLE_YOY） 其中:其他应收款（OTHER_RECE_YOY） 归属于母公司股东权益平衡项目（PARENT_EQUITY_BALANCE_YOY） 归属于母公司股东权益其他项目（PARENT_EQUITY_OTHER_YOY）  \
-0                        None                     None                                      None                                    None
-1                        None                     None                                      None                                    None
+   其他非流动金融资产（OTHER_NONCURRENT_FINASSET_YOY） 其他非流动负债（OTHER_NONCURRENT_LIAB_YOY） 其中:其他应付款（OTHER_PAYABLE_YOY） 其中:其他应收款（OTHER_RECE_YOY）  \
+0                                 -0.486967                               None                        None                     None
+1                                 -2.809075                               None                        None                     None
 
-  其中:永续债（PERPETUAL_BOND_PAYBALE_YOY） 其中:永续债（PERPETUAL_BOND_YOY） 预计流动负债（PREDICT_CURRENT_LIAB_YOY） 预计负债（PREDICT_LIAB_YOY）  \
-0                               None                       None                             None                   None
-1                               None                       None                             None                   None
+  归属于母公司股东权益平衡项目（PARENT_EQUITY_BALANCE_YOY） 归属于母公司股东权益其他项目（PARENT_EQUITY_OTHER_YOY） 其中:永续债（PERPETUAL_BOND_PAYBALE_YOY） 其中:永续债（PERPETUAL_BOND_YOY）  \
+0                                      None                                    None                               None                       None
+1                                      None                                    None                               None                       None
 
-  其中:优先股(应付债券)（PREFERRED_SHARES_PAYBALE_YOY） 其中:优先股（PREFERRED_SHARES_YOY） 应收保费（PREMIUM_RECE_YOY）  预付款项（PREPAYMENT_YOY） 生产性生物资产（PRODUCTIVE_BIOLOGY_ASSET_YOY）  \
-0                                       None                         None                   None             -9.068275                                  None
-1                                       None                         None                   None            -24.713230                                  None
+  预计流动负债（PREDICT_CURRENT_LIAB_YOY） 预计负债（PREDICT_LIAB_YOY） 其中:优先股(应付债券)（PREFERRED_SHARES_PAYBALE_YOY） 其中:优先股（PREFERRED_SHARES_YOY） 应收保费（PREMIUM_RECE_YOY）  \
+0                             None                   None                                       None                         None                   None
+1                             None                   None                                       None                         None                   None
 
-  工程物资（PROJECT_MATERIAL_YOY） 应收分保合同准备金（RC_RESERVE_RECE_YOY） 应付分保账款（REINSURE_PAYABLE_YOY） 应收分保账款（REINSURE_RECE_YOY） 卖出回购金融资产款（SELL_REPO_FINASSET_YOY）  \
-0                       None                           None                         None                      None                              None
-1                       None                           None                         None                      None                              None
+   预付款项（PREPAYMENT_YOY） 生产性生物资产（PRODUCTIVE_BIOLOGY_ASSET_YOY） 工程物资（PROJECT_MATERIAL_YOY） 应收分保合同准备金（RC_RESERVE_RECE_YOY） 应付分保账款（REINSURE_PAYABLE_YOY）  \
+0             -9.068275                                  None                       None                           None                         None
+1            -24.713230                                  None                       None                           None                         None
 
-  结算备付金（SETTLE_EXCESS_RESERVE_YOY）  实收资本（或股本）（SHARE_CAPITAL_YOY） 应付短期债券（SHORT_BOND_PAYABLE_YOY） 应付短期融资款（SHORT_FIN_PAYABLE_YOY） 短期借款（SHORT_LOAN_YOY）  \
-0                             None                     -0.486882                           None                           None                 None
-1                             None                     -0.486882                           None                           None                 None
+  应收分保账款（REINSURE_RECE_YOY） 卖出回购金融资产款（SELL_REPO_FINASSET_YOY） 结算备付金（SETTLE_EXCESS_RESERVE_YOY）  实收资本（或股本）（SHARE_CAPITAL_YOY） 应付短期债券（SHORT_BOND_PAYABLE_YOY）  \
+0                      None                              None                             None                     -0.486882                           None
+1                      None                              None                             None                     -0.486882                           None
 
-  专项应付款（SPECIAL_PAYABLE_YOY） 专项储备（SPECIAL_RESERVE_YOY）  应付职工薪酬（STAFF_SALARY_PAYABLE_YOY） 应收补贴款（SUBSIDY_RECE_YOY）  盈余公积（SURPLUS_RESERVE_YOY）  \
-0                       None                      None                        -15.306454                    None                   1.541416
-1                       None                      None                        -11.890421                    None                   1.541416
+  应付短期融资款（SHORT_FIN_PAYABLE_YOY） 短期借款（SHORT_LOAN_YOY） 专项应付款（SPECIAL_PAYABLE_YOY） 专项储备（SPECIAL_RESERVE_YOY）  应付职工薪酬（STAFF_SALARY_PAYABLE_YOY）  \
+0                           None                 None                       None                      None                        -15.306454
+1                           None                 None                       None                      None                        -11.890421
 
-   应交税费（TAX_PAYABLE_YOY）  资产总计（TOTAL_ASSETS_YOY）  流动资产合计（TOTAL_CURRENT_ASSETS_YOY）  流动负债合计（TOTAL_CURRENT_LIAB_YOY）  股东权益合计（TOTAL_EQUITY_YOY）  \
-0              10.066925                4.451922                          5.089771                       -3.206303                  5.538695
-1              11.064163                5.745953                          6.210840                        8.874806                  5.202294
+  应收补贴款（SUBSIDY_RECE_YOY）  盈余公积（SURPLUS_RESERVE_YOY）  应交税费（TAX_PAYABLE_YOY）  资产总计（TOTAL_ASSETS_YOY）  流动资产合计（TOTAL_CURRENT_ASSETS_YOY）  \
+0                    None                   1.541416              10.066925                4.451922                          5.089771
+1                    None                   1.541416              11.064163                5.745953                          6.210840
 
-   负债和股东权益总计（TOTAL_LIAB_EQUITY_YOY）  负债合计（TOTAL_LIABILITIES_YOY）  非流动资产合计（TOTAL_NONCURRENT_ASSETS_YOY）  非流动负债合计（TOTAL_NONCURRENT_LIAB_YOY）  \
-0                          4.451922                    -2.945919                              1.052951                           34.467315
-1                          5.745953                     8.886906                              3.306422                           10.742582
+   流动负债合计（TOTAL_CURRENT_LIAB_YOY）  股东权益合计（TOTAL_EQUITY_YOY）  负债和股东权益总计（TOTAL_LIAB_EQUITY_YOY）  负债合计（TOTAL_LIABILITIES_YOY）  \
+0                       -3.206303                  5.538695                          4.451922                    -2.945919
+1                        8.874806                  5.202294                          5.745953                     8.886906
 
-   其他应付款合计（TOTAL_OTHER_PAYABLE_YOY）  其他应收款合计（TOTAL_OTHER_RECE_YOY）  归属于母公司股东权益总计（TOTAL_PARENT_EQUITY_YOY） 交易性金融资产（TRADE_FINASSET_NOTFVTPL_YOY）  \
-0                         28.154288                     -25.245462                               5.498416                                 None
-1                          7.321386                      -5.216855                               5.282732                                 None
+   非流动资产合计（TOTAL_NONCURRENT_ASSETS_YOY）  非流动负债合计（TOTAL_NONCURRENT_LIAB_YOY）  其他应付款合计（TOTAL_OTHER_PAYABLE_YOY）  其他应收款合计（TOTAL_OTHER_RECE_YOY）  \
+0                              1.052951                           34.467315                         28.154288                     -25.245462
+1                              3.306422                           10.742582                          7.321386                      -5.216855
 
-  其中:交易性金融资产（TRADE_FINASSET_YOY） 交易性金融负债（TRADE_FINLIAB_NOTFVTPL_YOY） 其中:交易性金融负债（TRADE_FINLIAB_YOY） 减:库存股（TREASURY_SHARES_YOY）  未分配利润（UNASSIGN_RPOFIT_YOY）  \
-0                           None                                None                          None                       None                    4.153528
-1                           None                                None                          None                       None                    4.190942
+   归属于母公司股东权益总计（TOTAL_PARENT_EQUITY_YOY） 交易性金融资产（TRADE_FINASSET_NOTFVTPL_YOY） 其中:交易性金融资产（TRADE_FINASSET_YOY） 交易性金融负债（TRADE_FINLIAB_NOTFVTPL_YOY）  \
+0                               5.498416                                 None                           None                                None
+1                               5.282732                                 None                           None                                None
 
-  未确定的投资损失（UNCONFIRM_INVEST_LOSS_YOY）  使用权资产（USERIGHT_ASSET_YOY） 审计意见(境内) 审计意见(境外) 上游列名 LISTING_STATE（未核实） 现金及存放中央银行款项（CASH_DEPOSIT_PBC）  \
-0                                None                   3.011132     None     None                       0                          None
-1                                None                  -7.812271     None     None                       0                          None
+  其中:交易性金融负债（TRADE_FINLIAB_YOY） 减:库存股（TREASURY_SHARES_YOY）  未分配利润（UNASSIGN_RPOFIT_YOY） 未确定的投资损失（UNCONFIRM_INVEST_LOSS_YOY）  使用权资产（USERIGHT_ASSET_YOY）  \
+0                          None                       None                    4.153528                                None                   3.011132
+1                          None                       None                    4.190942                                None                  -7.812271
 
-  存放同业款项（DEPOSIT_INTERBANK） 贵金属（PRECIOUS_METAL） 应收款项类投资（INVEST_RECE） 对子公司的投资（INVEST_SUBSIDIARY） 对联营和合营企业的投资（INVEST_JOINT） 待处理抵债资产（PEND_MORTGAGE_ASSET）  \
-0                      None                None                 None                       None                      None                         None
-1                      None                None                 None                       None                      None                         None
+  审计意见(境内) 审计意见(境外) 上游列名 LISTING_STATE（未核实） 现金及存放中央银行款项（CASH_DEPOSIT_PBC） 存放同业款项（DEPOSIT_INTERBANK） 贵金属（PRECIOUS_METAL） 应收款项类投资（INVEST_RECE）  \
+0     None     None                       0                          None                      None                None                 None
+1     None     None                       0                          None                      None                None                 None
 
-  减:抵债资产减值准备（MORTGAGE_ASSET_IMPAIRMENT） 待处理抵债资产净额（NET_PENDMORTGAGE_ASSET） 其他资产（OTHER_ASSET） 同业及其他金融机构存放款项（IOFI_DEPOSIT） 吸收存款（ACCEPT_DEPOSIT）  \
-0                                  None                              None              None                        None                 None
-1                                  None                              None              None                        None                 None
+  对子公司的投资（INVEST_SUBSIDIARY） 对联营和合营企业的投资（INVEST_JOINT） 待处理抵债资产（PEND_MORTGAGE_ASSET） 减:抵债资产减值准备（MORTGAGE_ASSET_IMPAIRMENT） 待处理抵债资产净额（NET_PENDMORTGAGE_ASSET）  \
+0                       None                      None                         None                                  None                              None
+1                       None                      None                         None                                  None                              None
 
-  汇出汇款（OUTWARD_REMIT） 存款证及应付票据（CD_NOTE_PAYABLE） 其中:存款证（DEPOSIT_CERTIFICATE） 其中:应付次级债券（SUBBOND_PAYABLE） 其他负债（OTHER_LIAB） 投资重估储备（INVEST_REVALUE_RESERVE）  \
-0                None                      None                        None                       None             None                           None
-1                None                      None                        None                       None             None                           None
+  其他资产（OTHER_ASSET） 同业及其他金融机构存放款项（IOFI_DEPOSIT） 吸收存款（ACCEPT_DEPOSIT） 汇出汇款（OUTWARD_REMIT） 存款证及应付票据（CD_NOTE_PAYABLE） 其中:存款证（DEPOSIT_CERTIFICATE）  \
+0              None                        None                 None                None                      None                        None
+1              None                        None                 None                None                      None                        None
 
-  套期储备（HEDGE_RESERVE） 其中:建议分派股利（ADVICE_ASSIGN_DIVIDEND） 上游列名 AGENT_BUSINESS_ASSET（未核实） 上游列名 AGENT_BUSINESS_LIAB（未核实） 现金及存放中央银行款项（CASH_DEPOSIT_PBC_YOY）  \
-0                None                              None                           None                          None                              None
-1                None                              None                           None                          None                              None
+  其中:应付次级债券（SUBBOND_PAYABLE） 其他负债（OTHER_LIAB） 投资重估储备（INVEST_REVALUE_RESERVE） 套期储备（HEDGE_RESERVE） 其中:建议分派股利（ADVICE_ASSIGN_DIVIDEND）  \
+0                       None             None                           None                None                              None
+1                       None             None                           None                None                              None
 
-  存放同业款项（DEPOSIT_INTERBANK_YOY） 贵金属（PRECIOUS_METAL_YOY） 应收款项类投资（INVEST_RECE_YOY） 对子公司的投资（INVEST_SUBSIDIARY_YOY） 对联营和合营企业的投资（INVEST_JOINT_YOY）  \
-0                          None                    None                     None                           None                          None
-1                          None                    None                     None                           None                          None
+  上游列名 AGENT_BUSINESS_ASSET（未核实） 上游列名 AGENT_BUSINESS_LIAB（未核实） 现金及存放中央银行款项（CASH_DEPOSIT_PBC_YOY） 存放同业款项（DEPOSIT_INTERBANK_YOY） 贵金属（PRECIOUS_METAL_YOY）  \
+0                           None                          None                              None                          None                    None
+1                           None                          None                              None                          None                    None
 
-  待处理抵债资产（PEND_MORTGAGE_ASSET_YOY） 减:抵债资产减值准备（MORTGAGE_ASSET_IMPAIRMENT_YOY） 待处理抵债资产净额（NET_PENDMORTGAGE_ASSET_YOY） 其他资产（OTHER_ASSET_YOY）  \
-0                             None                                      None                                  None                  None
-1                             None                                      None                                  None                  None
+  应收款项类投资（INVEST_RECE_YOY） 对子公司的投资（INVEST_SUBSIDIARY_YOY） 对联营和合营企业的投资（INVEST_JOINT_YOY） 待处理抵债资产（PEND_MORTGAGE_ASSET_YOY）  \
+0                     None                           None                          None                             None
+1                     None                           None                          None                             None
 
-  同业及其他金融机构存放款项（IOFI_DEPOSIT_YOY） 吸收存款（ACCEPT_DEPOSIT_YOY） 汇出汇款（OUTWARD_REMIT_YOY） 存款证及应付票据（CD_NOTE_PAYABLE_YOY） 其中:存款证（DEPOSIT_CERTIFICATE_YOY）  \
-0                            None                     None                    None                          None                            None
-1                            None                     None                    None                          None                            None
+  减:抵债资产减值准备（MORTGAGE_ASSET_IMPAIRMENT_YOY） 待处理抵债资产净额（NET_PENDMORTGAGE_ASSET_YOY） 其他资产（OTHER_ASSET_YOY） 同业及其他金融机构存放款项（IOFI_DEPOSIT_YOY）  \
+0                                      None                                  None                  None                            None
+1                                      None                                  None                  None                            None
 
-  其中:应付次级债券（SUBBOND_PAYABLE_YOY） 其他负债（OTHER_LIAB_YOY） 投资重估储备（INVEST_REVALUE_RESERVE_YOY） 套期储备（HEDGE_RESERVE_YOY） 其中:建议分派股利（ADVICE_ASSIGN_DIVIDEND_YOY）  \
-0                           None                 None                               None                    None                                  None
-1                           None                 None                               None                    None                                  None
+  吸收存款（ACCEPT_DEPOSIT_YOY） 汇出汇款（OUTWARD_REMIT_YOY） 存款证及应付票据（CD_NOTE_PAYABLE_YOY） 其中:存款证（DEPOSIT_CERTIFICATE_YOY） 其中:应付次级债券（SUBBOND_PAYABLE_YOY）  \
+0                     None                    None                          None                            None                           None
+1                     None                    None                          None                            None                           None
 
-  上游列名 AGENT_BUSINESS_ASSET_YOY（未核实） 上游列名 AGENT_BUSINESS_LIAB_YOY（未核实） 其中:客户资金存款（CUSTOMER_DEPOSIT） 其中:客户信用资金存款（CUSTOMER_CREDIT_DEPOSIT）  \
-0                               None                              None                        None                                 None
-1                               None                              None                        None                                 None
+  其他负债（OTHER_LIAB_YOY） 投资重估储备（INVEST_REVALUE_RESERVE_YOY） 套期储备（HEDGE_RESERVE_YOY） 其中:建议分派股利（ADVICE_ASSIGN_DIVIDEND_YOY） 上游列名 AGENT_BUSINESS_ASSET_YOY（未核实）  \
+0                 None                               None                    None                                  None                               None
+1                 None                               None                    None                                  None                               None
 
-  其中:客户备付金（CUSTOMER_EXCESS_RESERVE） 其中:信用备付金（CREDIT_EXCESS_RESERVE） 融出证券（FIN_SECURITY） 应收款项（RECEIVABLES） 存出保证金（REFUND_DEPOSIT_PAY） 其中:交易席位费（TRADE_SEAT_FEE）  \
-0                              None                            None               None              None                      None                     None
-1                              None                            None               None              None                      None                     None
+  上游列名 AGENT_BUSINESS_LIAB_YOY（未核实） 其中:客户资金存款（CUSTOMER_DEPOSIT） 其中:客户信用资金存款（CUSTOMER_CREDIT_DEPOSIT） 其中:客户备付金（CUSTOMER_EXCESS_RESERVE）  \
+0                              None                        None                                 None                              None
+1                              None                        None                                 None                              None
 
-  其中:质押借款（PLEDGE_LOAN） 信用交易代理买卖证券款（CREDIT_AGENT_SECURITY） 交易风险准备（TRADE_RISK_RESERVE） 其中:客户资金存款（CUSTOMER_DEPOSIT_YOY） 其中:客户信用资金存款（CUSTOMER_CREDIT_DEPOSIT_YOY）  \
-0                 None                               None                       None                            None                                     None
-1                 None                               None                       None                            None                                     None
+  其中:信用备付金（CREDIT_EXCESS_RESERVE） 融出证券（FIN_SECURITY） 应收款项（RECEIVABLES） 存出保证金（REFUND_DEPOSIT_PAY） 其中:交易席位费（TRADE_SEAT_FEE） 其中:质押借款（PLEDGE_LOAN）  \
+0                            None               None              None                      None                     None                 None
+1                            None               None              None                      None                     None                 None
+
+  信用交易代理买卖证券款（CREDIT_AGENT_SECURITY） 交易风险准备（TRADE_RISK_RESERVE） 其中:客户资金存款（CUSTOMER_DEPOSIT_YOY） 其中:客户信用资金存款（CUSTOMER_CREDIT_DEPOSIT_YOY）  \
+0                               None                       None                            None                                     None
+1                               None                       None                            None                                     None
 
   其中:客户备付金（CUSTOMER_EXCESS_RESERVE_YOY） 其中:信用备付金（CREDIT_EXCESS_RESERVE_YOY） 融出证券（FIN_SECURITY_YOY） 应收款项（RECEIVABLES_YOY） 存出保证金（REFUND_DEPOSIT_PAY_YOY）  \
 0                                  None                                None                   None                  None                          None
@@ -1340,9 +1344,9 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                                 None                                  None                       None                           None                   None
 1                                 None                                  None                       None                           None                   None
 
-  其中:未决赔款准备金（UC_RESERVE_YOY） 其中:未到期责任准备金（UD_RESERVE_YOY） 上游列名 OSOOPINION_TYPE（未核实）
-0                       None                        None                      None
-1                       None                        None                      None
+  其中:未决赔款准备金（UC_RESERVE_YOY） 其中:未到期责任准备金（UD_RESERVE_YOY） 审计意见（境外，上游冗余列，实际数据在 OSOPINION_TYPE）
+0                       None                        None                                None
+1                       None                        None                                None
 
 完整资产负债表（yearly）
      证券代码及市场    股票代码  股票简称      机构代码 机构类型         报告期 报告类型   报告期名称     证券类型代码        公告日期        更新日期   币种     吸收存款及同业存放  其中:应付账款（ACCOUNTS_PAYABLE）  \
@@ -1377,61 +1381,61 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                         None               None                         None              6.602469e+09             7.560835e+07                    None
 1                         None               None                         None              5.520007e+09             1.033678e+08                    None
 
-  衍生金融负债（DERIVE_FINLIAB）  开发支出（DEVELOP_EXPENSE） 上游列名 DIV_HOLDSALE_ASSET（未核实） 上游列名 DIV_HOLDSALE_LIAB（未核实） 其中:应付股利（DIVIDEND_PAYABLE） 其中:应收股利（DIVIDEND_RECE）  \
-0                   None           1.170100e+08                         None                        None                      None                   None
-1                   None           9.852288e+07                         None                        None                      None                   None
+  衍生金融负债（DERIVE_FINLIAB）  开发支出（DEVELOP_EXPENSE） 持有待售资产（上游冗余列，实际数据在 HOLDSALE_ASSET） 持有待售负债（上游冗余列，实际数据在 HOLDSALE_LIAB） 其中:应付股利（DIVIDEND_PAYABLE）  \
+0                   None           1.170100e+08                               None                              None                      None
+1                   None           9.852288e+07                               None                              None                      None
 
-   股东权益平衡项目（EQUITY_BALANCE） 股东权益其他项目（EQUITY_OTHER） 应收出口退税（EXPORT_REFUND_RECE） 应付手续费及佣金（FEE_COMMISSION_PAYABLE） 融出资金（FIN_FUND）  应收款项融资（FINANCE_RECE）  \
-0                       0.0                   None                       None                             None           None          4.457064e+09
-1                       0.0                   None                       None                             None           None                  None
+  其中:应收股利（DIVIDEND_RECE）  股东权益平衡项目（EQUITY_BALANCE） 股东权益其他项目（EQUITY_OTHER） 应收出口退税（EXPORT_REFUND_RECE） 应付手续费及佣金（FEE_COMMISSION_PAYABLE） 融出资金（FIN_FUND）  \
+0                   None                       0.0                   None                       None                             None           None
+1                   None                       0.0                   None                       None                             None           None
 
-   固定资产（FIXED_ASSET） 固定资产清理（FIXED_ASSET_DISPOSAL） 以公允价值计量且其变动计入其他综合收益的金融资产（FVTOCI_FINASSET） 以公允价值计量且其变动计入其他综合收益的金融资产（非流动）（FVTOCI_NCFINASSET）  \
-0       2.248812e+10                         None                                      None                                             None
-1       2.187145e+10                         None                                      None                                             None
+   应收款项融资（FINANCE_RECE）  固定资产（FIXED_ASSET） 固定资产清理（FIXED_ASSET_DISPOSAL） 以公允价值计量且其变动计入其他综合收益的金融资产（FVTOCI_FINASSET）  \
+0          4.457064e+09       2.248812e+10                         None                                      None
+1                  None       2.187145e+10                         None                                      None
 
-  以公允价值计量且其变动计入当期损益的金融资产（FVTPL_FINASSET） 以公允价值计量且其变动计入当期损益的金融负债（FVTPL_FINLIAB）  一般风险准备（GENERAL_RISK_RESERVE） 商誉（GOODWILL） 持有至到期投资（HOLD_MATURITY_INVEST）  \
-0                                   None                                  None                  1.061530e+09         None                          None
-1                                   None                                  None                  1.061530e+09         None                          None
+  以公允价值计量且其变动计入其他综合收益的金融资产（非流动）（FVTOCI_NCFINASSET） 以公允价值计量且其变动计入当期损益的金融资产（FVTPL_FINASSET） 以公允价值计量且其变动计入当期损益的金融负债（FVTPL_FINLIAB）  一般风险准备（GENERAL_RISK_RESERVE）  \
+0                                             None                                   None                                  None                  1.061530e+09
+1                                             None                                   None                                  None                  1.061530e+09
 
-  持有待售资产（HOLDSALE_ASSET） 持有待售负债（HOLDSALE_LIAB） 保险合同准备金（INSURANCE_CONTRACT_RESERVE）  无形资产（INTANGIBLE_ASSET） 其中:应付利息（INTEREST_PAYABLE） 其中:应收利息（INTEREST_RECE）  \
-0                   None                  None                                None            8.685619e+09                      None                   None
-1                   None                  None                                None            8.850206e+09                      None                   None
+  商誉（GOODWILL） 持有至到期投资（HOLD_MATURITY_INVEST） 持有待售资产（HOLDSALE_ASSET） 持有待售负债（HOLDSALE_LIAB） 保险合同准备金（INSURANCE_CONTRACT_RESERVE）  无形资产（INTANGIBLE_ASSET）  \
+0         None                          None                   None                  None                                None            8.685619e+09
+1         None                          None                   None                  None                                None            8.850206e+09
 
-  内部应付款（INTERNAL_PAYABLE） 内部应收款（INTERNAL_RECE）  存货（INVENTORY）  投资性房地产（INVEST_REALESTATE）  租赁负债（LEASE_LIAB）  拆出资金（LEND_FUND）  负债平衡项目（LIAB_BALANCE）  \
-0                    None                 None   6.142742e+10                 3108042.56      1.895049e+08     9.909619e+10                   0.0
-1                    None                 None   5.434329e+10                 7625167.83      3.139064e+08     1.271873e+11                   0.0
+  其中:应付利息（INTEREST_PAYABLE） 其中:应收利息（INTEREST_RECE） 内部应付款（INTERNAL_PAYABLE） 内部应收款（INTERNAL_RECE）  存货（INVENTORY）  投资性房地产（INVEST_REALESTATE）  租赁负债（LEASE_LIAB）  \
+0                      None                   None                    None                 None   6.142742e+10                 3108042.56      1.895049e+08
+1                      None                   None                    None                 None   5.434329e+10                 7625167.83      3.139064e+08
 
-  负债及股东权益平衡项目（LIAB_EQUITY_BALANCE） 负债和股东权益其他项目（LIAB_EQUITY_OTHER） 负债其他项目（LIAB_OTHER）  发放贷款及垫款（LOAN_ADVANCE） 向中央银行借款（LOAN_PBC）  长期股权投资（LONG_EQUITY_INVEST）  \
-0                             None                           None               None           1.553537e+09              None                1.471819e+08
-1                             None                           None               None           2.381228e+09              None                        None
+   拆出资金（LEND_FUND）  负债平衡项目（LIAB_BALANCE） 负债及股东权益平衡项目（LIAB_EQUITY_BALANCE） 负债和股东权益其他项目（LIAB_EQUITY_OTHER） 负债其他项目（LIAB_OTHER）  发放贷款及垫款（LOAN_ADVANCE）  \
+0     9.909619e+10                   0.0                             None                           None               None           1.553537e+09
+1     1.271873e+11                   0.0                             None                           None               None           2.381228e+09
 
-  长期借款（LONG_LOAN） 长期应付款（LONG_PAYABLE）  长期待摊费用（LONG_PREPAID_EXPENSE） 长期应收款（LONG_RECE） 长期应付职工薪酬（LONG_STAFFSALARY_PAYABLE）  少数股东权益（MINORITY_EQUITY）  \
-0            None                None                  1.353246e+08             None                               None             9.321443e+09
-1            None                None                  1.521059e+08             None                               None             8.905331e+09
+  向中央银行借款（LOAN_PBC）  长期股权投资（LONG_EQUITY_INVEST） 长期借款（LONG_LOAN） 长期应付款（LONG_PAYABLE）  长期待摊费用（LONG_PREPAID_EXPENSE） 长期应收款（LONG_RECE）  \
+0              None                1.471819e+08            None                None                  1.353246e+08             None
+1              None                        None            None                None                  1.521059e+08             None
 
-   货币资金（MONETARYFUNDS）  一年内到期的非流动资产（NONCURRENT_ASSET_1YEAR）  非流动资产平衡项目（NONCURRENT_ASSET_BALANCE） 非流动资产其他项目（NONCURRENT_ASSET_OTHER）  \
-0         5.169061e+10                         2.687111e+10                                  0.0                              None
-1         5.929582e+10                         1.210960e+09                                  0.0                              None
+  长期应付职工薪酬（LONG_STAFFSALARY_PAYABLE）  少数股东权益（MINORITY_EQUITY）  货币资金（MONETARYFUNDS）  一年内到期的非流动资产（NONCURRENT_ASSET_1YEAR）  非流动资产平衡项目（NONCURRENT_ASSET_BALANCE）  \
+0                               None             9.321443e+09         5.169061e+10                         2.687111e+10                                  0.0
+1                               None             8.905331e+09         5.929582e+10                         1.210960e+09                                  0.0
 
-   一年内到期的非流动负债（NONCURRENT_LIAB_1YEAR）  非流动负债平衡项目（NONCURRENT_LIAB_BALANCE） 非流动负债其他项目（NONCURRENT_LIAB_OTHER）  应付票据及应付账款（NOTE_ACCOUNTS_PAYABLE）  \
-0                        4.420624e+07                                 0.0                             None                      4.007309e+09
-1                        1.119511e+08                                 0.0                             None                      3.514969e+09
+  非流动资产其他项目（NONCURRENT_ASSET_OTHER）  一年内到期的非流动负债（NONCURRENT_LIAB_1YEAR）  非流动负债平衡项目（NONCURRENT_LIAB_BALANCE） 非流动负债其他项目（NONCURRENT_LIAB_OTHER）  \
+0                              None                        4.420624e+07                                 0.0                             None
+1                              None                        1.119511e+08                                 0.0                             None
 
-   应收票据及应收账款（NOTE_ACCOUNTS_RECE） 其中:应付票据（NOTE_PAYABLE）  其中:应收票据（NOTE_RECE） 油气资产（OIL_GAS_ASSET）  其他综合收益（OTHER_COMPRE_INCOME）  其他债权投资（OTHER_CREDITOR_INVEST）  \
-0                   2.609048e+06                  None                None                None                  -5778843.62                   3.496539e+09
-1                   2.003382e+09                  None        1.984408e+09                None                  -9916224.69                           None
+   应付票据及应付账款（NOTE_ACCOUNTS_PAYABLE）  应收票据及应收账款（NOTE_ACCOUNTS_RECE） 其中:应付票据（NOTE_PAYABLE）  其中:应收票据（NOTE_RECE） 油气资产（OIL_GAS_ASSET）  其他综合收益（OTHER_COMPRE_INCOME）  \
+0                      4.007309e+09                   2.609048e+06                  None                None                None                  -5778843.62
+1                      3.514969e+09                   2.003382e+09                  None        1.984408e+09                None                  -9916224.69
 
-   其他流动资产（OTHER_CURRENT_ASSET）  其他流动负债（OTHER_CURRENT_LIAB） 其他权益工具投资（OTHER_EQUITY_INVEST） 其中:其他权益工具（OTHER_EQUITY_OTHER） 其他权益工具（OTHER_EQUITY_TOOL）  \
-0                 5.102701e+07                9.949597e+08                          None                          None                      None
-1                 1.601766e+08                1.222694e+09                          None                          None                      None
+   其他债权投资（OTHER_CREDITOR_INVEST）  其他流动资产（OTHER_CURRENT_ASSET）  其他流动负债（OTHER_CURRENT_LIAB） 其他权益工具投资（OTHER_EQUITY_INVEST） 其中:其他权益工具（OTHER_EQUITY_OTHER）  \
+0                   3.496539e+09                 5.102701e+07                9.949597e+08                          None                          None
+1                           None                 1.601766e+08                1.222694e+09                          None                          None
 
-   其他非流动资产（OTHER_NONCURRENT_ASSET）  其他非流动金融资产（OTHER_NONCURRENT_FINASSET） 其他非流动负债（OTHER_NONCURRENT_LIAB） 其中:其他应付款（OTHER_PAYABLE） 其中:其他应收款（OTHER_RECE）  \
-0                     1.754730e+08                          4.105142e+09                           None                    None                 None
-1                     2.323958e+08                          4.028979e+09                           None                    None                 None
+  其他权益工具（OTHER_EQUITY_TOOL）  其他非流动资产（OTHER_NONCURRENT_ASSET）  其他非流动金融资产（OTHER_NONCURRENT_FINASSET） 其他非流动负债（OTHER_NONCURRENT_LIAB） 其中:其他应付款（OTHER_PAYABLE）  \
+0                      None                     1.754730e+08                          4.105142e+09                           None                    None
+1                      None                     2.323958e+08                          4.028979e+09                           None                    None
 
-   归属于母公司股东权益平衡项目（PARENT_EQUITY_BALANCE） 归属于母公司股东权益其他项目（PARENT_EQUITY_OTHER） 其中:永续债（PERPETUAL_BOND） 其中:永续债（PERPETUAL_BOND_PAYBALE）  \
-0                                    0.0                                None                   None                           None
-1                                    0.0                                None                   None                           None
+  其中:其他应收款（OTHER_RECE）  归属于母公司股东权益平衡项目（PARENT_EQUITY_BALANCE） 归属于母公司股东权益其他项目（PARENT_EQUITY_OTHER） 其中:永续债（PERPETUAL_BOND） 其中:永续债（PERPETUAL_BOND_PAYBALE）  \
+0                 None                                    0.0                                None                   None                           None
+1                 None                                    0.0                                None                   None                           None
 
   预计流动负债（PREDICT_CURRENT_LIAB） 预计负债（PREDICT_LIAB） 其中:优先股（PREFERRED_SHARES） 其中:优先股(应付债券)（PREFERRED_SHARES_PAYBALE） 应收保费（PREMIUM_RECE）  预付款项（PREPAYMENT）  \
 0                         None               None                     None                                   None               None        6637314.31
@@ -1497,153 +1501,157 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                             None                             None                   None                     19.609800                   -26.854999
 1                             None                             None                   None                     18.814908                    30.939642
 
-  衍生金融资产（DERIVE_FINASSET_YOY） 衍生金融负债（DERIVE_FINLIAB_YOY）  开发支出（DEVELOP_EXPENSE_YOY） 上游列名 DIV_HOLDSALE_ASSET_YOY（未核实） 上游列名 DIV_HOLDSALE_LIAB_YOY（未核实）  \
-0                        None                       None                  18.764276                             None                            None
-1                        None                       None                 -54.809244                             None                            None
+  衍生金融资产（DERIVE_FINASSET_YOY） 衍生金融负债（DERIVE_FINLIAB_YOY）  开发支出（DEVELOP_EXPENSE_YOY） 持有待售资产同比增长（上游冗余列，实际数据在 HOLDSALE_ASSET）  \
+0                        None                       None                  18.764276                                   None
+1                        None                       None                 -54.809244                                   None
 
-  其中:应付股利（DIVIDEND_PAYABLE_YOY） 其中:应收股利（DIVIDEND_RECE_YOY） 股东权益平衡项目（EQUITY_BALANCE_YOY） 股东权益其他项目（EQUITY_OTHER_YOY） 应收出口退税（EXPORT_REFUND_RECE_YOY）  \
-0                          None                       None                         None                       None                           None
-1                          None                       None                         None                       None                           None
+  持有待售负债同比增长（上游冗余列，实际数据在 HOLDSALE_LIAB） 其中:应付股利（DIVIDEND_PAYABLE_YOY） 其中:应收股利（DIVIDEND_RECE_YOY） 股东权益平衡项目（EQUITY_BALANCE_YOY） 股东权益其他项目（EQUITY_OTHER_YOY）  \
+0                                  None                          None                       None                         None                       None
+1                                  None                          None                       None                         None                       None
 
-  应付手续费及佣金（FEE_COMMISSION_PAYABLE_YOY） 融出资金（FIN_FUND_YOY） 应收款项融资（FINANCE_RECE_YOY） 固定资产清理（FIXED_ASSET_DISPOSAL_YOY）  固定资产（FIXED_ASSET_YOY）  \
-0                                 None               None                     None                             None               2.819546
-1                                 None               None                     None                             None               9.855535
+  应收出口退税（EXPORT_REFUND_RECE_YOY） 应付手续费及佣金（FEE_COMMISSION_PAYABLE_YOY） 融出资金（FIN_FUND_YOY） 应收款项融资（FINANCE_RECE_YOY） 固定资产清理（FIXED_ASSET_DISPOSAL_YOY）  \
+0                           None                                 None               None                     None                             None
+1                           None                                 None               None                     None                             None
 
-  以公允价值计量且其变动计入其他综合收益的金融资产（FVTOCI_FINASSET_YOY） 以公允价值计量且其变动计入其他综合收益的金融资产（非流动）（FVTOCI_NCFINASSET_YOY） 以公允价值计量且其变动计入当期损益的金融资产（FVTPL_FINASSET_YOY）  \
-0                                          None                                                 None                                       None
-1                                          None                                                 None                                       None
+   固定资产（FIXED_ASSET_YOY） 以公允价值计量且其变动计入其他综合收益的金融资产（FVTOCI_FINASSET_YOY） 以公允价值计量且其变动计入其他综合收益的金融资产（非流动）（FVTOCI_NCFINASSET_YOY）  \
+0               2.819546                                          None                                                 None
+1               9.855535                                          None                                                 None
 
-  以公允价值计量且其变动计入当期损益的金融负债（FVTPL_FINLIAB_YOY）  一般风险准备（GENERAL_RISK_RESERVE_YOY） 商誉（GOODWILL_YOY） 持有至到期投资（HOLD_MATURITY_INVEST_YOY） 持有待售资产（HOLDSALE_ASSET_YOY）  \
-0                                      None                               0.0             None                              None                       None
-1                                      None                               0.0             None                              None                       None
+  以公允价值计量且其变动计入当期损益的金融资产（FVTPL_FINASSET_YOY） 以公允价值计量且其变动计入当期损益的金融负债（FVTPL_FINLIAB_YOY）  一般风险准备（GENERAL_RISK_RESERVE_YOY） 商誉（GOODWILL_YOY）  \
+0                                       None                                      None                               0.0             None
+1                                       None                                      None                               0.0             None
 
-  持有待售负债（HOLDSALE_LIAB_YOY） 保险合同准备金（INSURANCE_CONTRACT_RESERVE_YOY）  无形资产（INTANGIBLE_ASSET_YOY） 其中:应付利息（INTEREST_PAYABLE_YOY） 其中:应收利息（INTEREST_RECE_YOY）  \
-0                      None                                    None                   -1.859698                          None                       None
-1                      None                                    None                    3.242299                          None                       None
+  持有至到期投资（HOLD_MATURITY_INVEST_YOY） 持有待售资产（HOLDSALE_ASSET_YOY） 持有待售负债（HOLDSALE_LIAB_YOY） 保险合同准备金（INSURANCE_CONTRACT_RESERVE_YOY）  无形资产（INTANGIBLE_ASSET_YOY）  \
+0                              None                       None                      None                                    None                   -1.859698
+1                              None                       None                      None                                    None                    3.242299
 
-  内部应付款（INTERNAL_PAYABLE_YOY） 内部应收款（INTERNAL_RECE_YOY）  存货（INVENTORY_YOY）  投资性房地产（INVEST_REALESTATE_YOY）  租赁负债（LEASE_LIAB_YOY）  拆出资金（LEND_FUND_YOY）  \
-0                        None                     None          13.035901                     -59.239683            -39.630115           -22.086409
-1                        None                     None          17.030405                      84.247537             17.728341            20.495188
+  其中:应付利息（INTEREST_PAYABLE_YOY） 其中:应收利息（INTEREST_RECE_YOY） 内部应付款（INTERNAL_PAYABLE_YOY） 内部应收款（INTERNAL_RECE_YOY）  存货（INVENTORY_YOY）  \
+0                          None                       None                        None                     None          13.035901
+1                          None                       None                        None                     None          17.030405
 
-  负债平衡项目（LIAB_BALANCE_YOY） 负债及股东权益平衡项目（LIAB_EQUITY_BALANCE_YOY） 负债和股东权益其他项目（LIAB_EQUITY_OTHER_YOY） 负债其他项目（LIAB_OTHER_YOY）  发放贷款及垫款（LOAN_ADVANCE_YOY）  \
-0                     None                                 None                               None                   None                 -34.759022
-1                     None                                 None                               None                   None                  11.751837
+   投资性房地产（INVEST_REALESTATE_YOY）  租赁负债（LEASE_LIAB_YOY）  拆出资金（LEND_FUND_YOY） 负债平衡项目（LIAB_BALANCE_YOY） 负债及股东权益平衡项目（LIAB_EQUITY_BALANCE_YOY）  \
+0                     -59.239683            -39.630115           -22.086409                     None                                 None
+1                      84.247537             17.728341            20.495188                     None                                 None
 
-  向中央银行借款（LOAN_PBC_YOY） 长期股权投资（LONG_EQUITY_INVEST_YOY） 长期借款（LONG_LOAN_YOY） 长期应付款（LONG_PAYABLE_YOY）  长期待摊费用（LONG_PREPAID_EXPENSE_YOY） 长期应收款（LONG_RECE_YOY）  \
-0                  None                           None                None                    None                        -11.032685                 None
-1                  None                           None                None                    None                         -4.968783                 None
+  负债和股东权益其他项目（LIAB_EQUITY_OTHER_YOY） 负债其他项目（LIAB_OTHER_YOY）  发放贷款及垫款（LOAN_ADVANCE_YOY） 向中央银行借款（LOAN_PBC_YOY） 长期股权投资（LONG_EQUITY_INVEST_YOY）  \
+0                               None                   None                 -34.759022                  None                           None
+1                               None                   None                  11.751837                  None                           None
 
-  长期应付职工薪酬（LONG_STAFFSALARY_PAYABLE_YOY）  少数股东权益（MINORITY_EQUITY_YOY）  货币资金（MONETARYFUNDS_YOY）  一年内到期的非流动资产（NONCURRENT_ASSET_1YEAR_YOY）  \
-0                                   None                     4.672619               -12.825882                              2118.993111
-1                                   None                    11.485288               -14.151287                                     None
+  长期借款（LONG_LOAN_YOY） 长期应付款（LONG_PAYABLE_YOY）  长期待摊费用（LONG_PREPAID_EXPENSE_YOY） 长期应收款（LONG_RECE_YOY） 长期应付职工薪酬（LONG_STAFFSALARY_PAYABLE_YOY）  \
+0                None                    None                        -11.032685                 None                                   None
+1                None                    None                         -4.968783                 None                                   None
 
-  非流动资产平衡项目（NONCURRENT_ASSET_BALANCE_YOY） 非流动资产其他项目（NONCURRENT_ASSET_OTHER_YOY）  一年内到期的非流动负债（NONCURRENT_LIAB_1YEAR_YOY）  \
-0                                    None                                  None                              -60.512909
-1                                    None                                  None                               96.216543
+   少数股东权益（MINORITY_EQUITY_YOY）  货币资金（MONETARYFUNDS_YOY）  一年内到期的非流动资产（NONCURRENT_ASSET_1YEAR_YOY） 非流动资产平衡项目（NONCURRENT_ASSET_BALANCE_YOY）  \
+0                     4.672619               -12.825882                              2118.993111                                    None
+1                    11.485288               -14.151287                                     None                                    None
 
-  非流动负债平衡项目（NONCURRENT_LIAB_BALANCE_YOY） 非流动负债其他项目（NONCURRENT_LIAB_OTHER_YOY）  应付票据及应付账款（NOTE_ACCOUNTS_PAYABLE_YOY）  应收票据及应收账款（NOTE_ACCOUNTS_RECE_YOY）  \
-0                                   None                                 None                             14.006945                         -99.869768
-1                                   None                                 None                             13.639370                        2596.093495
+  非流动资产其他项目（NONCURRENT_ASSET_OTHER_YOY）  一年内到期的非流动负债（NONCURRENT_LIAB_1YEAR_YOY） 非流动负债平衡项目（NONCURRENT_LIAB_BALANCE_YOY） 非流动负债其他项目（NONCURRENT_LIAB_OTHER_YOY）  \
+0                                  None                              -60.512909                                   None                                 None
+1                                  None                               96.216543                                   None                                 None
 
-  其中:应付票据（NOTE_PAYABLE_YOY）  其中:应收票据（NOTE_RECE_YOY） 油气资产（OIL_GAS_ASSET_YOY）  其他综合收益（OTHER_COMPRE_INCOME_YOY） 其他债权投资（OTHER_CREDITOR_INVEST_YOY）  \
-0                      None                    None                    None                        41.723349                              None
-1                      None            14142.053416                    None                       -63.587437                              None
+   应付票据及应付账款（NOTE_ACCOUNTS_PAYABLE_YOY）  应收票据及应收账款（NOTE_ACCOUNTS_RECE_YOY） 其中:应付票据（NOTE_PAYABLE_YOY）  其中:应收票据（NOTE_RECE_YOY） 油气资产（OIL_GAS_ASSET_YOY）  \
+0                             14.006945                         -99.869768                      None                    None                    None
+1                             13.639370                        2596.093495                      None            14142.053416                    None
 
-   其他流动资产（OTHER_CURRENT_ASSET_YOY）  其他流动负债（OTHER_CURRENT_LIAB_YOY） 其他权益工具投资（OTHER_EQUITY_INVEST_YOY） 其中:其他权益工具（OTHER_EQUITY_OTHER_YOY）  \
-0                       -68.143277                      -18.625603                              None                              None
-1                       124.324677                      -32.911104                              None                              None
+   其他综合收益（OTHER_COMPRE_INCOME_YOY） 其他债权投资（OTHER_CREDITOR_INVEST_YOY）  其他流动资产（OTHER_CURRENT_ASSET_YOY）  其他流动负债（OTHER_CURRENT_LIAB_YOY）  \
+0                        41.723349                              None                       -68.143277                      -18.625603
+1                       -63.587437                              None                       124.324677                      -32.911104
 
-  其他权益工具（OTHER_EQUITY_TOOL_YOY）  其他非流动资产（OTHER_NONCURRENT_ASSET_YOY）  其他非流动金融资产（OTHER_NONCURRENT_FINASSET_YOY） 其他非流动负债（OTHER_NONCURRENT_LIAB_YOY）  \
-0                          None                           -24.493916                                  1.890370                               None
-1                          None                           112.110624                                  0.663073                               None
+  其他权益工具投资（OTHER_EQUITY_INVEST_YOY） 其中:其他权益工具（OTHER_EQUITY_OTHER_YOY） 其他权益工具（OTHER_EQUITY_TOOL_YOY）  其他非流动资产（OTHER_NONCURRENT_ASSET_YOY）  \
+0                              None                              None                          None                           -24.493916
+1                              None                              None                          None                           112.110624
 
-  其中:其他应付款（OTHER_PAYABLE_YOY） 其中:其他应收款（OTHER_RECE_YOY） 归属于母公司股东权益平衡项目（PARENT_EQUITY_BALANCE_YOY） 归属于母公司股东权益其他项目（PARENT_EQUITY_OTHER_YOY）  \
-0                        None                     None                                      None                                    None
-1                        None                     None                                      None                                    None
+   其他非流动金融资产（OTHER_NONCURRENT_FINASSET_YOY） 其他非流动负债（OTHER_NONCURRENT_LIAB_YOY） 其中:其他应付款（OTHER_PAYABLE_YOY） 其中:其他应收款（OTHER_RECE_YOY）  \
+0                                  1.890370                               None                        None                     None
+1                                  0.663073                               None                        None                     None
 
-  其中:永续债（PERPETUAL_BOND_PAYBALE_YOY） 其中:永续债（PERPETUAL_BOND_YOY） 预计流动负债（PREDICT_CURRENT_LIAB_YOY） 预计负债（PREDICT_LIAB_YOY）  \
-0                               None                       None                             None                   None
-1                               None                       None                             None                   None
+  归属于母公司股东权益平衡项目（PARENT_EQUITY_BALANCE_YOY） 归属于母公司股东权益其他项目（PARENT_EQUITY_OTHER_YOY） 其中:永续债（PERPETUAL_BOND_PAYBALE_YOY） 其中:永续债（PERPETUAL_BOND_YOY）  \
+0                                      None                                    None                               None                       None
+1                                      None                                    None                               None                       None
 
-  其中:优先股(应付债券)（PREFERRED_SHARES_PAYBALE_YOY） 其中:优先股（PREFERRED_SHARES_YOY） 应收保费（PREMIUM_RECE_YOY）  预付款项（PREPAYMENT_YOY） 生产性生物资产（PRODUCTIVE_BIOLOGY_ASSET_YOY）  \
-0                                       None                         None                   None            -75.394602                                  None
-1                                       None                         None                   None            -22.003915                                  None
+  预计流动负债（PREDICT_CURRENT_LIAB_YOY） 预计负债（PREDICT_LIAB_YOY） 其中:优先股(应付债券)（PREFERRED_SHARES_PAYBALE_YOY） 其中:优先股（PREFERRED_SHARES_YOY） 应收保费（PREMIUM_RECE_YOY）  \
+0                             None                   None                                       None                         None                   None
+1                             None                   None                                       None                         None                   None
 
-  工程物资（PROJECT_MATERIAL_YOY） 应收分保合同准备金（RC_RESERVE_RECE_YOY） 应付分保账款（REINSURE_PAYABLE_YOY） 应收分保账款（REINSURE_RECE_YOY） 卖出回购金融资产款（SELL_REPO_FINASSET_YOY）  \
-0                       None                           None                         None                      None                              None
-1                       None                           None                         None                      None                              None
+   预付款项（PREPAYMENT_YOY） 生产性生物资产（PRODUCTIVE_BIOLOGY_ASSET_YOY） 工程物资（PROJECT_MATERIAL_YOY） 应收分保合同准备金（RC_RESERVE_RECE_YOY） 应付分保账款（REINSURE_PAYABLE_YOY）  \
+0            -75.394602                                  None                       None                           None                         None
+1            -22.003915                                  None                       None                           None                         None
 
-  结算备付金（SETTLE_EXCESS_RESERVE_YOY）  实收资本（或股本）（SHARE_CAPITAL_YOY） 应付短期债券（SHORT_BOND_PAYABLE_YOY） 应付短期融资款（SHORT_FIN_PAYABLE_YOY） 短期借款（SHORT_LOAN_YOY）  \
-0                             None                     -0.312657                           None                           None                 None
-1                             None                      0.000000                           None                           None                 None
+  应收分保账款（REINSURE_RECE_YOY） 卖出回购金融资产款（SELL_REPO_FINASSET_YOY） 结算备付金（SETTLE_EXCESS_RESERVE_YOY）  实收资本（或股本）（SHARE_CAPITAL_YOY） 应付短期债券（SHORT_BOND_PAYABLE_YOY）  \
+0                      None                              None                             None                     -0.312657                           None
+1                      None                              None                             None                      0.000000                           None
 
-  专项应付款（SPECIAL_PAYABLE_YOY） 专项储备（SPECIAL_RESERVE_YOY）  应付职工薪酬（STAFF_SALARY_PAYABLE_YOY） 应收补贴款（SUBSIDY_RECE_YOY）  盈余公积（SURPLUS_RESERVE_YOY）  \
-0                       None                      None                         -5.166639                    None                   8.378507
-1                       None                      None                          7.820369                    None                  19.582750
+  应付短期融资款（SHORT_FIN_PAYABLE_YOY） 短期借款（SHORT_LOAN_YOY） 专项应付款（SPECIAL_PAYABLE_YOY） 专项储备（SPECIAL_RESERVE_YOY）  应付职工薪酬（STAFF_SALARY_PAYABLE_YOY）  \
+0                           None                 None                       None                      None                         -5.166639
+1                           None                 None                       None                      None                          7.820369
 
-   应交税费（TAX_PAYABLE_YOY）  资产总计（TOTAL_ASSETS_YOY）  流动资产合计（TOTAL_CURRENT_ASSETS_YOY）  流动负债合计（TOTAL_CURRENT_LIAB_YOY）  股东权益合计（TOTAL_EQUITY_YOY）  \
-0               -0.26584                1.635843                          0.314622                      -12.218690                  4.936934
-1               11.05122                9.624112                         11.792805                       16.054954                  8.206714
+  应收补贴款（SUBSIDY_RECE_YOY）  盈余公积（SURPLUS_RESERVE_YOY）  应交税费（TAX_PAYABLE_YOY）  资产总计（TOTAL_ASSETS_YOY）  流动资产合计（TOTAL_CURRENT_ASSETS_YOY）  \
+0                    None                   8.378507               -0.26584                1.635843                          0.314622
+1                    None                  19.582750               11.05122                9.624112                         11.792805
 
-   负债和股东权益总计（TOTAL_LIAB_EQUITY_YOY）  负债合计（TOTAL_LIABILITIES_YOY）  非流动资产合计（TOTAL_NONCURRENT_ASSETS_YOY）  非流动负债合计（TOTAL_NONCURRENT_LIAB_YOY）  \
-0                          1.635843                   -12.396399                              8.679496                          -36.465445
-1                          9.624112                    16.088011                             -0.650653                           20.746290
+   流动负债合计（TOTAL_CURRENT_LIAB_YOY）  股东权益合计（TOTAL_EQUITY_YOY）  负债和股东权益总计（TOTAL_LIAB_EQUITY_YOY）  负债合计（TOTAL_LIABILITIES_YOY）  \
+0                      -12.218690                  4.936934                          1.635843                   -12.396399
+1                       16.054954                  8.206714                          9.624112                    16.088011
 
-   其他应付款合计（TOTAL_OTHER_PAYABLE_YOY）  其他应收款合计（TOTAL_OTHER_RECE_YOY）  归属于母公司股东权益总计（TOTAL_PARENT_EQUITY_YOY）  交易性金融资产（TRADE_FINASSET_NOTFVTPL_YOY）  \
-0                         -2.408275                      21.116632                               4.947032                                  None
-1                          4.140945                       8.921375                               8.085282                            -37.982081
+   非流动资产合计（TOTAL_NONCURRENT_ASSETS_YOY）  非流动负债合计（TOTAL_NONCURRENT_LIAB_YOY）  其他应付款合计（TOTAL_OTHER_PAYABLE_YOY）  其他应收款合计（TOTAL_OTHER_RECE_YOY）  \
+0                              8.679496                          -36.465445                         -2.408275                      21.116632
+1                             -0.650653                           20.746290                          4.140945                       8.921375
 
-  其中:交易性金融资产（TRADE_FINASSET_YOY） 交易性金融负债（TRADE_FINLIAB_NOTFVTPL_YOY） 其中:交易性金融负债（TRADE_FINLIAB_YOY） 减:库存股（TREASURY_SHARES_YOY）  未分配利润（UNASSIGN_RPOFIT_YOY）  \
-0                           None                                None                          None                       None                    4.988163
-1                           None                                None                          None                       None                    5.667740
+   归属于母公司股东权益总计（TOTAL_PARENT_EQUITY_YOY）  交易性金融资产（TRADE_FINASSET_NOTFVTPL_YOY） 其中:交易性金融资产（TRADE_FINASSET_YOY） 交易性金融负债（TRADE_FINLIAB_NOTFVTPL_YOY）  \
+0                               4.947032                                  None                           None                                None
+1                               8.085282                            -37.982081                           None                                None
 
-  未确定的投资损失（UNCONFIRM_INVEST_LOSS_YOY）  使用权资产（USERIGHT_ASSET_YOY） 审计意见(境内) 审计意见(境外) 上游列名 LISTING_STATE（未核实） 现金及存放中央银行款项（CASH_DEPOSIT_PBC）  \
-0                                None                 -45.995769     None     None                       0                          None
-1                                None                  30.676959     None     None                       0                          None
+  其中:交易性金融负债（TRADE_FINLIAB_YOY） 减:库存股（TREASURY_SHARES_YOY）  未分配利润（UNASSIGN_RPOFIT_YOY） 未确定的投资损失（UNCONFIRM_INVEST_LOSS_YOY）  使用权资产（USERIGHT_ASSET_YOY）  \
+0                          None                       None                    4.988163                                None                 -45.995769
+1                          None                       None                    5.667740                                None                  30.676959
 
-  存放同业款项（DEPOSIT_INTERBANK） 贵金属（PRECIOUS_METAL） 应收款项类投资（INVEST_RECE） 对子公司的投资（INVEST_SUBSIDIARY） 对联营和合营企业的投资（INVEST_JOINT） 待处理抵债资产（PEND_MORTGAGE_ASSET）  \
-0                      None                None                 None                       None                      None                         None
-1                      None                None                 None                       None                      None                         None
+  审计意见(境内) 审计意见(境外) 上游列名 LISTING_STATE（未核实） 现金及存放中央银行款项（CASH_DEPOSIT_PBC） 存放同业款项（DEPOSIT_INTERBANK） 贵金属（PRECIOUS_METAL） 应收款项类投资（INVEST_RECE）  \
+0     None     None                       0                          None                      None                None                 None
+1     None     None                       0                          None                      None                None                 None
 
-  减:抵债资产减值准备（MORTGAGE_ASSET_IMPAIRMENT） 待处理抵债资产净额（NET_PENDMORTGAGE_ASSET） 其他资产（OTHER_ASSET） 同业及其他金融机构存放款项（IOFI_DEPOSIT） 吸收存款（ACCEPT_DEPOSIT）  \
-0                                  None                              None              None                        None                 None
-1                                  None                              None              None                        None                 None
+  对子公司的投资（INVEST_SUBSIDIARY） 对联营和合营企业的投资（INVEST_JOINT） 待处理抵债资产（PEND_MORTGAGE_ASSET） 减:抵债资产减值准备（MORTGAGE_ASSET_IMPAIRMENT） 待处理抵债资产净额（NET_PENDMORTGAGE_ASSET）  \
+0                       None                      None                         None                                  None                              None
+1                       None                      None                         None                                  None                              None
 
-  汇出汇款（OUTWARD_REMIT） 存款证及应付票据（CD_NOTE_PAYABLE） 其中:存款证（DEPOSIT_CERTIFICATE） 其中:应付次级债券（SUBBOND_PAYABLE） 其他负债（OTHER_LIAB） 投资重估储备（INVEST_REVALUE_RESERVE）  \
-0                None                      None                        None                       None             None                           None
-1                None                      None                        None                       None             None                           None
+  其他资产（OTHER_ASSET） 同业及其他金融机构存放款项（IOFI_DEPOSIT） 吸收存款（ACCEPT_DEPOSIT） 汇出汇款（OUTWARD_REMIT） 存款证及应付票据（CD_NOTE_PAYABLE） 其中:存款证（DEPOSIT_CERTIFICATE）  \
+0              None                        None                 None                None                      None                        None
+1              None                        None                 None                None                      None                        None
 
-  套期储备（HEDGE_RESERVE） 其中:建议分派股利（ADVICE_ASSIGN_DIVIDEND） 上游列名 AGENT_BUSINESS_ASSET（未核实） 上游列名 AGENT_BUSINESS_LIAB（未核实） 现金及存放中央银行款项（CASH_DEPOSIT_PBC_YOY）  \
-0                None                              None                           None                          None                              None
-1                None                              None                           None                          None                              None
+  其中:应付次级债券（SUBBOND_PAYABLE） 其他负债（OTHER_LIAB） 投资重估储备（INVEST_REVALUE_RESERVE） 套期储备（HEDGE_RESERVE） 其中:建议分派股利（ADVICE_ASSIGN_DIVIDEND）  \
+0                       None             None                           None                None                              None
+1                       None             None                           None                None                              None
 
-  存放同业款项（DEPOSIT_INTERBANK_YOY） 贵金属（PRECIOUS_METAL_YOY） 应收款项类投资（INVEST_RECE_YOY） 对子公司的投资（INVEST_SUBSIDIARY_YOY） 对联营和合营企业的投资（INVEST_JOINT_YOY）  \
-0                          None                    None                     None                           None                          None
-1                          None                    None                     None                           None                          None
+  上游列名 AGENT_BUSINESS_ASSET（未核实） 上游列名 AGENT_BUSINESS_LIAB（未核实） 现金及存放中央银行款项（CASH_DEPOSIT_PBC_YOY） 存放同业款项（DEPOSIT_INTERBANK_YOY） 贵金属（PRECIOUS_METAL_YOY）  \
+0                           None                          None                              None                          None                    None
+1                           None                          None                              None                          None                    None
 
-  待处理抵债资产（PEND_MORTGAGE_ASSET_YOY） 减:抵债资产减值准备（MORTGAGE_ASSET_IMPAIRMENT_YOY） 待处理抵债资产净额（NET_PENDMORTGAGE_ASSET_YOY） 其他资产（OTHER_ASSET_YOY）  \
-0                             None                                      None                                  None                  None
-1                             None                                      None                                  None                  None
+  应收款项类投资（INVEST_RECE_YOY） 对子公司的投资（INVEST_SUBSIDIARY_YOY） 对联营和合营企业的投资（INVEST_JOINT_YOY） 待处理抵债资产（PEND_MORTGAGE_ASSET_YOY）  \
+0                     None                           None                          None                             None
+1                     None                           None                          None                             None
 
-  同业及其他金融机构存放款项（IOFI_DEPOSIT_YOY） 吸收存款（ACCEPT_DEPOSIT_YOY） 汇出汇款（OUTWARD_REMIT_YOY） 存款证及应付票据（CD_NOTE_PAYABLE_YOY） 其中:存款证（DEPOSIT_CERTIFICATE_YOY）  \
-0                            None                     None                    None                          None                            None
-1                            None                     None                    None                          None                            None
+  减:抵债资产减值准备（MORTGAGE_ASSET_IMPAIRMENT_YOY） 待处理抵债资产净额（NET_PENDMORTGAGE_ASSET_YOY） 其他资产（OTHER_ASSET_YOY） 同业及其他金融机构存放款项（IOFI_DEPOSIT_YOY）  \
+0                                      None                                  None                  None                            None
+1                                      None                                  None                  None                            None
 
-  其中:应付次级债券（SUBBOND_PAYABLE_YOY） 其他负债（OTHER_LIAB_YOY） 投资重估储备（INVEST_REVALUE_RESERVE_YOY） 套期储备（HEDGE_RESERVE_YOY） 其中:建议分派股利（ADVICE_ASSIGN_DIVIDEND_YOY）  \
-0                           None                 None                               None                    None                                  None
-1                           None                 None                               None                    None                                  None
+  吸收存款（ACCEPT_DEPOSIT_YOY） 汇出汇款（OUTWARD_REMIT_YOY） 存款证及应付票据（CD_NOTE_PAYABLE_YOY） 其中:存款证（DEPOSIT_CERTIFICATE_YOY） 其中:应付次级债券（SUBBOND_PAYABLE_YOY）  \
+0                     None                    None                          None                            None                           None
+1                     None                    None                          None                            None                           None
 
-  上游列名 AGENT_BUSINESS_ASSET_YOY（未核实） 上游列名 AGENT_BUSINESS_LIAB_YOY（未核实） 其中:客户资金存款（CUSTOMER_DEPOSIT） 其中:客户信用资金存款（CUSTOMER_CREDIT_DEPOSIT）  \
-0                               None                              None                        None                                 None
-1                               None                              None                        None                                 None
+  其他负债（OTHER_LIAB_YOY） 投资重估储备（INVEST_REVALUE_RESERVE_YOY） 套期储备（HEDGE_RESERVE_YOY） 其中:建议分派股利（ADVICE_ASSIGN_DIVIDEND_YOY） 上游列名 AGENT_BUSINESS_ASSET_YOY（未核实）  \
+0                 None                               None                    None                                  None                               None
+1                 None                               None                    None                                  None                               None
 
-  其中:客户备付金（CUSTOMER_EXCESS_RESERVE） 其中:信用备付金（CREDIT_EXCESS_RESERVE） 融出证券（FIN_SECURITY） 应收款项（RECEIVABLES） 存出保证金（REFUND_DEPOSIT_PAY） 其中:交易席位费（TRADE_SEAT_FEE）  \
-0                              None                            None               None              None                      None                     None
-1                              None                            None               None              None                      None                     None
+  上游列名 AGENT_BUSINESS_LIAB_YOY（未核实） 其中:客户资金存款（CUSTOMER_DEPOSIT） 其中:客户信用资金存款（CUSTOMER_CREDIT_DEPOSIT） 其中:客户备付金（CUSTOMER_EXCESS_RESERVE）  \
+0                              None                        None                                 None                              None
+1                              None                        None                                 None                              None
 
-  其中:质押借款（PLEDGE_LOAN） 信用交易代理买卖证券款（CREDIT_AGENT_SECURITY） 交易风险准备（TRADE_RISK_RESERVE） 其中:客户资金存款（CUSTOMER_DEPOSIT_YOY） 其中:客户信用资金存款（CUSTOMER_CREDIT_DEPOSIT_YOY）  \
-0                 None                               None                       None                            None                                     None
-1                 None                               None                       None                            None                                     None
+  其中:信用备付金（CREDIT_EXCESS_RESERVE） 融出证券（FIN_SECURITY） 应收款项（RECEIVABLES） 存出保证金（REFUND_DEPOSIT_PAY） 其中:交易席位费（TRADE_SEAT_FEE） 其中:质押借款（PLEDGE_LOAN）  \
+0                            None               None              None                      None                     None                 None
+1                            None               None              None                      None                     None                 None
+
+  信用交易代理买卖证券款（CREDIT_AGENT_SECURITY） 交易风险准备（TRADE_RISK_RESERVE） 其中:客户资金存款（CUSTOMER_DEPOSIT_YOY） 其中:客户信用资金存款（CUSTOMER_CREDIT_DEPOSIT_YOY）  \
+0                               None                       None                            None                                     None
+1                               None                       None                            None                                     None
 
   其中:客户备付金（CUSTOMER_EXCESS_RESERVE_YOY） 其中:信用备付金（CREDIT_EXCESS_RESERVE_YOY） 融出证券（FIN_SECURITY_YOY） 应收款项（RECEIVABLES_YOY） 存出保证金（REFUND_DEPOSIT_PAY_YOY）  \
 0                                  None                                None                   None                  None                          None
@@ -1685,7 +1693,7 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                                 None                                  None                       None                           None                   None
 1                                 None                                  None                       None                           None                   None
 
-  其中:未决赔款准备金（UC_RESERVE_YOY） 其中:未到期责任准备金（UD_RESERVE_YOY） 上游列名 OSOOPINION_TYPE（未核实）
-0                       None                        None                      None
-1                       None                        None                      None
+  其中:未决赔款准备金（UC_RESERVE_YOY） 其中:未到期责任准备金（UD_RESERVE_YOY） 审计意见（境外，上游冗余列，实际数据在 OSOPINION_TYPE）
+0                       None                        None                                None
+1                       None                        None                                None
 ```
