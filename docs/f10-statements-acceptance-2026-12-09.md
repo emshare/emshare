@@ -51,6 +51,16 @@
 - 当前仍有 53 个唯一字段（按字段集出现 76 处）保留上游列名并标注“未核实”：资产负债表 18 处、利润表 22 处、利润表单季 35 处、现金流量表 0 处、现金流量表单季 1 处。主要是余额类 OCI、代理业务资产/负债、应收代位追偿款、审计意见和上市状态等。
 - 剩余字段的核查结论：上游同类开源实现只透传原始列、不提供字段字典；东方财富财务分析页面不展示这些字段；正式年报也无法为全空字段建立唯一金额对应。例如 `DIV_HOLDSALE_ASSET`、`CONSUMPTIVE_BIOLOGICAL_ASSET`、`OSOOPINION_TYPE` 在所有样本为空，页面分别使用 `HOLDSALE_ASSET`、`PRODUCTIVE_BIOLOGY_ASSET`、`OSOPINION_TYPE` 等同义列。这些冗余字段不能凭名称猜测口径，继续保持未核实。
 - 2026-12-09 进一步对美的集团、招商银行、中信证券、中国平安、隆平高科、北大荒等公司的历史期间做定向扫描：资产负债表旧准则科目（预提费用、消耗性生物资产、持有待售、代理业务资产/负债、应收代位追偿款、一年内到期的递延收益）、利润表余额类 OCI、信用风险公允价值变动、持有至到期投资重分类、研发费用明细等均无返回；审计意见（境外）与上市状态没有公开枚举。这些字段不是缺少一次核对，而是上游当前不提供非空数据。在取得东方财富字段字典或确认字段废弃前，无法继续关闭。
+
+## 东方财富官方字段字典核对（2026-12-09）
+
+已获取东方财富官方量化数据字典（[股票数据文档](https://emt.18.cn/api/quant-help/data/stock.html) 及其 [PDF 数据字典](https://emt.18.cn/api/quant-help/data/book.pdf)），并逐项比对剩余字段：
+
+- 字典覆盖标准科目：持有待售资产/负债、递延收益、其他综合收益（含归母/少数股东）、综合收益总额（含归母/少数股东）、研发费用、生产性生物资产、代理买卖证券款、代理承销证券款、持有至到期投资等。
+- 字典不覆盖 F10 剩余字段的精确名称：消耗性生物资产、代理业务资产/负债、应收代位追偿款、预提费用、一年内到期的递延收益、审计意见（境外）、上市状态、OCI 余额、TCI 余额、`EFFECT_TCI_BALANCE`、`PRECOMBINE_TCI`、`HMI_AFA`、`CREDITRISK_FAIRVALUE_CHANGE`、`ME_RESEARCH_EXPENSE` 等。
+- 字段名也无法一一对应：官方字典使用 `hold_for_sale` / `liab_hold_for_sale`、`exp_rd`、`prof_pre_merge` 等名称，F10 使用 `DIV_HOLDSALE_ASSET` / `DIV_HOLDSALE_LIAB`、`ME_RESEARCH_EXPENSE`、`PRECOMBINE_TCI` 等；`PRECOMBINE_TCI`（合并前综合收益总额）与官方 `prof_pre_merge`（被合并方合并前实现利润）概念也不相同。
+
+因此官方字典只能确认少数标准科目的概念，不能为剩余 53 个唯一字段建立字段级一一对应。这些字段继续保持“未核实”，等待东方财富字段字典补充或确认字段废弃。
 - OCI 等式证据保存在 [f10_oci_validation.json](../tests/fixtures/eastmoney/f10_oci_validation.json)：`ABLE_OCI + UNABLE_OCI = PARENT_OCI`、`PARENT_OCI + MINORITY_OCI = OTHER_COMPRE_INCOME`、`NETPROFIT + OTHER_COMPRE_INCOME = TOTAL_COMPRE_INCOME`、`PARENT_NETPROFIT + PARENT_OCI = PARENT_TCI`、`MINORITY_INTEREST + MINORITY_OCI = MINORITY_TCI` 在万科、美的、贵州茅台三家公司均成立。000002 的 `ABLE_OCI = CONVERT_DIFF`、`UNABLE_OCI = OTHERRIGHT_FAIRVALUE_CHANGE`，000333 的 `ABLE_OCI = RIGHTLAW_ABLE_OCI + CASHFLOW_HEDGE_VALID + CONVERT_DIFF`，600519 的 `ABLE_OCI = CREDITOR_FAIRVALUE_CHANGE + CONVERT_DIFF` 逐项吻合。据此确认 `ABLE_OCI` / `UNABLE_OCI` 是归属于母公司的单季税后净额分类，外币折算、其他权益工具、套期储备、债权投资等字段的归属。
 - 金额单位按 F10 报表口径为元；`*_YOY`、`*_RATIO`、`*_QOQ` 按上游百分数保留。未对剩余字段逐列用正式财报复算，不能宣称所有科目、单位和历史期间均已验收。
 - 字段名沿用上游列名（大写），DataFrame 默认列名使用中文标签；重复标签追加上游列名以保证列名唯一。
