@@ -84,7 +84,7 @@ uv run pytest tests/guards tests/unit/test_gen_interface_doc.py tests/unit/test_
 uv run python tools/capture_live_interface_samples.py --write --direct --only financial_indicator_report financial_indicator_quarterly --output tests/fixtures/eastmoney/financial_indicators.json
 ```
 
-该接口的字段语义仍存在证据缺口，详见 [主要财务指标交付记录](../financial-indicators-acceptance-2026-12-07.md)；样例更新或守卫通过不改变未验收状态。
+该接口的字段语义仍存在证据缺口，详见维护者本地主要财务指标交付记录；样例更新或守卫通过不改变未验收状态。
 
 
 机构调研、基金持仓及股东/董监高行为的 13 个 dataset 共用一份独立样本，分别保存每个 dataset 的完整原始响应和请求哈希；基金持仓汇总另保存末页响应以核对总数：
@@ -105,7 +105,7 @@ uv run pytest -q tests/unit/test_research_holdings_behavior_pagination_validatio
 
 该补证固定为每页 50 条的相邻页和首页重复查询，覆盖 7 个受影响 dataset，不代表全部历史或长期并发下的快照一致性。字段值变化后仍须重新审阅映射与文档，不可仅替换哈希。
 
-这批接口的完整分页验收另以 15 个指定查询覆盖全部 13 个 dataset，逐页保存独立 fixture，并通过正式公开入口回放；每个场景完成后立即落盘。报告期和筛选范围见 [机构调研、基金持仓与股东行为验收记录](../research-holdings-behavior-acceptance-2026-12-08.md)：
+这批接口的完整分页验收另以 15 个指定查询覆盖全部 13 个 dataset，逐页保存独立 fixture，并通过正式公开入口回放；每个场景完成后立即落盘。报告期和筛选范围见维护者本地机构调研、基金持仓与股东行为验收记录：
 
 ```bash
 uv run python tools/capture_research_holdings_behavior_full_validation.py --write --direct
@@ -131,7 +131,7 @@ uv run python tools/capture_live_research_pagination.py --write --direct
 uv run python tools/capture_fund_flow_rankings.py --write --direct --output tests/fixtures/eastmoney/fund_flow_rankings_validation.json
 ```
 
-资金流完整分页、页长边界、其他周期与市场分支、`limit=0` 全历史及排序参数仍缺真实上游验证；样例更新或守卫通过不改变未验收状态，详见 [研报、盈利预测与资金流排行验收记录](../research-and-fund-flow-acceptance-2026-12-08.md)。
+资金流完整分页、页长边界、其他周期与市场分支、`limit=0` 全历史及排序参数仍缺真实上游验证；样例更新或守卫通过不改变未验收状态，详见维护者本地研报、盈利预测与资金流排行验收记录。
 
 ## 展示标准
 
