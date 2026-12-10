@@ -1,0 +1,145 @@
+{
+ "_provenance": {
+  "source": "EastMoney public endpoints",
+  "transport": "direct requests without proxy pool; formal public entries",
+  "capture_tool": "manual/urllib",
+  "captured_at": "2026-12-10T03:01:23.430305+00:00",
+  "sample_rule": "single small-page live smoke per public interface; full responses remain in batch fixtures"
+ },
+ "http_calls": 27,
+ "interfaces": [
+  {
+   "batch": "A",
+   "name": "stock_financial_indicator_em",
+   "ok": true,
+   "items": 1,
+   "total": 1
+  },
+  {
+   "batch": "A",
+   "name": "balance_sheet_em",
+   "ok": true,
+   "items": 2,
+   "total": 620
+  },
+  {
+   "batch": "A",
+   "name": "income_statement_em",
+   "ok": true,
+   "items": 2,
+   "total": 620
+  },
+  {
+   "batch": "A",
+   "name": "cash_flow_statement_em",
+   "ok": true,
+   "items": 2,
+   "total": 620
+  },
+  {
+   "batch": "A",
+   "name": "stock_balance_sheet_em",
+   "ok": true,
+   "items": 1,
+   "total": 1
+  },
+  {
+   "batch": "A",
+   "name": "stock_income_statement_em",
+   "ok": true,
+   "items": 1,
+   "total": 1
+  },
+  {
+   "batch": "A",
+   "name": "stock_cash_flow_statement_em",
+   "ok": true,
+   "items": 1,
+   "total": 1
+  },
+  {
+   "batch": "A",
+   "name": "stock_share_structure_em",
+   "ok": true,
+   "items": 13,
+   "total": 13
+  },
+  {
+   "batch": "A",
+   "name": "stock_business_composition_em",
+   "ok": true,
+   "items": 200,
+   "total": 200
+  },
+  {
+   "batch": "B",
+   "name": "institution_research_em",
+   "ok": true,
+   "items": 2,
+   "total": 11410
+  },
+  {
+   "batch": "B",
+   "name": "fund_holdings_em",
+   "ok": true,
+   "items": 2,
+   "total": 3863
+  },
+  {
+   "batch": "B",
+   "name": "shareholder_behavior_em",
+   "ok": true,
+   "items": 2,
+   "total": 56559
+  },
+  {
+   "batch": "C",
+   "name": "stock_fund_flow_individual_rank_em",
+   "ok": true,
+   "items": 2,
+   "total": 5304
+  },
+  {
+   "batch": "C",
+   "name": "stock_fund_flow_main_em",
+   "ok": true,
+   "items": 2,
+   "total": 5304
+  },
+  {
+   "batch": "C",
+   "name": "index_fund_flow_em",
+   "ok": true,
+   "items": 10,
+   "total": 10
+  },
+  {
+   "batch": "C",
+   "name": "board_fund_flow_rank_em",
+   "ok": true,
+   "items": 2,
+   "total": 496
+  },
+  {
+   "batch": "C",
+   "name": "board_fund_flow_component_em",
+   "ok": true,
+   "items": 2,
+   "total": 36
+  },
+  {
+   "batch": "C",
+   "name": "stock_research_report_em",
+   "ok": true,
+   "items": 2,
+   "total": 229
+  },
+  {
+   "batch": "C",
+   "name": "stock_profit_forecast_em",
+   "ok": true,
+   "items": 2,
+   "total": 2757
+  }
+ ]
+}
