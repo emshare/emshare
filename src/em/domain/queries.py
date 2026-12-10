@@ -65,6 +65,53 @@ class BoardFundFlowQuery:
 
 
 @dataclass(frozen=True)
+class StockFundFlowRankQuery:
+    """个股资金流排行；默认取今日，全量模式自动翻完全部页。"""
+
+    indicator: str = "今日"  # 今日 / 3日 / 5日 / 10日
+    page: int | None = None  # None 自动翻页；指定正整数时只取一页
+    size: int = 100
+
+
+@dataclass(frozen=True)
+class StockMainFundFlowQuery:
+    """主力净流入排名；默认查询上游的全部股票范围。"""
+
+    symbol: str = "全部股票"
+    page: int | None = None
+    size: int = 100
+
+
+@dataclass(frozen=True)
+class BoardFundFlowRankQuery:
+    """行业 / 概念 / 地域板块资金流排行。"""
+
+    indicator: str = "今日"  # 今日 / 5日 / 10日
+    sector_type: str = "行业资金流"  # 行业资金流 / 概念资金流 / 地域资金流
+    page: int | None = None
+    size: int = 100
+
+
+@dataclass(frozen=True)
+class BoardFundFlowComponentQuery:
+    """板块成分股资金流；symbol 使用东方财富板块代码。"""
+
+    symbol: str = "BK1034"
+    indicator: str = "今日"  # 今日 / 5日 / 10日
+    page: int | None = None
+    size: int = 100
+
+
+@dataclass(frozen=True)
+class IndexFundFlowQuery:
+    """沪深大盘历史资金流；limit=0 表示取上游可返回的全部交易日。"""
+
+    period: str = "daily"
+    limit: int = 0
+    indices: tuple[str, str] = ("1.000001", "0.399001")
+
+
+@dataclass(frozen=True)
 class BoardKlineQuery:
     """板块（行业 / 概念 / 地域）历史 K 线（push2his，日 / 周 / 月 / 分钟）。
 
@@ -120,6 +167,35 @@ class FundListQuery:
     sort: str = "f3"  # 排序字段（上游 f* 字段名）
     page: int = 1
     size: int = 20
+
+
+@dataclass(frozen=True)
+class StockFinancialIndicatorQuery:
+    """单只 A 股主要财务指标；按报告期累计值或单季度口径查询。"""
+
+    code: str = "301389"
+    market: str = "sz"  # sz / sh / bj
+    dataset: str = "report"  # report 按报告期 / quarterly 按单季度
+    start_date: str | None = None  # 报告期范围 YYYYMMDD；两端留空取全部历史
+    end_date: str | None = None
+
+
+@dataclass(frozen=True)
+class StockProfitForecastQuery:
+    """东方财富分析师盈利预测；默认自动翻完所有页，不代表公司业绩预告。"""
+
+    industry: str | None = None  # 行业板块名称；None 查询全市场
+    page: int | None = None  # None 自动翻完全部页；指定正整数时只取该页
+    size: int = 500  # 上游最大可用页长，默认为 500
+
+
+@dataclass(frozen=True)
+class StockResearchReportQuery:
+    """指定 A 股的个股研报；默认自动翻完所有页，从 2000 年起查询。"""
+
+    code: str = "000001"
+    page: int | None = None  # None 自动翻完全部页；指定正整数时只取该页
+    size: int = 100  # 上游实际页长上限为 100
 
 
 @dataclass(frozen=True)
@@ -519,3 +595,112 @@ class StockNoticeQuery:
     notice_type: str = "全部"
     start_date: str | None = None
     end_date: str | None = None
+
+
+@dataclass(frozen=True)
+class InstitutionResearchQuery:
+    """机构调研查询。
+
+    ``dataset`` selects detailed visits or the summary report. ``date`` is the
+    exclusive lower bound: visit date for ``detail`` and announcement date for
+    ``statistics``. If omitted, the channel uses a recent rolling window.
+    """
+
+    dataset: str = "detail"  # detail / statistics
+    date: str | None = None  # YYYYMMDD，开区间下界
+    limit: int | None = None  # 最大条数；None 或 0 表示不设上限
+
+
+@dataclass(frozen=True)
+class FundHoldingsQuery:
+    """机构投资者/基金持仓查询。
+
+    ``market`` summarizes holdings by stock for an investor category;
+    ``fund_detail`` returns each stock position held by one fund. ``report_date``
+    is the financial reporting period (quarter end), not a publication date.
+    """
+
+    dataset: str = "market"  # market / fund_detail
+    report_date: str | None = None  # 季末 YYYYMMDD；留空取最近已结束季度
+    code: str | None = None  # 基金代码；fund_detail 必填
+    investor_type: str = "基金持仓"  # 仅 market 使用
+    limit: int | None = None  # 最大条数；None 或 0 表示不设上限
+
+
+@dataclass(frozen=True)
+class ShareholderBehaviorQuery:
+    """股东行为及董监高持股变动查询。"""
+
+    dataset: str = "free_analysis"  # 可选值见 shareholder_behavior_em 的 dataset
+    report_date: str | None = None  # 报表类 dataset 的季末 YYYYMMDD
+    code: str | None = None  # 仅 management_person 使用
+    holder_type: str = "社保"  # freeholder change / statistics / teamwork
+    direction: str = "全部"  # executive_change：全部 / 股东增持 / 股东减持
+    person_name: str | None = None  # 仅 management_person 使用
+    limit: int | None = None  # 最大条数；None 或 0 表示不设上限
+
+
+@dataclass(frozen=True)
+class StockBalanceSheetQuery:
+    """A 股完整资产负债表（F10 全部科目）查询。
+
+    ``dataset``：``report`` 全部报告期 / ``yearly`` 仅年报；退市股票使用 ``report``。
+    ``company_type``：``auto`` 由主要财务指标的 ``ORG_TYPE`` 自动判断，也可显式指定
+    ``general`` / ``bank`` / ``securities`` / ``insurance``。
+    日期为报告期 ``YYYYMMDD``，两端留空取全部历史。
+    """
+
+    code: str = "600519"
+    market: str = "sh"
+    dataset: str = "report"
+    company_type: str = "auto"
+    start_date: str | None = None
+    end_date: str | None = None
+
+
+@dataclass(frozen=True)
+class StockIncomeStatementQuery:
+    """A 股完整利润表（F10 全部科目）查询。
+
+    ``dataset``：``report`` 全部报告期 / ``yearly`` 仅年报 / ``quarterly`` 单季度。
+    其余字段含义同 ``StockBalanceSheetQuery``。
+    """
+
+    code: str = "600519"
+    market: str = "sh"
+    dataset: str = "report"
+    company_type: str = "auto"
+    start_date: str | None = None
+    end_date: str | None = None
+
+
+@dataclass(frozen=True)
+class StockCashFlowStatementQuery:
+    """A 股完整现金流量表（F10 全部科目）查询。
+
+    ``dataset``：``report`` 全部报告期 / ``yearly`` 仅年报 / ``quarterly`` 单季度。
+    其余字段含义同 ``StockBalanceSheetQuery``。
+    """
+
+    code: str = "600519"
+    market: str = "sh"
+    dataset: str = "report"
+    company_type: str = "auto"
+    start_date: str | None = None
+    end_date: str | None = None
+
+
+@dataclass(frozen=True)
+class StockShareStructureQuery:
+    """A 股股本结构查询；``market`` 为 sh / sz / bj。"""
+
+    code: str = "603392"
+    market: str = "sh"
+
+
+@dataclass(frozen=True)
+class StockBusinessCompositionQuery:
+    """A 股主营构成查询；按产品分类、产品、地区等口径披露收入、成本与毛利率。"""
+
+    code: str = "600519"
+    market: str = "sh"

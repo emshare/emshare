@@ -9,16 +9,16 @@ from pathlib import Path
 import pytest
 
 import em
-from em.channels.eastmoney.ashare_corporate_actions.stock_dividend_em import (
+from em.channels.eastmoney.ashare_corporate_actions.stock_dividend.stock_dividend_em import (
     stock_dividend_request,
 )
-from em.channels.eastmoney.ashare_corporate_actions.stock_repurchase_em import (
+from em.channels.eastmoney.ashare_corporate_actions.stock_repurchase.stock_repurchase_em import (
     stock_repurchase_request,
 )
-from em.channels.eastmoney.ashare_corporate_actions.stock_restricted_release_em import (
+from em.channels.eastmoney.ashare_corporate_actions.stock_restricted_release.stock_restricted_release_em import (
     stock_restricted_release_request,
 )
-from em.channels.eastmoney.ashare_corporate_actions.stock_suspension_em import (
+from em.channels.eastmoney.ashare_corporate_actions.stock_suspension.stock_suspension_em import (
     stock_suspension_request,
 )
 from em.channels.eastmoney.ashare_stocks.stock_valuation.stock_valuation_em import (
@@ -228,7 +228,7 @@ def test_default_date_lookup_rejects_missing_date_field() -> None:
 
 def test_suspension_today_and_explicit_day_requests(monkeypatch) -> None:
     monkeypatch.setattr(
-        "em.channels.eastmoney.ashare_corporate_actions.stock_suspension_em.beijing_today",
+        "em.channels.eastmoney.ashare_corporate_actions.stock_suspension.stock_suspension_em.beijing_today",
         lambda: "2026-12-06",
     )
     today = stock_suspension_request(StockSuspensionQuery())

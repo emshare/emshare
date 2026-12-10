@@ -9,12 +9,16 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 │   ├── board_fund_flow/        # 板块资金流    │   ├── board_fund_flow_em.md
 │   ├── board_kline/            # 板块K线       │   ├── board_kline_em.md
 │   ├── board_industry_list/    # 板块列表      │   ├── board_industry_list_em.md
+│   ├── board_fund_flow_rank/   # 板块资金流排行│   ├── board_fund_flow_rank_em.md
+│   ├── board_fund_flow_component/ # 板块成分股资金流 │   ├── board_fund_flow_component_em.md
 │   └── board_changes/          # 板块异动      │   └── board_changes_em.md
 ├── ashare_stocks/              # 沪深京个股    ├── ashare_stocks/
 │   ├── stock_list/             # 个股列表      │   ├── stock_list_em.md
 │   │                           # (全量翻页在   │   └── stock_list_all_em.md
 │   │                           #  应用层)      │
-│   ├── stock_fund_flow/        # 个股资金流    │   ├── stock_fund_flow_em.md
+│   ├── stock_fund_flow/        # 个股资金流族   │   ├── stock_fund_flow_em.md
+│   │                           # (历史/排行/主力)│   ├── stock_fund_flow_individual_rank_em.md
+│   │                           #               │   └── stock_fund_flow_main_em.md
 │   ├── stock_kline/            # K线(个股+指数)│   ├── stock_kline_em.md
 │   ├── stock_trends/           # 分时(个股+指数)│   ├── stock_trends_em.md
 │   ├── stock_limit_pool/       # 涨跌停股池    │   ├── stock_limit_pool_em.md
@@ -23,10 +27,10 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 │   ├── stock_bid_ask/          # 五档盘口      │   ├── stock_bid_ask_em.md
 │   └── stock_changes/          # 盘口异动      │   └── stock_changes_em.md
 ├── ashare_corporate_actions/   # 公司行动      ├── ashare_corporate_actions/
-│   ├── stock_dividend_em.py    # 分红送配      │   ├── stock_dividend_em.md
-│   ├── stock_repurchase_em.py  # 股票回购      │   ├── stock_repurchase_em.md
-│   ├── stock_restricted_release_em.py # 限售解禁 │   ├── stock_restricted_release_em.md
-│   └── stock_suspension_em.py # 停复牌        │   └── stock_suspension_em.md
+│   ├── stock_dividend/         # 分红送配      │   ├── stock_dividend_em.md
+│   ├── stock_repurchase/       # 股票回购      │   ├── stock_repurchase_em.md
+│   ├── stock_restricted_release/ # 限售解禁    │   ├── stock_restricted_release_em.md
+│   └── stock_suspension/       # 停复牌        │   └── stock_suspension_em.md
 ├── ashare_billboard/           # 龙虎榜        ├── ashare_billboard/
 │   ├── billboard_detail/       # 龙虎榜详情    │   ├── billboard_detail_em.md
 │   ├── billboard_stock_stats/  # 个股上榜统计  │   ├── billboard_stock_stats_em.md
@@ -50,23 +54,36 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 │   ├── earnings_express/       # 业绩快报      │   ├── earnings_express_em.md
 │   ├── earnings_forecast/      # 业绩预告      │   ├── earnings_forecast_em.md
 │   └── earnings_schedule/      # 预约披露      │   └── earnings_schedule_em.md
-├── ashare_financial_statements/# 三大报表      ├── ashare_financial_statements/
+├── ashare_financial_statements/# 财务报表与指标 ├── ashare_financial_statements/
+│   ├── stock_financial_indicator/ # 主要财务指标 │   ├── stock_financial_indicator_em.md
 │   ├── balance_sheet/          # 资产负债表    │   ├── balance_sheet_em.md
 │   ├── income_statement/       # 利润表        │   ├── income_statement_em.md
-│   └── cash_flow_statement/    # 现金流量表    │   └── cash_flow_statement_em.md
+│   ├── cash_flow_statement/    # 现金流量表    │   ├── cash_flow_statement_em.md
+│   ├── stock_balance_sheet/    # 完整资产负债表│   ├── stock_balance_sheet_em.md
+│   ├── stock_income_statement/ # 完整利润表    │   ├── stock_income_statement_em.md
+│   ├── stock_cash_flow_statement/ # 完整现金流量表 │   ├── stock_cash_flow_statement_em.md
+│   ├── stock_share_structure/  # 股本结构      │   ├── stock_share_structure_em.md
+│   └── stock_business_composition/ # 主营构成  │   └── stock_business_composition_em.md
+├── ashare_research/            # 研报、盈利预测与机构调研 ├── ashare_research/
+│   ├── stock_profit_forecast/  # 分析师盈利预测│   ├── stock_profit_forecast_em.md
+│   ├── stock_research_report/  # 个股研报      │   ├── stock_research_report_em.md
+│   └── institution_research/   # 机构调研      │   └── institution_research_em.md
 ├── ashare_shareholders/         # 股东数据      ├── ashare_shareholders/
-│   └── shareholder_data/        # 统一查询      │   └── shareholder_data_em.md
+│   ├── shareholder_data/        # 统一查询      │   ├── shareholder_data_em.md
+│   └── shareholder_behavior/    # 股东行为      │   └── shareholder_behavior_em.md
 ├── ashare_pledge/               # 股权质押      ├── ashare_pledge/
 │   └── pledge_data/             # 统一查询      │   └── pledge_data_em.md
 ├── ashare_notices/              # A 股公告      ├── ashare_notices/
 │   └── stock_notice/            # 统一查询      │   └── stock_notices_em.md
 ├── ashare_indices/              # 沪深京指数    ├── ashare_indices/
-│   └── index_list/             # 指数列表      │   └── index_list_em.md
+│   ├── index_list/             # 指数列表      │   ├── index_list_em.md
+│   └── index_fund_flow/        # 大盘指数资金流│   └── index_fund_flow_em.md
 ├── hk_market/                  # 港股市场      ├── hk_market/
 │   └── hk_stock_list/          # 港股列表      │   └── hk_stock_list_em.md
 ├── us_market/.gitkeep          # 美股市场      ├── us_market/.gitkeep
 ├── fund_market/                # 基金市场      ├── fund_market/
-│   └── fund_list/              # 场内基金列表  │   └── fund_list_em.md
+│   ├── fund_list/              # 场内基金列表  │   ├── fund_list_em.md
+│   └── fund_holdings/          # 机构投资者持仓│   └── fund_holdings_em.md
 ├── bond_market/.gitkeep        # 债券市场      ├── bond_market/.gitkeep
 ├── global_indices/.gitkeep     # 全球指数      ├── global_indices/.gitkeep
 ├── forex_market/.gitkeep       # 外汇市场      ├── forex_market/.gitkeep
@@ -76,10 +93,12 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 ├── special_quotes/.gitkeep     # 特色行情      ├── special_quotes/.gitkeep
 ├── stock_connect/              # 沪深港通      ├── stock_connect/
 │   └── stock_connect_em.py     # 统一查询      │   └── stock_connect_em.md
+├── fund_flow_rankings.py       # 资金流排行公共请求构造与响应映射（跨分组共用）
 ├── config.py                   # 渠道配置      ├── overview.md          # 接口预览
 ├── request.py                  # 请求句柄      ├── directory_tree.md   # 目录结构(本页)
 ├── datacenter.py               # 数据中心报表公共部分（列映射 / 换算 / 过滤条件）
 ├── mapping.py                  # 报文映射      └── eastmoney.md         # 渠道总览
+├── network.py                  # 东财网络故障判据（注入通用传输层）
 ├── source.py                   # 取数来源
 └── __init__.py
 ```

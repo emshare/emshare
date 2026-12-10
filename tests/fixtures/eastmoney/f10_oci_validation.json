@@ -1,0 +1,173 @@
+{
+ "_provenance": {
+  "captured_at": "2026-12-09T12:03:00Z",
+  "source": "EastMoney Data Center",
+  "report": "RPT_F10_FINANCE_GINCOMEQC",
+  "note": "OCI 等式复算样本，每个公司取最新单季一行"
+ },
+ "000002_2026Q3": {
+  "request": {
+   "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+   "params": {
+    "reportName": "RPT_F10_FINANCE_GINCOMEQC",
+    "columns": "SECUCODE,REPORT_DATE,OTHER_COMPRE_INCOME,UNABLE_OCI,ABLE_OCI,RIGHTLAW_UNABLE_OCI,SETUP_PROFIT_CHANGE,UNABLE_OCI_OTHER,RIGHTLAW_ABLE_OCI,OTHERRIGHT_FAIRVALUE_CHANGE,CASHFLOW_HEDGE_VALID,CREDITOR_FAIRVALUE_CHANGE,CREDITOR_IMPAIRMENT_RESERVE,FINANCE_OCI_AMT,ABLE_OCI_OTHER,PARENT_OCI,MINORITY_OCI,PARENT_TCI,MINORITY_TCI,TOTAL_COMPRE_INCOME,NETPROFIT,PARENT_NETPROFIT,MINORITY_INTEREST,CONVERT_DIFF",
+    "filter": "(SECUCODE=\"000002.SZ\")",
+    "pageNumber": "1",
+    "pageSize": "1",
+    "sortColumns": "REPORT_DATE",
+    "sortTypes": "-1",
+    "source": "WEB",
+    "client": "WEB"
+   }
+  },
+  "response": {
+   "version": "86a54abb58a8e2160b54c32f1434b3a2",
+   "result": {
+    "pages": 99,
+    "data": [
+     {
+      "SECUCODE": "000002.SZ",
+      "REPORT_DATE": "2026-09-30 00:00:00",
+      "OTHER_COMPRE_INCOME": 9555322.42,
+      "UNABLE_OCI": -111277172.52,
+      "ABLE_OCI": 133434442.35,
+      "RIGHTLAW_UNABLE_OCI": 0,
+      "SETUP_PROFIT_CHANGE": null,
+      "UNABLE_OCI_OTHER": null,
+      "RIGHTLAW_ABLE_OCI": 0,
+      "OTHERRIGHT_FAIRVALUE_CHANGE": -111277172.52,
+      "CASHFLOW_HEDGE_VALID": null,
+      "CREDITOR_FAIRVALUE_CHANGE": null,
+      "CREDITOR_IMPAIRMENT_RESERVE": null,
+      "FINANCE_OCI_AMT": null,
+      "ABLE_OCI_OTHER": null,
+      "PARENT_OCI": 22157269.83,
+      "MINORITY_OCI": -12601947.41,
+      "PARENT_TCI": -8970502265.14,
+      "MINORITY_TCI": -749273122.88,
+      "TOTAL_COMPRE_INCOME": -9719775388.02,
+      "NETPROFIT": -9729330710.44,
+      "PARENT_NETPROFIT": -8992659534.97,
+      "MINORITY_INTEREST": -736671175.47,
+      "CONVERT_DIFF": 133434442.35
+     }
+    ],
+    "count": 99
+   },
+   "success": true,
+   "message": "ok",
+   "code": 0
+  },
+  "response_sha256": "429d4446bec8ce9bb605c5179350d6cb8d012ae51670f19fddf37210b10cf6bc"
+ },
+ "000333_2026Q3": {
+  "request": {
+   "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+   "params": {
+    "reportName": "RPT_F10_FINANCE_GINCOMEQC",
+    "columns": "SECUCODE,REPORT_DATE,OTHER_COMPRE_INCOME,UNABLE_OCI,ABLE_OCI,RIGHTLAW_UNABLE_OCI,SETUP_PROFIT_CHANGE,UNABLE_OCI_OTHER,RIGHTLAW_ABLE_OCI,OTHERRIGHT_FAIRVALUE_CHANGE,CASHFLOW_HEDGE_VALID,CREDITOR_FAIRVALUE_CHANGE,CREDITOR_IMPAIRMENT_RESERVE,FINANCE_OCI_AMT,ABLE_OCI_OTHER,PARENT_OCI,MINORITY_OCI,PARENT_TCI,MINORITY_TCI,TOTAL_COMPRE_INCOME,NETPROFIT,PARENT_NETPROFIT,MINORITY_INTEREST,CONVERT_DIFF",
+    "filter": "(SECUCODE=\"000333.SZ\")",
+    "pageNumber": "1",
+    "pageSize": "1",
+    "sortColumns": "REPORT_DATE",
+    "sortTypes": "-1",
+    "source": "WEB",
+    "client": "WEB"
+   }
+  },
+  "response": {
+   "version": "851ae9ff8ccb6ecc9f790dd348fa8cb1",
+   "result": {
+    "pages": 75,
+    "data": [
+     {
+      "SECUCODE": "000333.SZ",
+      "REPORT_DATE": "2026-09-30 00:00:00",
+      "OTHER_COMPRE_INCOME": -964779000,
+      "UNABLE_OCI": -35863000,
+      "ABLE_OCI": -855451000,
+      "RIGHTLAW_UNABLE_OCI": null,
+      "SETUP_PROFIT_CHANGE": -23270000,
+      "UNABLE_OCI_OTHER": null,
+      "RIGHTLAW_ABLE_OCI": -3048000,
+      "OTHERRIGHT_FAIRVALUE_CHANGE": null,
+      "CASHFLOW_HEDGE_VALID": 270375000,
+      "CREDITOR_FAIRVALUE_CHANGE": null,
+      "CREDITOR_IMPAIRMENT_RESERVE": null,
+      "FINANCE_OCI_AMT": null,
+      "ABLE_OCI_OTHER": null,
+      "PARENT_OCI": -891314000,
+      "MINORITY_OCI": -73465000,
+      "PARENT_TCI": 14056020000,
+      "MINORITY_TCI": -105111000,
+      "TOTAL_COMPRE_INCOME": 13950909000,
+      "NETPROFIT": 14915688000,
+      "PARENT_NETPROFIT": 14947334000,
+      "MINORITY_INTEREST": -31646000,
+      "CONVERT_DIFF": -1122778000
+     }
+    ],
+    "count": 75
+   },
+   "success": true,
+   "message": "ok",
+   "code": 0
+  },
+  "response_sha256": "cbe3262162a5fea47010499c02f69d998f036f5132a79568ad50bc9bbac17ada"
+ },
+ "600519_2026Q3": {
+  "request": {
+   "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+   "params": {
+    "reportName": "RPT_F10_FINANCE_GINCOMEQC",
+    "columns": "SECUCODE,REPORT_DATE,OTHER_COMPRE_INCOME,UNABLE_OCI,ABLE_OCI,RIGHTLAW_UNABLE_OCI,SETUP_PROFIT_CHANGE,UNABLE_OCI_OTHER,RIGHTLAW_ABLE_OCI,OTHERRIGHT_FAIRVALUE_CHANGE,CASHFLOW_HEDGE_VALID,CREDITOR_FAIRVALUE_CHANGE,CREDITOR_IMPAIRMENT_RESERVE,FINANCE_OCI_AMT,ABLE_OCI_OTHER,PARENT_OCI,MINORITY_OCI,PARENT_TCI,MINORITY_TCI,TOTAL_COMPRE_INCOME,NETPROFIT,PARENT_NETPROFIT,MINORITY_INTEREST,CONVERT_DIFF",
+    "filter": "(SECUCODE=\"600519.SH\")",
+    "pageNumber": "1",
+    "pageSize": "1",
+    "sortColumns": "REPORT_DATE",
+    "sortTypes": "-1",
+    "source": "WEB",
+    "client": "WEB"
+   }
+  },
+  "response": {
+   "version": "cbb5f7cbbe936c814e4ca7e34e2f3925",
+   "result": {
+    "pages": 99,
+    "data": [
+     {
+      "SECUCODE": "600519.SH",
+      "REPORT_DATE": "2026-09-30 00:00:00",
+      "OTHER_COMPRE_INCOME": 2780837.5,
+      "UNABLE_OCI": null,
+      "ABLE_OCI": 600562.04,
+      "RIGHTLAW_UNABLE_OCI": null,
+      "SETUP_PROFIT_CHANGE": null,
+      "UNABLE_OCI_OTHER": null,
+      "RIGHTLAW_ABLE_OCI": null,
+      "OTHERRIGHT_FAIRVALUE_CHANGE": null,
+      "CASHFLOW_HEDGE_VALID": null,
+      "CREDITOR_FAIRVALUE_CHANGE": 2269266.3,
+      "CREDITOR_IMPAIRMENT_RESERVE": null,
+      "FINANCE_OCI_AMT": null,
+      "ABLE_OCI_OTHER": null,
+      "PARENT_OCI": 600562.04,
+      "MINORITY_OCI": 2180275.46,
+      "PARENT_TCI": 19951146122.13,
+      "MINORITY_TCI": 735447366.63,
+      "TOTAL_COMPRE_INCOME": 20686593488.76,
+      "NETPROFIT": 20683812651.26,
+      "PARENT_NETPROFIT": 19950545560.09,
+      "MINORITY_INTEREST": 733267091.17,
+      "CONVERT_DIFF": -1668704.26
+     }
+    ],
+    "count": 99
+   },
+   "success": true,
+   "message": "ok",
+   "code": 0
+  },
+  "response_sha256": "9501524419330f6ee3bcf2dda77a034c4cc28777c2b51920e93c3e4645cbe68c"
+ }
+}

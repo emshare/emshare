@@ -1,0 +1,931 @@
+{
+  "_provenance": {
+    "captured_at": "2026-12-08T02:09:28Z",
+    "source": "EastMoney Data Center",
+    "transport": "emshare HttpClient and EastMoneySource",
+    "capture_tool": "tools/capture_live_interface_samples.py",
+    "sample_rule": "Each response is a parsed upstream payload captured live with pageSize=2; response bodies are retained unchanged."
+  },
+  "research_detail": {
+    "query": {
+      "dataset": "detail",
+      "date": "20261125",
+      "limit": 2
+    },
+    "resolved_date": null,
+    "captured_at": "2026-12-08T08:42:53Z",
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_ORG_SURVEY",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,RECEIVE_OBJECT,ORG_TYPE,INVESTIGATORS,RECEIVE_WAY_EXPLAIN,RECEPTIONIST,RECEIVE_PLACE,RECEIVE_START_DATE,NOTICE_DATE,IS_SOURCE,NUMBERNEW",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "NOTICE_DATE,RECEIVE_START_DATE,SECURITY_CODE,NUMBERNEW,RECEIVE_OBJECT,ORG_TYPE,INVESTIGATORS,RECEIVE_WAY_EXPLAIN,RECEPTIONIST,RECEIVE_PLACE",
+        "sortTypes": "-1,-1,1,-1,1,1,1,1,1,1",
+        "filter": "(IS_SOURCE=\"1\")(RECEIVE_START_DATE>'2026-11-25')",
+        "quoteColumns": "f2~01~SECURITY_CODE~CLOSE_PRICE,f3~01~SECURITY_CODE~CHANGE_RATE"
+      }
+    },
+    "response": {
+      "version": "26f1e6d96bc89e7eac7ac57e0fb1ae48",
+      "result": {
+        "pages": 1649,
+        "data": [
+          {
+            "SECURITY_CODE": "600159",
+            "SECURITY_NAME_ABBR": "大龙地产",
+            "RECEIVE_OBJECT": "投资者",
+            "ORG_TYPE": null,
+            "INVESTIGATORS": null,
+            "RECEIVE_WAY_EXPLAIN": "业绩说明会",
+            "RECEPTIONIST": "公司董事、总经理 范学朋,董事、董事会秘书 刘宗,财务总监 贾子婷,独立董事 张小军",
+            "RECEIVE_PLACE": "上海证券交易所上证路演中心(网址:https://roadshow.sseinfo.com/)",
+            "RECEIVE_START_DATE": "2026-12-08 00:00:00",
+            "NOTICE_DATE": "2026-12-09 00:00:00",
+            "IS_SOURCE": "1",
+            "NUMBERNEW": "1",
+            "CLOSE_PRICE": 2.12,
+            "CHANGE_RATE": 5.47
+          },
+          {
+            "SECURITY_CODE": "002115",
+            "SECURITY_NAME_ABBR": "三维通信",
+            "RECEIVE_OBJECT": "中德证券",
+            "ORG_TYPE": "证券公司",
+            "INVESTIGATORS": null,
+            "RECEIVE_WAY_EXPLAIN": "特定对象调研,现场参观",
+            "RECEPTIONIST": "投关经理 缪哲",
+            "RECEIVE_PLACE": "三维大厦2楼会议室",
+            "RECEIVE_START_DATE": "2026-12-08 00:00:00",
+            "NOTICE_DATE": "2026-12-08 00:00:00",
+            "IS_SOURCE": "1",
+            "NUMBERNEW": "2",
+            "CLOSE_PRICE": 8.25,
+            "CHANGE_RATE": 5.1
+          }
+        ],
+        "count": 3298
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "94368aad98c4b8d40146816ce5fe5379ad4bc561e7c63999749266d83006af66"
+  },
+  "shareholder_free_analysis": {
+    "query": {
+      "dataset": "free_analysis",
+      "report_date": "20260930",
+      "limit": 2
+    },
+    "resolved_date": null,
+    "captured_at": "2026-12-08T07:35:55Z",
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_CUSTOM_F10_EH_FREEHOLDERS_JOIN_FREEHOLDER_SHAREANALYSIS",
+        "columns": "HOLDER_RANK,HOLDER_NAME,HOLDER_TYPE,SECURITY_CODE,SECURITY_NAME_ABBR,END_DATE,HOLD_NUM,HOLD_NUM_CHANGE,HOLD_RATIO_CHANGE,HOLDNUM_CHANGE_NAME,HOLDER_MARKET_CAP,NOTICE_DATE;D10_ADJCHRATE,D30_ADJCHRATE,D60_ADJCHRATE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "UPDATE_DATE,SECURITY_CODE,HOLDER_RANK",
+        "sortTypes": "-1,1,1",
+        "filter": "(END_DATE='2026-09-30')"
+      }
+    },
+    "response": {
+      "version": "bb90088118e21268266953040f21f193",
+      "result": {
+        "pages": 28280,
+        "data": [
+          {
+            "HOLDER_RANK": 1,
+            "HOLDER_NAME": "HKSCC NOMINEES LIMITED",
+            "HOLDER_TYPE": "其它",
+            "SECURITY_CODE": "688981",
+            "SECURITY_NAME_ABBR": "中芯国际",
+            "END_DATE": "2026-09-30 00:00:00",
+            "HOLD_NUM": 4693002430,
+            "HOLD_NUM_CHANGE": "63329",
+            "HOLD_RATIO_CHANGE": -0.0091,
+            "HOLDNUM_CHANGE_NAME": "增加",
+            "HOLDER_MARKET_CAP": 525569342135.7,
+            "NOTICE_DATE": "2026-11-13 00:00:00",
+            "D10_ADJCHRATE": 5.42986425,
+            "D30_ADJCHRATE": 15.18552036,
+            "D60_ADJCHRATE": 15.18552036
+          },
+          {
+            "HOLDER_RANK": 2,
+            "HOLDER_NAME": "大唐控股(香港)投资有限公司",
+            "HOLDER_TYPE": "投资公司",
+            "SECURITY_CODE": "688981",
+            "SECURITY_NAME_ABBR": "中芯国际",
+            "END_DATE": "2026-09-30 00:00:00",
+            "HOLD_NUM": 1083042595,
+            "HOLD_NUM_CHANGE": "不变",
+            "HOLD_RATIO_CHANGE": -0.0023,
+            "HOLDNUM_CHANGE_NAME": "不变",
+            "HOLDER_MARKET_CAP": 121289940214.05,
+            "NOTICE_DATE": "2026-11-13 00:00:00",
+            "D10_ADJCHRATE": 5.42986425,
+            "D30_ADJCHRATE": 15.18552036,
+            "D60_ADJCHRATE": 15.18552036
+          }
+        ],
+        "count": 56559
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "2390a304979afbc46971c5f854dc69b92c1a2f4b304b32bfe975e98df58252d5"
+  },
+  "research_statistics": {
+    "query": {
+      "dataset": "statistics",
+      "date": "20261101",
+      "limit": 2
+    },
+    "resolved_date": null,
+    "captured_at": "2026-12-08T08:42:53Z",
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_ORG_SURVEYNEW",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,SUM,RECEIVE_WAY_EXPLAIN,RECEPTIONIST,RECEIVE_PLACE,RECEIVE_START_DATE,NOTICE_DATE,NUMBERNEW,IS_SOURCE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "NOTICE_DATE,SUM,RECEIVE_START_DATE,SECURITY_CODE,RECEIVE_WAY_EXPLAIN,RECEPTIONIST,RECEIVE_PLACE",
+        "sortTypes": "-1,-1,-1,1,1,1,1",
+        "filter": "(NUMBERNEW=\"1\")(IS_SOURCE=\"1\")(NOTICE_DATE>'2026-11-01')",
+        "quoteColumns": "f2~01~SECURITY_CODE~CLOSE_PRICE,f3~01~SECURITY_CODE~CHANGE_RATE"
+      }
+    },
+    "response": {
+      "version": "ed8ae047e3282fdaded4125e39da2732",
+      "result": {
+        "pages": 1363,
+        "data": [
+          {
+            "SECURITY_CODE": "600159",
+            "SECURITY_NAME_ABBR": "大龙地产",
+            "SUM": 1,
+            "RECEIVE_WAY_EXPLAIN": "业绩说明会",
+            "RECEPTIONIST": "公司董事、总经理 范学朋,董事、董事会秘书 刘宗,财务总监 贾子婷,独立董事 张小军",
+            "RECEIVE_PLACE": "上海证券交易所上证路演中心(网址:https://roadshow.sseinfo.com/)",
+            "RECEIVE_START_DATE": "2026-12-08 00:00:00",
+            "NOTICE_DATE": "2026-12-09 00:00:00",
+            "NUMBERNEW": "1",
+            "IS_SOURCE": "1",
+            "CLOSE_PRICE": 2.12,
+            "CHANGE_RATE": 5.47
+          },
+          {
+            "SECURITY_CODE": "002531",
+            "SECURITY_NAME_ABBR": "天顺风能",
+            "SUM": 78,
+            "RECEIVE_WAY_EXPLAIN": "特定对象调研,电话会议",
+            "RECEPTIONIST": "董秘 朱彬,IR总监 邓子龙",
+            "RECEIVE_PLACE": "线上",
+            "RECEIVE_START_DATE": "2026-12-08 00:00:00",
+            "NOTICE_DATE": "2026-12-08 00:00:00",
+            "NUMBERNEW": "1",
+            "IS_SOURCE": "1",
+            "CLOSE_PRICE": 5.6,
+            "CHANGE_RATE": 10.02
+          }
+        ],
+        "count": 2725
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "c8a0e5cc8db6bd64fb55df706bd47b9039689ec9319f00e644fff2cad3302777"
+  },
+  "fund_detail": {
+    "query": {
+      "dataset": "fund_detail",
+      "report_date": "20260930",
+      "code": "005827",
+      "limit": 2
+    },
+    "resolved_date": null,
+    "captured_at": "2026-12-08T07:25:27Z",
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_MAINDATA_MAIN_POSITIONDETAILS",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,TOTAL_SHARES,HOLD_MARKET_CAP,TOTAL_SHARES_RATIO,FREE_SHARES_RATIO,HOLDER_CODE,REPORT_DATE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "SECURITY_CODE",
+        "sortTypes": "-1",
+        "filter": "(HOLDER_CODE=\"005827\")(REPORT_DATE='2026-09-30')"
+      }
+    },
+    "response": {
+      "version": "e357a83c895bea2548a426087670a996",
+      "result": {
+        "pages": 4,
+        "data": [
+          {
+            "SECURITY_CODE": "601333",
+            "SECURITY_NAME_ABBR": "广深铁路",
+            "TOTAL_SHARES": 90000001,
+            "HOLD_MARKET_CAP": 277200003.08,
+            "TOTAL_SHARES_RATIO": 1.27055172,
+            "FREE_SHARES_RATIO": 1.59228994,
+            "HOLDER_CODE": "005827",
+            "REPORT_DATE": "2026-09-30 00:00:00"
+          },
+          {
+            "SECURITY_CODE": "600809",
+            "SECURITY_NAME_ABBR": "山西汾酒",
+            "TOTAL_SHARES": 4730000,
+            "HOLD_MARKET_CAP": 546788000,
+            "TOTAL_SHARES_RATIO": 0.38771629,
+            "FREE_SHARES_RATIO": 0.38771629,
+            "HOLDER_CODE": "005827",
+            "REPORT_DATE": "2026-09-30 00:00:00"
+          }
+        ],
+        "count": 8
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "98c18c858eb75db8cf480520dab68114d23801b4c58e29ef11c196c0a49e4d9a"
+  },
+  "fund_market": {
+    "query": {
+      "dataset": "market",
+      "report_date": "20260930",
+      "investor_type": "基金持仓",
+      "limit": 2
+    },
+    "captured_at": "2026-12-08T07:25:28Z",
+    "request": {
+      "url": "https://data.eastmoney.com/dataapi/zlsj/list",
+      "params": {
+        "date": "2026-09-30",
+        "type": "1",
+        "zjc": "0",
+        "sortField": "HOULD_NUM",
+        "sortDirec": "1",
+        "pageNum": "1",
+        "pageSize": "2",
+        "p": "1",
+        "pageNo": "1"
+      }
+    },
+    "response": {
+      "data": [
+        {
+          "SECURITY_INNER_CODE": "1000009743",
+          "SECURITY_CODE": "300308",
+          "SECURITY_NAME_ABBR": "中际旭创",
+          "REPORT_DATE": "2026-09-30 00:00:00",
+          "ORG_TYPE": "01",
+          "HOULD_NUM": 2429,
+          "TOTAL_SHARES": 211549985,
+          "HOLD_VALUE": 171025469873.4,
+          "FREESHARES_RATIO": 19.0596392,
+          "HOLDCHA": "减仓",
+          "HOLDCHA_NUM": -3182632,
+          "HOLDCHA_RATIO": -1.48,
+          "SECUCODE": "300308.SZ",
+          "TOTALSHARES_RATIO": 17.95978101,
+          "ORG_TYPE_NAME": "基金",
+          "QCHANGE_RATE": -36.343307086614,
+          "FREE_MARKET_CAP": 171025469873.4,
+          "FREE_SHARES": 211549985,
+          "SECURITY_TYPE_CODE": "058001001",
+          "HOLDCHA_VALUE": -101684953716.6,
+          "FREESHARES_RATIO_CHANGE": -1,
+          "TYPE_NUM": 1
+        },
+        {
+          "SECURITY_INNER_CODE": "1001194744",
+          "SECURITY_CODE": "300750",
+          "SECURITY_NAME_ABBR": "宁德时代",
+          "REPORT_DATE": "2026-09-30 00:00:00",
+          "ORG_TYPE": "01",
+          "HOULD_NUM": 1845,
+          "TOTAL_SHARES": 301554657,
+          "HOLD_VALUE": 87785576199.2701,
+          "FREESHARES_RATIO": 7.07772241,
+          "HOLDCHA": "减仓",
+          "HOLDCHA_NUM": -19815245,
+          "HOLDCHA_RATIO": -6.17,
+          "SECUCODE": "300750.SZ",
+          "TOTALSHARES_RATIO": 6.51693099,
+          "ORG_TYPE_NAME": "基金",
+          "QCHANGE_RATE": -25.659904102778,
+          "FREE_MARKET_CAP": 87785576199.2701,
+          "FREE_SHARES": 301554657,
+          "SECURITY_TYPE_CODE": "058001001",
+          "HOLDCHA_VALUE": -38516008985.7499,
+          "FREESHARES_RATIO_CHANGE": -1,
+          "TYPE_NUM": 1
+        }
+      ],
+      "pages": 1932,
+      "success": true,
+      "url": "http://datacenter-web.eastmoney.com/api/data/v1/get"
+    },
+    "response_sha256": "3742d6f6135ca96ae01c4ba461c32cd6faadf3b2b9e1e7eb47021b1c527f5f97",
+    "resolved_total": 3863,
+    "last_page": {
+      "request": {
+        "url": "https://data.eastmoney.com/dataapi/zlsj/list",
+        "params": {
+          "date": "2026-09-30",
+          "type": "1",
+          "zjc": "0",
+          "sortField": "HOULD_NUM",
+          "sortDirec": "1",
+          "pageNum": "1932",
+          "pageSize": "2",
+          "p": "1932",
+          "pageNo": "1932"
+        }
+      },
+      "captured_at": "2026-12-08T07:25:28Z",
+      "response": {
+        "data": [
+          {
+            "SECURITY_INNER_CODE": "1000564212",
+            "SECURITY_CODE": "920992",
+            "SECURITY_NAME_ABBR": "中科美菱",
+            "REPORT_DATE": "2026-09-30 00:00:00",
+            "ORG_TYPE": "01",
+            "HOULD_NUM": 1,
+            "TOTAL_SHARES": 78970,
+            "HOLD_VALUE": 1023451.2,
+            "FREESHARES_RATIO": 0.16110644,
+            "HOLDCHA": "减仓",
+            "HOLDCHA_NUM": -29408,
+            "HOLDCHA_RATIO": -27.13,
+            "SECUCODE": "920992.BJ",
+            "TOTALSHARES_RATIO": 0.08163883,
+            "ORG_TYPE_NAME": "基金",
+            "QCHANGE_RATE": 12.5977410947,
+            "FREE_MARKET_CAP": 1023451.2,
+            "FREE_SHARES": 78970,
+            "SECURITY_TYPE_CODE": "058001001",
+            "HOLDCHA_VALUE": -223979.58,
+            "FREESHARES_RATIO_CHANGE": -1,
+            "TYPE_NUM": 1
+          }
+        ],
+        "pages": 1932,
+        "success": true,
+        "url": "http://datacenter-web.eastmoney.com/api/data/v1/get"
+      },
+      "response_sha256": "29564a9b00100d15301b3eb9a765e9454f48d5202a92efaba3656a655397d1f8"
+    }
+  },
+  "shareholder_free_change": {
+    "query": {
+      "dataset": "free_change",
+      "report_date": "20260930",
+      "holder_type": "社保",
+      "limit": 2
+    },
+    "resolved_date": null,
+    "captured_at": "2026-12-08T11:52:06Z",
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_FREEHOLDERS_BASIC_INFO",
+        "columns": "HOLDER_NAME,HOLDER_TYPE,HOLDER_NUM,HOLDADD_NUM,HOLDUP_NUM,HOLDUNCHANGED_NUM,HOLDDOWN_NUM,HOLDER_MARKET_CAP,SEAB_JOIN,HOLDER_NEW,END_DATE,HOLDER_CODE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "HOLDER_NUM,HOLDER_NEW,HOLDER_CODE,HOLDER_NAME,SEAB_JOIN",
+        "sortTypes": "-1,-1,1,1,1",
+        "filter": "(END_DATE='2026-09-30')(HOLDER_TYPE=\"社保\")"
+      }
+    },
+    "response": {
+      "version": "34a2fc8da1b1abfcc3e19456bcd630e6",
+      "result": {
+        "pages": 33,
+        "data": [
+          {
+            "HOLDER_NAME": "全国社保基金四一三组合",
+            "HOLDER_TYPE": "社保",
+            "HOLDER_NUM": 64,
+            "HOLDADD_NUM": 7,
+            "HOLDUP_NUM": 33,
+            "HOLDUNCHANGED_NUM": 18,
+            "HOLDDOWN_NUM": 6,
+            "HOLDER_MARKET_CAP": 11496921133.53,
+            "SEAB_JOIN": "601128|常熟银行,000069|华侨城A,600820|隧道股份,000061|农产品,600125|铁龙物流,600597|光明乳业,601966|玲珑轮胎,600801|华新建材,900933|华新B股,000028|国药一致",
+            "HOLDER_NEW": "70010413",
+            "END_DATE": "2026-09-30 00:00:00",
+            "HOLDER_CODE": "70010413"
+          },
+          {
+            "HOLDER_NAME": "全国社保基金一一四组合",
+            "HOLDER_TYPE": "社保",
+            "HOLDER_NUM": 45,
+            "HOLDADD_NUM": 7,
+            "HOLDUP_NUM": 5,
+            "HOLDUNCHANGED_NUM": 25,
+            "HOLDDOWN_NUM": 8,
+            "HOLDER_MARKET_CAP": 24671026655.23,
+            "SEAB_JOIN": "600208|衢州发展,000061|农产品,688777|中控技术,601336|新华保险,600009|上海机场,688190|云路股份,688506|百利天恒,600230|沧州大化,600031|三一重工,601111|中国国航",
+            "HOLDER_NEW": "70010114",
+            "END_DATE": "2026-09-30 00:00:00",
+            "HOLDER_CODE": "70010114"
+          }
+        ],
+        "count": 65
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "f13cbdfb1bad2d3bbeb89423488cbd76a0cc1f33168d71ec310d0e7afe0e59c5"
+  },
+  "shareholder_free_statistics": {
+    "query": {
+      "dataset": "free_statistics",
+      "report_date": "20260930",
+      "holder_type": "社保",
+      "limit": 2
+    },
+    "resolved_date": null,
+    "captured_at": "2026-12-08T11:52:07Z",
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_COOPFREEHOLDERS_ANALYSIS",
+        "columns": "HOLDER_NAME,HOLDER_TYPE,STATISTICS_TIMES,AVG_CHANGE_10TD,MAX_CHANGE_10TD,MIN_CHANGE_10TD,AVG_CHANGE_30TD,MAX_CHANGE_30TD,MIN_CHANGE_30TD,AVG_CHANGE_60TD,MAX_CHANGE_60TD,MIN_CHANGE_60TD,SEAB_JOIN,HOLDNUM_CHANGE_TYPE,END_DATE,COOPERATION_HOLDER_MARK",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "STATISTICS_TIMES,COOPERATION_HOLDER_MARK,HOLDER_TYPE,HOLDER_NAME",
+        "sortTypes": "-1,-1,1,1",
+        "filter": "(HOLDNUM_CHANGE_TYPE=\"001\")(END_DATE='2026-09-30')(HOLDER_TYPE=\"社保\")"
+      }
+    },
+    "response": {
+      "version": "c15a58198d3d1bed7df94872aedfc515",
+      "result": {
+        "pages": 33,
+        "data": [
+          {
+            "HOLDER_NAME": "全国社保基金413组合",
+            "HOLDER_TYPE": "社保",
+            "STATISTICS_TIMES": 59,
+            "AVG_CHANGE_10TD": 0.03452525,
+            "MAX_CHANGE_10TD": 0.36174017,
+            "MIN_CHANGE_10TD": -0.07493857,
+            "AVG_CHANGE_30TD": -0.01185824,
+            "MAX_CHANGE_30TD": 0.28268659,
+            "MIN_CHANGE_30TD": -0.18681889,
+            "AVG_CHANGE_60TD": -0.00581079,
+            "MAX_CHANGE_60TD": 0.28268659,
+            "MIN_CHANGE_60TD": -0.18681889,
+            "SEAB_JOIN": "688475|萤石网络,001301|尚太科技,002461|珠江啤酒,002697|红旗连锁,002262|恩华药业,000688|国城矿业,000528|柳工,000778|新兴铸管,002236|大华股份,002271|东方雨虹,301333|诺思格,600389|江山股份,002746|仙坛股份,603093|南华期货,002847|盐津铺子,603211|晋拓股份,600395|盘江股份,000581|威孚高科,600479|千金药业,603816|顾家家居,000060|中金岭南,601952|苏垦农发,601133|柏诚股份,002043|兔宝宝,600985|淮北矿业,000726|鲁泰A,688543|国科军工,300772|运达股份,600528|中铁工业,600038|中直股份,605111|新洁能,601098|中南传媒,601033|永兴股份,600054|黄山旅游,600048|保利发展,600033|福建高速,603866|桃李面包,688006|杭可科技,000400|许继电气,001979|招商蛇口,301257|普蕊斯,000830|鲁西化工,002152|广电运通,600391|航发科技,688563|航材股份,000680|山推股份,002096|易普力,688029|南微医学,601966|玲珑轮胎,600597|光明乳业,600125|铁龙物流,600559|老白干酒,000028|国药一致,688518|联赢激光,000069|华侨城A,600801|华新建材,000061|农产品,600820|隧道股份,601128|常熟银行",
+            "HOLDNUM_CHANGE_TYPE": "001",
+            "END_DATE": "2026-09-30 00:00:00",
+            "COOPERATION_HOLDER_MARK": "70010413"
+          },
+          {
+            "HOLDER_NAME": "招商基金管理有限公司-社保基金1903组合",
+            "HOLDER_TYPE": "社保",
+            "STATISTICS_TIMES": 43,
+            "AVG_CHANGE_10TD": 0.0299068,
+            "MAX_CHANGE_10TD": 0.1255814,
+            "MIN_CHANGE_10TD": -0.07129278,
+            "AVG_CHANGE_30TD": -0.00368793,
+            "MAX_CHANGE_30TD": 0.30912026,
+            "MIN_CHANGE_30TD": -0.17110266,
+            "AVG_CHANGE_60TD": 0.00136212,
+            "MAX_CHANGE_60TD": 0.21550388,
+            "MIN_CHANGE_60TD": -0.13878327,
+            "SEAB_JOIN": "300908|仲景食品,002033|丽江股份,300416|苏试试验,603967|中创物流,001218|丽臣实业,603600|永艺股份,603889|新澳股份,603848|好太太,000550|江铃汽车,000404|长虹华意,603136|天目湖,000411|英特集团,000498|山东路桥,002763|汇洁股份,600987|航民股份,002746|仙坛股份,300428|立中集团,603368|柳药集团,603868|飞科电器,000589|贵州轮胎,002758|浙农股份,600894|广日股份,600729|重百集团,002441|众业达,603689|皖天然气,301276|嘉曼服饰,603970|中农立华,603611|诺力股份,002035|华帝股份,601811|新华文轩,600780|通宝能源,601139|深圳燃气,603587|地素时尚,002701|奥瑞金,600814|杭州解百,600035|楚天高速,600551|时代出版,603662|柯力传感,605050|福然德,600694|大商股份,600125|铁龙物流,688628|优利德,688108|赛诺医疗",
+            "HOLDNUM_CHANGE_TYPE": "001",
+            "END_DATE": "2026-09-30 00:00:00",
+            "COOPERATION_HOLDER_MARK": "70420984"
+          }
+        ],
+        "count": 65
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "44bf2a40ff0f37ecf58a0cd976dd08670589cf17e2f4ca48101f0049094ce420"
+  },
+  "shareholder_free_teamwork": {
+    "query": {
+      "dataset": "free_teamwork",
+      "holder_type": "社保",
+      "limit": 2
+    },
+    "resolved_date": null,
+    "captured_at": "2026-12-08T07:25:28Z",
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_COOPFREEHOLDER",
+        "columns": "HOLDER_NAME,HOLDER_TYPE,COOPERAT_HOLDER_NAME,COOPERAT_HOLDER_TYPE,COOPERAT_NUM,COOPERAT_SECURITYDATE,HOLDER_NEW,COOPERAT_HOLDER_NEW",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "COOPERAT_NUM,HOLDER_NEW,COOPERAT_HOLDER_NEW",
+        "sortTypes": "-1,-1,-1",
+        "filter": "(HOLDER_TYPE=\"社保\")"
+      }
+    },
+    "response": {
+      "version": "9b6add1229804bd25efd990fb62fb472",
+      "result": {
+        "pages": 10988,
+        "data": [
+          {
+            "HOLDER_NAME": "全国社保基金四一三组合",
+            "HOLDER_TYPE": "社保",
+            "COOPERAT_HOLDER_NAME": "香港中央结算有限公司",
+            "COOPERAT_HOLDER_TYPE": "其他",
+            "COOPERAT_NUM": 100,
+            "COOPERAT_SECURITYDATE": "001979|招商蛇口|2026-09-30,000848|承德露露|2025-06-30,688006|杭可科技|2026-11-25,300019|硅宝科技|2025-12-31,605111|新洁能|2026-11-04,603833|欧派家居|2026-03-31,603228|景旺电子|2024-12-31,301606|绿联科技|2026-03-31,688475|萤石网络|2026-09-30,688349|三一重能|2025-09-30,001301|尚太科技|2026-09-30,601179|中国西电|2025-12-31,002461|珠江啤酒|2026-09-30,300685|艾德生物|2025-11-03,300133|华策影视|2025-09-30,002697|红旗连锁|2026-09-30,002262|恩华药业|2026-09-30,000688|国城矿业|2026-09-30,002202|金风科技|2025-12-31,601900|南方传媒|2026-03-31,000528|柳工|2026-09-30,000778|新兴铸管|2026-09-30,002236|大华股份|2026-09-30,000869|张裕A|2026-06-30,002271|东方雨虹|2026-09-30,603035|常熟汽饰|2025-03-31,301333|诺思格|2026-09-30,600389|江山股份|2026-09-30,603379|三美股份|2026-06-30,002064|华峰化学|2025-09-30,601678|滨化股份|2026-06-30,002746|仙坛股份|2026-09-30,300017|网宿科技|2025-09-30,603093|南华期货|2026-09-30,002847|盐津铺子|2026-09-30,300363|博腾股份|2026-03-31,603211|晋拓股份|2026-09-30,601958|金钼股份|2025-06-30,600063|皖维高新|2025-09-30,600395|盘江股份|2026-09-30,603368|柳药集团|2024-12-31,000581|威孚高科|2026-09-30,600479|千金药业|2026-09-30,603816|顾家家居|2026-09-30,000060|中金岭南|2026-09-30,601952|苏垦农发|2026-09-30,002572|索菲亚|2025-06-30,601133|柏诚股份|2026-09-30,002043|兔宝宝|2026-09-30,600985|淮北矿业|2026-09-30,002531|天顺风能|2026-03-31,000582|北部湾港|2026-06-30,300772|运达股份|2026-09-30,603279|景津装备|2025-03-31,600528|中铁工业|2026-09-30,600038|中直股份|2026-09-30,601098|中南传媒|2026-09-30,601033|永兴股份|2026-09-30,600054|黄山旅游|2026-09-30,600048|保利发展|2026-09-30,600033|福建高速|2026-09-30,603866|桃李面包|2026-09-30,600409|三友化工|2026-06-30,000400|许继电气|2026-09-30,601139|深圳燃气|2026-06-30,000830|鲁西化工|2026-09-30,002152|广电运通|2026-09-30,600391|航发科技|2026-09-30,002791|坚朗五金|2025-09-30,000680|山推股份|2026-09-30,300770|新媒股份|2025-09-30,000065|北方国际|2025-12-31,688016|心脉医疗|2025-09-30,601126|四方股份|2025-09-30,601966|玲珑轮胎|2026-09-30,603027|千禾味业|2025-06-30,600597|光明乳业|2026-09-30,600125|铁龙物流|2026-09-30,600559|老白干酒|2026-09-30,000028|国药一致|2026-09-30,600301|华锡有色|2025-12-31,688518|联赢激光|2026-09-30,603712|七一二|2025-12-31,600153|建发股份|2025-09-30,603737|三棵树|2026-06-30,601928|凤凰传媒|2025-09-30,000069|华侨城A|2026-09-30,601128|常熟银行|2026-09-30,600801|华新建材|2026-09-30,000061|农产品|2026-09-30,601668|中国建筑|2025-09-30,600820|隧道股份|2026-09-30,600325|华发股份|2025-09-30,688382|益方生物|2025-06-30,688563|航材股份|2026-06-30,603008|ST喜临门|2026-03-31,688543|国科军工|2025-12-31,688029|南微医学|2025-12-31,603277|银都股份|2025-09-30,600908|无锡银行|2024-12-31",
+            "HOLDER_NEW": "70010413",
+            "COOPERAT_HOLDER_NEW": "10671586"
+          },
+          {
+            "HOLDER_NAME": "全国社保基金一一八组合",
+            "HOLDER_TYPE": "社保",
+            "COOPERAT_HOLDER_NAME": "香港中央结算有限公司",
+            "COOPERAT_HOLDER_TYPE": "其他",
+            "COOPERAT_NUM": 89,
+            "COOPERAT_SECURITYDATE": "601618|中国中冶|2025-09-30,000807|云铝股份|2026-06-30,600438|通威股份|2025-09-30,600085|同仁堂|2026-09-30,002129|TCL中环|2026-06-30,002534|西子洁能|2025-09-30,300443|金雷股份|2025-03-31,002353|杰瑞股份|2025-04-23,002960|青鸟智控|2026-03-31,600605|汇通能源|2026-06-30,688475|萤石网络|2026-06-30,000933|神火股份|2024-12-31,002865|钧达股份|2025-09-30,002461|珠江啤酒|2024-12-31,002128|电投能源|2025-04-30,002410|广联达|2024-12-31,002155|湖南黄金|2026-09-30,300133|华策影视|2025-12-31,301717|超纯应材|2026-09-30,600966|博汇纸业|2026-03-31,600988|赤峰黄金|2025-12-31,601677|明泰铝业|2026-06-30,000778|新兴铸管|2025-03-31,002351|漫步者|2025-12-31,002386|天原股份|2026-03-31,001288|运机集团|2026-09-30,002891|中宠股份|2026-09-30,002532|天山铝业|2025-12-31,002311|海大集团|2026-06-30,300122|智飞生物|2026-07-17,002626|金达威|2026-09-30,300699|光威复材|2024-12-31,300957|贝泰妮|2026-09-30,002487|大金重工|2025-03-31,000650|仁和药业|2025-06-30,605296|神农集团|2025-09-30,002283|天润工业|2026-09-30,601001|晋控煤业|2025-09-30,002987|京北方|2025-12-31,002027|分众传媒|2026-09-30,688503|聚和材料|2025-03-31,600558|大西洋|2026-09-30,301603|乔锋智能|2026-09-30,688023|安恒信息|2026-09-30,605555|德昌股份|2026-03-31,600256|广汇能源|2026-06-30,300413|芒果超媒|2026-06-30,301175|中科环保|2026-09-30,002597|金禾实业|2025-06-30,603305|旭升集团|2024-12-31,600163|中闽能源|2025-03-31,002110|三钢闽光|2025-06-30,600452|涪陵电力|2025-06-30,600038|中直股份|2026-09-30,001286|陕西能源|2025-09-30,002389|航天彩虹|2025-12-31,002153|石基信息|2024-12-31,300055|万邦达|2026-09-30,002180|奔图科技|2026-09-30,002459|晶澳科技|2026-09-30,603218|日月股份|2025-03-31,600409|三友化工|2026-09-30,300850|新强联|2024-12-31,605016|百龙创园|2026-09-30,601901|方正证券|2026-09-30,000825|太钢不锈|2025-03-31,300684|中石科技|2026-06-30,300142|沃森生物|2026-03-31,300369|绿盟科技|2026-09-30,000898|鞍钢股份|2025-12-31,600888|新疆众和|2024-12-31,603477|巨星农牧|2026-03-31,601600|中国铝业|2025-12-31,601377|兴业证券|2026-09-30,688561|奇安信|2026-09-30,000876|新希望|2026-09-30,600958|东方证券|2026-09-30,600782|新钢股份|2025-03-31,605168|三人行|2025-06-30,601012|隆基绿能|2026-09-30,600331|宏达股份|2025-06-30,601888|中国中免|2026-09-30,000069|华侨城A|2025-03-31,600383|金地集团|2025-09-30,603005|晶方科技|2026-09-30,000100|TCL科技|2026-06-30,601865|福莱特|2025-09-30,002959|小熊电器|2025-09-30,688363|华熙生物|2026-03-31",
+            "HOLDER_NEW": "70010118",
+            "COOPERAT_HOLDER_NEW": "10671586"
+          }
+        ],
+        "count": 21976
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "04888fab141188f97505481db20a9a9e4c7c2b9d9489ea9cfd97dc0342f9f2b9"
+  },
+  "shareholder_meeting": {
+    "query": {
+      "dataset": "meeting",
+      "limit": 2
+    },
+    "resolved_date": null,
+    "captured_at": "2026-12-08T11:52:07Z",
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_GENERALMEETING_DETAIL",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,MEETING_TITLE,START_ADJUST_DATE,EQUITY_RECORD_DATE,ONSITE_RECORD_DATE,DECISION_NOTICE_DATE,NOTICE_DATE,WEB_START_DATE,WEB_END_DATE,SERIAL_NUM,PROPOSAL,RN,IS_LASTDATE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "NOTICE_DATE,SERIAL_NUM,RN",
+        "sortTypes": "-1,-1,1",
+        "filter": "(IS_LASTDATE=\"1\")"
+      }
+    },
+    "response": {
+      "version": "e88fee04a3e4769fd7b415cd9994318d",
+      "result": {
+        "pages": 1928,
+        "data": [
+          {
+            "SECURITY_CODE": "688215",
+            "SECURITY_NAME_ABBR": "瑞晟智能",
+            "MEETING_TITLE": "2026年第4次临时股东大会",
+            "START_ADJUST_DATE": "2026-12-25 00:00:00",
+            "EQUITY_RECORD_DATE": "2026-12-21 00:00:00",
+            "ONSITE_RECORD_DATE": null,
+            "DECISION_NOTICE_DATE": null,
+            "NOTICE_DATE": "2026-12-09 00:00:00",
+            "WEB_START_DATE": "2026-12-25 00:00:00",
+            "WEB_END_DATE": "2026-12-25 00:00:00",
+            "SERIAL_NUM": "246846",
+            "PROPOSAL": "1、《关于公司<2026年员工持股计划(草案)>及其摘要的议案》\r\n2、《关于公司<2026年员工持股计划管理办法>的议案》\r\n3、《关于提请股东会授权董事会办理2026年员工持股计划相关事宜的议案》\r\n4、《关于预计2027年度日常关联交易的议案》",
+            "RN": "1",
+            "IS_LASTDATE": 1
+          },
+          {
+            "SECURITY_CODE": "000555",
+            "SECURITY_NAME_ABBR": "神州信息",
+            "MEETING_TITLE": "2026年第5次临时股东大会",
+            "START_ADJUST_DATE": "2026-12-24 00:00:00",
+            "EQUITY_RECORD_DATE": "2026-12-18 00:00:00",
+            "ONSITE_RECORD_DATE": null,
+            "DECISION_NOTICE_DATE": null,
+            "NOTICE_DATE": "2026-12-09 00:00:00",
+            "WEB_START_DATE": "2026-12-24 00:00:00",
+            "WEB_END_DATE": "2026-12-24 00:00:00",
+            "SERIAL_NUM": "246845",
+            "PROPOSAL": "1、《关于预计公司及控股子公司2027年度担保额度的议案》\r\n2、《关于为控股子公司提供财务资助额度的议案》\r\n3、《关于2027年度与神州数码集团股份有限公司日常关联交易的议案》\r\n4、《关于提名公司第十届董事会非独立董事的议案》",
+            "RN": "1",
+            "IS_LASTDATE": 1
+          }
+        ],
+        "count": 3855
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "6b72647b050bb8c11b98f5dae9a66fd5836fdebc79f27b7d81e0c50afaf0b9f9"
+  },
+  "shareholder_management_person": {
+    "query": {
+      "dataset": "management_person",
+      "code": "001308",
+      "person_name": "孙建华",
+      "limit": 2
+    },
+    "resolved_date": null,
+    "captured_at": "2026-12-08T12:42:25Z",
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_EXECUTIVE_HOLD_DETAILS",
+        "columns": "CHANGE_DATE,SECURITY_CODE,SECURITY_NAME,PERSON_NAME,CHANGE_SHARES,AVERAGE_PRICE,CHANGE_AMOUNT,CHANGE_REASON,CHANGE_RATIO,CHANGE_AFTER_HOLDNUM,HOLD_TYPE,DSE_PERSON_NAME,POSITION_NAME,PERSON_DSE_RELATION,BEGIN_HOLD_NUM,END_HOLD_NUM,GGEID",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "CHANGE_DATE,SECURITY_CODE,PERSON_NAME,GGEID",
+        "sortTypes": "-1,1,1,1",
+        "filter": "(SECURITY_CODE=\"001308\")(PERSON_NAME=\"孙建华\")"
+      }
+    },
+    "response": {
+      "version": "76513704d78666ccd61569e80bc5b90f",
+      "result": {
+        "pages": 1,
+        "data": [
+          {
+            "CHANGE_DATE": "2023-08-08 00:00:00",
+            "SECURITY_CODE": "001308",
+            "SECURITY_NAME": "康冠科技",
+            "PERSON_NAME": "孙建华",
+            "CHANGE_SHARES": 38800,
+            "AVERAGE_PRICE": 25,
+            "CHANGE_AMOUNT": 970000,
+            "CHANGE_REASON": "竞价交易",
+            "CHANGE_RATIO": 0.0057,
+            "CHANGE_AFTER_HOLDNUM": 38800,
+            "HOLD_TYPE": "A股",
+            "DSE_PERSON_NAME": "孙建华",
+            "POSITION_NAME": "董秘,高管",
+            "PERSON_DSE_RELATION": "本人",
+            "BEGIN_HOLD_NUM": null,
+            "END_HOLD_NUM": 38800,
+            "GGEID": 173000006793910814
+          }
+        ],
+        "count": 1
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "4a4ce8a1425ff324384f06036089ee86928359f3f6515b85785a666c319d2d93"
+  },
+  "shareholder_executive_change": {
+    "query": {
+      "dataset": "executive_change",
+      "direction": "全部",
+      "limit": 2
+    },
+    "resolved_date": null,
+    "captured_at": "2026-12-08T08:22:00Z",
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_SHARE_HOLDER_INCREASE",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,HOLDER_NAME,DIRECTION,CHANGE_NUM,AFTER_CHANGE_RATE,CHANGE_FREE_RATIO,AFTER_HOLDER_NUM,HOLD_RATIO,FREE_SHARES,FREE_SHARES_RATIO,START_DATE,END_DATE,NOTICE_DATE,EITIME",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "END_DATE,SECURITY_CODE,EITIME,HOLDER_NAME",
+        "sortTypes": "-1,-1,-1,1",
+        "quoteColumns": "f2~01~SECURITY_CODE~NEWEST_PRICE,f3~01~SECURITY_CODE~CHANGE_RATE_QUOTES"
+      }
+    },
+    "response": {
+      "version": "c819246fb6b6475ffe6f4d4d5faae2db",
+      "result": {
+        "pages": 73874,
+        "data": [
+          {
+            "SECURITY_CODE": "688373",
+            "SECURITY_NAME_ABBR": "盟科药业",
+            "HOLDER_NAME": "南京海鲸药业股份有限公司",
+            "DIRECTION": "增持",
+            "CHANGE_NUM": 1105.8454,
+            "AFTER_CHANGE_RATE": 1.685153269354,
+            "CHANGE_FREE_RATIO": 1.69,
+            "AFTER_HOLDER_NUM": 2737.2632,
+            "HOLD_RATIO": 4.17,
+            "FREE_SHARES": null,
+            "FREE_SHARES_RATIO": null,
+            "START_DATE": "2026-11-25 00:00:00",
+            "END_DATE": "2026-12-07 00:00:00",
+            "NOTICE_DATE": "2026-12-08 00:00:00",
+            "EITIME": "2026-12-07 19:12:49",
+            "NEWEST_PRICE": 5.33,
+            "CHANGE_RATE_QUOTES": 0.0
+          },
+          {
+            "SECURITY_CODE": "600955",
+            "SECURITY_NAME_ABBR": "维远股份",
+            "HOLDER_NAME": "利华益集团股份有限公司",
+            "DIRECTION": "增持",
+            "CHANGE_NUM": 371.74,
+            "AFTER_CHANGE_RATE": 0.675890909091,
+            "CHANGE_FREE_RATIO": 0.68,
+            "AFTER_HOLDER_NUM": 550.0086,
+            "HOLD_RATIO": 1,
+            "FREE_SHARES": null,
+            "FREE_SHARES_RATIO": null,
+            "START_DATE": "2026-11-10 00:00:00",
+            "END_DATE": "2026-12-07 00:00:00",
+            "NOTICE_DATE": "2026-12-08 00:00:00",
+            "EITIME": "2026-12-07 19:11:12",
+            "NEWEST_PRICE": 11.12,
+            "CHANGE_RATE_QUOTES": 2.87
+          }
+        ],
+        "count": 147747
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "61c8f3df875810a1007a44b88fb85e76944260bd0f730701cd09dfc042500fb5"
+  },
+  "shareholder_action_in_concert": {
+    "query": {
+      "dataset": "action_in_concert",
+      "report_date": "20260930",
+      "limit": 2
+    },
+    "resolved_date": null,
+    "captured_at": "2026-12-08T08:31:27Z",
+    "request": {
+      "url": "https://datacenter.eastmoney.com/api/data/get",
+      "params": {
+        "type": "RPTA_WEB_YZXDRINDEX",
+        "sty": "ALL",
+        "source": "WEB",
+        "p": "1",
+        "ps": "2",
+        "st": "noticedate,dim_scode,sharehdname,rank",
+        "sr": "-1,1,1,1",
+        "var": "mwUyirVm",
+        "filter": "(enddate='2026-09-30')",
+        "rt": "53575609"
+      }
+    },
+    "response": {
+      "version": "bee16fd5465e16d3df7832dd3a805f14",
+      "result": {
+        "pages": 2366,
+        "data": [
+          {
+            "SHAREHDNAME": "国家集成电路产业投资基金股份有限公司,鑫芯(香港)投资有限公司,华芯投资管理有限责任公司-国家集成电路产业投资基金二期股份有限公司",
+            "DIM_SCODE": "688981",
+            "RANK": "3,4,5",
+            "NOTICEDATE": "2026-11-13 00:00:00",
+            "SECURITYSHORTNAME": "中芯国际",
+            "SL": 701230022,
+            "BL": 8.19,
+            "BD": null,
+            "CGBLBD": -0.1,
+            "PUBLISHNAME": "半导体",
+            "DIM_COMPANYCODE": "10004588",
+            "CONCERTEDGROUP": "3,4,5",
+            "ENDDATE": "2026-09-30 00:00:00",
+            "MKT": "sh"
+          },
+          {
+            "SHAREHDNAME": "大唐控股(香港)投资有限公司,中国信息通信科技集团有限公司",
+            "DIM_SCODE": "688981",
+            "RANK": "2,7",
+            "NOTICEDATE": "2026-11-13 00:00:00",
+            "SECURITYSHORTNAME": "中芯国际",
+            "SL": 1155513450,
+            "BL": 13.5,
+            "BD": null,
+            "CGBLBD": 0,
+            "PUBLISHNAME": "半导体",
+            "DIM_COMPANYCODE": "10004588",
+            "CONCERTEDGROUP": "2,7",
+            "ENDDATE": "2026-09-30 00:00:00",
+            "MKT": "sh"
+          }
+        ],
+        "count": 4732
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "7083687dd678cd79b2b70006833c8e2cd8fe3953ac4ed4716c1f1ba9fc533795"
+  },
+  "shareholder_management_detail": {
+    "query": {
+      "dataset": "management_detail",
+      "limit": 2
+    },
+    "resolved_date": null,
+    "captured_at": "2026-12-08T12:42:25Z",
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_EXECUTIVE_HOLD_DETAILS",
+        "columns": "CHANGE_DATE,SECURITY_CODE,SECURITY_NAME,PERSON_NAME,CHANGE_SHARES,AVERAGE_PRICE,CHANGE_AMOUNT,CHANGE_REASON,CHANGE_RATIO,CHANGE_AFTER_HOLDNUM,HOLD_TYPE,DSE_PERSON_NAME,POSITION_NAME,PERSON_DSE_RELATION,BEGIN_HOLD_NUM,END_HOLD_NUM,GGEID",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "CHANGE_DATE,SECURITY_CODE,PERSON_NAME,GGEID",
+        "sortTypes": "-1,1,1,1"
+      }
+    },
+    "response": {
+      "version": "36ed6ccc56fb7c972e6e93df188ee637",
+      "result": {
+        "pages": 86888,
+        "data": [
+          {
+            "CHANGE_DATE": "2026-12-08 00:00:00",
+            "SECURITY_CODE": "605208",
+            "SECURITY_NAME": "永茂泰",
+            "PERSON_NAME": "朱永",
+            "CHANGE_SHARES": 12300,
+            "AVERAGE_PRICE": 10.148,
+            "CHANGE_AMOUNT": 124820.4,
+            "CHANGE_REASON": "二级市场买卖",
+            "CHANGE_RATIO": 0.0037,
+            "CHANGE_AFTER_HOLDNUM": 12300,
+            "HOLD_TYPE": "A股",
+            "DSE_PERSON_NAME": "朱永",
+            "POSITION_NAME": "董事",
+            "PERSON_DSE_RELATION": "本人",
+            "BEGIN_HOLD_NUM": 0,
+            "END_HOLD_NUM": 12300,
+            "GGEID": 273000002080599815
+          },
+          {
+            "CHANGE_DATE": "2026-12-08 00:00:00",
+            "SECURITY_CODE": "920079",
+            "SECURITY_NAME": "乔路铭",
+            "PERSON_NAME": "黄胜全",
+            "CHANGE_SHARES": 322016,
+            "AVERAGE_PRICE": 10.4514,
+            "CHANGE_AMOUNT": 3365518.0224,
+            "CHANGE_REASON": "集中竞价",
+            "CHANGE_RATIO": 0.0773,
+            "CHANGE_AFTER_HOLDNUM": 246868905,
+            "HOLD_TYPE": "A股",
+            "DSE_PERSON_NAME": "黄胜全",
+            "POSITION_NAME": "董事长,董事,总裁",
+            "PERSON_DSE_RELATION": "本人",
+            "BEGIN_HOLD_NUM": 246546889,
+            "END_HOLD_NUM": 246868905,
+            "GGEID": 273000002080209773
+          }
+        ],
+        "count": 173775
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "10f185446ebb32db606f5c43f69344ae683e76de2f95221df179af37373a053e"
+  }
+}

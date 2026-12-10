@@ -9,11 +9,18 @@ import logging
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 
 from em.application import registry
 from em.application.pagination import PageRetryGuard
+from em.channels.eastmoney.ashare_shareholders.shareholder_behavior.shareholder_behavior_em import (
+    ActionInConcertRequest,
+)
 from em.channels.eastmoney.datacenter import ReportChunk
+from em.channels.eastmoney.fund_market.fund_holdings.fund_holdings_em import (
+    FundMarketPage,
+    FundMarketRequest,
+)
 from em.channels.eastmoney.request import DatacenterRequest, NoticeRequest
 from em.core.errors import ChannelError, IncompleteReportError, UpstreamBusyError
 from em.core.transport import HttpClient
@@ -141,13 +148,15 @@ def _fetch_round(
 
 
 def _fetch_page(
-    source: registry.EastMoneySource, request: DatacenterRequest[T], retry_guard: PageRetryGuard
+    source: registry.EastMoneySource,
+    request: DatacenterRequest[T],
+    retry_guard: PageRetryGuard,
 ) -> ReportChunk[T]:
     """取单页：传输层已换 IP 重试，耗尽后页级再兜底一次；查询写错等非渠道异常直接上抛。"""
     for attempt in range(1, _PAGE_ATTEMPTS + 1):
         try:
             with retry_guard.attempt():
-                return source.fetch_report_page(request)
+                return cast(ReportChunk[T], source.fetch_report_page(request))
         except ChannelError as exc:
             if isinstance(exc, UpstreamBusyError) or not exc.retryable or attempt == _PAGE_ATTEMPTS:
                 raise
@@ -182,18 +191,192 @@ def _merge(chunks: list[ReportChunk[T]], distinct: bool) -> ReportPage[T]:
 
 
 def fetch_data_records(
-    client: HttpClient, request: DatacenterRequest[DataRecord]
+    client: HttpClient,
+    request: DatacenterRequest[DataRecord] | FundMarketRequest | ActionInConcertRequest,
 ) -> DataRecordPage:
     """取完一张宽字段数据中心报表并保留领域字段名。"""
+    if isinstance(request, FundMarketRequest):
+        return fetch_fund_market_data_records(client, request)
+    datacenter_request = cast(DatacenterRequest[DataRecord], request)
     try:
-        page = fetch_report(client, request)
+        page = fetch_report(client, datacenter_request)
     except IncompleteReportError as exc:
         if isinstance(exc.partial, ReportPage):
             exc.partial = DataRecordPage(
-                request.result_fields, exc.partial.total, exc.partial.items
+                datacenter_request.result_fields, exc.partial.total, exc.partial.items
             )
         raise
-    return DataRecordPage(fields=request.result_fields, total=page.total, items=page.items)
+    return DataRecordPage(
+        fields=datacenter_request.result_fields, total=page.total, items=page.items
+    )
+
+
+def fetch_fund_market_data_records(
+    client: HttpClient, request: FundMarketRequest
+) -> DataRecordPage:
+    """读取旧版基金持仓汇总端点，并校验其页数与包络。
+
+    上游只返回 ``pages``，没有总行数字段；因此取到最后一页后，用其页长补出精确总数。
+    即使指定 ``limit`` 也会取最后一页，保证 ``DataRecordPage.total`` 准确，
+    而返回内容仍只保留请求的前缀部分。
+    """
+    source = registry.EastMoneySource(client)
+    for attempt in range(1, _ROUND_ATTEMPTS + 1):
+        chunks = _fetch_fund_market_round(client, source, request)
+        reason, total, items = _fund_market_result(chunks, request)
+        if not reason:
+            return DataRecordPage(fields=request.result_fields, total=total, items=items)
+        if attempt < _ROUND_ATTEMPTS:
+            log.info("基金持仓汇总分页不完整（%s），整轮重取", reason)
+
+    partial = DataRecordPage(fields=request.result_fields, total=total, items=items)
+    raise IncompleteReportError(request.report, partial, len(items), total, reason)
+
+
+def _fetch_fund_market_round(
+    client: HttpClient, source: registry.EastMoneySource, request: FundMarketRequest
+) -> list[FundMarketPage]:
+    retry_guard = PageRetryGuard()
+    first = _fetch_fund_market_page(source, request.with_page(1), retry_guard)
+    if first.pages == 0:
+        return [first]
+
+    if request.max_items > 0:
+        result_page_count = min(
+            first.pages, max(1, (request.max_items + request.page_size - 1) // request.page_size)
+        )
+    else:
+        result_page_count = first.pages
+    page_numbers = set(range(1, result_page_count + 1))
+    # 实测包络只给出页数，因此调用方只要前缀时也要读真正的最后一页，
+    # 用它的行数补出精确总数。
+    page_numbers.add(first.pages)
+    rest_numbers = sorted(page_numbers - {1})
+    if not rest_numbers:
+        return [first]
+    workers = _effective_workers(
+        REPORT_FETCH_WORKERS, client.available_proxies(request.url()), len(rest_numbers)
+    )
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        rest = list(
+            pool.map(
+                lambda page: _fetch_fund_market_page(source, request.with_page(page), retry_guard),
+                rest_numbers,
+            )
+        )
+    return [first, *rest]
+
+
+def _fetch_fund_market_page(
+    source: registry.EastMoneySource, request: FundMarketRequest, retry_guard: PageRetryGuard
+) -> FundMarketPage:
+    for attempt in range(1, _PAGE_ATTEMPTS + 1):
+        try:
+            with retry_guard.attempt():
+                return source.fetch_fund_market_page(request)
+        except ChannelError as exc:
+            if isinstance(exc, UpstreamBusyError) or not exc.retryable or attempt == _PAGE_ATTEMPTS:
+                raise
+            log.info(
+                "基金持仓汇总第 %d 页失败，%.1fs 后重取",
+                request.page,
+                _PAGE_RETRY_BACKOFF_SEC,
+            )
+            time.sleep(_PAGE_RETRY_BACKOFF_SEC)
+    raise AssertionError("unreachable")  # pragma: no cover
+
+
+def _fund_market_result(
+    chunks: list[FundMarketPage], request: FundMarketRequest
+) -> tuple[str, int, tuple[DataRecord, ...]]:
+    """校验请求页、原始记录身份与条数，并返回前缀行。"""
+    if not chunks:
+        return "没有收到基金持仓汇总页", 0, ()
+    by_page = {chunk.page: chunk for chunk in chunks}
+    pages_set = {chunk.pages for chunk in chunks}
+    if len(by_page) != len(chunks):
+        return "页码重复", 0, _fund_market_items(chunks, request)
+    if len(pages_set) != 1:
+        return "各页报告的 pages 不一致", 0, _fund_market_items(chunks, request)
+
+    pages = chunks[0].pages
+    reported_totals = {chunk.reported_total for chunk in chunks if chunk.reported_total is not None}
+    if len(reported_totals) > 1:
+        return "各页上游总条数不一致", max(reported_totals), _fund_market_items(chunks, request)
+
+    if pages == 0:
+        if any(chunk.items for chunk in chunks):
+            return "pages=0 但响应含记录", 0, ()
+        reported_total = next(iter(reported_totals), 0)
+        if reported_total != 0:
+            return "pages=0 但上游总条数非零", reported_total, ()
+        return "", 0, ()
+
+    final_page = by_page.get(pages)
+    if final_page is None:
+        known_total = next(iter(reported_totals), 0)
+        return "未取得末页，无法确认总条数", known_total, _fund_market_items(chunks, request)
+    total = (
+        next(iter(reported_totals))
+        if reported_totals
+        else (pages - 1) * request.page_size + len(final_page.items)
+    )
+    if total == 0:
+        return "pages 大于 0 但总条数为 0", total, _fund_market_items(chunks, request)
+    if (pages - 1) * request.page_size >= total or total > pages * request.page_size:
+        return "pages 与总条数 / page_size 不匹配", total, _fund_market_items(chunks, request)
+    expected_pages = (total + request.page_size - 1) // request.page_size
+    if expected_pages != pages:
+        return "pages 与上游总条数不匹配", total, _fund_market_items(chunks, request)
+
+    for page, chunk in by_page.items():
+        if page < 1 or page > pages:
+            return "响应页码超出上游 pages", total, _fund_market_items(chunks, request)
+        expected_count = (
+            request.page_size if page < pages else total - (pages - 1) * request.page_size
+        )
+        if len(chunk.items) != expected_count:
+            return (
+                f"第 {page} 页记录数应为 {expected_count}，实际为 {len(chunk.items)}",
+                total,
+                _fund_market_items(chunks, request),
+            )
+
+    result_page_count = min(
+        pages,
+        max(1, (request.max_items + request.page_size - 1) // request.page_size)
+        if request.max_items > 0
+        else pages,
+    )
+    expected_result_pages = set(range(1, result_page_count + 1))
+    if not expected_result_pages.issubset(by_page):
+        return "查询结果页缺失", total, _fund_market_items(chunks, request)
+
+    identities = [identity for chunk in chunks for identity in chunk.identities]
+    if len(identities) != sum(len(chunk.items) for chunk in chunks):
+        return "缺少原始身份字段", total, _fund_market_items(chunks, request)
+    if len(set(identities)) != len(identities):
+        return (
+            "原始身份重复，可能存在重复页或上游分页漂移",
+            total,
+            _fund_market_items(chunks, request),
+        )
+
+    items = tuple(item for page in range(1, result_page_count + 1) for item in by_page[page].items)
+    if request.max_items > 0:
+        items = items[: request.max_items]
+    expected_items = min(total, request.max_items) if request.max_items > 0 else total
+    if len(items) != expected_items:
+        return "返回记录数与 limit / 总条数不匹配", total, items
+    return "", total, items
+
+
+def _fund_market_items(
+    chunks: list[FundMarketPage], request: FundMarketRequest
+) -> tuple[DataRecord, ...]:
+    by_page = {chunk.page: chunk for chunk in chunks}
+    items = tuple(item for page in sorted(by_page) for item in by_page[page].items)
+    return items[: request.max_items] if request.max_items > 0 else items
 
 
 def _fetch_notice_page(

@@ -1,0 +1,446 @@
+{
+  "captured_at": "2026-12-08T09:40:25+00:00",
+  "purpose": "Independent verification of ranking page lengths, sector sort field, correct fixed UT and amount units; raw successful HTTP bodies retained unchanged.",
+  "fixed_ut": {
+    "value": "b2884a393a59ad64002292a3e90d46a5",
+    "source": "em.channels.eastmoney.config.FFLOW_UT"
+  },
+  "official_page_token_evidence": {
+    "note": "The captured official page script uses a separate page-embedded token for data-view initialization; it is not substituted for the library's fixed FFLOW_UT.",
+    "fixture": "tests/fixtures/eastmoney/fund_flow_rankings_page_scripts.json",
+    "url": "https://data.eastmoney.com/newstatic/js/zjlx/detail.js",
+    "captured_at": "2026-12-08T08:51:22.682952+00:00",
+    "response_sha256": "52226f46bc2a3ca08b4a0288af5cb187cb506d984d959bf318a35cd840624d11",
+    "source_snippets": [
+      {
+        "needle": "subtext: '单位:元'",
+        "snippet": "1.push(arr[5]);\n                }\n            });\n            var option = {\n                title: {\n                    show: !hidetitle,\n                    subtext: '单位:元',\n                    left: 'right',\n                    subtextStyle: { color: \"#000\" }\n                },\n                tooltip: {\n                    confine: true,\n          "
+      },
+      {
+        "needle": "zoom: -8, fix: \"亿\"",
+        "snippet": "n (value, index) {\n                                        return Math.abs(value.data) < 50000000 ? \"\" : fieldtools_1[\"default\"].fieldfmt(value.data, { num: 1, zoom: -8, fix: \"亿\" });\n                                    },\n                                    fontSize: 8\n                                }\n                            },\n                       "
+      },
+      {
+        "needle": "value = value / 100000000",
+        "snippet": " return v; };\n        var abslength = Math.abs(parseInt(value)).toString().length;\n        if (config.omit) {\n            if (abslength > 12) {\n                value = value / 1000000000000;\n                abslength -= 12;\n                fix = '万亿';\n            }\n            else if (abslength > 8) {\n                value = value / 100000000;\n                ab"
+      }
+    ]
+  },
+  "amount_unit_evidence": {
+    "note": "Official page script declares the chart unit as 元 and also labels its currency chart axis as 亿 using zoom=-8 (divide by 10^8). Combined with raw API f62 as the field mapped to 主力净流入金额, this supports raw money fields in 元; ratio fields f184/f69/etc are percentages.",
+    "source_fixture": "tests/fixtures/eastmoney/fund_flow_rankings_page_scripts.json",
+    "response_sha256": "52226f46bc2a3ca08b4a0288af5cb187cb506d984d959bf318a35cd840624d11",
+    "snippets": [
+      {
+        "needle": "subtext: '单位:元'",
+        "snippet": "1.push(arr[5]);\n                }\n            });\n            var option = {\n                title: {\n                    show: !hidetitle,\n                    subtext: '单位:元',\n                    left: 'right',\n                    subtextStyle: { color: \"#000\" }\n                },\n                tooltip: {\n                    confine: true,\n          "
+      },
+      {
+        "needle": "zoom: -8, fix: \"亿\"",
+        "snippet": "n (value, index) {\n                                        return Math.abs(value.data) < 50000000 ? \"\" : fieldtools_1[\"default\"].fieldfmt(value.data, { num: 1, zoom: -8, fix: \"亿\" });\n                                    },\n                                    fontSize: 8\n                                }\n                            },\n                       "
+      },
+      {
+        "needle": "value = value / 100000000",
+        "snippet": " return v; };\n        var abslength = Math.abs(parseInt(value)).toString().length;\n        if (config.omit) {\n            if (abslength > 12) {\n                value = value / 1000000000000;\n                abslength -= 12;\n                fix = '万亿';\n            }\n            else if (abslength > 8) {\n                value = value / 100000000;\n                ab"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "individual_pz_100",
+      "endpoint": "stock_fund_flow_individual_rank_em",
+      "captured_at": "2026-12-08T09:40:23+00:00",
+      "source": "EastMoney official push2 endpoint",
+      "transport": "emshare HttpClient; explicit direct mode; environment proxies disabled",
+      "query": {
+        "indicator": "今日",
+        "page": 1,
+        "size": 100
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://push2.eastmoney.com/api/qt/clist/get",
+        "full_url": "https://push2.eastmoney.com/api/qt/clist/get?po=1&pn=1&np=1&fltt=2&invt=2&ut=b2884a393a59ad64002292a3e90d46a5&fid=f62&pz=100&fs=m%3A0%2Bt%3A6%2Bf%3A%212%2Cm%3A0%2Bt%3A13%2Bf%3A%212%2Cm%3A0%2Bt%3A80%2Bf%3A%212%2Cm%3A1%2Bt%3A2%2Bf%3A%212%2Cm%3A1%2Bt%3A23%2Bf%3A%212%2Cm%3A0%2Bt%3A7%2Bf%3A%212%2Cm%3A1%2Bt%3A3%2Bf%3A%212&fields=f12%2Cf14%2Cf2%2Cf3%2Cf62%2Cf184%2Cf66%2Cf69%2Cf72%2Cf75%2Cf78%2Cf81%2Cf84%2Cf87%2Cf204%2Cf205%2Cf124",
+        "params": {
+          "po": "1",
+          "pn": "1",
+          "np": "1",
+          "fltt": "2",
+          "invt": "2",
+          "ut": "b2884a393a59ad64002292a3e90d46a5",
+          "fid": "f62",
+          "pz": "100",
+          "fs": "m:0+t:6+f:!2,m:0+t:13+f:!2,m:0+t:80+f:!2,m:1+t:2+f:!2,m:1+t:23+f:!2,m:0+t:7+f:!2,m:1+t:3+f:!2",
+          "fields": "f12,f14,f2,f3,f62,f184,f66,f69,f72,f75,f78,f81,f84,f87,f204,f205,f124"
+        },
+        "headers": {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+          "Referer": "https://data.eastmoney.com/zjlx/detail.html"
+        }
+      },
+      "fixed_ut": "b2884a393a59ad64002292a3e90d46a5",
+      "attempt_count": 2,
+      "success": false,
+      "error_type": "EgressRetryStopped",
+      "transport_failure": {
+        "error_type": "EgressRetryStopped",
+        "network_phase": "response_headers",
+        "observed": "Two direct attempts through HttpClient ended with RemoteDisconnectError (Remote end closed connection without response); the client stopped retries with EgressRetryStopped. No HTTP response body was received.",
+        "response_bytes": 0
+      }
+    },
+    {
+      "name": "individual_pz_500",
+      "endpoint": "stock_fund_flow_individual_rank_em",
+      "captured_at": "2026-12-08T09:40:23+00:00",
+      "source": "EastMoney official push2 endpoint",
+      "transport": "emshare HttpClient; explicit direct mode; environment proxies disabled",
+      "query": {
+        "indicator": "今日",
+        "page": 1,
+        "size": 500
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://push2.eastmoney.com/api/qt/clist/get",
+        "full_url": "https://push2.eastmoney.com/api/qt/clist/get?po=1&pn=1&np=1&fltt=2&invt=2&ut=b2884a393a59ad64002292a3e90d46a5&fid=f62&pz=500&fs=m%3A0%2Bt%3A6%2Bf%3A%212%2Cm%3A0%2Bt%3A13%2Bf%3A%212%2Cm%3A0%2Bt%3A80%2Bf%3A%212%2Cm%3A1%2Bt%3A2%2Bf%3A%212%2Cm%3A1%2Bt%3A23%2Bf%3A%212%2Cm%3A0%2Bt%3A7%2Bf%3A%212%2Cm%3A1%2Bt%3A3%2Bf%3A%212&fields=f12%2Cf14%2Cf2%2Cf3%2Cf62%2Cf184%2Cf66%2Cf69%2Cf72%2Cf75%2Cf78%2Cf81%2Cf84%2Cf87%2Cf204%2Cf205%2Cf124",
+        "params": {
+          "po": "1",
+          "pn": "1",
+          "np": "1",
+          "fltt": "2",
+          "invt": "2",
+          "ut": "b2884a393a59ad64002292a3e90d46a5",
+          "fid": "f62",
+          "pz": "500",
+          "fs": "m:0+t:6+f:!2,m:0+t:13+f:!2,m:0+t:80+f:!2,m:1+t:2+f:!2,m:1+t:23+f:!2,m:0+t:7+f:!2,m:1+t:3+f:!2",
+          "fields": "f12,f14,f2,f3,f62,f184,f66,f69,f72,f75,f78,f81,f84,f87,f204,f205,f124"
+        },
+        "headers": {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+          "Referer": "https://data.eastmoney.com/zjlx/detail.html"
+        }
+      },
+      "fixed_ut": "b2884a393a59ad64002292a3e90d46a5",
+      "attempt_count": 2,
+      "success": false,
+      "error_type": "EgressRetryStopped",
+      "transport_failure": {
+        "error_type": "EgressRetryStopped",
+        "network_phase": "response_headers",
+        "observed": "Two direct attempts through HttpClient ended with RemoteDisconnectError (Remote end closed connection without response); the client stopped retries with EgressRetryStopped. No HTTP response body was received.",
+        "response_bytes": 0
+      }
+    },
+    {
+      "name": "sector_fid0_f62",
+      "endpoint": "board_fund_flow_rank_em",
+      "captured_at": "2026-12-08T09:40:24+00:00",
+      "source": "EastMoney official push2 endpoint",
+      "transport": "emshare HttpClient; explicit direct mode; environment proxies disabled",
+      "query": {
+        "indicator": "今日",
+        "sector_type": "行业资金流",
+        "page": 1,
+        "size": 5,
+        "sort_parameter": "fid0=f62"
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://push2.eastmoney.com/api/qt/clist/get",
+        "full_url": "https://push2.eastmoney.com/api/qt/clist/get?po=1&pn=1&pz=5&np=1&ut=b2884a393a59ad64002292a3e90d46a5&fltt=2&invt=2&fid0=f62&fs=m%3A90+t%3A2&stat=1&fields=f12%2Cf14%2Cf2%2Cf3%2Cf62%2Cf184%2Cf66%2Cf69%2Cf72%2Cf75%2Cf78%2Cf81%2Cf84%2Cf87%2Cf204%2Cf205%2Cf124&rt=52975239",
+        "params": {
+          "po": "1",
+          "pn": "1",
+          "pz": "5",
+          "np": "1",
+          "ut": "b2884a393a59ad64002292a3e90d46a5",
+          "fltt": "2",
+          "invt": "2",
+          "fid0": "f62",
+          "fs": "m:90 t:2",
+          "stat": "1",
+          "fields": "f12,f14,f2,f3,f62,f184,f66,f69,f72,f75,f78,f81,f84,f87,f204,f205,f124",
+          "rt": "52975239"
+        },
+        "headers": {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+          "Referer": "https://data.eastmoney.com/bkzj/hy.html"
+        }
+      },
+      "fixed_ut": "b2884a393a59ad64002292a3e90d46a5",
+      "attempt_count": 2,
+      "success": false,
+      "error_type": "EgressRetryStopped",
+      "transport_failure": {
+        "error_type": "EgressRetryStopped",
+        "network_phase": "response_headers",
+        "observed": "Two direct attempts through HttpClient ended with RemoteDisconnectError (Remote end closed connection without response); the client stopped retries with EgressRetryStopped. No HTTP response body was received.",
+        "response_bytes": 0
+      }
+    },
+    {
+      "name": "sector_fid_f62",
+      "endpoint": "board_fund_flow_rank_em",
+      "captured_at": "2026-12-08T09:40:24+00:00",
+      "source": "EastMoney official push2 endpoint",
+      "transport": "emshare HttpClient; explicit direct mode; environment proxies disabled",
+      "query": {
+        "indicator": "今日",
+        "sector_type": "行业资金流",
+        "page": 1,
+        "size": 5,
+        "sort_parameter": "fid=f62"
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://push2.eastmoney.com/api/qt/clist/get",
+        "full_url": "https://push2.eastmoney.com/api/qt/clist/get?po=1&pn=1&pz=5&np=1&ut=b2884a393a59ad64002292a3e90d46a5&fltt=2&invt=2&fid=f62&fs=m%3A90+t%3A2&stat=1&fields=f12%2Cf14%2Cf2%2Cf3%2Cf62%2Cf184%2Cf66%2Cf69%2Cf72%2Cf75%2Cf78%2Cf81%2Cf84%2Cf87%2Cf204%2Cf205%2Cf124&rt=52975239",
+        "params": {
+          "po": "1",
+          "pn": "1",
+          "pz": "5",
+          "np": "1",
+          "ut": "b2884a393a59ad64002292a3e90d46a5",
+          "fltt": "2",
+          "invt": "2",
+          "fid": "f62",
+          "fs": "m:90 t:2",
+          "stat": "1",
+          "fields": "f12,f14,f2,f3,f62,f184,f66,f69,f72,f75,f78,f81,f84,f87,f204,f205,f124",
+          "rt": "52975239"
+        },
+        "headers": {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+          "Referer": "https://data.eastmoney.com/bkzj/hy.html"
+        }
+      },
+      "fixed_ut": "b2884a393a59ad64002292a3e90d46a5",
+      "attempt_count": 2,
+      "success": false,
+      "error_type": "EgressRetryStopped",
+      "transport_failure": {
+        "error_type": "EgressRetryStopped",
+        "network_phase": "response_headers",
+        "observed": "Two direct attempts through HttpClient ended with RemoteDisconnectError (Remote end closed connection without response); the client stopped retries with EgressRetryStopped. No HTTP response body was received.",
+        "response_bytes": 0
+      }
+    }
+  ],
+  "verification_context": {
+    "official_page_size_source": {
+      "note": "The official ranking pages configure 50 as their default page size. This establishes the displayed page default, not a proven server-side maximum.",
+      "individual": {
+        "url": "https://data.eastmoney.com/newstatic/js/zjlx/detail.js",
+        "captured_at": "2026-12-08T08:51:22.682952+00:00",
+        "http_status": 200,
+        "response_sha256": "52226f46bc2a3ca08b4a0288af5cb187cb506d984d959bf318a35cd840624d11",
+        "fixture_path": "tests/fixtures/eastmoney/fund_flow_rankings_page_scripts.json",
+        "source_snippets": [
+          {
+            "needle": "\"f62\": \"zlje\"",
+            "found": true,
+            "snippet": "\n    \"f127\": \"zdf\",\n    \"f109\": \"zdf\",\n    \"f160\": \"zdf\",\n    \"f12\": \"code\",\n    \"f14\": \"name\",\n    \"f62\": \"zlje\",\n    \"f184\": \"zljzb\",\n    \"f66\": \"cddje\",\n    \"f69\": \"cddjzb\",\n    \"f72\": \"ddje\",\n    \"f75\": \"ddjzb\",\n    \"f78\": \"zdje\",\n    \"f81\": \"zdjzb\",\n    \"f84\": \"xdje\",\n    \"f87\": \"xdjzb\","
+          },
+          {
+            "needle": "sortname: \"zlje\"",
+            "found": true,
+            "snippet": "\"fid\",\n            sortorder: \"po\"\n        },\n        sortordervalues: { desc: 1, asc: 0 },\n        sortname: \"zlje\",\n        datafield: \"data.diff\",\n        totalfield: \"data.total\",\n        pagenumber: 1,\n        pagesize: 50,\n        responseHandler: base_1[\"default\"].makedata,\n        column"
+          },
+          {
+            "needle": "pagesize: 50",
+            "found": true,
+            "snippet": "\",\n        datafield: \"data.diff\",\n        totalfield: \"data.total\",\n        pagenumber: 1,\n        pagesize: 50,\n        responseHandler: base_1[\"default\"].makedata,\n        columns: base_1[\"default\"].columns,\n        filteroptions: [{\n                name: 'fs',\n                fieldname: "
+          },
+          {
+            "needle": "ut: '8dec03ba335b81bf4ebdf7b29ec27d15'",
+            "found": true,
+            "snippet": "s: {\n                np: \"1\",\n                fltt: \"2\",\n                invt: \"2\",\n                ut: '8dec03ba335b81bf4ebdf7b29ec27d15',\n            }\n        },\n        urlkeyvalues: {\n            pagenumber: \"pn\",\n            pagesize: \"pz\",\n            sortname: \"fid\",\n            sortorder: \"po\"\n        },\n   "
+          },
+          {
+            "needle": "subtext: '单位:元'",
+            "found": true,
+            "snippet": "  var option = {\n                title: {\n                    show: !hidetitle,\n                    subtext: '单位:元',\n                    left: 'right',\n                    subtextStyle: { color: \"#000\" }\n                },\n                tooltip: {\n                    confine: true,\n          "
+          },
+          {
+            "needle": "zoom: -8, fix: \"亿\"",
+            "found": true,
+            "snippet": "eturn Math.abs(value.data) < 50000000 ? \"\" : fieldtools_1[\"default\"].fieldfmt(value.data, { num: 1, zoom: -8, fix: \"亿\" });\n                                    },\n                                    fontSize: 8\n                                }\n                            },\n                       "
+          },
+          {
+            "needle": "value = value / 100000000",
+            "found": true,
+            "snippet": "e)).toString().length;\n        if (config.omit) {\n            if (abslength > 12) {\n                value = value / 1000000000000;\n                abslength -= 12;\n                fix = '万亿';\n            }\n            else if (abslength > 8) {\n                value = value / 100000000;\n                ab"
+          }
+        ]
+      },
+      "sector": {
+        "url": "https://data.eastmoney.com/newstatic/js/bkzj/list.js",
+        "captured_at": "2026-12-08T08:51:22.980746+00:00",
+        "http_status": 200,
+        "response_sha256": "5f29e3f7c1c84dc2593b44dba92527681636611d3d9b0ebb6a26e8aa4babb12b",
+        "fixture_path": "tests/fixtures/eastmoney/fund_flow_rankings_page_scripts.json",
+        "source_snippets": [
+          {
+            "needle": "\"f62\": \"zlje\"",
+            "found": true,
+            "snippet": "\n    \"f127\": \"zdf\",\n    \"f109\": \"zdf\",\n    \"f160\": \"zdf\",\n    \"f12\": \"code\",\n    \"f14\": \"name\",\n    \"f62\": \"zlje\",\n    \"f184\": \"zljzb\",\n    \"f66\": \"cddje\",\n    \"f69\": \"cddjzb\",\n    \"f72\": \"ddje\",\n    \"f75\": \"ddjzb\",\n    \"f78\": \"zdje\",\n    \"f81\": \"zdjzb\",\n    \"f84\": \"xdje\",\n    \"f87\": \"xdjzb\","
+          },
+          {
+            "needle": "sortname: \"zlje\"",
+            "found": true,
+            "snippet": "\"fid\",\n            sortorder: \"po\"\n        },\n        sortordervalues: { desc: 1, asc: 0 },\n        sortname: \"zlje\",\n        datafield: \"data.diff\",\n        totalfield: \"data.total\",\n        pagenumber: 1,\n        pagesize: 50,\n        responseHandler: base_1[\"default\"].makedata,\n        column"
+          },
+          {
+            "needle": "sortname: \"fid\"",
+            "found": true,
+            "snippet": "   },\n        urlkeyvalues: {\n            pagenumber: \"pn\",\n            pagesize: \"pz\",\n            sortname: \"fid\",\n            sortorder: \"po\"\n        },\n        sortordervalues: { desc: 1, asc: 0 },\n        sortname: \"zlje\",\n        datafield: \"data.diff\",\n        totalfield: \"data.total\",\n "
+          },
+          {
+            "needle": "pagesize: 50",
+            "found": true,
+            "snippet": "\",\n        datafield: \"data.diff\",\n        totalfield: \"data.total\",\n        pagenumber: 1,\n        pagesize: 50,\n        responseHandler: base_1[\"default\"].makedata,\n        columns: base_1[\"default\"].columns,\n        filteroptions: [{\n                name: 'fs',\n                fieldname: "
+          },
+          {
+            "needle": "ut: '8dec03ba335b81bf4ebdf7b29ec27d15'",
+            "found": true,
+            "snippet": "s: {\n                np: \"1\",\n                fltt: \"2\",\n                invt: \"2\",\n                ut: '8dec03ba335b81bf4ebdf7b29ec27d15',\n            }\n        },\n        urlkeyvalues: {\n            pagenumber: \"pn\",\n            pagesize: \"pz\",\n            sortname: \"fid\",\n            sortorder: \"po\"\n        },\n   "
+          }
+        ]
+      }
+    },
+    "official_fid_source": {
+      "note": "Official frontend maps zlje to f62 and starts with sortname zlje. The data-view parameter name is fid; its pre-query mapper substitutes f62 when matching the requested field. This points to fid=f62 as the page-equivalent sort field; the upstream Python wrapper also sends fid0=f62 for the sector endpoint. Live A/B comparison is in cases sector_fid0_f62 and sector_fid_f62, but both failed before response.",
+      "individual": {
+        "url": "https://data.eastmoney.com/newstatic/js/zjlx/detail.js",
+        "captured_at": "2026-12-08T08:51:22.682952+00:00",
+        "http_status": 200,
+        "response_sha256": "52226f46bc2a3ca08b4a0288af5cb187cb506d984d959bf318a35cd840624d11",
+        "fixture_path": "tests/fixtures/eastmoney/fund_flow_rankings_page_scripts.json",
+        "source_snippets": [
+          {
+            "needle": "\"f62\": \"zlje\"",
+            "found": true,
+            "snippet": "\n    \"f127\": \"zdf\",\n    \"f109\": \"zdf\",\n    \"f160\": \"zdf\",\n    \"f12\": \"code\",\n    \"f14\": \"name\",\n    \"f62\": \"zlje\",\n    \"f184\": \"zljzb\",\n    \"f66\": \"cddje\",\n    \"f69\": \"cddjzb\",\n    \"f72\": \"ddje\",\n    \"f75\": \"ddjzb\",\n    \"f78\": \"zdje\",\n    \"f81\": \"zdjzb\",\n    \"f84\": \"xdje\",\n    \"f87\": \"xdjzb\","
+          },
+          {
+            "needle": "sortname: \"zlje\"",
+            "found": true,
+            "snippet": "\"fid\",\n            sortorder: \"po\"\n        },\n        sortordervalues: { desc: 1, asc: 0 },\n        sortname: \"zlje\",\n        datafield: \"data.diff\",\n        totalfield: \"data.total\",\n        pagenumber: 1,\n        pagesize: 50,\n        responseHandler: base_1[\"default\"].makedata,\n        column"
+          },
+          {
+            "needle": "pagesize: 50",
+            "found": true,
+            "snippet": "\",\n        datafield: \"data.diff\",\n        totalfield: \"data.total\",\n        pagenumber: 1,\n        pagesize: 50,\n        responseHandler: base_1[\"default\"].makedata,\n        columns: base_1[\"default\"].columns,\n        filteroptions: [{\n                name: 'fs',\n                fieldname: "
+          },
+          {
+            "needle": "ut: '8dec03ba335b81bf4ebdf7b29ec27d15'",
+            "found": true,
+            "snippet": "s: {\n                np: \"1\",\n                fltt: \"2\",\n                invt: \"2\",\n                ut: '8dec03ba335b81bf4ebdf7b29ec27d15',\n            }\n        },\n        urlkeyvalues: {\n            pagenumber: \"pn\",\n            pagesize: \"pz\",\n            sortname: \"fid\",\n            sortorder: \"po\"\n        },\n   "
+          },
+          {
+            "needle": "subtext: '单位:元'",
+            "found": true,
+            "snippet": "  var option = {\n                title: {\n                    show: !hidetitle,\n                    subtext: '单位:元',\n                    left: 'right',\n                    subtextStyle: { color: \"#000\" }\n                },\n                tooltip: {\n                    confine: true,\n          "
+          },
+          {
+            "needle": "zoom: -8, fix: \"亿\"",
+            "found": true,
+            "snippet": "eturn Math.abs(value.data) < 50000000 ? \"\" : fieldtools_1[\"default\"].fieldfmt(value.data, { num: 1, zoom: -8, fix: \"亿\" });\n                                    },\n                                    fontSize: 8\n                                }\n                            },\n                       "
+          },
+          {
+            "needle": "value = value / 100000000",
+            "found": true,
+            "snippet": "e)).toString().length;\n        if (config.omit) {\n            if (abslength > 12) {\n                value = value / 1000000000000;\n                abslength -= 12;\n                fix = '万亿';\n            }\n            else if (abslength > 8) {\n                value = value / 100000000;\n                ab"
+          }
+        ]
+      },
+      "sector": {
+        "url": "https://data.eastmoney.com/newstatic/js/bkzj/list.js",
+        "captured_at": "2026-12-08T08:51:22.980746+00:00",
+        "http_status": 200,
+        "response_sha256": "5f29e3f7c1c84dc2593b44dba92527681636611d3d9b0ebb6a26e8aa4babb12b",
+        "fixture_path": "tests/fixtures/eastmoney/fund_flow_rankings_page_scripts.json",
+        "source_snippets": [
+          {
+            "needle": "\"f62\": \"zlje\"",
+            "found": true,
+            "snippet": "\n    \"f127\": \"zdf\",\n    \"f109\": \"zdf\",\n    \"f160\": \"zdf\",\n    \"f12\": \"code\",\n    \"f14\": \"name\",\n    \"f62\": \"zlje\",\n    \"f184\": \"zljzb\",\n    \"f66\": \"cddje\",\n    \"f69\": \"cddjzb\",\n    \"f72\": \"ddje\",\n    \"f75\": \"ddjzb\",\n    \"f78\": \"zdje\",\n    \"f81\": \"zdjzb\",\n    \"f84\": \"xdje\",\n    \"f87\": \"xdjzb\","
+          },
+          {
+            "needle": "sortname: \"zlje\"",
+            "found": true,
+            "snippet": "\"fid\",\n            sortorder: \"po\"\n        },\n        sortordervalues: { desc: 1, asc: 0 },\n        sortname: \"zlje\",\n        datafield: \"data.diff\",\n        totalfield: \"data.total\",\n        pagenumber: 1,\n        pagesize: 50,\n        responseHandler: base_1[\"default\"].makedata,\n        column"
+          },
+          {
+            "needle": "sortname: \"fid\"",
+            "found": true,
+            "snippet": "   },\n        urlkeyvalues: {\n            pagenumber: \"pn\",\n            pagesize: \"pz\",\n            sortname: \"fid\",\n            sortorder: \"po\"\n        },\n        sortordervalues: { desc: 1, asc: 0 },\n        sortname: \"zlje\",\n        datafield: \"data.diff\",\n        totalfield: \"data.total\",\n "
+          },
+          {
+            "needle": "pagesize: 50",
+            "found": true,
+            "snippet": "\",\n        datafield: \"data.diff\",\n        totalfield: \"data.total\",\n        pagenumber: 1,\n        pagesize: 50,\n        responseHandler: base_1[\"default\"].makedata,\n        columns: base_1[\"default\"].columns,\n        filteroptions: [{\n                name: 'fs',\n                fieldname: "
+          },
+          {
+            "needle": "ut: '8dec03ba335b81bf4ebdf7b29ec27d15'",
+            "found": true,
+            "snippet": "s: {\n                np: \"1\",\n                fltt: \"2\",\n                invt: \"2\",\n                ut: '8dec03ba335b81bf4ebdf7b29ec27d15',\n            }\n        },\n        urlkeyvalues: {\n            pagenumber: \"pn\",\n            pagesize: \"pz\",\n            sortname: \"fid\",\n            sortorder: \"po\"\n        },\n   "
+          }
+        ]
+      }
+    },
+    "amount_unit_source": {
+      "note": "Official detail script labels the chart axis unit as 元 and converts raw values to 亿 with zoom -8 / division by 10^8. Raw API fields f62/f66/f72/f78/f84 are money values; f184/f69/f75/f81/f87 are ratios displayed as percentages. The source proves the unit convention; a current response using the corrected fixed ut was not obtained in this verification.",
+      "individual": {
+        "url": "https://data.eastmoney.com/newstatic/js/zjlx/detail.js",
+        "captured_at": "2026-12-08T08:51:22.682952+00:00",
+        "http_status": 200,
+        "response_sha256": "52226f46bc2a3ca08b4a0288af5cb187cb506d984d959bf318a35cd840624d11",
+        "fixture_path": "tests/fixtures/eastmoney/fund_flow_rankings_page_scripts.json",
+        "source_snippets": [
+          {
+            "needle": "\"f62\": \"zlje\"",
+            "found": true,
+            "snippet": "\n    \"f127\": \"zdf\",\n    \"f109\": \"zdf\",\n    \"f160\": \"zdf\",\n    \"f12\": \"code\",\n    \"f14\": \"name\",\n    \"f62\": \"zlje\",\n    \"f184\": \"zljzb\",\n    \"f66\": \"cddje\",\n    \"f69\": \"cddjzb\",\n    \"f72\": \"ddje\",\n    \"f75\": \"ddjzb\",\n    \"f78\": \"zdje\",\n    \"f81\": \"zdjzb\",\n    \"f84\": \"xdje\",\n    \"f87\": \"xdjzb\","
+          },
+          {
+            "needle": "sortname: \"zlje\"",
+            "found": true,
+            "snippet": "\"fid\",\n            sortorder: \"po\"\n        },\n        sortordervalues: { desc: 1, asc: 0 },\n        sortname: \"zlje\",\n        datafield: \"data.diff\",\n        totalfield: \"data.total\",\n        pagenumber: 1,\n        pagesize: 50,\n        responseHandler: base_1[\"default\"].makedata,\n        column"
+          },
+          {
+            "needle": "pagesize: 50",
+            "found": true,
+            "snippet": "\",\n        datafield: \"data.diff\",\n        totalfield: \"data.total\",\n        pagenumber: 1,\n        pagesize: 50,\n        responseHandler: base_1[\"default\"].makedata,\n        columns: base_1[\"default\"].columns,\n        filteroptions: [{\n                name: 'fs',\n                fieldname: "
+          },
+          {
+            "needle": "ut: '8dec03ba335b81bf4ebdf7b29ec27d15'",
+            "found": true,
+            "snippet": "s: {\n                np: \"1\",\n                fltt: \"2\",\n                invt: \"2\",\n                ut: '8dec03ba335b81bf4ebdf7b29ec27d15',\n            }\n        },\n        urlkeyvalues: {\n            pagenumber: \"pn\",\n            pagesize: \"pz\",\n            sortname: \"fid\",\n            sortorder: \"po\"\n        },\n   "
+          },
+          {
+            "needle": "subtext: '单位:元'",
+            "found": true,
+            "snippet": "  var option = {\n                title: {\n                    show: !hidetitle,\n                    subtext: '单位:元',\n                    left: 'right',\n                    subtextStyle: { color: \"#000\" }\n                },\n                tooltip: {\n                    confine: true,\n          "
+          },
+          {
+            "needle": "zoom: -8, fix: \"亿\"",
+            "found": true,
+            "snippet": "eturn Math.abs(value.data) < 50000000 ? \"\" : fieldtools_1[\"default\"].fieldfmt(value.data, { num: 1, zoom: -8, fix: \"亿\" });\n                                    },\n                                    fontSize: 8\n                                }\n                            },\n                       "
+          },
+          {
+            "needle": "value = value / 100000000",
+            "found": true,
+            "snippet": "e)).toString().length;\n        if (config.omit) {\n            if (abslength > 12) {\n                value = value / 1000000000000;\n                abslength -= 12;\n                fix = '万亿';\n            }\n            else if (abslength > 8) {\n                value = value / 100000000;\n                ab"
+          }
+        ]
+      }
+    },
+    "token_sources": {
+      "fixed_fund_flow_ut": "b2884a393a59ad64002292a3e90d46a5 (config.FFLOW_UT, used in all verification requests)",
+      "official_page_embedded_ut": "8dec03ba335b81bf4ebdf7b29ec27d15 (captured page JavaScript; separate frontend token)",
+      "note": "Do not confuse the earlier manually mistyped b2884a393da1ad64002292a3e90d46a5 with the fixed constant."
+    }
+  }
+}

@@ -28,7 +28,7 @@ def _load_tool() -> ModuleType:
 
 def test_registry_is_not_vacuous() -> None:
     tool = _load_tool()
-    assert len(tool._DOC_REGISTRY) >= 44
+    assert len(tool._DOC_REGISTRY) >= 49
     for module, doc in tool._DOC_REGISTRY.values():
         assert (_REPO_ROOT / module).is_file()
         assert (_REPO_ROOT / doc).is_file()
@@ -109,14 +109,19 @@ def test_new_interfaces_require_live_samples_for_every_dataset() -> None:
     tool = _load_tool()
     for name in set(tool._DOC_REGISTRY) - _LEGACY_SAMPLE_INTERFACES:
         kind, fixture, keys, _ = tool._SAMPLE_SPECS[name]
-        assert kind == "live_report", f"{name}: 新接口必须使用带来源校验的在线采集格式"
+        assert kind in {"live_report", "live_research", "live_fund_flow"}, (
+            f"{name}: 新接口必须使用带来源校验的在线采集格式"
+        )
         data = json.loads((tool._FIXTURE_DIR / fixture).read_text(encoding="utf-8"))
-        assert tool.provenance(_REPO_ROOT / tool._DOC_REGISTRY[name][0])["字段样本"] == (
+        assert tool.provenance(_REPO_ROOT / tool._DOC_REGISTRY[name][0], name)["字段样本"] == (
             f"tests/fixtures/eastmoney/{fixture}"
         ), f"{name}: 源码与文档必须引用同一份原始样本"
         expected = {dataset.name for dataset in tool.DATASETS.get(name, ())}
         if expected:
-            actual = {data[key]["query"].get("dataset") for key in keys.split(",")}
+            actual = {
+                tool._sample_case(data, key, kind)["query"].get("dataset")
+                for key in keys.split(",")
+            }
             assert actual == expected, f"{name}: 每种 dataset 都需要真实示例"
         for key in keys.split(","):
             assert tool._sample_title(key), f"{name}: 每种 dataset 必须有中文分组标题"

@@ -1,6 +1,6 @@
 # A 股回购计划与实施情况
 
-> 渠道：[eastmoney](../eastmoney.md) ｜ 源码：`src/em/channels/eastmoney/ashare_corporate_actions/stock_repurchase_em.py`
+> 渠道：[eastmoney](../eastmoney.md) ｜ 源码：`src/em/channels/eastmoney/ashare_corporate_actions/stock_repurchase/stock_repurchase_em.py`
 
 ## 接口名称
 
@@ -20,7 +20,7 @@
 
 按上游回购编号检查记录身份，排序增加该编号以稳定并列记录。重复页、缺页或总数漂移会整轮重取一次，仍不完整抛 `IncompleteReportError`，最后一轮领域记录在异常 `partial` 中。
 
-完整分页真网复核、字段缺失防护和质量检查见 [新增接口全量复核记录](../../../corporate-actions-revalidation-2026-12-07.md)。
+完整分页真网复核、字段缺失防护和质量检查见维护者本地新增接口全量复核记录。
 
 ## 输入参数 `StockRepurchaseQuery`
 

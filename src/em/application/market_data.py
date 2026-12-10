@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import atexit
 import functools
+import json
 import logging
 import threading
 import time
@@ -44,32 +45,95 @@ from em.application.dataframe import (
     to_earnings_report_dataframe,
     to_earnings_schedule_dataframe,
     to_fund_flow_dataframe,
+    to_fund_holdings_dataframe,
     to_fund_list_dataframe,
     to_hk_stock_list_dataframe,
     to_income_statement_dataframe,
     to_index_list_dataframe,
+    to_institution_research_dataframe,
     to_kline_dataframe,
     to_limit_pool_dataframe,
+    to_shareholder_behavior_dataframe,
+    to_stock_balance_sheet_dataframe,
     to_stock_bid_ask_dataframe,
+    to_stock_business_composition_dataframe,
+    to_stock_cash_flow_statement_dataframe,
     to_stock_changes_dataframe,
     to_stock_dividend_dataframe,
+    to_stock_financial_indicator_dataframe,
+    to_stock_income_statement_dataframe,
     to_stock_info_dataframe,
     to_stock_notices_dataframe,
+    to_stock_profit_forecast_dataframe,
     to_stock_repurchase_dataframe,
+    to_stock_research_report_dataframe,
     to_stock_restricted_release_dataframe,
+    to_stock_share_structure_dataframe,
     to_stock_suspension_dataframe,
     to_stock_valuation_dataframe,
     to_trend_dataframe,
 )
+from em.application.fund_flows import (
+    board_fund_flow_component_em as board_fund_flow_component_em,
+)
+from em.application.fund_flows import (
+    board_fund_flow_rank_em as board_fund_flow_rank_em,
+)
+from em.application.fund_flows import (
+    df_board_fund_flow_component_em as df_board_fund_flow_component_em,
+)
+from em.application.fund_flows import (
+    df_board_fund_flow_rank_em as df_board_fund_flow_rank_em,
+)
+from em.application.fund_flows import (
+    df_index_fund_flow_em as df_index_fund_flow_em,
+)
+from em.application.fund_flows import (
+    df_stock_fund_flow_individual_rank_em as df_stock_fund_flow_individual_rank_em,
+)
+from em.application.fund_flows import (
+    df_stock_fund_flow_main_em as df_stock_fund_flow_main_em,
+)
+from em.application.fund_flows import (
+    index_fund_flow_em as index_fund_flow_em,
+)
+from em.application.fund_flows import (
+    stock_fund_flow_individual_rank_em as stock_fund_flow_individual_rank_em,
+)
+from em.application.fund_flows import (
+    stock_fund_flow_main_em as stock_fund_flow_main_em,
+)
 from em.application.ledger import record as record_ledger
 from em.application.pagination import PageRetryGuard
 from em.application.reports import fetch_data_records, fetch_notices, fetch_report
+from em.application.research import fetch_research_reports
 from em.channels.eastmoney import config as em_config
+from em.channels.eastmoney.ashare_financial_statements.f10_statement import (
+    LegacyF10Request,
+    legacy_cashflow_data_request,
+    legacy_cashflow_date_request,
+    statement_mapper,
+)
+from em.channels.eastmoney.ashare_financial_statements.f10_statement_fields import (
+    TABLE_FIELDS,
+)
+from em.channels.eastmoney.ashare_financial_statements.stock_business_composition.stock_business_composition_em import (
+    fetch_business_composition,
+)
+from em.channels.eastmoney.ashare_research.stock_profit_forecast.stock_profit_forecast_em import (
+    fetch_profit_forecast_page,
+)
+from em.channels.eastmoney.ashare_research.stock_research_report.stock_research_report_em import (
+    fetch_research_report_page,
+)
+from em.channels.eastmoney.datacenter import date_span
 from em.channels.eastmoney.network import disconnect_may_be_limited
 from em.core import budget as budget_module
 from em.core.errors import (
     EgressRetryStopped,
+    IncompleteReportError,
     IncompleteSnapshotError,
+    InvalidContentError,
     PageDeadlineExceeded,
 )
 from em.core.fixed_proxy import FixedProxyRouter
@@ -150,23 +214,34 @@ from em.domain.queries import (
     EarningsReportQuery,
     EarningsScheduleQuery,
     FundFlowQuery,
+    FundHoldingsQuery,
     FundListQuery,
     HkStockListQuery,
     IncomeStatementQuery,
     IndexListQuery,
+    InstitutionResearchQuery,
     KlineQuery,
     LimitPoolQuery,
     MarketQuery,
     PledgeQuery,
+    ShareholderBehaviorQuery,
     ShareholderQuery,
+    StockBalanceSheetQuery,
     StockBidAskQuery,
+    StockBusinessCompositionQuery,
+    StockCashFlowStatementQuery,
     StockChangesQuery,
     StockConnectQuery,
     StockDividendQuery,
+    StockFinancialIndicatorQuery,
+    StockIncomeStatementQuery,
     StockInfoQuery,
     StockNoticeQuery,
+    StockProfitForecastQuery,
     StockRepurchaseQuery,
+    StockResearchReportQuery,
     StockRestrictedReleaseQuery,
+    StockShareStructureQuery,
     StockSuspensionQuery,
     StockValuationQuery,
     TrendQuery,
@@ -870,6 +945,256 @@ def df_stock_info_em(
     return to_stock_info_dataframe(stock_info_em(query, settings))
 
 
+def stock_financial_indicator_em(
+    query: StockFinancialIndicatorQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """抓取单只 A 股按报告期或单季度的主要财务指标，自动翻完全部页。"""
+    request = registry.stock_financial_indicator_request(query or StockFinancialIndicatorQuery())
+    return fetch_data_records(_build_client(settings or Settings.from_env()), request)
+
+
+def df_stock_financial_indicator_em(
+    query: StockFinancialIndicatorQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_financial_indicator_em`` 的 DataFrame 版，默认完整中文列。"""
+    return to_stock_financial_indicator_dataframe(
+        stock_financial_indicator_em(query, settings), columns
+    )
+
+
+def _resolve_company_type(client: HttpClient, query: Any) -> str:
+    """按主要财务指标的 ``ORG_TYPE`` 判断报表前缀；查无数据时按通用企业处理。"""
+    if query.company_type != "auto":
+        return str(query.company_type)
+    page = fetch_report(client, registry.company_type_request(query.code, query.market))
+    return page.items[0] if page.items else "general"
+
+
+def _legacy_json(client: HttpClient, request: LegacyF10Request) -> dict[str, Any]:
+    """旧版 F10 接口响应解析；结构异常显式失败。"""
+    text = client.get_text(request.url(), request.params_dict(), em_config.HEADERS)
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise InvalidContentError(f"旧版 F10 响应不是 JSON：{request.path}") from exc
+    if not isinstance(payload, dict):
+        raise InvalidContentError(f"旧版 F10 响应结构异常：{request.path}")
+    return payload
+
+
+def _legacy_cashflow_dates(client: HttpClient, request: LegacyF10Request) -> list[str]:
+    """取单季现金流量表的报告期列表（YYYY-MM-DD，上游倒序）。"""
+    payload = _legacy_json(client, request)
+    rows = payload.get("data")
+    if rows is None:
+        return []
+    if not isinstance(rows, list):
+        raise InvalidContentError("旧版 F10 报告期列表结构异常")
+    dates: list[str] = []
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("REPORT_DATE"), str):
+            raise InvalidContentError("旧版 F10 报告期缺少 REPORT_DATE")
+        dates.append(row["REPORT_DATE"][:10])
+    return dates
+
+
+def _fetch_legacy_cashflow(
+    client: HttpClient, query: StockCashFlowStatementQuery, company_type: str
+) -> DataRecordPage:
+    """旧版 F10 单季现金流量表：先取报告期列表，再按 5 个日期一批取明细。"""
+    dates = _legacy_cashflow_dates(
+        client, legacy_cashflow_date_request(query.code, query.market, company_type)
+    )
+    span = date_span(query.start_date, query.end_date)
+    if span:
+        first, last = span
+        dates = [value for value in dates if first <= value <= last]
+    mapper = statement_mapper("cashflow_quarterly")
+    items: list[Any] = []
+    identities: set[tuple[Any, Any]] = set()
+    for index in range(0, len(dates), 5):
+        batch = tuple(dates[index : index + 5])
+        payload = _legacy_json(
+            client,
+            legacy_cashflow_data_request(query.code, query.market, company_type, batch),
+        )
+        rows = payload.get("data")
+        if rows is None:
+            break
+        if not isinstance(rows, list):
+            raise InvalidContentError("旧版 F10 单季现金流量表明细结构异常")
+        for row in rows:
+            if not isinstance(row, dict):
+                raise InvalidContentError("旧版 F10 单季现金流量表明细行不是对象")
+            item = mapper(row)
+            values = item.as_dict()
+            identity = (values.get("SECUCODE"), values.get("REPORT_DATE"))
+            if identity in identities:
+                partial = DataRecordPage(
+                    TABLE_FIELDS["cashflow_quarterly"], len(items), tuple(items)
+                )
+                raise IncompleteReportError(
+                    "xjllbAjaxNew", partial, len(items), len(items), "记录身份重复"
+                )
+            identities.add(identity)
+            items.append(item)
+    return DataRecordPage(TABLE_FIELDS["cashflow_quarterly"], len(items), tuple(items))
+
+
+def stock_balance_sheet_em(
+    query: StockBalanceSheetQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """抓取单只 A 股的完整资产负债表（F10 全部科目），自动翻完全部页。"""
+    query = query or StockBalanceSheetQuery()
+    registry.stock_balance_sheet_request(query)
+    client = _build_client(settings or Settings.from_env())
+    company_type = _resolve_company_type(client, query)
+    return fetch_data_records(client, registry.stock_balance_sheet_request(query, company_type))
+
+
+def df_stock_balance_sheet_em(
+    query: StockBalanceSheetQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_balance_sheet_em`` 的 DataFrame 版，默认完整中文列。"""
+    query = query or StockBalanceSheetQuery()
+    return to_stock_balance_sheet_dataframe(
+        stock_balance_sheet_em(query, settings), query.dataset, columns
+    )
+
+
+def stock_income_statement_em(
+    query: StockIncomeStatementQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """抓取单只 A 股的完整利润表（F10 全部科目），自动翻完全部页。"""
+    query = query or StockIncomeStatementQuery()
+    registry.stock_income_statement_request(query)
+    client = _build_client(settings or Settings.from_env())
+    company_type = _resolve_company_type(client, query)
+    return fetch_data_records(client, registry.stock_income_statement_request(query, company_type))
+
+
+def df_stock_income_statement_em(
+    query: StockIncomeStatementQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_income_statement_em`` 的 DataFrame 版，默认完整中文列。"""
+    query = query or StockIncomeStatementQuery()
+    return to_stock_income_statement_dataframe(
+        stock_income_statement_em(query, settings), query.dataset, columns
+    )
+
+
+def stock_cash_flow_statement_em(
+    query: StockCashFlowStatementQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """抓取单只 A 股的完整现金流量表（F10 全部科目），自动翻完全部页。"""
+    query = query or StockCashFlowStatementQuery()
+    registry.stock_cash_flow_statement_request(query)
+    client = _build_client(settings or Settings.from_env())
+    company_type = _resolve_company_type(client, query)
+    if query.dataset == "quarterly":
+        return _fetch_legacy_cashflow(client, query, company_type)
+    return fetch_data_records(
+        client, registry.stock_cash_flow_statement_request(query, company_type)
+    )
+
+
+def df_stock_cash_flow_statement_em(
+    query: StockCashFlowStatementQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_cash_flow_statement_em`` 的 DataFrame 版，默认完整中文列。"""
+    query = query or StockCashFlowStatementQuery()
+    return to_stock_cash_flow_statement_dataframe(
+        stock_cash_flow_statement_em(query, settings), query.dataset, columns
+    )
+
+
+def stock_share_structure_em(
+    query: StockShareStructureQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """抓取单只 A 股的股本结构历史，自动翻完全部页。"""
+    request = registry.stock_share_structure_request(query or StockShareStructureQuery())
+    return fetch_data_records(_build_client(settings or Settings.from_env()), request)
+
+
+def df_stock_share_structure_em(
+    query: StockShareStructureQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_share_structure_em`` 的 DataFrame 版，默认完整中文列。"""
+    return to_stock_share_structure_dataframe(stock_share_structure_em(query, settings), columns)
+
+
+def stock_business_composition_em(
+    query: StockBusinessCompositionQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """抓取单只 A 股的主营构成，保留全部报告期与分类。"""
+    query = query or StockBusinessCompositionQuery()
+    request = registry.stock_business_composition_request(query)
+    return fetch_business_composition(_build_client(settings or Settings.from_env()), request)
+
+
+def df_stock_business_composition_em(
+    query: StockBusinessCompositionQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_business_composition_em`` 的 DataFrame 版，默认完整中文列。"""
+    return to_stock_business_composition_dataframe(
+        stock_business_composition_em(query, settings), columns
+    )
+
+
+def stock_profit_forecast_em(
+    query: StockProfitForecastQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """自动抓取分析师盈利预测全量结果；行业可选，保留 A/E 年度标记和空值。"""
+    query = query or StockProfitForecastQuery()
+    request = registry.stock_profit_forecast_request(query)
+    client = _build_client(settings or Settings.from_env())
+    if query.page is not None:
+        return fetch_profit_forecast_page(client, request)
+    return fetch_data_records(client, request)
+
+
+def df_stock_profit_forecast_em(
+    query: StockProfitForecastQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_profit_forecast_em`` 的 DataFrame 版，保留中文列与上游空值。"""
+    return to_stock_profit_forecast_dataframe(stock_profit_forecast_em(query, settings), columns)
+
+
+def stock_research_report_em(
+    query: StockResearchReportQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """自动抓取指定 A 股个股研报全量结果；总数和顺序与上游一致。"""
+    query = query or StockResearchReportQuery()
+    request = registry.stock_research_report_request(query)
+    client = _build_client(settings or Settings.from_env())
+    if query.page is not None:
+        return fetch_research_report_page(client, request)
+    return fetch_research_reports(client, request)
+
+
+def df_stock_research_report_em(
+    query: StockResearchReportQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_research_report_em`` 的 DataFrame 版，完整输出当前研报页字段。"""
+    return to_stock_research_report_dataframe(stock_research_report_em(query, settings), columns)
+
+
 def stock_valuation_em(
     query: StockValuationQuery | None = None, settings: Settings | None = None
 ) -> DataRecordPage:
@@ -1459,6 +1784,67 @@ def df_shareholder_data_em(
 ) -> pd.DataFrame:
     """``shareholder_data_em`` 的 DataFrame 版。"""
     return to_data_record_dataframe(shareholder_data_em(query, settings), columns)
+
+
+def institution_research_em(
+    query: InstitutionResearchQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询机构调研明细或按公告日期统计的机构调研报告。"""
+    query = query or InstitutionResearchQuery()
+    request = registry.institution_research_request(query)
+    return fetch_data_records(_build_client(settings or Settings.from_env()), request)
+
+
+def df_institution_research_em(
+    query: InstitutionResearchQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``institution_research_em`` 的 DataFrame 版，完整中文列。"""
+    query = query or InstitutionResearchQuery()
+    return to_institution_research_dataframe(
+        institution_research_em(query, settings), query.dataset, columns
+    )
+
+
+def fund_holdings_em(
+    query: FundHoldingsQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询某报告期的机构投资者持仓汇总或单只基金持仓明细。"""
+    query = query or FundHoldingsQuery()
+    request = registry.fund_holdings_request(query)
+    return fetch_data_records(_build_client(settings or Settings.from_env()), request)
+
+
+def df_fund_holdings_em(
+    query: FundHoldingsQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``fund_holdings_em`` 的 DataFrame 版，完整中文列。"""
+    query = query or FundHoldingsQuery()
+    return to_fund_holdings_dataframe(fund_holdings_em(query, settings), query.dataset, columns)
+
+
+def shareholder_behavior_em(
+    query: ShareholderBehaviorQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询股东大会、流通股东专题及股东/董监高持股变动。"""
+    query = query or ShareholderBehaviorQuery()
+    request = registry.shareholder_behavior_request(query)
+    return fetch_data_records(_build_client(settings or Settings.from_env()), request)
+
+
+def df_shareholder_behavior_em(
+    query: ShareholderBehaviorQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``shareholder_behavior_em`` 的 DataFrame 版，完整中文列。"""
+    query = query or ShareholderBehaviorQuery()
+    return to_shareholder_behavior_dataframe(
+        shareholder_behavior_em(query, settings), query.dataset, columns
+    )
 
 
 def pledge_data_em(

@@ -10,6 +10,12 @@ QUOTE_HOST = "https://push2.eastmoney.com"
 GUEST_HOST = "https://pushguest.eastmoney.com"
 KLINE_HOST = "https://push2his.eastmoney.com"
 PUSH2EX_HOST = "https://push2ex.eastmoney.com"  # 涨跌停股池 / 盘口异动 / 板块异动
+# 研报接口（reportapi）与 data.eastmoney.com 的 dataapi：个股研报分页、机构投资者持仓汇总
+REPORT_API_HOST = "https://reportapi.eastmoney.com"
+REPORT_LIST_PATH = "/report/list"
+REPORT_PDF_URL = "https://pdf.dfcfw.com/pdf/H3_{info_code}_1.pdf"
+DATA_HOST = "https://data.eastmoney.com"
+FUND_HOLDINGS_PATH = "/dataapi/zlsj/list"
 
 HEADERS = {
     "User-Agent": (
@@ -151,6 +157,8 @@ CHANGE_TYPE_CODES = {
 }
 # 公告接口（np-anotice-stock）与公告详情页
 NOTICE_HOST = "https://np-anotice-stock.eastmoney.com"
+# 旧版 F10 财务分析（单季现金流量表）
+EMWEB_HOST = "https://emweb.securities.eastmoney.com"
 NOTICE_PATH = "/api/security/ann"
 NOTICE_DETAIL_URL = "https://data.eastmoney.com/notices/detail/{code}/{art_code}.html"
 # 公告类型 -> 上游 f_node
@@ -168,6 +176,9 @@ NOTICE_TYPE_CODES = {
 # 数据中心（datacenter-web）报表接口：龙虎榜 / 大宗交易 / 业绩与财报等，按 reportName 区分报表
 DATACENTER_HOST = "https://datacenter-web.eastmoney.com"
 DATACENTER_PATH = "/api/data/v1/get"
+# 一致行动人兼容接口：旧 datacenter 主机与 /api/data/get 路径
+DATACENTER_LEGACY_HOST = "https://datacenter.eastmoney.com"
+DATACENTER_LEGACY_PATH = "/api/data/get"
 # 单页上限：pageSize 传 5000 / 50000 也只返回 500 条（实测），全量要翻页。上限因报表而异：龙虎榜详情、
 # 大宗交易市场统计是 500；大宗交易每日明细、每日统计实测 2026-11-13 传 5000 能一页取回 5000 条。
 # 默认每页 500；RPT_DMSK_HOLDERS 实测 pageSize=51 即返回 9701，单独按 50 翻页

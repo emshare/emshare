@@ -24,9 +24,13 @@ _CALLS = {call["name"]: call for call in _FIXTURE["calls"]}
 _MODULE_PREFIX = "em.channels.eastmoney.ashare_corporate_actions."
 
 
+def _channel_module(name: str):
+    return importlib.import_module(f"{_MODULE_PREFIX}{name.removesuffix('_em')}.{name}")
+
+
 def _freeze_today(monkeypatch) -> None:
     for name in ("stock_suspension_em", "stock_restricted_release_em"):
-        module = importlib.import_module(_MODULE_PREFIX + name)
+        module = _channel_module(name)
         monkeypatch.setattr(module, "beijing_today", lambda: "2026-12-06")
 
 
@@ -196,7 +200,7 @@ def test_restricted_release_default_has_no_past_date(monkeypatch, dataset) -> No
 )
 def test_summary_date_lookup_keeps_market_and_today_limit(monkeypatch, market, code) -> None:
     _freeze_today(monkeypatch)
-    module = importlib.import_module(_MODULE_PREFIX + "stock_restricted_release_em")
+    module = _channel_module("stock_restricted_release_em")
     request = module.stock_restricted_release_request(StockRestrictedReleaseQuery(market=market))
     assert request.latest_lookup().filter == f"(INDEX_CODE=\"{code}\")(FREE_DATE<='2026-12-06')"
     assert request.on_day("2026-12-04").filter == f"(INDEX_CODE=\"{code}\")(FREE_DATE='2026-12-04')"
@@ -217,7 +221,7 @@ def test_documented_default_date_has_a_real_bounded_lookup(monkeypatch, key) -> 
     sample = samples[key]
     lookup = sample["date_lookup"]
     cutoff = beijing_today(datetime.fromisoformat(lookup["captured_at"].replace("Z", "+00:00")))
-    module = importlib.import_module(_MODULE_PREFIX + "stock_restricted_release_em")
+    module = _channel_module("stock_restricted_release_em")
     monkeypatch.setattr(module, "beijing_today", lambda: cutoff)
     request = module.stock_restricted_release_request(
         StockRestrictedReleaseQuery(**sample["query"])

@@ -1,0 +1,199 @@
+{
+  "captured_at": "2026-12-08T06:38:03+00:00",
+  "purpose": "Read-only live evidence for EastMoney money-flow ranking probes. Raw response_text contains the complete unmodified HTTP response body; SHA-256 is over the exact UTF-8 response bytes.",
+  "cases": [
+    {
+      "name": "individual_rank",
+      "upstream_function": "stock_fund_flow_individual_rank_em",
+      "captured_at": "2026-12-08T06:38:03+00:00",
+      "source": "EastMoney official data endpoint",
+      "source_page": "https://data.eastmoney.com/zjlx/detail.html",
+      "query": {
+        "indicator": "今日",
+        "page": 1,
+        "size": 2
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://push2.eastmoney.com/api/qt/clist/get",
+        "full_url": "https://push2.eastmoney.com/api/qt/clist/get?po=1&pz=2&pn=1&np=1&fltt=2&invt=2&ut=b2884a393da1ad64002292a3e90d46a5&fid=f62&fs=m%3A0%2Bt%3A6%2Bf%3A%212%2Cm%3A0%2Bt%3A13%2Bf%3A%212%2Cm%3A0%2Bt%3A80%2Bf%3A%212%2Cm%3A1%2Bt%3A2%2Bf%3A%212%2Cm%3A1%2Bt%3A23%2Bf%3A%212%2Cm%3A0%2Bt%3A7%2Bf%3A%212%2Cm%3A1%2Bt%3A3%2Bf%3A%212&fields=f12%2Cf14%2Cf2%2Cf3%2Cf62%2Cf184%2Cf66%2Cf69%2Cf72%2Cf75%2Cf78%2Cf81%2Cf84%2Cf87%2Cf204%2Cf205%2Cf124",
+        "params": {
+          "po": "1",
+          "pz": "2",
+          "pn": "1",
+          "np": "1",
+          "fltt": "2",
+          "invt": "2",
+          "ut": "b2884a393da1ad64002292a3e90d46a5",
+          "fid": "f62",
+          "fs": "m:0+t:6+f:!2,m:0+t:13+f:!2,m:0+t:80+f:!2,m:1+t:2+f:!2,m:1+t:23+f:!2,m:0+t:7+f:!2,m:1+t:3+f:!2",
+          "fields": "f12,f14,f2,f3,f62,f184,f66,f69,f72,f75,f78,f81,f84,f87,f204,f205,f124"
+        },
+        "headers": {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+          "Referer": "https://data.eastmoney.com/zjlx/detail.html"
+        }
+      },
+      "http_status": 200,
+      "response_sha256": "ec3ef4c570094c38bdf6f3ef577c01197f43a2d2e56fa2cd62ac54800398b01e",
+      "response_bytes": 625,
+      "response_text": "{\"rc\":0,\"rt\":6,\"svr\":175644824,\"lt\":1,\"full\":1,\"dlmkts\":\"\",\"dsc\":\"0\",\"data\":{\"total\":5304,\"diff\":[{\"f2\":466.8,\"f3\":378.62,\"f12\":\"301661\",\"f14\":\"N猎奇\",\"f62\":922855722.0,\"f66\":985928442.0,\"f69\":29.96,\"f72\":-63072720.0,\"f75\":-1.92,\"f78\":-754265232.0,\"f81\":-22.92,\"f84\":-168590488.0,\"f87\":-5.12,\"f124\":1796711877,\"f184\":28.05,\"f204\":\"-\",\"f205\":\"-\",\"f206\":\"-\"},{\"f2\":4.64,\"f3\":9.95,\"f12\":\"002131\",\"f14\":\"利欧股份\",\"f62\":908072270.0,\"f66\":945292510.0,\"f69\":45.99,\"f72\":-37220240.0,\"f75\":-1.81,\"f78\":-362655200.0,\"f81\":-17.64,\"f84\":-545417072.0,\"f87\":-26.53,\"f124\":1796711877,\"f184\":44.18,\"f204\":\"-\",\"f205\":\"-\",\"f206\":\"-\"}]}}"
+    },
+    {
+      "name": "main_rank",
+      "upstream_function": "stock_fund_flow_main_em",
+      "captured_at": "2026-12-08T06:38:03+00:00",
+      "source": "EastMoney official data endpoint",
+      "source_page": "https://data.eastmoney.com/zjlx/list.html",
+      "query": {
+        "symbol": "全部股票",
+        "page": 1,
+        "size": 2
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://push2.eastmoney.com/api/qt/clist/get",
+        "full_url": "https://push2.eastmoney.com/api/qt/clist/get?po=1&pz=2&pn=1&np=1&fltt=2&invt=2&ut=b2884a393da1ad64002292a3e90d46a5&fid=f184&fs=m%3A0%2Bt%3A6%2Bf%3A%212%2Cm%3A0%2Bt%3A13%2Bf%3A%212%2Cm%3A0%2Bt%3A80%2Bf%3A%212%2Cm%3A1%2Bt%3A2%2Bf%3A%212%2Cm%3A1%2Bt%3A23%2Bf%3A%212%2Cm%3A0%2Bt%3A7%2Bf%3A%212%2Cm%3A1%2Bt%3A3%2Bf%3A%212&fields=f2%2Cf3%2Cf12%2Cf13%2Cf14%2Cf62%2Cf184%2Cf225%2Cf165%2Cf263%2Cf109%2Cf175%2Cf264%2Cf160%2Cf100%2Cf124%2Cf265%2Cf1",
+        "params": {
+          "po": "1",
+          "pz": "2",
+          "pn": "1",
+          "np": "1",
+          "fltt": "2",
+          "invt": "2",
+          "ut": "b2884a393da1ad64002292a3e90d46a5",
+          "fid": "f184",
+          "fs": "m:0+t:6+f:!2,m:0+t:13+f:!2,m:0+t:80+f:!2,m:1+t:2+f:!2,m:1+t:23+f:!2,m:0+t:7+f:!2,m:1+t:3+f:!2",
+          "fields": "f2,f3,f12,f13,f14,f62,f184,f225,f165,f263,f109,f175,f264,f160,f100,f124,f265,f1"
+        },
+        "headers": {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+          "Referer": "https://data.eastmoney.com/zjlx/list.html"
+        }
+      },
+      "http_status": 200,
+      "response_sha256": "3eaac18615e72e66dcd4133773cb4b1b326438a4e8667932dfb3d376b3916f86",
+      "response_bytes": 567,
+      "response_text": "{\"rc\":0,\"rt\":6,\"svr\":175648386,\"lt\":1,\"full\":1,\"dlmkts\":\"\",\"dsc\":\"0\",\"data\":{\"total\":5304,\"diff\":[{\"f1\":2,\"f2\":0.44,\"f3\":4.76,\"f12\":\"200488\",\"f13\":0,\"f14\":\"ST晨鸣B\",\"f62\":198000.0,\"f100\":\"造纸\",\"f109\":7.32,\"f124\":1796711871,\"f160\":22.22,\"f165\":6.31,\"f175\":-5.93,\"f184\":64.01,\"f225\":1,\"f263\":174,\"f264\":5539,\"f265\":\"BK1267\"},{\"f1\":2,\"f2\":10.3,\"f3\":10.04,\"f12\":\"603316\",\"f13\":1,\"f14\":\"诚邦股份\",\"f62\":24755103.0,\"f100\":\"半导体\",\"f109\":3.52,\"f124\":1796711879,\"f160\":12.94,\"f165\":4.85,\"f175\":2.29,\"f184\":61.17,\"f225\":2,\"f263\":338,\"f264\":871,\"f265\":\"BK1036\"}]}}"
+    },
+    {
+      "name": "market_history",
+      "upstream_function": "market_history",
+      "captured_at": "2026-12-08T06:34:00+00:00",
+      "source": "EastMoney official data endpoint",
+      "source_page": "https://data.eastmoney.com/zjlx/dpzjlx.html",
+      "query": {
+        "period": "daily",
+        "limit": 10,
+        "indices": [
+          "1.000001",
+          "0.399001"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get",
+        "full_url": "https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get?lmt=10&klt=101&secid=1.000001&secid2=0.399001&fields1=f1%2Cf2%2Cf3%2Cf7&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61%2Cf62%2Cf63%2Cf64%2Cf65&ut=b2884a393da1ad64002292a3e90d46a5&_=1796711637272",
+        "params": {
+          "lmt": "10",
+          "klt": "101",
+          "secid": "1.000001",
+          "secid2": "0.399001",
+          "fields1": "f1,f2,f3,f7",
+          "fields2": "f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61,f62,f63,f64,f65",
+          "ut": "b2884a393da1ad64002292a3e90d46a5",
+          "_": "1796711637272"
+        },
+        "headers": {
+          "User-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          "Referer": "https://data.eastmoney.com/zjlx/dpzjlx.html",
+          "Accept": "application/json, text/plain, */*",
+          "Connection": "close"
+        }
+      },
+      "http_status": 200,
+      "response_sha256": "ef2f562a08eea70393080c8ccee0b0fcdcabf814310d9d9e5a65b4d90ad2ad33",
+      "response_bytes": 1541,
+      "response_text": "{\"rc\":0,\"rt\":22,\"svr\":177617937,\"lt\":1,\"full\":0,\"dlmkts\":\"\",\"dsc\":\"0\",\"data\":{\"code\":\"000001\",\"market\":1,\"name\":\"上证指数\",\"klines\":[\"2026-11-24,-3788763136.0,16609857536.0,-12821102592.0,-12919750656.0,9130987520.0,-0.23,1.00,-0.77,-0.78,0.55,3548.37,0.27,10423.60,-0.29\",\"2026-11-25,-48968250624.0,40733634560.0,8234614784.0,-24802631680.0,-24165618944.0,-3.54,2.95,0.60,-1.79,-1.75,3476.47,-2.03,10086.36,-3.24\",\"2026-11-26,824774656.0,7094448128.0,-7919218688.0,-7496118272.0,8320892928.0,0.06,0.54,-0.60,-0.57,0.63,3476.88,0.01,10084.04,-0.02\",\"2026-11-27,107672543232.0,-39699206144.0,-67973332992.0,18374762496.0,89297780736.0,5.38,-1.99,-3.40,0.92,4.47,3606.49,3.73,10814.02,7.24\",\"2026-11-30,48159436800.0,-29249732608.0,-18909708288.0,14632505344.0,33526931456.0,2.07,-1.26,-0.81,0.63,1.44,3674.49,1.89,11153.74,3.14\",\"2026-12-01,-55659270144.0,46553661440.0,9105604608.0,-27407925248.0,-28251344896.0,-2.93,2.45,0.48,-1.44,-1.49,3653.22,-0.58,11001.46,-1.37\",\"2026-12-02,13092245504.0,-3685818368.0,-9406427136.0,-1225674752.0,14317920256.0,0.72,-0.20,-0.52,-0.07,0.79,3667.76,0.40,11062.43,0.55\",\"2026-12-03,-25210150912.0,28179546112.0,-2969399296.0,-18317598720.0,-6892552192.0,-1.55,1.73,-0.18,-1.12,-0.42,3664.02,-0.10,11035.20,-0.25\",\"2026-12-04,-80012926976.0,72356667392.0,7656263680.0,-42863333376.0,-37149593600.0,-3.95,3.58,0.38,-2.12,-1.84,3618.69,-1.24,10701.06,-3.03\",\"2026-12-07,-38174068736.0,35084042240.0,3090026496.0,-21493919744.0,-16680148992.0,-2.42,2.23,0.20,-1.37,-1.06,3600.62,-0.50,10599.24,-0.95\"]}}"
+    },
+    {
+      "name": "sector_rank",
+      "upstream_function": "stock_fund_flow_sector_rank_em",
+      "captured_at": "2026-12-08T06:38:03+00:00",
+      "source": "EastMoney official data endpoint",
+      "source_page": "https://data.eastmoney.com/bkzj/hy.html",
+      "query": {
+        "indicator": "今日",
+        "sector_type": "行业资金流",
+        "page": 1,
+        "size": 2
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://push2.eastmoney.com/api/qt/clist/get",
+        "full_url": "https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=2&po=1&np=1&ut=b2884a393da1ad64002292a3e90d46a5&fltt=2&invt=2&fid0=f62&fs=m%3A90+t%3A2&stat=1&fields=f12%2Cf14%2Cf2%2Cf3%2Cf62%2Cf184%2Cf66%2Cf69%2Cf72%2Cf75%2Cf78%2Cf81%2Cf84%2Cf87%2Cf204%2Cf205%2Cf124&rt=52975239",
+        "params": {
+          "pn": "1",
+          "pz": "2",
+          "po": "1",
+          "np": "1",
+          "ut": "b2884a393da1ad64002292a3e90d46a5",
+          "fltt": "2",
+          "invt": "2",
+          "fid0": "f62",
+          "fs": "m:90 t:2",
+          "stat": "1",
+          "fields": "f12,f14,f2,f3,f62,f184,f66,f69,f72,f75,f78,f81,f84,f87,f204,f205,f124",
+          "rt": "52975239"
+        },
+        "headers": {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+          "Referer": "https://data.eastmoney.com/bkzj/hy.html"
+        }
+      },
+      "http_status": 200,
+      "response_sha256": "6b1b475ef206f5c185aa7bce35e0890a6ba85cb1472601909866aded9af91688",
+      "response_bytes": 639,
+      "response_text": "{\"rc\":0,\"rt\":6,\"svr\":175644163,\"lt\":1,\"full\":1,\"dlmkts\":\"\",\"dsc\":\"0\",\"data\":{\"total\":496,\"diff\":[{\"f2\":3938.83,\"f3\":1.32,\"f12\":\"BK0420\",\"f14\":\"航空机场\",\"f62\":30196128.0,\"f66\":4760128.0,\"f69\":0.18,\"f72\":25436000.0,\"f75\":0.96,\"f78\":16482496.0,\"f81\":0.62,\"f84\":-46689344.0,\"f87\":-1.76,\"f124\":1796711880,\"f184\":1.14,\"f204\":\"中国东航\",\"f205\":\"600115\",\"f206\":1},{\"f2\":8311.34,\"f3\":1.59,\"f12\":\"BK0421\",\"f14\":\"铁路公路\",\"f62\":-86316976.0,\"f66\":-50544112.0,\"f69\":-1.21,\"f72\":-35772864.0,\"f75\":-0.86,\"f78\":3516048.0,\"f81\":0.08,\"f84\":82788464.0,\"f87\":1.98,\"f124\":1796711880,\"f184\":-2.07,\"f204\":\"京沪高铁\",\"f205\":\"601816\",\"f206\":1}]}}"
+    },
+    {
+      "name": "sector_summary",
+      "upstream_function": "sector_summary",
+      "captured_at": "2026-12-08T06:34:00+00:00",
+      "source": "EastMoney official data endpoint",
+      "source_page": "https://data.eastmoney.com/bkzj/BK1034.html",
+      "query": {
+        "symbol": "BK1034",
+        "indicator": "今日",
+        "page": 1,
+        "size": 2
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://push2.eastmoney.com/api/qt/clist/get",
+        "full_url": "https://push2.eastmoney.com/api/qt/clist/get?fid=f62&po=1&pz=2&pn=1&np=2&fltt=2&invt=2&fs=b%3ABK1034&fields=f12%2Cf14%2Cf2%2Cf3%2Cf62%2Cf184%2Cf66%2Cf69%2Cf72%2Cf75%2Cf78%2Cf81%2Cf84%2Cf87%2Cf204%2Cf205%2Cf124%2Cf1%2Cf13",
+        "params": {
+          "fid": "f62",
+          "po": "1",
+          "pz": "2",
+          "pn": "1",
+          "np": "2",
+          "fltt": "2",
+          "invt": "2",
+          "fs": "b:BK1034",
+          "fields": "f12,f14,f2,f3,f62,f184,f66,f69,f72,f75,f78,f81,f84,f87,f204,f205,f124,f1,f13"
+        },
+        "headers": {
+          "User-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          "Referer": "https://data.eastmoney.com/bkzj/BK1034.html",
+          "Accept": "application/json, text/plain, */*",
+          "Connection": "close"
+        }
+      },
+      "http_status": 200,
+      "response_sha256": "e798b3545b0e4d6bf88b831123f2d92a62e43fd633a41967e816d430dd4d9e32",
+      "response_bytes": 648,
+      "response_text": "{\"rc\":0,\"rt\":6,\"svr\":183120465,\"lt\":1,\"full\":1,\"dlmkts\":\"\",\"dsc\":\"0\",\"data\":{\"total\":36,\"diff\":{\"0\":{\"f1\":2,\"f2\":6.36,\"f3\":5.47,\"f12\":\"601727\",\"f13\":1,\"f14\":\"上海电气\",\"f62\":179703863.0,\"f66\":191497470.0,\"f69\":30.55,\"f72\":-11793607.0,\"f75\":-1.88,\"f78\":-72587865.0,\"f81\":-11.58,\"f84\":-107177691.0,\"f87\":-17.1,\"f124\":1796711638,\"f184\":28.67,\"f204\":\"-\",\"f205\":\"-\",\"f206\":\"-\"},\"1\":{\"f1\":2,\"f2\":65.59,\"f3\":1.61,\"f12\":\"002851\",\"f13\":0,\"f14\":\"麦格米特\",\"f62\":27616360.0,\"f66\":6855716.0,\"f69\":0.68,\"f72\":20760644.0,\"f75\":2.06,\"f78\":522384.0,\"f81\":0.05,\"f84\":-28138736.0,\"f87\":-2.79,\"f124\":1796711637,\"f184\":2.74,\"f204\":\"-\",\"f205\":\"-\",\"f206\":\"-\"}}}}"
+    }
+  ]
+}

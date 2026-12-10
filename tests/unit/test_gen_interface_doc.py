@@ -4,12 +4,18 @@ from __future__ import annotations
 
 import importlib.util
 import json
+from dataclasses import replace as dataclass_replace
 from pathlib import Path
 from types import ModuleType
 
 import pytest
 
 from em.application.catalog import interface_info
+from em.channels.eastmoney.ashare_shareholders.shareholder_behavior.shareholder_behavior_em import (
+    ActionInConcertRequest,
+    parse_action_in_concert_page,
+)
+from em.domain.models import DataRecordPage
 
 ROOT = Path(__file__).resolve().parents[2]
 MODULE = (
@@ -184,7 +190,7 @@ def test_sync_doc_is_idempotent(name: str) -> None:
     module_relative, doc_relative = tool._DOC_REGISTRY[name]
     text = (ROOT / doc_relative).read_text(encoding="utf-8")
     info = interface_info(name)
-    assert tool.sync_doc(text, info, tool.provenance(ROOT / module_relative)) == text
+    assert tool.sync_doc(text, info, tool.provenance(ROOT / module_relative, name)) == text
 
 
 def test_sync_doc_restores_mechanical_sections() -> None:
@@ -333,7 +339,12 @@ def test_check_doc_rejects_missing_sample(monkeypatch: pytest.MonkeyPatch) -> No
 
 
 @pytest.mark.parametrize(
-    "name", [name for name, spec in tool._SAMPLE_SPECS.items() if spec[0] == "live_report"]
+    "name",
+    [
+        name
+        for name, spec in tool._SAMPLE_SPECS.items()
+        if spec[0] in {"live_report", "live_research", "live_fund_flow"}
+    ],
 )
 def test_printed_examples_match_displayed_samples(
     name: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
@@ -341,8 +352,35 @@ def test_printed_examples_match_displayed_samples(
     """读者粘贴简短调用后的完整默认输出必须与文档一致。"""
     from em.application import market_data
 
-    _, fixture, keys, _ = tool._SAMPLE_SPECS[name]
+    kind, fixture, keys, _ = tool._SAMPLE_SPECS[name]
     data = json.loads((tool._FIXTURE_DIR / fixture).read_text())
+    if kind == "live_fund_flow":
+        sample = tool._sample_case(data, keys, kind)
+        expected_request = sample["request"]
+
+        class FixtureClient:
+            def get_text(self, url, params, _headers, validator=None, *, read_timeout=None):
+                assert url == expected_request["url"]
+                sent = {key: value for key, value in params.items() if key != "_"}
+                expected = {
+                    key: value for key, value in expected_request["params"].items() if key != "_"
+                }
+                assert sent == expected
+                body = sample["response_text"]
+                assert validator is None or validator(body)
+                return body
+
+        monkeypatch.setattr(market_data, "_build_client", lambda _: FixtureClient())
+        info = interface_info(name)
+        domain, frame = tool._generate_sample(name)
+        for code, expected in (
+            (tool.render_domain_example(info), domain),
+            (tool.render_dataframe_example(info), frame),
+        ):
+            exec("\n".join(code), {})
+            actual = "\n".join(line.rstrip() for line in capsys.readouterr().out.splitlines())
+            assert actual == "\n".join(expected)
+        return
     request_builder = getattr(tool.registry, f"{name.removesuffix('_em')}_request")
     cases = []
     for key in keys.split(","):
@@ -352,7 +390,88 @@ def test_printed_examples_match_displayed_samples(
         cases.append((request, sample))
 
     client = object()
+    if name == "stock_cash_flow_statement_em":
+        legacy = data["cashflow_quarterly"]
+
+        class LegacyClient:
+            def get_text(self, url, params, _headers, validator=None, *, read_timeout=None):
+                if url.endswith("xjllbDateAjaxNew"):
+                    return json.dumps(legacy["dates_response"], ensure_ascii=False)
+                dates = set(params["dates"].split(","))
+                rows = [
+                    row for row in legacy["response"]["data"] if row["REPORT_DATE"][:10] in dates
+                ]
+                return json.dumps({"data": rows}, ensure_ascii=False)
+
+        client = LegacyClient()
     monkeypatch.setattr(market_data, "_build_client", lambda _: client)
+
+    if name == "stock_business_composition_em":
+        sample = data["business_composition"]
+
+        def replay_composition(actual_client, request):
+            assert actual_client is client
+            assert request.url() == sample["request"]["url"]
+            assert request.params() == sample["request"]["params"]
+            return tool.parse_business_composition_page(sample["response"])
+
+        monkeypatch.setattr(market_data, "fetch_business_composition", replay_composition)
+        info = interface_info(name)
+        domain, frame = tool._generate_sample(name)
+        for code, expected in (
+            (tool.render_domain_example(info), domain),
+            (tool.render_dataframe_example(info), frame),
+        ):
+            exec("\n".join(code), {})
+            actual = "\n".join(line.rstrip() for line in capsys.readouterr().out.splitlines())
+            assert actual == "\n".join(expected)
+        return
+
+    if kind == "live_research":
+        from em.channels.eastmoney.ashare_research.stock_research_report.stock_research_report_em import (
+            fetch_research_report_page,
+        )
+
+        def replay_forecast(actual_client, request):
+            assert actual_client is client
+            sample = data["profit_forecast"]
+            assert request.url() == sample["request"]["url"]
+            assert dataclass_replace(request, page_size=2).params() == sample["request"]["params"]
+            chunk = tool.to_report_chunk(
+                sample["response"], request.mapper, request.identity_columns
+            )
+            return DataRecordPage(request.result_fields, chunk.total, chunk.items)
+
+        def replay_research(actual_client, request):
+            assert actual_client is client
+            sample = data["research_report"]
+
+            class FixtureClient:
+                def get_text(self, url, params, _headers, validator=None, *, read_timeout=None):
+                    assert url == sample["request"]["url"]
+                    assert params == sample["request"]["params"]
+                    body = json.dumps(sample["response"], ensure_ascii=False)
+                    assert validator is None or validator(body)
+                    return body
+
+            return fetch_research_report_page(
+                FixtureClient(), dataclass_replace(request, page=1, page_size=2)
+            )
+
+        monkeypatch.setattr(market_data, "fetch_data_records", replay_forecast)
+        monkeypatch.setattr(market_data, "fetch_profit_forecast_page", replay_forecast)
+        monkeypatch.setattr(market_data, "fetch_research_reports", replay_research)
+        monkeypatch.setattr(market_data, "fetch_research_report_page", replay_research)
+        info = interface_info(name)
+        domain, frame = tool._generate_sample(name)
+        for code, expected in (
+            (tool.render_domain_example(info), domain),
+            (tool.render_dataframe_example(info), frame),
+        ):
+            exec("\n".join(code), {})
+            actual = "\n".join(line.rstrip() for line in capsys.readouterr().out.splitlines())
+            assert actual == "\n".join(expected)
+        return
 
     def replay(actual_client, request):
         assert actual_client is client
@@ -365,7 +484,22 @@ def test_printed_examples_match_displayed_samples(
             and request.latest_of == expected.latest_of
         ]
         assert len(matches) == 1, "公开入口生成的请求必须与该案例一致"
-        chunk = tool.to_report_chunk(matches[0]["response"], request.mapper)
+        sample = matches[0]
+        if isinstance(request, tool.FundMarketRequest):
+            first_request = dataclass_replace(request, page=1, page_size=2)
+            first = tool.parse_fund_market_page(sample["response"], first_request)
+            last_sample = sample["last_page"]
+            last_request = dataclass_replace(first_request, page=first.pages)
+            last = tool.parse_fund_market_page(last_sample["response"], last_request)
+            total = (first.pages - 1) * first_request.page_size + len(last.items)
+            assert total == sample["resolved_total"]
+            return tool.DataRecordPage(request.result_fields, total, first.items)
+        if isinstance(request, ActionInConcertRequest):
+            chunk = parse_action_in_concert_page(sample["response"], request)
+        else:
+            chunk = tool.to_report_chunk(
+                sample["response"], request.mapper, request.identity_columns
+            )
         if request.result_fields:
             return tool.DataRecordPage(request.result_fields, chunk.total, chunk.items)
         return tool.ReportPage(chunk.total, chunk.items)
@@ -397,7 +531,12 @@ def test_check_rejects_metadata_in_displayed_output(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    "name", [name for name, spec in tool._SAMPLE_SPECS.items() if spec[0] == "live_report"]
+    "name",
+    [
+        name
+        for name, spec in tool._SAMPLE_SPECS.items()
+        if spec[0] in {"live_report", "live_research", "live_fund_flow"}
+    ],
 )
 def test_new_examples_keep_native_complete_output(name: str) -> None:
     info = interface_info(name)
@@ -409,7 +548,15 @@ def test_new_examples_keep_native_complete_output(name: str) -> None:
     assert "import pandas" not in code
     domain_code = "\n".join(tool.render_domain_example(info))
     assert "pprint" not in domain_code
-    assert "for item in page.items[:2]" in domain_code
+    if name in {"institution_research_em", "fund_holdings_em", "shareholder_behavior_em"}:
+        assert "for item in page.items:" in domain_code
+        assert 'print(df.to_string(na_rep="None"))' in code
+        assert "head(" not in code
+        assert "line_width" not in code
+    elif name == "index_fund_flow_em":
+        assert "for item in page.items[-2:]" in domain_code
+    else:
+        assert "for item in page.items[:2]" in domain_code
 
 
 def test_kline_reference_is_accepted_without_column_or_line_limits() -> None:

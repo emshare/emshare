@@ -388,7 +388,7 @@ def unique_columns(*groups: Iterable[str]) -> tuple[str, ...]:
 
 
 def _day_of(column: str, row: dict[str, Any]) -> str | None:
-    """``2026-11-06 00:00:00`` → ``2026-11-06``。"""
+    """日期截断：``2026-11-06 00:00:00`` → ``2026-11-06``。"""
     if column not in row:
         raise InvalidContentError(f"默认日期响应缺少请求字段：{column}")
     value = row[column]

@@ -31,3 +31,12 @@ README.dev.md
 # 上游接口研究资料只留本地，不入库
 docs/akshare-*.md
 docs/akshare-*.csv
+
+# 内部验收、审计与代理实验记录只留本地，不入库
+docs/corporate-action*.md
+docs/f10-statements-acceptance-*.md
+docs/financial-indicators-acceptance-*.md
+docs/research-*-acceptance-*.md
+docs/p1-acceptance-*.md
+docs/proxy-*.md
+docs/interfaces/eastmoney/unified_reports_*.md

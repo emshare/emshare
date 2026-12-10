@@ -2,15 +2,27 @@
 
 import logging
 from collections.abc import Callable
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 
 from em.channels.eastmoney import config
+from em.channels.eastmoney.ashare_shareholders.shareholder_behavior.shareholder_behavior_em import (
+    ActionInConcertRequest,
+    is_action_in_concert_response,
+    parse_action_in_concert_json,
+    parse_action_in_concert_page,
+)
 from em.channels.eastmoney.datacenter import (
     ReportChunk,
     is_answer,
     is_busy,
     is_query_error,
     to_report_chunk,
+)
+from em.channels.eastmoney.fund_market.fund_holdings.fund_holdings_em import (
+    FundMarketPage,
+    FundMarketRequest,
+    is_fund_market_envelope,
+    parse_fund_market_page,
 )
 from em.channels.eastmoney.mapping import (
     is_ok,
@@ -43,12 +55,18 @@ from em.channels.eastmoney.request import (
     StockGetRequest,
     TrendsRequest,
 )
-from em.core.errors import QueryRejectedError, SecurityNotFoundError, UpstreamBusyError
+from em.core.errors import (
+    InvalidContentError,
+    QueryRejectedError,
+    SecurityNotFoundError,
+    UpstreamBusyError,
+)
 from em.core.transport import HttpClient
 from em.domain.models import (
     BoardChangesPage,
     BoardFundFlowSeries,
     BoardListPage,
+    DataRecord,
     FundFlowSeries,
     FundListPage,
     HkStockListPage,
@@ -147,6 +165,11 @@ def _is_valid_notice(text: str) -> bool:
     )
 
 
+def _is_valid_fund_market(text: str) -> bool:
+    """基金持仓汇总使用顶层 success/data/pages 包络。"""
+    return is_fund_market_envelope(parse_jsonp(text))
+
+
 class EastMoneySource:
     """单个 clist 请求的取数来源（分页由上层驱动）。"""
 
@@ -215,10 +238,14 @@ class EastMoneySource:
         data = _fetch_json(self._client, request, config.CHANGES_READ_TIMEOUT_SEC)
         return to_board_changes_page(data)
 
-    def fetch_report_page(self, request: DatacenterRequest[T]) -> ReportChunk[T]:
+    def fetch_report_page(
+        self, request: DatacenterRequest[T] | ActionInConcertRequest
+    ) -> ReportChunk[T]:
         """数据中心报表的一页（翻页由上层驱动）。查询写错（9501 / 200）抛 ``QueryRejectedError``：
         换 IP 也一样，不重试、不拉黑出口；查无数据（9201）返回空页。
         9701 抛 ``UpstreamBusyError``，由传输层按出口情况决定是否短暂重试。"""
+        if isinstance(request, ActionInConcertRequest):
+            return cast(ReportChunk[T], self.fetch_action_in_concert_page(request))
         try:
             data = _fetch_json(
                 self._client, request, config.DATACENTER_READ_TIMEOUT_SEC, _validate_datacenter
@@ -234,6 +261,37 @@ class EastMoneySource:
                 f"code={data.get('code')} {str(data.get('message') or '')[:120]}"
             )
         return to_report_chunk(data, request.mapper, request.identity_columns)
+
+    def fetch_action_in_concert_page(
+        self, request: ActionInConcertRequest
+    ) -> ReportChunk[DataRecord]:
+        text = self._client.get_text(
+            request.url(),
+            request.params(),
+            config.HEADERS,
+            is_action_in_concert_response,
+            read_timeout=config.DATACENTER_READ_TIMEOUT_SEC,
+        )
+        payload = parse_action_in_concert_json(text)
+        if not isinstance(payload, dict):
+            raise InvalidContentError("一致行动人响应不是有效 JSON / JSONP")
+        if payload.get("success") is not True or payload.get("code") != 0:
+            raise QueryRejectedError(
+                f"一致行动人查询被上游拒绝：{str(payload.get('message') or '')[:120]}"
+            )
+        return parse_action_in_concert_page(payload, request)
+
+    def fetch_fund_market_page(self, request: FundMarketRequest) -> FundMarketPage:
+        """取旧版基金持仓汇总的一页，并校验原始行身份。"""
+        data = _fetch_json(
+            self._client,
+            request,
+            config.DATACENTER_READ_TIMEOUT_SEC,
+            _is_valid_fund_market,
+        )
+        if not is_fund_market_envelope(data):
+            raise InvalidContentError("基金持仓汇总响应不是预期的 success/data/pages 格式")
+        return parse_fund_market_page(data, request)
 
     def fetch_notice_page(self, request: NoticeRequest) -> tuple[int, tuple[StockNotice, ...]]:
         """取公告接口一页，返回上游总条数和逐条映射结果。"""

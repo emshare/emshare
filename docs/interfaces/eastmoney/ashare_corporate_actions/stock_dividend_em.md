@@ -1,6 +1,6 @@
 # A 股分红送配查询
 
-> 渠道：[eastmoney](../eastmoney.md) ｜ 源码：`src/em/channels/eastmoney/ashare_corporate_actions/stock_dividend_em.py`
+> 渠道：[eastmoney](../eastmoney.md) ｜ 源码：`src/em/channels/eastmoney/ashare_corporate_actions/stock_dividend/stock_dividend_em.py`
 
 ## 接口名称
 
@@ -25,7 +25,7 @@
 
 默认 `dataset="report"`，查询日期留空取最近半年报或年报期。`report_date` 使用 `YYYYMMDD`，仅接受半年末 `0630` 或年末 `1231`。`dataset="detail"` 时需提供 6 位 A 股代码，结果按报告期倒序。横截面按预案公告日倒序、证券代码升序、报告期倒序排序，避免同一公告日的记录在分页边界漂移。证券代码与报告期共同作为记录身份；重复页、缺页或总数漂移整轮重取一次后仍不完整时抛 `IncompleteReportError`，异常 `partial` 保留最后一轮领域记录。
 
-完整分页真网复核、字段缺失防护和质量检查见 [新增接口全量复核记录](../../../corporate-actions-revalidation-2026-12-07.md)。
+完整分页真网复核、字段缺失防护和质量检查见维护者本地新增接口全量复核记录。
 
 ## 输入参数 `StockDividendQuery`
 

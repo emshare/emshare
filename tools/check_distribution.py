@@ -1,4 +1,4 @@
-"""Check release metadata, package resources and the complete sdist fixture set."""
+"""校验发布元数据、包内资源与 sdist 的完整 fixture 集合。"""
 
 from __future__ import annotations
 
