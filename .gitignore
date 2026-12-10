@@ -31,3 +31,9 @@ README.dev.md
 # 上游接口研究资料只留本地，不入库
 docs/akshare-*.md
 docs/akshare-*.csv
+
+# 内部验收、审计与代理实验记录只留本地，不入库
+docs/p1-acceptance-*.md
+docs/corporate-actions-fixes-acceptance-*.md
+docs/corporate-actions-hidden-bug-audit-*.md
+docs/proxy-*.md
