@@ -311,7 +311,13 @@ def test_independent_evidence_keeps_request_response_and_document_hashes(
 
 def test_researched_metadata_matches_verification_status(evidence: dict[str, Any]) -> None:
     findings = list(evidence["root"]["findings"])
-    for name in ("finance", "ratios", "general", "roic_fcff"):
+    for name in (
+        "finance",
+        "ratios",
+        "general",
+        "roic_fcff",
+        "pending_field_resolution_2026_12_10",
+    ):
         if name not in evidence:
             continue
         group = evidence[name]["findings"]
@@ -383,6 +389,15 @@ def test_common_and_industry_independent_reviews_keep_fixed_expectations(
         assert common[source]["match"] is True
     assert common["YSZKYYSR"]["status"] == "label_denominator_conflict"
     assert common["YSZKYYSR"]["independent_expected_value"] is not None
+    resolved = {
+        item["source"]: item for item in evidence["pending_field_resolution_2026_12_10"]["findings"]
+    }
+    assert resolved["YSZKYYSR"]["status"] == "verified_official_label_and_independent_denominator"
+    assert resolved["YSZKYYSR"]["label"] == "预收账款/营业收入"
+    yszk = evidence["pending_field_resolution_2026_12_10"]["independent_checks"]["YSZKYYSR"]
+    assert round(yszk["advance_receipts"] / yszk["operating_income"], 12) == round(
+        yszk["upstream"], 12
+    )
     expected_status = {
         "TOTALOPERATEREVETZ": "formula_verified_in_captured_history",
         "PARENTNETPROFITTZ": "formula_verified_in_captured_history",
@@ -409,6 +424,17 @@ def test_common_and_industry_independent_reviews_keep_fixed_expectations(
         "RZRQYWFXZB",
     ):
         assert not industry[source]["status"].startswith("verified")
+    assert resolved["EARNED_PREMIUM"]["status"] == "verified_with_scope_limitation"
+    assert resolved["COMPENSATE_EXPENSE"]["status"] == "verified_with_scope_limitation"
+    for source in ("YYFXZB", "JJYWFXZB", "ZQZYYWFXZB", "ZQCXYWFXZB", "RZRQYWFXZB"):
+        assert resolved[source]["status"] == "verified_official_label_unit_without_nonnull_sample"
+    checks = evidence["pending_field_resolution_2026_12_10"]["independent_checks"]
+    assert checks["EARNED_PREMIUM"]["matched_values"] == [739933000000, 422944000000]
+    assert checks["COMPENSATE_EXPENSE"]["matched_values"] == [
+        152267000000,
+        268854000000,
+        282122000000,
+    ]
     assert industry["TOTAL_ROI"]["independent_expected_value"]["value_pct"] == 2.5
     assert industry["TOTAL_ROI"]["status"] == "verified_with_scope_limitation"
 
@@ -423,8 +449,8 @@ def test_all_191_fields_have_explicit_acceptance_and_evidence(evidence: dict[str
     }
     assert len(rows) == len(expected) == 191
     assert {(row["dataset"], row["source"]) for row in rows} == expected
-    assert len(matrix["pending_fields"]) == 12
-    assert sum(row["status"].startswith("verified") for row in rows) == 179
+    assert len(matrix["pending_fields"]) == 0
+    assert sum(row["status"].startswith("verified") for row in rows) == 191
     for row in rows:
         assert row["limitation"]
         assert row["evidence_refs"]
@@ -1000,17 +1026,48 @@ def test_is_bz_keeps_raw_string_without_inferred_boolean_meaning(
     assert {call["response"]["result"]["count"] for call in one_capture["calls"]} == {102}
     field = {item.source: item for item in FINANCIAL_INDICATOR_SCHEMAS["report"]}["IS_BZ"]
     assert field.convert is not None
-    assert "未核实" in field.label and "未核实" in field.unit
+    assert field.label == "上游报表标记 IS_BZ"
+    assert field.unit == "—"
     assert "不转布尔值" in field.description
+    resolved = evidence["pending_field_resolution_2026_12_10"]
+    transition = resolved["independent_checks"]["IS_BZ"]["listed_transition"]
+    assert transition["001237"] == {
+        "2025-12-31": "1",
+        "2026-03-31": "0",
+        "2026-06-30": "0",
+        "2026-09-30": "0",
+    }
+    assert transition["600519"]["2025-12-31"] == "0"
 
 
-def test_roic_and_fcff_remain_unknown_when_statement_candidates_disagree(
+def test_roic_and_fcff_labels_are_documented_while_formulas_remain_unresolved(
     evidence: dict[str, Any], examples: dict[str, Any]
 ) -> None:
     research = evidence["roic_fcff"]
     findings = {row["source"]: row for row in research["findings"]["findings"]}
     assert set(findings) == {"ROIC", "FCFF_FORWARD", "FCFF_BACK"}
-    assert all(row["status"] == "pending" for row in findings.values())
+    expected = {
+        "ROIC": ("roic", "投入资本回报率", "%", "verified_vendor_label_with_unresolved_formula"),
+        "FCFF_FORWARD": (
+            "fcff_forward",
+            "企业自由现金流（前瞻）",
+            "元",
+            "verified_vendor_abbreviation_with_unresolved_formula",
+        ),
+        "FCFF_BACK": (
+            "fcff_back",
+            "企业自由现金流（回溯）",
+            "元",
+            "verified_vendor_abbreviation_with_unresolved_formula",
+        ),
+    }
+    for source, (field, label, unit, status) in expected.items():
+        assert findings[source]["status"] == status
+        assert (findings[source]["field"], findings[source]["label"], findings[source]["unit"]) == (
+            field,
+            label,
+            unit,
+        )
     report = _data(_raw(examples, "financial_indicator_report"))
     assert report["roic"] == 3.182437293565
     assert report["fcff_forward"] == 345465618.761119
@@ -1050,9 +1107,12 @@ def test_roic_and_fcff_remain_unknown_when_statement_candidates_disagree(
         "ROICTZ": 12.389633224488,
     }
     field_specs = {field.source: field for field in FINANCIAL_INDICATOR_SCHEMAS["report"]}
-    for source in findings:
-        assert field_specs[source].field == source.lower()
-        assert "未核实" in field_specs[source].unit
+    for source, (field, label, unit, _status) in expected.items():
+        assert field_specs[source].field == field
+        assert field_specs[source].label == label
+        assert field_specs[source].unit == unit
+        assert "未核实" not in field_specs[source].label
+        assert "未核实" not in field_specs[source].unit
 
 
 def test_per_share_revenue_and_ebit_use_historical_statement_share_capital(
