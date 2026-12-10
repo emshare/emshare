@@ -25,6 +25,9 @@ from em.domain.queries import (
 )
 
 _CLIST_URL = f"{config.QUOTE_HOST}{config.CLIST_PATH}"
+# 自动翻页使用代码稳定排序，避免盘中资金流值变化导致跨页重复/漏行；
+# 收齐后再由应用层按目标指标重排。单页模式仍按上游指标排序。
+_SNAPSHOT_SORT_FIELD = "f12"
 # 排行页使用采集到的上游 clist token；历史资金流请求沿用既有 daykline 实现的标准 token。
 _FLOW_UT = "b2884a393da1ad64002292a3e90d46a5"
 _ALL_STOCKS = (
@@ -96,6 +99,9 @@ class FundFlowRankRequest:
         result = dict(self.base_params)
         result["pn"] = str(self.page)
         result["pz"] = str(self.page_size)
+        if self.automatic:
+            result["fid"] = _SNAPSHOT_SORT_FIELD
+            result["po"] = "0"
         return result
 
 
@@ -198,7 +204,7 @@ def board_fund_flow_rank_request(
         "ut": _FLOW_UT,
         "fltt": "2",
         "invt": "2",
-        "fid0": fid,
+        "fid": fid,
         "fs": f"m:90 t:{_SECTOR_TYPE_IDS[query.sector_type]}",
         "stat": stat,
         "fields": _SECTOR_FIELDS[query.indicator][0],

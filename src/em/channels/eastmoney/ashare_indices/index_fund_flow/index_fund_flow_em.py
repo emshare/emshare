@@ -3,7 +3,7 @@
 目标地址：https://data.eastmoney.com/zjlx/dpzjlx.html
 字段样本：tests/fixtures/eastmoney/fund_flow_rankings_probe.json
 限量：单请求返回大盘日线；limit=0 表示取上游可返回的全部交易日
-最近人工校验：2026-12-08
+最近人工校验：2026-12-10
 """
 
 from em.channels.eastmoney import config

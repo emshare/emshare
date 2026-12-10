@@ -3,7 +3,7 @@
 目标地址：https://data.eastmoney.com/report/profitforecast.jshtml
 字段样本：tests/fixtures/eastmoney/research_reports_live.json（profit_forecast）
 限量：数据中心单页最多 500 条，自动翻完全部结果；年度列随上游滚动
-最近人工校验：2026-12-07
+最近人工校验：2026-12-10
 """
 
 from em.channels.eastmoney.datacenter import (

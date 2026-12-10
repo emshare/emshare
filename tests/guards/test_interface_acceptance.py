@@ -169,7 +169,7 @@ def test_new_public_dataframe_contract(name, key, monkeypatch) -> None:
             monkeypatch.setattr(
                 fund_flows,
                 "fetch_flow_rank",
-                lambda _client, _request, _mapper, _fields: state["page"],
+                lambda _client, _request, _mapper, _fields, rank_field=None: state["page"],
             )
         state["page"] = replace(page, total=0, items=())
         empty = public(query, settings)

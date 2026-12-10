@@ -3772,7 +3772,11 @@ _INTERFACES: tuple[Interface, ...] = (
         documented=True,
         inputs=(
             Param(
-                "symbol", "str", False, '"BK1034"', "板块代码（如 BK1034）或精确名称（如 电源设备）"
+                "symbol",
+                "str",
+                False,
+                '"BK1034"',
+                "板块代码（如 BK1034）或精确名称（如 其他电源设备Ⅱ）",
             ),
             Param("indicator", "str", False, '"今日"', "今日 / 5日 / 10日"),
             Param("page", "int | None", False, "None", "留空自动翻完；指定正整数时只取一页"),

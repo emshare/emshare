@@ -52,8 +52,13 @@ def fetch_flow_rank(
     request: FundFlowRankRequest,
     mapper: Callable[[dict[str, Any], int], DataRecord],
     fields: tuple[str, ...],
+    rank_field: str | None = None,
 ) -> DataRecordPage:
-    """取指定单页或自动翻完全部页，并校验总数与记录身份。"""
+    """取指定单页或自动翻完全部页，并校验总数与记录身份。
+
+    自动模式下上游按代码稳定排序翻页，收齐后按 ``rank_field`` 降序重排并重编序号；
+    单页模式保留上游指标排序，不重排。
+    """
     first_total, first_items = _fetch_rank_page(client, request, mapper)
     if not request.automatic:
         return DataRecordPage(fields, first_total, first_items)
@@ -105,6 +110,19 @@ def fetch_flow_rank(
         raise IncompleteReportError(
             request.report, partial, len(items), first_total, "自动翻页后条数与 total 不一致"
         )
+    if rank_field is not None:
+        ordered = sorted(
+            items,
+            key=lambda item: (
+                item.as_dict().get(rank_field) is not None,
+                item.as_dict().get(rank_field) or 0,
+            ),
+            reverse=True,
+        )
+        items = [
+            DataRecord(item.fields, (position, *item.values[1:]))
+            for position, item in enumerate(ordered, start=1)
+        ]
     return DataRecordPage(fields, first_total, tuple(items))
 
 
@@ -123,7 +141,13 @@ def stock_fund_flow_individual_rank_em(
     def mapper(row: dict[str, Any], sequence: int) -> DataRecord:
         return _flow_record(row, request, sequence)
 
-    return fetch_flow_rank(_client(settings), request, mapper, _FLOW_FIELDS)
+    return fetch_flow_rank(
+        _client(settings),
+        request,
+        mapper,
+        _FLOW_FIELDS,
+        rank_field="main_net_inflow",
+    )
 
 
 def df_stock_fund_flow_individual_rank_em(
@@ -145,6 +169,7 @@ def stock_fund_flow_main_em(
         request,
         _main_record,
         _MAIN_FIELDS,
+        rank_field="today_main_net_pct",
     )
 
 
@@ -183,21 +208,13 @@ def board_fund_flow_rank_em(
     def mapper(row: dict[str, Any], sequence: int) -> DataRecord:
         return _flow_record(row, request, sequence, sector_rank=True)
 
-    page = fetch_flow_rank(_client(settings), request, mapper, _SECTOR_RANK_FIELDS)
-    if request.automatic:
-        ordered = sorted(
-            page.items,
-            key=lambda item: (
-                item.as_dict()["main_net_inflow"] is not None,
-                item.as_dict()["main_net_inflow"] or 0,
-            ),
-            reverse=True,
-        )
-        ranked = tuple(
-            DataRecord(item.fields, (position, *item.values[1:]))
-            for position, item in enumerate(ordered, start=1)
-        )
-        return DataRecordPage(page.fields, page.total, ranked)
+    page = fetch_flow_rank(
+        _client(settings),
+        request,
+        mapper,
+        _SECTOR_RANK_FIELDS,
+        rank_field="main_net_inflow",
+    )
     return page
 
 
@@ -237,7 +254,13 @@ def board_fund_flow_component_em(
     def mapper(row: dict[str, Any], sequence: int) -> DataRecord:
         return _flow_record(row, request, sequence)
 
-    return fetch_flow_rank(_client(settings), request, mapper, _FLOW_FIELDS)
+    return fetch_flow_rank(
+        _client(settings),
+        request,
+        mapper,
+        _FLOW_FIELDS,
+        rank_field="main_net_inflow",
+    )
 
 
 def df_board_fund_flow_component_em(

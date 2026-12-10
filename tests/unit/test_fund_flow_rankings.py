@@ -175,7 +175,11 @@ def test_formal_request_builders_match_captured_business_parameters() -> None:
     for name, (builder, query_type) in builders.items():
         sample = cases[name]
         request = builder(query_type(**sample["query"]))
-        assert request.params() == sample["request"]["params"]
+        expected = dict(sample["request"]["params"])
+        if name == "sector_rank":
+            # 2026-12-10 起板块排行按官网脚本使用 fid 排序；历史样本记录的是 fid0。
+            expected["fid"] = expected.pop("fid0")
+        assert request.params() == expected
     sample = cases["market_history"]
     request = index_fund_flow_request(IndexFundFlowQuery(**sample["query"]))
     captured = sample["request"]["params"]
@@ -215,11 +219,12 @@ def test_public_default_collects_all_pages_and_explicit_page_keeps_global_offset
     page = em.board_fund_flow_component_em(BoardFundFlowComponentQuery(size=2))
     assert page.total == len(page.items) == 3
     assert [item.as_dict()["sequence"] for item in page.items] == [1, 2, 3]
-    assert [item.as_dict()["code"] for item in page.items] == [
-        rows[0]["f12"],
-        rows[1]["f12"],
-        "000001",
-    ]
+    expected = sorted(
+        [rows[0], rows[1], last_row],
+        key=lambda row: row.get("f62") or 0,
+        reverse=True,
+    )
+    assert [item.as_dict()["code"] for item in page.items] == [row["f12"] for row in expected]
     client.calls.clear()
     single = em.board_fund_flow_component_em(BoardFundFlowComponentQuery(page=2, size=2))
     assert single.total == 3 and len(single.items) == 1
@@ -237,6 +242,27 @@ def test_sector_default_ranks_complete_rows_by_net_amount(monkeypatch) -> None:
     assert [item.as_dict()["sequence"] for item in page.items] == [1, 2]
     single = em.board_fund_flow_rank_em(BoardFundFlowRankQuery(page=1, size=2))
     assert [item.as_dict()["code"] for item in single.items] == ["BK0421", "BK0420"]
+
+
+def test_component_symbol_name_resolves_to_board_code(monkeypatch) -> None:
+    payload = _cases()["sector_summary"]["response_text"]
+    client = _ReplayClient(payload)
+    monkeypatch.setattr(market_data, "_build_client", lambda _: client)
+    from em.application import resolve
+
+    seen: list[str] = []
+
+    def fake_resolve(name, settings=None):
+        seen.append(name)
+        return resolve.BoardRef(code="BK1034", name="其他电源设备Ⅱ")
+
+    monkeypatch.setattr(resolve, "resolve_board", fake_resolve)
+    page = em.board_fund_flow_component_em(
+        BoardFundFlowComponentQuery(symbol="其他电源设备Ⅱ", page=1, size=2)
+    )
+    assert seen == ["其他电源设备Ⅱ"]
+    assert page.total == 36
+    assert client.calls[0]["fs"] == "b:BK1034"
 
 
 def test_oversized_rank_page_is_rejected_before_request() -> None:

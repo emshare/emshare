@@ -482,7 +482,7 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
     ),
     "board_fund_flow_rank_em": (
         "live_fund_flow",
-        "fund_flow_rankings_probe.json",
+        "fund_flow_rankings_matrix_2026-12-10.json",
         "sector_rank",
         2,
     ),

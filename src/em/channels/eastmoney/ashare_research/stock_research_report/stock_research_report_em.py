@@ -3,7 +3,7 @@
 目标地址：https://data.eastmoney.com/report/stock.jshtml
 字段样本：tests/fixtures/eastmoney/research_reports_live.json（research_report）
 限量：pageSize 实测上游封顶 100，默认自动翻完所有页；历史起点为 2000-01-01
-最近人工校验：2026-12-07
+最近人工校验：2026-12-10
 """
 
 from __future__ import annotations
