@@ -62,7 +62,14 @@ class CapturingClient:
         return body
 
 
-def capture(full: bool, direct: bool, branches: bool) -> dict[str, Any]:
+def capture(
+    full: bool,
+    direct: bool,
+    branches: bool,
+    component_size: int = 100,
+    only: set[str] | None = None,
+    output: Path | None = None,
+) -> dict[str, Any]:
     settings = (
         Settings(proxy_api="", proxy_enabled=False, proxy_mode="never")
         if direct
@@ -79,7 +86,7 @@ def capture(full: bool, direct: bool, branches: bool) -> dict[str, Any]:
         ("board_fund_flow_rank_em", BoardFundFlowRankQuery(page=page, size=size)),
         (
             "board_fund_flow_component_em",
-            BoardFundFlowComponentQuery(page=page, size=size),
+            BoardFundFlowComponentQuery(page=page, size=component_size if full else 2),
         ),
     ]
     if branches:
@@ -104,7 +111,22 @@ def capture(full: bool, direct: bool, branches: bool) -> dict[str, Any]:
             for indicator in ("5日", "10日")
         )
         queries.append(("stock_fund_flow_main_em", StockMainFundFlowQuery("沪深A股", 1, 2)))
-    results: list[dict[str, Any]] = []
+    if only:
+        queries = [(endpoint, query) for endpoint, query in queries if endpoint in only]
+    evidence: dict[str, Any] = {
+        "captured_at": _now(),
+        "source": "EastMoney push2 / push2his",
+        "transport": "emshare HttpClient and formal public funding-flow endpoints",
+        "cases": [],
+    }
+
+    def persist() -> None:
+        if output is not None:
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_text(
+                json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
+
     try:
         with patch("em.application.market_data._build_client", return_value=client):
             for endpoint, query in queries:
@@ -116,16 +138,12 @@ def capture(full: bool, direct: bool, branches: bool) -> dict[str, Any]:
                 except Exception as exc:
                     result.update(success=False, error_type=type(exc).__name__)
                 result["calls"] = client.calls[start:]
-                results.append(result)
+                evidence["cases"].append(result)
+                persist()
                 print(endpoint, result["success"], result.get("count", result.get("error_type")))
     finally:
         underlying.close()
-    return {
-        "captured_at": _now(),
-        "source": "EastMoney push2 / push2his",
-        "transport": "emshare HttpClient and formal public funding-flow endpoints",
-        "cases": results,
-    }
+    return evidence
 
 
 def main() -> int:
@@ -134,6 +152,13 @@ def main() -> int:
     parser.add_argument("--full", action="store_true")
     parser.add_argument("--branches", action="store_true")
     parser.add_argument("--direct", action="store_true")
+    parser.add_argument(
+        "--component-size",
+        type=int,
+        default=100,
+        help="--full 时板块成分股页长，1-100；默认 100",
+    )
+    parser.add_argument("--only", help="只采集指定接口，逗号分隔")
     parser.add_argument(
         "--output",
         type=Path,
@@ -144,7 +169,28 @@ def main() -> int:
         parser.error("采集和写入证据需要显式传入 --write")
     if args.output.exists():
         parser.error("目标文件已存在；请指定新的 --output 保留历史证据")
-    evidence = capture(args.full, args.direct, args.branches)
+    if not 1 <= args.component_size <= 100:
+        parser.error("--component-size 必须在 1 到 100 之间")
+    known = {
+        "stock_fund_flow_individual_rank_em",
+        "stock_fund_flow_main_em",
+        "index_fund_flow_em",
+        "board_fund_flow_rank_em",
+        "board_fund_flow_component_em",
+    }
+    only = {item.strip() for item in args.only.split(",") if item.strip()} if args.only else None
+    if only:
+        unknown = only - known
+        if unknown:
+            parser.error(f"未知接口：{', '.join(sorted(unknown))}")
+    evidence = capture(
+        args.full,
+        args.direct,
+        args.branches,
+        component_size=args.component_size,
+        only=only,
+        output=args.output,
+    )
     args.output.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n")
     return 0
 
