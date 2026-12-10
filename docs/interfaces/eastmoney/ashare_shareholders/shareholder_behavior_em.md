@@ -390,7 +390,7 @@ print("十大流通股东持股分析（free_analysis）")
 df = df_shareholder_behavior_em(
     ShareholderBehaviorQuery(dataset="free_analysis", report_date="20260930", limit=2)
 )
-print(df.to_string())
+print(df.to_string(na_rep="None"))
 
 print()
 print("十大流通股东持股变动统计（free_change）")
@@ -399,7 +399,7 @@ df = df_shareholder_behavior_em(
         dataset="free_change", report_date="20260930", holder_type="社保", limit=2
     )
 )
-print(df.to_string())
+print(df.to_string(na_rep="None"))
 
 print()
 print("十大流通股东持股统计（free_statistics）")
@@ -408,38 +408,38 @@ df = df_shareholder_behavior_em(
         dataset="free_statistics", report_date="20260930", holder_type="社保", limit=2
     )
 )
-print(df.to_string())
+print(df.to_string(na_rep="None"))
 
 print()
 print("十大流通股东协同（free_teamwork）")
 df = df_shareholder_behavior_em(
     ShareholderBehaviorQuery(dataset="free_teamwork", holder_type="社保", limit=2)
 )
-print(df.to_string())
+print(df.to_string(na_rep="None"))
 
 print()
 print("股东大会（meeting）")
 df = df_shareholder_behavior_em(ShareholderBehaviorQuery(dataset="meeting", limit=2))
-print(df.to_string())
+print(df.to_string(na_rep="None"))
 
 print()
 print("股东增减持（executive_change）")
 df = df_shareholder_behavior_em(
     ShareholderBehaviorQuery(dataset="executive_change", direction="全部", limit=2)
 )
-print(df.to_string())
+print(df.to_string(na_rep="None"))
 
 print()
 print("一致行动人（action_in_concert）")
 df = df_shareholder_behavior_em(
     ShareholderBehaviorQuery(dataset="action_in_concert", report_date="20260930", limit=2)
 )
-print(df.to_string())
+print(df.to_string(na_rep="None"))
 
 print()
 print("董监高持股变动明细（management_detail）")
 df = df_shareholder_behavior_em(ShareholderBehaviorQuery(dataset="management_detail", limit=2))
-print(df.to_string())
+print(df.to_string(na_rep="None"))
 
 print()
 print("人员持股变动明细（management_person）")
@@ -448,7 +448,7 @@ df = df_shareholder_behavior_em(
         dataset="management_person", code="001308", person_name="孙建华", limit=2
     )
 )
-print(df.to_string())
+print(df.to_string(na_rep="None"))
 ```
 
 ## 数据示例（DataFrame）
@@ -457,7 +457,7 @@ print(df.to_string())
 十大流通股东持股分析（free_analysis）
     序号                    股东名称  股东类型    股票代码  股票简称         报告期       期末持股-数量  期末持股-数量变化  期末持股-数量变化比例 期末持股-持股变动     期末持股-流通市值         公告日  公告日后涨跌幅-10个交易日  公告日后涨跌幅-30个交易日  公告日后涨跌幅-60个交易日
 0  1.0  HKSCC NOMINEES LIMITED    其它  688981  中芯国际  2026-09-30  4.693002e+09    63329.0      -0.0091        增加  5.255693e+11  2026-11-13        5.429864        15.18552        15.18552
-1  2.0          大唐控股(香港)投资有限公司  投资公司  688981  中芯国际  2026-09-30  1.083043e+09        NaN      -0.0023        不变  1.212899e+11  2026-11-13        5.429864        15.18552        15.18552
+1  2.0          大唐控股(香港)投资有限公司  投资公司  688981  中芯国际  2026-09-30  1.083043e+09       None      -0.0023        不变  1.212899e+11  2026-11-13        5.429864        15.18552        15.18552
 
 十大流通股东持股变动统计（free_change）
           股东名称 股东类型  期末持股只数统计-总持有  期末持股只数统计-新进  期末持股只数统计-增加  期末持股只数统计-不变  期末持股只数统计-减少        流通市值统计                                                                                                                    持有个股

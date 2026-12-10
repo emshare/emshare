@@ -997,7 +997,7 @@ def _live_example(info: dict[str, Any], *, dataframe: bool) -> list[str] | None:
             lines.append(f"print({_sample_title(key)!r})")
         if dataframe:
             if name in _MULTI_DATASET_SAMPLE_NAMES:
-                lines.extend([f"df = {call}", "print(df.to_string())"])
+                lines.extend([f"df = {call}", 'print(df.to_string(na_rep="None"))'])
             elif spec[0] in {"live_research", "live_fund_flow"}:
                 tail = name == "index_fund_flow_em"
                 selection = f"df.tail({rows})" if tail else f"df.head({rows})"
@@ -1603,7 +1603,7 @@ def _live_report_sample(
         if len(frame.columns) != len(expected_fields):
             raise ValueError(f"{key}: 数据示例必须保留全部返回字段")
         rendered_frame = (
-            frame.to_string()
+            _frame_text(frame)
             if name in _MULTI_DATASET_SAMPLE_NAMES
             else _frame_text(
                 frame, max_cols=None, max_colwidth=None, line_width=_SAMPLE_FRAME_WIDTH

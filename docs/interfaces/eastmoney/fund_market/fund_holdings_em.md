@@ -132,14 +132,14 @@ print("机构投资者持仓汇总（market）")
 df = df_fund_holdings_em(
     FundHoldingsQuery(dataset="market", report_date="20260930", investor_type="基金持仓", limit=2)
 )
-print(df.to_string())
+print(df.to_string(na_rep="None"))
 
 print()
 print("单只基金持仓明细（fund_detail）")
 df = df_fund_holdings_em(
     FundHoldingsQuery(dataset="fund_detail", report_date="20260930", code="005827", limit=2)
 )
-print(df.to_string())
+print(df.to_string(na_rep="None"))
 ```
 
 ## 数据示例（DataFrame）

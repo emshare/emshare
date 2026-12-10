@@ -135,14 +135,14 @@ print("机构调研明细（detail）")
 df = df_institution_research_em(
     InstitutionResearchQuery(dataset="detail", date="20261125", limit=2)
 )
-print(df.to_string())
+print(df.to_string(na_rep="None"))
 
 print()
 print("机构调研统计（statistics）")
 df = df_institution_research_em(
     InstitutionResearchQuery(dataset="statistics", date="20261101", limit=2)
 )
-print(df.to_string())
+print(df.to_string(na_rep="None"))
 ```
 
 ## 数据示例（DataFrame）
@@ -150,7 +150,7 @@ print(df.to_string())
 ```text
 机构调研明细（detail）
        代码    名称   最新价   涨跌幅  调研机构  机构类型  调研人员         接待方式                                        接待人员                                             接待地点        调研日期        公告日期
-0  600159  大龙地产  2.12  5.47   投资者   NaN  None        业绩说明会  公司董事、总经理 范学朋,董事、董事会秘书 刘宗,财务总监 贾子婷,独立董事 张小军  上海证券交易所上证路演中心(网址:https://roadshow.sseinfo.com/)  2026-12-08  2026-12-09
+0  600159  大龙地产  2.12  5.47   投资者  None  None        业绩说明会  公司董事、总经理 范学朋,董事、董事会秘书 刘宗,财务总监 贾子婷,独立董事 张小军  上海证券交易所上证路演中心(网址:https://roadshow.sseinfo.com/)  2026-12-08  2026-12-09
 1  002115  三维通信  8.25  5.10  中德证券  证券公司  None  特定对象调研,现场参观                                     投关经理 缪哲                                        三维大厦2楼会议室  2026-12-08  2026-12-08
 
 机构调研统计（statistics）

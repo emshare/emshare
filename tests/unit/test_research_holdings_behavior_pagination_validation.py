@@ -43,7 +43,9 @@ def test_live_adjacent_pages_and_repeated_first_page(name: str) -> None:
         page = index + 1 if index < len(case["pages"]) else 1
         expected = request.with_page(page)
         assert record["request"] == {"url": expected.url(), "params": expected.params()}
-        assert datetime.fromisoformat(record["captured_at"]).tzinfo is not None
+        assert (
+            datetime.fromisoformat(record["captured_at"].replace("Z", "+00:00")).tzinfo is not None
+        )
         body = record["response_text"]
         assert hashlib.sha256(body.encode("utf-8")).hexdigest() == record["response_text_sha256"]
         parsed = parse_jsonp(body) or parse_action_in_concert_json(body)

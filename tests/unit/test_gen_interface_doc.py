@@ -550,7 +550,7 @@ def test_new_examples_keep_native_complete_output(name: str) -> None:
     assert "pprint" not in domain_code
     if name in {"institution_research_em", "fund_holdings_em", "shareholder_behavior_em"}:
         assert "for item in page.items:" in domain_code
-        assert "print(df.to_string())" in code
+        assert 'print(df.to_string(na_rep="None"))' in code
         assert "head(" not in code
         assert "line_width" not in code
     elif name == "index_fund_flow_em":

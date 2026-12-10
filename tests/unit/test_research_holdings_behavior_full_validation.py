@@ -114,7 +114,9 @@ def test_full_live_pages_replay_through_public_entry(fixture: Path, monkeypatch)
     assert evidence["unique_identities"] == evidence["total"]
 
     for record in [*pages, evidence["repeated_first_page"]]:
-        assert datetime.fromisoformat(record["captured_at"]).tzinfo is not None
+        assert (
+            datetime.fromisoformat(record["captured_at"].replace("Z", "+00:00")).tzinfo is not None
+        )
         page_request = replace(request, page=record["page"])
         assert record["request"] == {"url": page_request.url(), "params": page_request.params()}
         assert (
