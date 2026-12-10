@@ -206,6 +206,7 @@ def company_type_request(code: str, market: str) -> DatacenterRequest[str]:
         sort_columns=("REPORT_DATE",),
         sort_types=(-1,),
         page_size=1,
+        max_items=1,
     )
 
 
