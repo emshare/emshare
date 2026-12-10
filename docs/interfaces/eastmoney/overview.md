@@ -334,6 +334,14 @@
 - 源码：`src/em/channels/eastmoney/ashare_financial_statements/stock_balance_sheet/stock_balance_sheet_em.py`
 
 
+### `A 股主营构成`
+接口：`stock_business_composition_em`, `df_stock_business_composition_em`->（DataFrame版）
+描述：单只 A 股主营构成；按产品分类、产品、地区等口径返回收入、成本、利润、比例与毛利率
+
+- 详情：[stock_business_composition_em.md](./ashare_financial_statements/stock_business_composition_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_financial_statements/stock_business_composition/stock_business_composition_em.py`
+
+
 ### `A 股完整现金流量表`
 接口：`stock_cash_flow_statement_em`, `df_stock_cash_flow_statement_em`->（DataFrame版）
 描述：单只 A 股 F10 完整现金流量表；report / yearly 使用 GCASHFLOW 等数据中心报表，quarterly 使用旧版 xjllbAjaxNew 单季接口

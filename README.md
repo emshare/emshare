@@ -66,7 +66,7 @@ kline_by_name("贵州茅台")  # 不知道代码时按名称取 K 线
 | 龙虎榜 | `billboard_branch_active_em` 每日活跃营业部、`billboard_branch_rank_em` 营业部排行、`billboard_branch_stats_em` 营业部统计、`billboard_branch_trades_em` 营业部详情、`billboard_detail_em` 龙虎榜详情、`billboard_institution_em` 机构买卖每日统计、`billboard_institution_stats_em` 机构席位追踪、`billboard_stock_dates_em` 个股上榜日期、`billboard_stock_em` 个股龙虎榜详情、`billboard_stock_stats_em` 个股上榜统计 |
 | 大宗交易 | `block_trade_branch_active_em` 大宗交易活跃营业部统计、`block_trade_branch_rank_em` 大宗交易营业部排行、`block_trade_detail_em` 大宗交易每日明细、`block_trade_market_daily_em` 大宗交易市场统计、`block_trade_stock_daily_em` 大宗交易每日统计、`block_trade_stock_stats_em` 大宗交易活跃 A 股统计 |
 | 业绩 | `earnings_express_em` 业绩快报、`earnings_forecast_em` 业绩预告、`earnings_report_em` 业绩报告、`earnings_schedule_em` 预约披露时间 |
-| 财务报表 | `balance_sheet_em` 资产负债表、`cash_flow_statement_em` 现金流量表、`income_statement_em` 利润表、`stock_balance_sheet_em` A 股完整资产负债表、`stock_cash_flow_statement_em` A 股完整现金流量表、`stock_financial_indicator_em` A 股主要财务指标、`stock_income_statement_em` A 股完整利润表、`stock_share_structure_em` A 股股本结构 |
+| 财务报表 | `balance_sheet_em` 资产负债表、`cash_flow_statement_em` 现金流量表、`income_statement_em` 利润表、`stock_balance_sheet_em` A 股完整资产负债表、`stock_business_composition_em` A 股主营构成、`stock_cash_flow_statement_em` A 股完整现金流量表、`stock_financial_indicator_em` A 股主要财务指标、`stock_income_statement_em` A 股完整利润表、`stock_share_structure_em` A 股股本结构 |
 | 公司行动 | `stock_dividend_em` A 股分红送配查询、`stock_repurchase_em` A 股回购计划与实施情况、`stock_restricted_release_em` A 股限售股解禁数据、`stock_suspension_em` A 股停复牌信息 |
 | 研报与预测 | `institution_research_em` 机构调研、`stock_profit_forecast_em` 分析师盈利预测、`stock_research_report_em` 个股研报 |
 | 基金与机构持仓 | `fund_holdings_em` 机构投资者与基金持仓、`fund_list_em` 场内基金列表 |
@@ -78,7 +78,7 @@ kline_by_name("贵州茅台")  # 不知道代码时按名称取 K 线
 | 指数 | `index_list_em` 指数列表 |
 | 港股 | `hk_stock_list_em` 港股列表 |
 
-共 64 个接口，各有对应的 `df_` 版本。不必记名字，包内自带离线检索：
+共 65 个接口，各有对应的 `df_` 版本。不必记名字，包内自带离线检索：
 
 ```python
 import em

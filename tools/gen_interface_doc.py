@@ -65,6 +65,9 @@ from em.application.dataframe import (
 )
 from em.application.dataset_fields import DATASETS, Dataset
 from em.channels.eastmoney import config as em_config
+from em.channels.eastmoney.ashare_financial_statements.stock_business_composition.stock_business_composition_em import (
+    parse_business_composition_page,
+)
 from em.channels.eastmoney.ashare_notices.stock_notice.stock_notice_em import stock_notice_request
 from em.channels.eastmoney.ashare_pledge.pledge_data.pledge_data_em import pledge_request
 from em.channels.eastmoney.ashare_shareholders.shareholder_data.shareholder_data_em import (
@@ -135,6 +138,10 @@ _DOC_REGISTRY = {
     "stock_share_structure_em": (
         "src/em/channels/eastmoney/ashare_financial_statements/stock_share_structure/stock_share_structure_em.py",
         "docs/interfaces/eastmoney/ashare_financial_statements/stock_share_structure_em.md",
+    ),
+    "stock_business_composition_em": (
+        "src/em/channels/eastmoney/ashare_financial_statements/stock_business_composition/stock_business_composition_em.py",
+        "docs/interfaces/eastmoney/ashare_financial_statements/stock_business_composition_em.md",
     ),
     "stock_profit_forecast_em": (
         "src/em/channels/eastmoney/ashare_research/stock_profit_forecast/stock_profit_forecast_em.py",
@@ -435,6 +442,12 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
         "live_report",
         "f10_statements.json",
         "share_structure",
+        2,
+    ),
+    "stock_business_composition_em": (
+        "live_report",
+        "stock_business_composition.json",
+        "business_composition",
         2,
     ),
     "stock_profit_forecast_em": (
@@ -846,6 +859,7 @@ _LIVE_QUERY_TYPES = {
     "stock_income_statement_em": "StockIncomeStatementQuery",
     "stock_cash_flow_statement_em": "StockCashFlowStatementQuery",
     "stock_share_structure_em": "StockShareStructureQuery",
+    "stock_business_composition_em": "StockBusinessCompositionQuery",
     "stock_profit_forecast_em": "StockProfitForecastQuery",
     "stock_research_report_em": "StockResearchReportQuery",
     "stock_fund_flow_individual_rank_em": "StockFundFlowRankQuery",
@@ -888,6 +902,7 @@ _SAMPLE_TITLES = {
     "cashflow_yearly": "完整现金流量表（yearly）",
     "cashflow_quarterly": "完整现金流量表（quarterly，旧版单季接口）",
     "share_structure": "股本结构",
+    "business_composition": "主营构成",
     "profit_forecast": "分析师盈利预测（profit_forecast）",
     "research_report": "个股研报（research_report）",
     "individual_rank": "个股资金流排行（individual_rank）",
@@ -1411,7 +1426,17 @@ def _live_report_sample(
     name: str, data: dict[str, Any], keys: str, rows: int
 ) -> tuple[list[str], list[str]]:
     provenance = data.get("_provenance")
-    if (
+    if name == "stock_business_composition_em":
+        if (
+            not isinstance(provenance, dict)
+            or provenance.get("source") != "EastMoney F10"
+            or provenance.get("transport") != "emshare HttpClient"
+            or provenance.get("capture_tool") != "manual/urllib"
+            or not isinstance(provenance.get("sample_rule"), str)
+            or "captured live" not in provenance["sample_rule"]
+        ):
+            raise ValueError("在线样例缺少可验证的上游来源记录")
+    elif (
         not isinstance(provenance, dict)
         or provenance.get("source") != "EastMoney Data Center"
         or provenance.get("transport") != "emshare HttpClient and EastMoneySource"
@@ -1453,6 +1478,31 @@ def _live_report_sample(
         digest = hashlib.sha256(digest_payload).hexdigest()
         if digest != sample.get("response_sha256"):
             raise ValueError(f"在线样例 {key!r} 的响应哈希不匹配")
+        if name == "stock_business_composition_em":
+            query = query_type(**query_data)
+            with _sample_clock(sample, provenance):
+                request = request_builder(query)
+            if (
+                request_data.get("url") != request.url()
+                or request_data["params"] != request.params()
+            ):
+                raise ValueError(f"在线样例 {key!r} 的查询条件与实际上游请求不一致")
+            page = parse_business_composition_page(response)
+            if not page.items or page.total != len(page.items):
+                raise ValueError(f"在线样例 {key!r} 未包含真实主营构成记录")
+            shown = [item.as_dict() for item in page.items[:rows]]
+            domain_lines.extend([f"total: {page.total}", *(repr(item) for item in shown), ""])
+            frame = dataframe_module.to_stock_business_composition_dataframe(page)
+            if len(frame.columns) != len(page.fields):
+                raise ValueError(f"{key}: 数据示例必须保留全部返回字段")
+            rendered = _frame_text(
+                frame.head(rows).reset_index(drop=True),
+                max_cols=None,
+                max_colwidth=None,
+                line_width=_SAMPLE_FRAME_WIDTH,
+            )
+            frame_lines.extend([*(line.rstrip() for line in rendered.splitlines()), ""])
+            continue
         if key == "cashflow_quarterly":
             from em.channels.eastmoney.ashare_financial_statements.f10_statement import (
                 statement_mapper,

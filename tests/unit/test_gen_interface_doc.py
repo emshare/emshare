@@ -406,6 +406,27 @@ def test_printed_examples_match_displayed_samples(
         client = LegacyClient()
     monkeypatch.setattr(market_data, "_build_client", lambda _: client)
 
+    if name == "stock_business_composition_em":
+        sample = data["business_composition"]
+
+        def replay_composition(actual_client, request):
+            assert actual_client is client
+            assert request.url() == sample["request"]["url"]
+            assert request.params() == sample["request"]["params"]
+            return tool.parse_business_composition_page(sample["response"])
+
+        monkeypatch.setattr(market_data, "fetch_business_composition", replay_composition)
+        info = interface_info(name)
+        domain, frame = tool._generate_sample(name)
+        for code, expected in (
+            (tool.render_domain_example(info), domain),
+            (tool.render_dataframe_example(info), frame),
+        ):
+            exec("\n".join(code), {})
+            actual = "\n".join(line.rstrip() for line in capsys.readouterr().out.splitlines())
+            assert actual == "\n".join(expected)
+        return
+
     if kind == "live_research":
         from em.channels.eastmoney.ashare_research.stock_research_report.stock_research_report_em import (
             fetch_research_report_page,

@@ -102,6 +102,9 @@ from em.channels.eastmoney.ashare_financial_statements.income_statement.income_s
 from em.channels.eastmoney.ashare_financial_statements.stock_balance_sheet.stock_balance_sheet_em import (
     stock_balance_sheet_request,
 )
+from em.channels.eastmoney.ashare_financial_statements.stock_business_composition.stock_business_composition_em import (
+    stock_business_composition_request,
+)
 from em.channels.eastmoney.ashare_financial_statements.stock_cash_flow_statement.stock_cash_flow_statement_em import (
     stock_cash_flow_statement_request,
 )
@@ -213,6 +216,7 @@ __all__ = [
     "shareholder_request",
     "stock_balance_sheet_request",
     "stock_bid_ask_request",
+    "stock_business_composition_request",
     "stock_cash_flow_statement_request",
     "stock_changes_request",
     "stock_connect_request",

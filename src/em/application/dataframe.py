@@ -1559,6 +1559,29 @@ def to_stock_share_structure_dataframe(
     return _named_record_dataframe(page, STOCK_SHARE_STRUCTURE_COLUMNS_ZH, columns)
 
 
+STOCK_BUSINESS_COMPOSITION_COLUMNS_ZH = {
+    "code": "股票代码",
+    "report_date": "报告日期",
+    "composition_type": "主营构成类型",
+    "item_name": "主营构成名称",
+    "main_business_income": "主营收入（元）",
+    "income_ratio": "收入比例（小数）",
+    "main_business_cost": "主营成本（元）",
+    "cost_ratio": "成本比例（小数）",
+    "main_business_profit": "主营利润（元）",
+    "profit_ratio": "利润比例（小数）",
+    "gross_profit_ratio": "毛利率（小数）",
+    "rank": "排名",
+}
+
+
+def to_stock_business_composition_dataframe(
+    page: DataRecordPage, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """主营构成：收入、成本、利润、比例与排名，默认中文列。"""
+    return _named_record_dataframe(page, STOCK_BUSINESS_COMPOSITION_COLUMNS_ZH, columns)
+
+
 STOCK_PROFIT_FORECAST_COLUMNS_ZH = {
     "code": "股票代码",
     "name": "股票简称",

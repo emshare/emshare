@@ -3485,6 +3485,38 @@ _INTERFACES: tuple[Interface, ...] = (
         dataframe_variant="df_stock_share_structure_em",
     ),
     Interface(
+        name="stock_business_composition_em",
+        category="financial_statements",
+        desc="单只 A 股主营构成；按产品分类、产品、地区等口径返回收入、成本、利润、比例与毛利率",
+        documented=True,
+        inputs=(
+            Param("code", "str", False, '"600519"', "6 位 A 股代码"),
+            Param("market", "str", False, '"sh"', "市场：sh / sz / bj"),
+        ),
+        outputs=(
+            Field("code", "str", "—", "股票代码", "SECUCODE"),
+            Field("report_date", "str", "—", "报告日期", "REPORT_DATE"),
+            Field("composition_type", "str", "—", "主营构成类型", "MAINOP_TYPE"),
+            Field("item_name", "str", "—", "主营构成名称", "ITEM_NAME"),
+            Field("main_business_income", "float", "元", "主营收入", "MAIN_BUSINESS_INCOME"),
+            Field("income_ratio", "float", "小数", "收入比例", "MBI_RATIO"),
+            Field("main_business_cost", "float", "元", "主营成本", "MAIN_BUSINESS_COST"),
+            Field("cost_ratio", "float", "小数", "成本比例", "MBC_RATIO"),
+            Field("main_business_profit", "float", "元", "主营利润", "MAIN_BUSINESS_RPOFIT"),
+            Field("profit_ratio", "float", "小数", "利润比例", "MBR_RATIO"),
+            Field("gross_profit_ratio", "float", "小数", "毛利率", "GROSS_RPOFIT_RATIO"),
+            Field("rank", "int", "—", "排名", "RANK"),
+        ),
+        example=(
+            "from em import stock_business_composition_em\n"
+            "from em.domain.queries import StockBusinessCompositionQuery\n\n"
+            'page = stock_business_composition_em(StockBusinessCompositionQuery(code="600519"))\n'
+            "for record in page.items[:2]:\n"
+            "    print(record.as_dict())"
+        ),
+        dataframe_variant="df_stock_business_composition_em",
+    ),
+    Interface(
         name="stock_profit_forecast_em",
         category="research",
         desc="东方财富分析师盈利预测汇总；自动翻页返回全量当前年度 EPS 与评级统计",
@@ -3836,6 +3868,7 @@ _PAGING: dict[str, Paging] = {
     "stock_income_statement_em": _paging("paginated", 500),
     "stock_cash_flow_statement_em": _paging("paginated", 500),
     "stock_share_structure_em": _paging("paginated", 500),
+    "stock_business_composition_em": _paging("single_call"),
     "stock_fund_flow_em": _paging("single_call"),
     "stock_fund_flow_individual_rank_em": _paging("paginated", 100, default=100),
     "stock_fund_flow_main_em": _paging("paginated", 100, default=100),

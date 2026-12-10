@@ -696,3 +696,11 @@ class StockShareStructureQuery:
 
     code: str = "603392"
     market: str = "sh"
+
+
+@dataclass(frozen=True)
+class StockBusinessCompositionQuery:
+    """A 股主营构成查询；按产品分类、产品、地区等口径披露收入、成本与毛利率。"""
+
+    code: str = "600519"
+    market: str = "sh"

@@ -14,6 +14,10 @@ import pytest
 
 import em
 from em.application import dataframe, market_data
+from em.channels.eastmoney.ashare_financial_statements.stock_business_composition.stock_business_composition_em import (
+    BusinessCompositionRequest,
+    parse_business_composition_page,
+)
 from em.channels.eastmoney.ashare_shareholders.shareholder_behavior.shareholder_behavior_em import (
     ActionInConcertRequest,
     parse_action_in_concert_page,
@@ -91,8 +95,10 @@ def _sample_page(request, sample: dict[str, object]) -> DataRecordPage | ReportP
         mapper = statement_mapper("cashflow_quarterly")
         items = tuple(mapper(row) for row in sample["response"]["data"])
         return DataRecordPage(TABLE_FIELDS["cashflow_quarterly"], len(items), items)
-    request = replace(request, page_size=2)
     response = sample["response"]
+    if isinstance(request, BusinessCompositionRequest):
+        return parse_business_composition_page(response)
+    request = replace(request, page_size=2)
     if isinstance(request, FundMarketRequest):
         chunk = parse_fund_market_page(response, request)
         last = sample["last_page"]
@@ -217,12 +223,15 @@ def test_new_public_dataframe_contract(name, key, monkeypatch) -> None:
             expected_request, "result_fields", ()
         )
         assert getattr(request, "latest_of", "") == getattr(expected_request, "latest_of", "")
-        assert request.identity_columns == expected_request.identity_columns
+        assert getattr(request, "identity_columns", ()) == getattr(
+            expected_request, "identity_columns", ()
+        )
         return state["page"]
 
     monkeypatch.setattr(market_data, "_build_client", build_client)
     monkeypatch.setattr(market_data, "fetch_data_records", fetch)
     monkeypatch.setattr(market_data, "fetch_report", fetch)
+    monkeypatch.setattr(market_data, "fetch_business_composition", fetch)
     monkeypatch.setattr(market_data, "fetch_profit_forecast_page", fetch)
     monkeypatch.setattr(market_data, "fetch_research_report_page", fetch)
     monkeypatch.setattr(market_data, "fetch_research_reports", fetch)
@@ -310,7 +319,7 @@ def test_full_column_mappings_reject_same_width_schema_drift(name, key) -> None:
     query_type = getattr(_tool.query_models, _tool._LIVE_QUERY_TYPES[name])
     request_builder = _request_builder(name)
     request = request_builder(query_type(**sample["query"]))
-    if isinstance(request, (FundMarketRequest, ActionInConcertRequest)):
+    if isinstance(request, (BusinessCompositionRequest, FundMarketRequest, ActionInConcertRequest)):
         return
     if request.columns != ("ALL",):
         return
@@ -509,6 +518,18 @@ def test_named_mappings_reject_missing_fields_but_preserve_explicit_nulls(name, 
                 parse_action_in_concert_page(changed, request)
         assert len(chunk.identities) == len(chunk.items) == len(set(chunk.identities))
         return
+    if isinstance(request, BusinessCompositionRequest):
+        raw = sample["response"]["zygcfx"][0]
+        for column in ("SECUCODE", "REPORT_DATE", "ITEM_NAME"):
+            missing = dict(raw)
+            del missing[column]
+            with pytest.raises(InvalidContentError, match=column):
+                parse_business_composition_page({"zygcfx": [missing]})
+        nulled = dict(raw)
+        nulled["MAIN_BUSINESS_COST"] = None
+        record = parse_business_composition_page({"zygcfx": [nulled]}).items[0]
+        assert record.as_dict()["main_business_cost"] is None
+        return
     if request.columns == ("ALL",):
         return
     row = sample["response"]["result"]["data"][0]
@@ -581,6 +602,20 @@ def test_registered_reports_have_real_unique_identity_columns(name, key) -> None
     request = getattr(_tool.registry, f"{name.removesuffix('_em')}_request")(
         query_type(**sample["query"])
     )
+    if isinstance(request, BusinessCompositionRequest):
+        page = parse_business_composition_page(sample["response"])
+        identities = [
+            (
+                item.as_dict()["code"],
+                item.as_dict()["report_date"],
+                item.as_dict()["composition_type"],
+                item.as_dict()["item_name"],
+                item.as_dict()["rank"],
+            )
+            for item in page.items
+        ]
+        assert len(identities) == len(page.items) == len(set(identities))
+        return
     assert request.identity_columns, "本批报表必须声明真实上游身份，不能只检查条数"
     if isinstance(request, FundMarketRequest):
         chunk = parse_fund_market_page(sample["response"], request)

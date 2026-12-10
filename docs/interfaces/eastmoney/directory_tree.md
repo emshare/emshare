@@ -62,7 +62,8 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 │   ├── stock_balance_sheet/    # 完整资产负债表│   ├── stock_balance_sheet_em.md
 │   ├── stock_income_statement/ # 完整利润表    │   ├── stock_income_statement_em.md
 │   ├── stock_cash_flow_statement/ # 完整现金流量表 │   ├── stock_cash_flow_statement_em.md
-│   └── stock_share_structure/  # 股本结构      │   └── stock_share_structure_em.md
+│   ├── stock_share_structure/  # 股本结构      │   ├── stock_share_structure_em.md
+│   └── stock_business_composition/ # 主营构成  │   └── stock_business_composition_em.md
 ├── ashare_research/            # 研报、盈利预测与机构调研 ├── ashare_research/
 │   ├── stock_profit_forecast/  # 分析师盈利预测│   ├── stock_profit_forecast_em.md
 │   ├── stock_research_report/  # 个股研报      │   ├── stock_research_report_em.md

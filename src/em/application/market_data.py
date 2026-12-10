@@ -56,6 +56,7 @@ from em.application.dataframe import (
     to_shareholder_behavior_dataframe,
     to_stock_balance_sheet_dataframe,
     to_stock_bid_ask_dataframe,
+    to_stock_business_composition_dataframe,
     to_stock_cash_flow_statement_dataframe,
     to_stock_changes_dataframe,
     to_stock_dividend_dataframe,
@@ -115,6 +116,9 @@ from em.channels.eastmoney.ashare_financial_statements.f10_statement import (
 )
 from em.channels.eastmoney.ashare_financial_statements.f10_statement_fields import (
     TABLE_FIELDS,
+)
+from em.channels.eastmoney.ashare_financial_statements.stock_business_composition.stock_business_composition_em import (
+    fetch_business_composition,
 )
 from em.channels.eastmoney.ashare_research.stock_profit_forecast.stock_profit_forecast_em import (
     fetch_profit_forecast_page,
@@ -224,6 +228,7 @@ from em.domain.queries import (
     ShareholderQuery,
     StockBalanceSheetQuery,
     StockBidAskQuery,
+    StockBusinessCompositionQuery,
     StockCashFlowStatementQuery,
     StockChangesQuery,
     StockConnectQuery,
@@ -1126,6 +1131,26 @@ def df_stock_share_structure_em(
 ) -> pd.DataFrame:
     """``stock_share_structure_em`` 的 DataFrame 版，默认完整中文列。"""
     return to_stock_share_structure_dataframe(stock_share_structure_em(query, settings), columns)
+
+
+def stock_business_composition_em(
+    query: StockBusinessCompositionQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """抓取单只 A 股的主营构成，保留全部报告期与分类。"""
+    query = query or StockBusinessCompositionQuery()
+    request = registry.stock_business_composition_request(query)
+    return fetch_business_composition(_build_client(settings or Settings.from_env()), request)
+
+
+def df_stock_business_composition_em(
+    query: StockBusinessCompositionQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_business_composition_em`` 的 DataFrame 版，默认完整中文列。"""
+    return to_stock_business_composition_dataframe(
+        stock_business_composition_em(query, settings), columns
+    )
 
 
 def stock_profit_forecast_em(
