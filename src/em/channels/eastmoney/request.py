@@ -258,6 +258,7 @@ class DatacenterRequest(Generic[T]):
     host: str = config.DATACENTER_HOST
     computed_columns: tuple[str, ...] = ()
     identity_columns: tuple[str, ...] = ()
+    strict_pagination: bool = False
 
     def url(self) -> str:
         return f"{self.host}{config.DATACENTER_PATH}"

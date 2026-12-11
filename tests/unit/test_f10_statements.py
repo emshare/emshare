@@ -22,6 +22,7 @@ from em.channels.eastmoney.ashare_financial_statements.f10_statement import (
 from em.channels.eastmoney.ashare_financial_statements.stock_share_structure.stock_share_structure_em import (
     stock_share_structure_request,
 )
+from em.core.errors import IncompleteReportError, InvalidContentError
 from em.domain.queries import StockCashFlowStatementQuery, StockShareStructureQuery
 
 
@@ -91,6 +92,30 @@ def test_mapper_preserves_missing_industry_fields_as_none() -> None:
     assert values["NOTICE_DATE"] == "2026-10-31"
     assert values["TOTAL_ASSETS"] == 100
     assert values["ACCOUNTS_PAYABLE"] is None
+
+
+def test_mapper_keeps_audit_opinion_as_text() -> None:
+    fixture = json.loads(
+        Path("tests/fixtures/eastmoney/f10_statements.json").read_text(encoding="utf-8")
+    )
+    for key, fieldset in (
+        ("balance_yearly", "balance"),
+        ("income_yearly", "income"),
+        ("cashflow_yearly", "cashflow"),
+    ):
+        row = fixture[key]["response"]["result"]["data"][0]
+        assert row["OPINION_TYPE"] == "标准无保留意见"
+        assert statement_mapper(fieldset)(row).as_dict()["OPINION_TYPE"] == row["OPINION_TYPE"]
+
+
+def test_mapper_rejects_known_field_from_another_statement() -> None:
+    fixture = json.loads(
+        Path("tests/fixtures/eastmoney/f10_statements.json").read_text(encoding="utf-8")
+    )
+    row = dict(fixture["balance_report"]["response"]["result"]["data"][0])
+    row["TOTAL_OPERATE_INCOME"] = 1
+    with pytest.raises(InvalidContentError, match="TOTAL_OPERATE_INCOME"):
+        statement_mapper("balance")(row)
 
 
 def test_share_structure_request_and_mapping() -> None:
@@ -171,6 +196,18 @@ def test_legacy_cashflow_batches_dates_and_filters_range() -> None:
         "2026-09-30,2026-06-30,2026-03-31,2025-12-31,2025-09-30",
         "2025-06-30",
     ]
+
+
+def test_legacy_cashflow_rejects_empty_batch() -> None:
+    class EmptyBatchClient(_LegacyClient):
+        def get_text(self, url, params, _headers, validator=None, *, read_timeout=None):
+            if url.endswith("xjllbDateAjaxNew"):
+                return json.dumps({"data": [{"REPORT_DATE": "2026-09-30 00:00:00"}]})
+            return json.dumps({"data": None})
+
+    query = StockCashFlowStatementQuery(code="600519", dataset="quarterly", company_type="general")
+    with pytest.raises(IncompleteReportError, match="报告期批次返回空数据"):
+        market_data._fetch_legacy_cashflow(EmptyBatchClient(), query, "general")
 
 
 def test_legacy_cashflow_rejects_duplicate_identity() -> None:

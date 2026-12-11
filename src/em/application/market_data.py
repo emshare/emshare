@@ -1022,7 +1022,14 @@ def _fetch_legacy_cashflow(
         )
         rows = payload.get("data")
         if rows is None:
-            break
+            partial = DataRecordPage(TABLE_FIELDS["cashflow_quarterly"], len(items), tuple(items))
+            raise IncompleteReportError(
+                "xjllbAjaxNew",
+                partial,
+                len(items),
+                len(items),
+                f"第 {index // 5 + 1} 个报告期批次返回空数据",
+            )
         if not isinstance(rows, list):
             raise InvalidContentError("旧版 F10 单季现金流量表明细结构异常")
         for row in rows:

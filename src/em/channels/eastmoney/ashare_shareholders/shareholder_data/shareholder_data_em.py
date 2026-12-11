@@ -16,6 +16,8 @@ from em.channels.eastmoney.datacenter import (
     report_period,
     required_text,
     safe_value,
+    validate_optional_text,
+    validate_required_text,
 )
 from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import DataRecord
@@ -139,12 +141,18 @@ _MARKET_QUARTER_DATASETS = frozenset(
 
 def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord]:
     """按股东数据族选择报表；未给日期时取最近季末（指定 code 的个股报表取该股最新报告期）。"""
-    if query.limit is not None and query.limit < 0:
-        raise ValueError(f"limit 不能为负数：{query.limit}")
+    dataset = validate_required_text(query.dataset, "dataset")
+    validate_required_text(query.holder_type, "holder_type")
+    validate_required_text(query.change_type, "change_type")
+    validate_optional_text(query.report_date, "report_date")
+    validate_optional_text(query.code, "code")
+    if query.limit is not None and (
+        not isinstance(query.limit, int) or isinstance(query.limit, bool) or query.limit < 0
+    ):
+        raise ValueError(f"limit 必须是非负整数，收到 {query.limit!r}")
     code = safe_value(query.code, "code") if query.code else ""
-    holder_type = (query.holder_type or "").strip()
+    holder_type = query.holder_type.strip()
     holder_type = _HOLDER_TYPE_ALIASES.get(holder_type, holder_type)
-    dataset = query.dataset
     report_date = query.report_date
     if report_date:
         span = date_span(report_date, report_date)
@@ -249,6 +257,7 @@ def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord
         latest_filter=latest_filter,
         page_size=page_size,
         max_items=max_items,
+        strict_pagination=True,
     )
 
 

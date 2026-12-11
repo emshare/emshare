@@ -182,6 +182,10 @@ class ActionInConcertRequest:
     def result_fields(self) -> tuple[str, ...]:
         return self.request.result_fields
 
+    @property
+    def strict_pagination(self) -> bool:
+        return self.request.strict_pagination
+
     def url(self) -> str:
         return f"{config.DATACENTER_LEGACY_HOST}{config.DATACENTER_LEGACY_PATH}"
 

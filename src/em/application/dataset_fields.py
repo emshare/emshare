@@ -873,10 +873,13 @@ DATASETS.update(
 )
 
 
+_F10_TEXT_FIELDS = frozenset({"LISTING_STATE", "OPINION_TYPE", "OSOPINION_TYPE", "OSOOPINION_TYPE"})
+
+
 def _f10_unit(field: str) -> str:
     if field.endswith(("_YOY", "_RATIO", "_QOQ")):
         return "%"
-    if field in _F10_IDENTITY_FIELDS:
+    if field in _F10_IDENTITY_FIELDS or field in _F10_TEXT_FIELDS:
         return "—"
     return "元"
 

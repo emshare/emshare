@@ -46,9 +46,10 @@ def fetch_report(client: HttpClient, request: DatacenterRequest[T]) -> ReportPag
 
     - ``request.latest_of`` 非空（查询没给日期）：先查该日期列的最新值，再过滤到那一天；表为空时返回空页。
     - 查无数据（9201）返回 ``total=0`` 的空页；查询写错抛 ``QueryRejectedError``，不重试。
-    - 各页报告的总数不一致、或取到的条数与总数不等，说明翻页期间上游有增删，整轮重取一次，
-      声明 ``identity_columns`` 的报表仍不一致抛 ``IncompleteReportError``，partial 保留最后一轮；
-      其他既有报表保留告警返回行为。身份重复同样整轮重取，不能以条数相等视为完整。
+    - 各页报告的总数不一致、或取到的条数与总数不等，说明翻页期间上游有增删，整轮重取一次；
+      声明 ``identity_columns`` 或 ``strict_pagination`` 的报表仍不一致抛
+      ``IncompleteReportError``，partial 保留最后一轮；其他既有报表保留告警返回行为。
+      身份重复同样整轮重取，不能以条数相等视为完整。
     - ``request.distinct`` 为 True 时按上游原始整行去重（只对已知会重复返回同一行的报表打开）。
     """
     source = registry.EastMoneySource(client)
@@ -64,7 +65,11 @@ def fetch_report(client: HttpClient, request: DatacenterRequest[T]) -> ReportPag
         totals = {c.total for c in chunks if c.pages}
         rows = sum(len(c.items) for c in chunks)
         total = chunks[0].total
-        reason = _incomplete_reason(chunks, request) if request.identity_columns else ""
+        reason = (
+            _incomplete_reason(chunks, request)
+            if request.identity_columns or request.strict_pagination
+            else ""
+        )
         if len(totals) <= 1 and (request.max_items > 0 or rows == total) and not reason:
             break
         if attempt < _ROUND_ATTEMPTS:
@@ -85,7 +90,7 @@ def fetch_report(client: HttpClient, request: DatacenterRequest[T]) -> ReportPag
                 reason or "翻页期间上游持续增删",
             )
     page = _merge(chunks, request.distinct)
-    if request.identity_columns and reason:
+    if (request.identity_columns or request.strict_pagination) and reason:
         raise IncompleteReportError(request.report, page, len(page.items), page.total, reason)
     if request.max_items > 0:
         page = ReportPage(total=page.total, items=page.items[: request.max_items])
@@ -93,13 +98,21 @@ def fetch_report(client: HttpClient, request: DatacenterRequest[T]) -> ReportPag
 
 
 def _incomplete_reason(chunks: list[ReportChunk[T]], request: DatacenterRequest[T]) -> str:
-    """声明身份的报表严格检查页数、总数及记录身份，保留相同数值的不同真实记录。"""
+    """严格检查页数、总数和记录身份；保留相同数值的不同真实记录。"""
     totals = {chunk.total for chunk in chunks}
     pages = {chunk.pages for chunk in chunks}
     if len(totals) != 1 or len(pages) != 1:
         return "各页总数或页数不一致"
     total = chunks[0].total
-    expected_pages = chunks[0].pages
+    upstream_pages = chunks[0].pages
+    if request.strict_pagination:
+        reason = _strict_reason(chunks, request, total, upstream_pages)
+        if reason:
+            return reason
+    if not request.identity_columns:
+        return ""
+
+    expected_pages = upstream_pages
     limit = _page_limit(request)
     if limit is not None:
         expected_pages = min(expected_pages, limit)
@@ -114,6 +127,44 @@ def _incomplete_reason(chunks: list[ReportChunk[T]], request: DatacenterRequest[
         return "缺少记录身份"
     if len(set(identities)) != len(identities):
         return "记录身份重复，可能存在重复页或分页漂移"
+    return ""
+
+
+def _strict_reason(
+    chunks: list[ReportChunk[T]],
+    request: DatacenterRequest[T],
+    total: int,
+    upstream_pages: int,
+) -> str:
+    """未声明身份时的分页完整性：页数、每页行数及跨页完全相同的原始行。"""
+    if upstream_pages == 0:
+        if total != 0 or any(chunk.items for chunk in chunks):
+            return "空响应却报告了总数或记录"
+        return ""
+    if total <= 0:
+        return "页数大于 0 但总条数为 0"
+    expected_upstream_pages = (total + request.page_size - 1) // request.page_size
+    if upstream_pages != expected_upstream_pages:
+        return "上游页数与总条数不匹配"
+    limit = _page_limit(request)
+    expected_pages = min(upstream_pages, limit) if limit is not None else upstream_pages
+    if len(chunks) != expected_pages:
+        return "分页缺失"
+    for index, chunk in enumerate(chunks, start=1):
+        expected_count = min(request.page_size, max(0, total - (index - 1) * request.page_size))
+        if len(chunk.items) != expected_count:
+            return f"第 {index} 页条数与上游总数不一致"
+    rows = sum(len(chunk.items) for chunk in chunks)
+    expected_fetched_rows = min(total, expected_pages * request.page_size)
+    if rows != expected_fetched_rows:
+        return "返回条数与上游总数不一致"
+    if not request.distinct:
+        seen: set[str] = set()
+        for chunk in chunks:
+            keys = set(chunk.keys)
+            if keys & seen:
+                return "跨页出现完全相同的原始行，可能存在重复页"
+            seen |= keys
     return ""
 
 
