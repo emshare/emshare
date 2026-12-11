@@ -480,7 +480,7 @@
 
 ### `A 股公告统一查询`
 接口：`stock_notices_em`, `df_stock_notices_em`->（DataFrame版）
-描述：沪深京 A 股公告索引，可按公告类型、代码和日期范围过滤并返回详情链接；日期留空取最近一天
+描述：沪深京 A 股公告索引，可按公告类型、代码和日期范围过滤并返回详情链接；日期留空取最近一个有公告的完整自然日（跳过今天）
 
 - 详情：[stock_notices_em.md](./ashare_notices/stock_notices_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_notices/stock_notice/stock_notice_em.py`

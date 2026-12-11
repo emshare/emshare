@@ -90,7 +90,7 @@ def test_connect_catalog_date_defaults_match_requests() -> None:
 
 def test_notice_catalog_date_defaults_match_requests() -> None:
     inputs = {param["name"]: param for param in interface_info("stock_notices_em")["inputs"]}
-    assert "最近一天" in inputs["start_date"]["desc"]
+    assert "最近一个有公告的完整自然日" in inputs["start_date"]["desc"]
     assert "北京时间今天" in inputs["start_date"]["desc"]
     assert "只取那一天" in inputs["end_date"]["desc"]
 

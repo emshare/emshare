@@ -1856,14 +1856,14 @@ _NOTICE_DATE_RANGE_PARAMS = (
         "str | None",
         False,
         "None",
-        "起始日期 YYYYMMDD；两端留空取最近一天，只给起始取到北京时间今天",
+        "起始日期 YYYYMMDD；两端留空取最近一个有公告的完整自然日（跳过今天），只给起始取到北京时间今天",
     ),
     Param(
         "end_date",
         "str | None",
         False,
         "None",
-        "结束日期 YYYYMMDD；两端留空取最近一天，只给结束只取那一天，范围包含两端",
+        "结束日期 YYYYMMDD；两端留空取最近一个有公告的完整自然日（跳过今天），只给结束只取那一天，范围包含两端",
     ),
 )
 _PERIOD_PARAMS = (
@@ -3648,7 +3648,7 @@ _INTERFACES: tuple[Interface, ...] = (
     Interface(
         name="stock_notices_em",
         category="notice",
-        desc="沪深京 A 股公告索引，可按公告类型、代码和日期范围过滤并返回详情链接；日期留空取最近一天",
+        desc="沪深京 A 股公告索引，可按公告类型、代码和日期范围过滤并返回详情链接；日期留空取最近一个有公告的完整自然日（跳过今天）",
         documented=True,
         inputs=(
             Param("code", "str | None", False, "None", "6 位 A 股代码；留空查询市场公告"),

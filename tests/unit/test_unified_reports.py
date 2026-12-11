@@ -766,7 +766,7 @@ def test_empty_notice_dataframe_keeps_schema() -> None:
     ]
 
 
-def test_notice_blank_dates_use_latest_day(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_notice_blank_dates_use_latest_complete_day(monkeypatch: pytest.MonkeyPatch) -> None:
     def item(number: int, date: str) -> dict[str, Any]:
         return {
             "art_code": f"AN{number:08d}",
@@ -777,22 +777,15 @@ def test_notice_blank_dates_use_latest_day(monkeypatch: pytest.MonkeyPatch) -> N
         }
 
     def respond(params: dict[str, Any]) -> dict[str, Any]:
-        if "begin_time" not in params:
-            return {
-                "success": 1,
-                "data": {
-                    "total_hits": 3,
-                    "list": [item(1, "2026-01-02"), item(2, "2026-01-01")],
-                },
-            }
         assert params["begin_time"] == params["end_time"] == "2026-01-02"
         return {"success": 1, "data": {"total_hits": 1, "list": [item(1, "2026-01-02")]}}
 
+    monkeypatch.setattr("em.application.reports.beijing_today", lambda: "2026-01-03")
     client = OfflineClient(respond)
     monkeypatch.setattr(market_data, "_build_client", lambda _settings: client)
     page = em.stock_notices_em(StockNoticeQuery(), Settings())
     assert page.total == len(page.items) == 1
-    assert [call.get("begin_time") for call in client.calls] == [None, "2026-01-02"]
+    assert [call.get("begin_time") for call in client.calls] == ["2026-01-02", "2026-01-02"]
 
 
 def _paged_client(total: int, pages: int, rows: dict[int, list[dict[str, Any]]]) -> OfflineClient:

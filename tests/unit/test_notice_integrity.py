@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 
 import pytest
 
@@ -51,6 +52,34 @@ class NoticeClient:
         return text
 
 
+class DatedNoticeClient:
+    """按 begin_time 返回不同日期的公告页，用于验证默认日期回退。"""
+
+    def __init__(self, pages_by_day):
+        self.pages_by_day = pages_by_day
+        self.calls = []
+
+    def get_text(self, url, params, headers, validator=None, *, read_timeout=None):
+        day = params.get("begin_time")
+        page = int(params["page_index"])
+        self.calls.append((day, page))
+        pages = self.pages_by_day.get(day)
+        if pages is None:
+            payload = _payload([], total=0)
+        elif page in pages:
+            payload = pages[page]
+        elif "success" in pages:
+            payload = pages
+        else:
+            payload = _payload([], total=0)
+        if isinstance(payload, Exception):
+            raise payload
+        text = json.dumps(payload)
+        if validator is not None:
+            assert validator(text)
+        return text
+
+
 def _request():
     return NoticeRequest(start_date="2026-12-02", end_date="2026-12-02", page_size=2)
 
@@ -72,7 +101,6 @@ def test_duplicate_notice_page_recovers_after_one_full_refetch():
         ("changed_duplicate", "公告身份重复"),
         ("different_stock", "公告身份重复"),
         ("missing", "返回条数"),
-        ("drift", "各页总数"),
         ("short", "返回条数"),
         ("compensating_page_sizes", "单页条数"),
         ("unmappable", "返回条数"),
@@ -111,6 +139,28 @@ def test_persistent_notice_incompleteness_keeps_last_round_partial(failure, reas
     assert not isinstance(error.value, em.ChannelError)
 
 
+def test_growing_upstream_total_is_truncated_to_first_page_snapshot(caplog) -> None:
+    first = _payload([_notice(0), _notice(1)])
+    second = _payload([_notice(2), _notice(3), _notice(4)], total=5)
+    client = NoticeClient({1: first, 2: second})
+    with caplog.at_level(logging.INFO):
+        page = fetch_notices(client, _request())
+    assert page.total == len(page.items) == 4
+    assert [item.title for item in page.items] == [f"公告 {i}" for i in range(4)]
+    assert client.calls == [1, 2]
+    assert "新增 1 条" in caplog.text
+
+
+@pytest.mark.parametrize("total", [3, 2])
+def test_shrinking_upstream_total_is_rejected(total) -> None:
+    first = _payload([_notice(0), _notice(1)])
+    second = _payload([_notice(2), _notice(3)], total=total)
+    client = NoticeClient({1: first, 2: second})
+    with pytest.raises(IncompleteReportError, match="上游总数回退"):
+        fetch_notices(client, _request())
+    assert client.calls == [1, 2, 1, 2]
+
+
 def test_public_dataframe_failure_preserves_domain_partial_without_deduplicating(monkeypatch):
     rows = [_notice(0), _notice(1), _notice(0), _notice(1)]
     client = NoticeClient({1: _payload(rows)})
@@ -143,20 +193,30 @@ def test_nonempty_notice_page_cannot_claim_zero_or_negative_total(total):
     assert client.calls == [1, 1]
 
 
-@pytest.mark.parametrize("rows", [[], [_notice(0)]])
-def test_default_day_lookup_cannot_turn_unreadable_rows_into_an_empty_result(rows):
-    for row in rows:
-        row["notice_date"] = None
-    client = NoticeClient({1: _payload(rows, total=1)})
-    with pytest.raises(IncompleteReportError, match="默认日期") as error:
-        fetch_notices(client, NoticeRequest())
-    assert error.value.total == 1 and error.value.fetched == len(rows)
-    assert client.calls == [1, 1]
-
-
-def test_default_day_lookup_can_recover_before_fetching_the_resolved_day():
-    client = NoticeClient({1: _payload([], total=1)}, {1: _payload([_notice(0)], total=1)})
+def test_default_day_skips_today_and_picks_latest_complete_day(monkeypatch):
+    monkeypatch.setattr("em.application.reports.beijing_today", lambda: "2026-12-11")
+    client = DatedNoticeClient({"2026-12-10": _payload([_notice(0)], total=1)})
     page = fetch_notices(client, NoticeRequest())
     assert page.total == len(page.items) == 1
-    assert page.items[0].notice_date == "2026-12-02"
-    assert client.calls == [1, 1, 1]
+    assert [day for day, _ in client.calls] == ["2026-12-10", "2026-12-10"]
+
+
+def test_default_day_rolls_back_through_days_without_notices(monkeypatch):
+    monkeypatch.setattr("em.application.reports.beijing_today", lambda: "2026-12-11")
+    client = DatedNoticeClient({"2026-12-08": _payload([_notice(0)], total=1)})
+    page = fetch_notices(client, NoticeRequest())
+    assert page.total == len(page.items) == 1
+    assert [day for day, _ in client.calls] == [
+        "2026-12-10",
+        "2026-12-09",
+        "2026-12-08",
+        "2026-12-08",
+    ]
+
+
+def test_default_day_returns_empty_after_lookback_without_notices(monkeypatch):
+    monkeypatch.setattr("em.application.reports.beijing_today", lambda: "2026-12-11")
+    client = DatedNoticeClient({})
+    page = fetch_notices(client, NoticeRequest())
+    assert page.total == 0 and page.items == ()
+    assert len(client.calls) == 14
