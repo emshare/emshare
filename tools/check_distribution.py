@@ -48,13 +48,23 @@ def check_distribution(directory: Path, version: str) -> None:
                 for path in (root / "tests/fixtures").rglob("*")
                 if path.is_file() and (path.suffix == ".json" or path.name.endswith(".json.gz"))
             ),
-            *(
-                path.relative_to(root).as_posix()
-                for path in (root / "docs").glob("corporate-action*.md")
-            ),
         }
         missing = {prefix + name for name in required} - sdist_names
         assert not missing, f"Sdist missing: {sorted(missing)}"
+        local_only = {
+            path.relative_to(root).as_posix()
+            for pattern in (
+                "corporate-action*.md",
+                "proxy-*.md",
+                "p1-acceptance-*.md",
+                "f10-statements-acceptance-*.md",
+                "financial-indicators-acceptance-*.md",
+                "research-*-acceptance-*.md",
+            )
+            for path in (root / "docs").glob(pattern)
+        }
+        leaked = {prefix + name for name in local_only} & sdist_names
+        assert not leaked, f"Sdist contains local-only docs: {sorted(leaked)}"
         for name in sdist_names:
             parts = Path(name).parts
             assert not ({".env", ".git", ".venv", "__pycache__", "README.dev.md"} & set(parts)), (
