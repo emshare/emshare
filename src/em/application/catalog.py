@@ -3303,7 +3303,13 @@ _INTERFACES: tuple[Interface, ...] = (
         documented=True,
         inputs=(
             Param("code", "str", False, '"301389"', "6 位 A 股代码"),
-            Param("market", "str", False, '"sz"', "市场：sz 深市 / sh 沪市 / bj 北交所；必须与代码前缀匹配"),
+            Param(
+                "market",
+                "str",
+                False,
+                '"sz"',
+                "市场：sz 深市 / sh 沪市 / bj 北交所；必须与代码前缀匹配",
+            ),
             Param(
                 "dataset",
                 "str",
@@ -3343,7 +3349,13 @@ _INTERFACES: tuple[Interface, ...] = (
         documented=True,
         inputs=(
             Param("code", "str", False, '"600519"', "6 位 A 股代码；退市股票使用 report"),
-            Param("market", "str", False, '"sh"', "市场：sh 沪市 / sz 深市 / bj 北交所；必须与代码前缀匹配"),
+            Param(
+                "market",
+                "str",
+                False,
+                '"sh"',
+                "市场：sh 沪市 / sz 深市 / bj 北交所；必须与代码前缀匹配",
+            ),
             Param("dataset", "str", False, '"report"', "report 全部报告期 / yearly 仅年报"),
             Param(
                 "company_type",
