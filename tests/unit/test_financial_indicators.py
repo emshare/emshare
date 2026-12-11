@@ -32,7 +32,9 @@ def _rows() -> dict[str, dict]:
     ],
 )
 def test_live_schemas_preserve_all_fields_and_order(case: str, dataset: str, market: str) -> None:
-    query = StockFinancialIndicatorQuery(dataset=dataset, market=market)
+    # 本测试只验证字段目录与映射顺序，代码仅用于通过代码-市场匹配校验。
+    code = {"sz": "000001", "sh": "600000", "bj": "920001"}[market]
+    query = StockFinancialIndicatorQuery(dataset=dataset, market=market, code=code)
     request = stock_financial_indicator_request(query)
     raw = _rows()[case]
     item = request.mapper(raw)

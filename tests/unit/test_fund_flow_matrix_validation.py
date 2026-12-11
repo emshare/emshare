@@ -78,6 +78,9 @@ class _Replay:
             raise AssertionError("replay response failed protocol validation")
         return body
 
+    def available_proxies(self, _url: str) -> int:
+        return 0
+
 
 def _query(case: dict):
     values = dict(case["query"])
@@ -230,7 +233,7 @@ def test_board_rank_full_pagination_replays_real_five_pages() -> None:
         _SECTOR_RANK_FIELDS,
         rank_field="main_net_inflow",
     )
-    assert replay.pages == [1, 2, 3, 4, 5]
+    assert sorted(replay.pages) == [1, 2, 3, 4, 5]
     assert page.total == len(page.items) == 496
     codes = [item.as_dict()["code"] for item in page.items]
     assert len(set(codes)) == 496

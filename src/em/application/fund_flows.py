@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
@@ -12,6 +13,7 @@ from em.application.dataframe import (
     MARKET_FUND_FLOW_COLUMNS_ZH,
     to_data_record_dataframe,
 )
+from em.application.reports import REPORT_FETCH_WORKERS, _effective_workers
 from em.channels.eastmoney.ashare_indices.index_fund_flow.index_fund_flow_em import (
     fetch_index_fund_flow,
 )
@@ -56,13 +58,14 @@ def fetch_flow_rank(
 ) -> DataRecordPage:
     """取指定单页或自动翻完全部页，并校验总数与记录身份。
 
-    自动模式下上游按代码稳定排序翻页，收齐后按 ``rank_field`` 降序重排并重编序号；
-    单页模式保留上游指标排序，不重排。
+    自动模式下上游按代码稳定排序翻页，其余页按可用出口并发取回，收齐后按
+    ``rank_field`` 降序重排并重编序号；单页模式保留上游指标排序，不重排。
     """
     first_total, first_items = _fetch_rank_page(client, request, mapper)
     if not request.automatic:
         return DataRecordPage(fields, first_total, first_items)
     page_count = (first_total + request.page_size - 1) // request.page_size
+    page_numbers = range(2, page_count + 1)
     items = list(first_items)
     seen = {item.as_dict().get("code") for item in first_items}
     if len(seen) != len(first_items):
@@ -70,18 +73,19 @@ def fetch_flow_rank(
         raise IncompleteReportError(
             request.report, partial, len(items), first_total, "首页存在缺失或重复代码"
         )
-    for page_number in range(2, page_count + 1):
-        try:
-            total, page_items = _fetch_rank_page(client, request.with_page(page_number), mapper)
-        except ChannelError as exc:
+    for page_number, result in zip(
+        page_numbers, _fetch_rank_pages(client, request, mapper, page_numbers), strict=True
+    ):
+        if isinstance(result, ChannelError):
             partial = DataRecordPage(fields, first_total, tuple(items))
             raise IncompleteReportError(
                 request.report,
                 partial,
                 len(items),
                 first_total,
-                f"第 {page_number} 页请求或解析失败：{exc}",
-            ) from exc
+                f"第 {page_number} 页请求或解析失败：{result}",
+            ) from result
+        total, page_items = result
         if total != first_total:
             partial = DataRecordPage(fields, first_total, tuple(items))
             raise IncompleteReportError(
@@ -124,6 +128,29 @@ def fetch_flow_rank(
             for position, item in enumerate(ordered, start=1)
         ]
     return DataRecordPage(fields, first_total, tuple(items))
+
+
+def _fetch_rank_pages(
+    client: HttpClient,
+    request: FundFlowRankRequest,
+    mapper: Callable[[dict[str, Any], int], DataRecord],
+    page_numbers: range,
+) -> list[tuple[int, tuple[DataRecord, ...]] | ChannelError]:
+    """并发取其余页；单页异常作为结果返回，保证已取页仍能保留在 partial 中。"""
+    if not page_numbers:
+        return []
+    workers = _effective_workers(
+        REPORT_FETCH_WORKERS, client.available_proxies(request.url), len(page_numbers)
+    )
+
+    def fetch(page_number: int) -> tuple[int, tuple[DataRecord, ...]] | ChannelError:
+        try:
+            return _fetch_rank_page(client, request.with_page(page_number), mapper)
+        except ChannelError as exc:
+            return exc
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(fetch, page_numbers))
 
 
 def _client(settings: Settings | None) -> HttpClient:

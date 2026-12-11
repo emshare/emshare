@@ -9,6 +9,9 @@ import zipfile
 from email.parser import BytesParser
 from pathlib import Path
 
+# PyPI 单文件上限 100 MB；发布前留 5 MB 余量，避免上传阶段才失败
+MAX_SDIST_BYTES = 95 * 1024 * 1024
+
 
 def check_distribution(directory: Path, version: str) -> None:
     root = Path(__file__).resolve().parents[1]
@@ -16,6 +19,11 @@ def check_distribution(directory: Path, version: str) -> None:
     sdist = directory / f"emshare-{version}.tar.gz"
     assert set(directory.glob("*.whl")) == {wheel}, "Expected exactly one versioned wheel"
     assert set(directory.glob("*.tar.gz")) == {sdist}, "Expected exactly one versioned sdist"
+    sdist_size = sdist.stat().st_size
+    assert sdist_size <= MAX_SDIST_BYTES, (
+        f"sdist 体积 {sdist_size / 1024 / 1024:.1f} MB 超过 "
+        f"{MAX_SDIST_BYTES / 1024 / 1024:.0f} MB 发布上限，请精简 tests/fixtures"
+    )
     package_files = {
         path.relative_to(root / "src").as_posix()
         for path in (root / "src/em").rglob("*")
@@ -73,6 +81,10 @@ def check_distribution(directory: Path, version: str) -> None:
             assert not name.endswith((".pyc", ".pyo")), name
     for path in (wheel, sdist):
         print(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}")
+    print(
+        f"sdist size: {sdist_size / 1024 / 1024:.1f} MB "
+        f"(limit {MAX_SDIST_BYTES / 1024 / 1024:.0f} MB)"
+    )
 
 
 def main() -> None:

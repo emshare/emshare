@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import logging
 import re
 from dataclasses import fields as dataclass_fields
 from dataclasses import replace
@@ -248,6 +249,18 @@ def test_new_public_dataframe_contract(name, key, monkeypatch) -> None:
     frame = public(query, settings)
     naming = getattr(dataframe, f"{name.removesuffix('_em').upper()}_COLUMNS_ZH")
     dataset = getattr(query, "dataset", None)
+    if name == "stock_income_statement_em":
+        naming = (
+            dataframe.F10_INCOME_QUARTERLY_COLUMNS_ZH
+            if dataset == "quarterly"
+            else dataframe.F10_INCOME_COLUMNS_ZH
+        )
+    elif name == "stock_cash_flow_statement_em":
+        naming = (
+            dataframe.F10_CASHFLOW_QUARTERLY_COLUMNS_ZH
+            if dataset == "quarterly"
+            else dataframe.F10_CASHFLOW_COLUMNS_ZH
+        )
     if isinstance(naming, dict) and dataset in naming and isinstance(naming[dataset], dict):
         naming = naming[dataset]
     fields = page.fields if isinstance(page, DataRecordPage) else tuple(naming)
@@ -344,16 +357,18 @@ def test_full_column_mappings_reject_same_width_schema_drift(name, key) -> None:
         ("stock_cash_flow_statement_em", "cashflow_report"),
     ],
 )
-def test_statement_fields_reject_unknown_and_duplicate_identity(name, key) -> None:
-    """跨行业字段并集报表：未知字段显式失败，缺失的非本行业字段保留 None。"""
+def test_statement_fields_ignore_unknown_and_require_identity(name, key, caplog) -> None:
+    """跨行业字段并集报表：未知字段告警忽略，缺失的非本行业字段保留 None。"""
     data = json.loads((_tool._FIXTURE_DIR / "f10_statements.json").read_text(encoding="utf-8"))
     sample = _tool._sample_case(data, key, "live_report")
     query_type = getattr(_tool.query_models, _tool._LIVE_QUERY_TYPES[name])
     request = _request_builder(name)(query_type(**sample["query"]))
     row = sample["response"]["result"]["data"][0]
     unknown = {**row, "UNREGISTERED_FIELD": 1}
-    with pytest.raises(InvalidContentError, match="未登记字段"):
-        request.mapper(unknown)
+    with caplog.at_level(logging.WARNING):
+        record_with_unknown = request.mapper(unknown)
+    assert "UNREGISTERED_FIELD" in caplog.text
+    assert "UNREGISTERED_FIELD" not in record_with_unknown.as_dict()
     missing_identity = dict(row)
     del missing_identity["REPORT_DATE"]
     with pytest.raises(InvalidContentError, match="身份列"):
@@ -514,7 +529,7 @@ def test_named_mappings_reject_missing_fields_but_preserve_explicit_nulls(name, 
             del missing[column]
             changed = json.loads(json.dumps(sample["response"]))
             changed["result"]["data"][0] = missing
-            with pytest.raises(ValueError, match=column):
+            with pytest.raises(InvalidContentError, match=column):
                 parse_action_in_concert_page(changed, request)
         assert len(chunk.identities) == len(chunk.items) == len(set(chunk.identities))
         return

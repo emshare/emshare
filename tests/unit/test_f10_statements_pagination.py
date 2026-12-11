@@ -5,6 +5,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import logging
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -157,15 +158,18 @@ def test_missing_identity_column_rejected() -> None:
         fetch_data_records(client, _balance_request())
 
 
-def test_unknown_field_rejected() -> None:
+def test_unknown_field_ignored(caplog) -> None:
     row = {
         "SECUCODE": "600519.SH",
         "REPORT_DATE": "2026-09-30 00:00:00",
         "NEW_FIELD": 1,
     }
     client = FixedClient({"code": 0, "result": {"pages": 1, "count": 1, "data": [row]}})
-    with pytest.raises(InvalidContentError, match="未登记字段"):
-        fetch_data_records(client, _balance_request())
+    with caplog.at_level(logging.WARNING):
+        page = fetch_data_records(client, _balance_request())
+    assert "NEW_FIELD" in caplog.text
+    assert len(page.items) == 1
+    assert "NEW_FIELD" not in page.items[0].as_dict()
 
 
 def test_legacy_cashflow_batch_size_boundaries() -> None:

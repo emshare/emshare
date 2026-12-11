@@ -56,6 +56,11 @@ class _ReplayClient:
 def test_complete_public_queries_from_live_evidence(case_name: str, monkeypatch) -> None:
     case = _EVIDENCE["cases"][case_name]
     query = StockFinancialIndicatorQuery(**case["query"])
+    if case_name == "market_mismatch":
+        # 旧行为是把这个错配请求发到上游并静默返回空页；现在本地直接拒绝。
+        with pytest.raises(ValueError, match="属于 sz 市场"):
+            stock_financial_indicator_em(query)
+        return
     if query.start_date and not query.end_date:
         # 冻结“起始日至北京时间当天”的默认范围到原采集日，避免测试跨午夜漂移。
         original_date_span = indicator_channel.date_span

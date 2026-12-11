@@ -52,6 +52,9 @@ class _ReplayClient:
             raise InvalidContentError("replay response failed protocol validation")
         return body
 
+    def available_proxies(self, _url: str) -> int:
+        return 0
+
 
 def _cases() -> dict[str, dict[str, object]]:
     data = json.loads(_FIXTURE.read_text(encoding="utf-8"))

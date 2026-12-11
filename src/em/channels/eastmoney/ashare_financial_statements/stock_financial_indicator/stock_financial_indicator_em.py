@@ -19,6 +19,7 @@ from em.channels.eastmoney.datacenter import (
     required_text,
     safe_value,
     text,
+    validate_a_share_market,
     validate_text_query,
 )
 from em.channels.eastmoney.request import DatacenterRequest
@@ -1040,8 +1041,7 @@ def stock_financial_indicator_request(
     code = safe_value(query.code, "code")
     if len(code) != 6 or not code.isascii() or not code.isdigit():
         raise ValueError(f"code 必须是 6 位 A 股代码，收到 {query.code!r}")
-    if query.market not in ("sh", "sz", "bj"):
-        raise ValueError(f"market 必须是 sh / sz / bj，收到 {query.market!r}")
+    validate_a_share_market(code, query.market)
     if query.dataset not in FINANCIAL_INDICATOR_SCHEMAS:
         raise ValueError(f"dataset 必须是 report 或 quarterly，收到 {query.dataset!r}")
     span = date_span(query.start_date, query.end_date)

@@ -1542,14 +1542,18 @@ def to_stock_income_statement_dataframe(
     page: DataRecordPage, dataset: str = "report", columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """完整利润表：按 dataset 选择报告期或单季度字段表，默认中文列。"""
-    return _named_record_dataframe(page, F10_INCOME_ALL_COLUMNS_ZH, columns)
+    naming = F10_INCOME_QUARTERLY_COLUMNS_ZH if dataset == "quarterly" else F10_INCOME_COLUMNS_ZH
+    return _named_record_dataframe(page, naming, columns)
 
 
 def to_stock_cash_flow_statement_dataframe(
     page: DataRecordPage, dataset: str = "report", columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """完整现金流量表：按 dataset 选择报告期或单季度字段表，默认中文列。"""
-    return _named_record_dataframe(page, F10_CASHFLOW_ALL_COLUMNS_ZH, columns)
+    naming = (
+        F10_CASHFLOW_QUARTERLY_COLUMNS_ZH if dataset == "quarterly" else F10_CASHFLOW_COLUMNS_ZH
+    )
+    return _named_record_dataframe(page, naming, columns)
 
 
 def to_stock_share_structure_dataframe(
@@ -1560,7 +1564,7 @@ def to_stock_share_structure_dataframe(
 
 
 STOCK_BUSINESS_COMPOSITION_COLUMNS_ZH = {
-    "code": "股票代码",
+    "code": "证券代码（含市场）",
     "report_date": "报告日期",
     "composition_type": "主营构成类型",
     "item_name": "主营构成名称",

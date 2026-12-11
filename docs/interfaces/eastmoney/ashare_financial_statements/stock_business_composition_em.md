@@ -23,13 +23,13 @@
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
 | `code` | `str` | 否 | `"600519"` | 6 位 A 股代码 |
-| `market` | `str` | 否 | `"sh"` | 市场：sh / sz / bj |
+| `market` | `str` | 否 | `"sh"` | 市场：sh / sz / bj；必须与代码前缀匹配 |
 
 ## 输出参数 `DataRecordPage`
 
 | 名称 | 类型 | 单位 | 描述 |
 | --- | --- | --- | --- |
-| `code` | `str` | — | 股票代码（`SECUCODE`） |
+| `code` | `str` | — | 证券代码（含市场）（`SECUCODE`） |
 | `report_date` | `str` | — | 报告日期（`REPORT_DATE`） |
 | `composition_type` | `str` | — | 主营构成类型（`MAINOP_TYPE`） |
 | `item_name` | `str` | — | 主营构成名称（`ITEM_NAME`） |
@@ -83,7 +83,7 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 ## 数据示例（DataFrame）
 
 ```text
-        股票代码        报告日期 主营构成类型 主营构成名称       主营收入（元）  收入比例（小数）  主营成本（元）  成本比例（小数）  主营利润（元）  利润比例（小数）  毛利率（小数）  排名
+   证券代码（含市场）        报告日期 主营构成类型 主营构成名称       主营收入（元）  收入比例（小数）  主营成本（元）  成本比例（小数）  主营利润（元）  利润比例（小数）  毛利率（小数）  排名
 0  600519.SH  2026-09-30     产品    茅台酒  1.129255e+11  0.862219     None      None     None      None     None   1
 1  600519.SH  2026-09-30     产品    系列酒  1.796854e+10  0.137195     None      None     None      None     None   2
 ```

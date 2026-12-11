@@ -23,6 +23,7 @@ from em.channels.eastmoney.datacenter import (
     safe_value,
 )
 from em.channels.eastmoney.request import DatacenterRequest
+from em.core.errors import InvalidContentError
 from em.domain.models import DataRecord
 from em.domain.queries import ShareholderBehaviorQuery
 
@@ -241,7 +242,7 @@ def parse_action_in_concert_page(
 ) -> ReportChunk[DataRecord]:
     result = payload.get("result")
     if not isinstance(result, dict):
-        raise ValueError("一致行动人响应缺少 result 对象")
+        raise InvalidContentError("一致行动人响应缺少 result 对象")
     count, pages = result.get("count"), result.get("pages")
     rows = result.get("data")
     if (
@@ -254,13 +255,13 @@ def parse_action_in_concert_page(
         or not isinstance(rows, list)
         or any(not isinstance(row, dict) for row in rows)
     ):
-        raise ValueError("一致行动人响应的 count / pages / data 格式无效")
+        raise InvalidContentError("一致行动人响应的 count / pages / data 格式无效")
     if (pages == 0 and (count or rows)) or (pages > 0 and request.page > pages):
-        raise ValueError("一致行动人响应的总数和页数不一致")
+        raise InvalidContentError("一致行动人响应的总数和页数不一致")
     if pages > 0 and not rows:
-        raise ValueError(f"一致行动人第 {request.page} 页为空，pages={pages}")
+        raise InvalidContentError(f"一致行动人第 {request.page} 页为空，pages={pages}")
     if len(rows) > request.page_size:
-        raise ValueError(
+        raise InvalidContentError(
             f"一致行动人第 {request.page} 页返回 {len(rows)} 条，超过 page_size={request.page_size}"
         )
     required = tuple(
@@ -273,11 +274,11 @@ def parse_action_in_concert_page(
     )
     missing = sorted({column for row in rows for column in required if column not in row})
     if missing:
-        raise ValueError("一致行动人响应缺少上游字段：" + ", ".join(missing))
+        raise InvalidContentError("一致行动人响应缺少上游字段：" + ", ".join(missing))
     items = tuple(request.mapper(row) for row in rows)
     identity_rows = [tuple(row[column] for column in request.identity_columns) for row in rows]
     if any(any(value is None for value in identity) for identity in identity_rows):
-        raise ValueError("一致行动人响应的记录身份字段为空")
+        raise InvalidContentError("一致行动人响应的记录身份字段为空")
     return ReportChunk(
         total=count,
         pages=pages,

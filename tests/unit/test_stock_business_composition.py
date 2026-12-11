@@ -61,6 +61,14 @@ def test_request_and_query_validation() -> None:
             stock_business_composition_request(query)
 
 
+def test_error_payload_raises_instead_of_empty() -> None:
+    client = _FixtureClient(json.dumps({"code": 1, "msg": "参数错误"}))
+    with pytest.raises(InvalidContentError, match="参数错误"):
+        fetch_business_composition(
+            client, stock_business_composition_request(StockBusinessCompositionQuery())
+        )
+
+
 def test_real_fixture_parses_all_periods_and_key_values() -> None:
     page = parse_business_composition_page(_response())
     assert page.total == len(page.items) == 200
@@ -161,7 +169,7 @@ def test_dataframe_columns_values_custom_names_and_empty_page() -> None:
     assert list(frame.columns) == list(STOCK_BUSINESS_COMPOSITION_COLUMNS_ZH.values())
     assert len(frame) == 200
     first = frame.iloc[0]
-    assert first["股票代码"] == "600519.SH"
+    assert first[STOCK_BUSINESS_COMPOSITION_COLUMNS_ZH["code"]] == "600519.SH"
     assert first["报告日期"] == "2026-09-30"
     assert first["主营构成类型"] == "产品"
     assert first["主营构成名称"] == "茅台酒"
@@ -174,7 +182,12 @@ def test_dataframe_columns_values_custom_names_and_empty_page() -> None:
         DataRecordPage(page.fields, 1, page.items[:1]),
         {"item_name": "业务名称"},
     )
-    assert list(renamed.columns)[:4] == ["股票代码", "报告日期", "主营构成类型", "业务名称"]
+    assert list(renamed.columns)[:4] == [
+        STOCK_BUSINESS_COMPOSITION_COLUMNS_ZH["code"],
+        "报告日期",
+        "主营构成类型",
+        "业务名称",
+    ]
 
     empty = to_stock_business_composition_dataframe(DataRecordPage(page.fields, 0, ()))
     assert empty.empty

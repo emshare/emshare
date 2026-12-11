@@ -19,6 +19,7 @@ from em.channels.eastmoney.datacenter import (
     number,
     required_text,
     text,
+    validate_a_share_market,
     validate_text_query,
 )
 from em.core.errors import InvalidContentError
@@ -109,6 +110,10 @@ def fetch_business_composition(
         raise InvalidContentError("主营构成响应不是 JSON") from exc
     if not isinstance(payload, dict):
         raise InvalidContentError("主营构成响应结构异常")
+    error = payload.get("msg") or payload.get("message")
+    code_value = payload.get("code", payload.get("rc"))
+    if error and (payload.get("success") is False or code_value not in (None, 0, "0")):
+        raise InvalidContentError(f"主营构成查询失败：{error}")
     return parse_business_composition_page(payload)
 
 
@@ -120,8 +125,7 @@ def stock_business_composition_request(
     code = query.code
     if len(code) != 6 or not code.isascii() or not code.isdigit():
         raise ValueError(f"code 必须是 6 位 A 股代码，收到 {code!r}")
-    if query.market not in ("sh", "sz", "bj"):
-        raise ValueError(f"market 必须是 sh / sz / bj，收到 {query.market!r}")
+    validate_a_share_market(code, query.market)
     return BusinessCompositionRequest(code, query.market)
 
 

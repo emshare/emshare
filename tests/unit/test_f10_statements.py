@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from em.application import market_data
+from em.application import market_data, registry
 from em.channels.eastmoney.ashare_financial_statements.f10_statement import (
     FIELD_LABELS,
     TABLE_FIELDS,
@@ -23,7 +23,14 @@ from em.channels.eastmoney.ashare_financial_statements.stock_share_structure.sto
     stock_share_structure_request,
 )
 from em.core.errors import IncompleteReportError, InvalidContentError
-from em.domain.queries import StockCashFlowStatementQuery, StockShareStructureQuery
+from em.domain.queries import (
+    StockBalanceSheetQuery,
+    StockBusinessCompositionQuery,
+    StockCashFlowStatementQuery,
+    StockFinancialIndicatorQuery,
+    StockIncomeStatementQuery,
+    StockShareStructureQuery,
+)
 
 
 def test_company_type_maps_org_type() -> None:
@@ -33,6 +40,22 @@ def test_company_type_maps_org_type() -> None:
     assert _company_type({"ORG_TYPE": "通用"}) == "general"
     assert _company_type({"ORG_TYPE": "未知"}) == "general"
     assert _company_type({"ORG_TYPE": None}) == "general"
+
+
+def test_code_market_mismatch_rejected() -> None:
+    cases = [
+        (registry.stock_balance_sheet_request, StockBalanceSheetQuery),
+        (registry.stock_income_statement_request, StockIncomeStatementQuery),
+        (registry.stock_cash_flow_statement_request, StockCashFlowStatementQuery),
+        (registry.stock_financial_indicator_request, StockFinancialIndicatorQuery),
+        (registry.stock_share_structure_request, StockShareStructureQuery),
+        (registry.stock_business_composition_request, StockBusinessCompositionQuery),
+    ]
+    for builder, query_type in cases:
+        with pytest.raises(ValueError, match="属于 sz 市场"):
+            builder(query_type(code="000001", market="sh"))
+        with pytest.raises(ValueError, match="属于 sh 市场"):
+            builder(query_type(code="600519", market="sz"))
 
 
 @pytest.mark.parametrize(

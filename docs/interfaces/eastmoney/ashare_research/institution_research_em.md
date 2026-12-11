@@ -25,7 +25,7 @@
 
 ## 限量 / 参数规则
 
-detail 50 条/页；statistics 500 条/页；自动翻页
+detail 50 条/页；statistics 500 条/页；自动翻页。留空日期时 detail 取最近 30 天、statistics 取最近 30 天公告；无参调用会翻完全部页（detail 当前约 1.1 万条 / 227 页），建议按需传 `limit` 控制。
 
 ## 输入参数 `InstitutionResearchQuery`
 
