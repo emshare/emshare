@@ -1,5 +1,7 @@
 """沪深港通持股与资金流（东方财富数据中心）。
 
+每日持股未给日期时只取最近披露交易日，避免默认拉取全部历史。
+
 目标地址：https://data.eastmoney.com/hsgt/ https://data.eastmoney.com/hsgtcg/
 字段样本：tests/fixtures/eastmoney/unified_reports_comprehensive.json（connect_* 案例）
 限量：汇总每页 2000 条，每日持股每页 1000 条，其他每页 500 条；自动翻完全部页
@@ -18,6 +20,8 @@ from em.channels.eastmoney.datacenter import (
     required_text,
     safe_value,
     text,
+    validate_optional_text,
+    validate_required_text,
 )
 from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import DataRecord
@@ -124,8 +128,11 @@ _MARKET_TYPES = {"north": "5", "sh": "1", "sz": "3", "south": "6", "hk_sh": "2",
 
 def stock_connect_request(query: StockConnectQuery) -> DatacenterRequest[DataRecord]:
     """构造沪深港通查询；北向持股的日期上限由上游历史披露决定。"""
-    dataset = query.dataset
-    market = query.market
+    dataset = validate_required_text(query.dataset, "dataset")
+    market = validate_required_text(query.market, "market")
+    validate_optional_text(query.code, "code")
+    validate_optional_text(query.start_date, "start_date")
+    validate_optional_text(query.end_date, "end_date")
     code = safe_value(query.code, "code") if query.code else ""
     span = date_span(query.start_date, query.end_date)
 
@@ -140,6 +147,7 @@ def stock_connect_request(query: StockConnectQuery) -> DatacenterRequest[DataRec
             _FLOW_FIELDS,
             filter="".join(filters),
             sort=(("TRADE_DATE", -1),),
+            strict_pagination=True,
         )
 
     if dataset == "flow_summary":
@@ -156,6 +164,7 @@ def stock_connect_request(query: StockConnectQuery) -> DatacenterRequest[DataRec
             sort=(("MUTUAL_TYPE", 1),),
             page_size=2000,
             quote_columns=quote_columns,
+            strict_pagination=True,
         )
         return request
 
@@ -176,6 +185,8 @@ def stock_connect_request(query: StockConnectQuery) -> DatacenterRequest[DataRec
             filter="".join(filters),
             sort=(("TRADE_DATE", -1), ("SECURITY_CODE", 1)),
             page_size=1000,
+            latest_of="" if span else "TRADE_DATE",
+            strict_pagination=True,
         )
 
     if dataset == "institution_statistics":
@@ -190,6 +201,7 @@ def stock_connect_request(query: StockConnectQuery) -> DatacenterRequest[DataRec
             _INSTITUTION_FIELDS,
             filter="".join(filters),
             sort=(("HOLD_DATE", -1),),
+            strict_pagination=True,
         )
         # 上游机构统计字段表有版本差异；columns=ALL 保留向前兼容，映射仍只暴露稳定字段。
         return replace(request, columns=("ALL",))
@@ -214,6 +226,7 @@ def stock_connect_request(query: StockConnectQuery) -> DatacenterRequest[DataRec
             _INDIVIDUAL_HK_FIELDS if hong_kong else _INDIVIDUAL_A_FIELDS,
             filter="".join(filters),
             sort=(("TRADE_DATE", -1),),
+            strict_pagination=True,
         )
 
     if dataset == "individual_detail":
@@ -229,6 +242,7 @@ def stock_connect_request(query: StockConnectQuery) -> DatacenterRequest[DataRec
             _INDIVIDUAL_DETAIL_FIELDS,
             filter="".join(filters),
             sort=(("HOLD_DATE", -1),),
+            strict_pagination=True,
         )
         return replace(request, columns=("ALL",))
 

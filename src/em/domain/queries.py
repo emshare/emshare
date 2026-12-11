@@ -571,7 +571,8 @@ class StockConnectQuery:
     ``individual_history`` 个股持股历史 / ``individual_detail`` 个股持股明细。
     ``market``：``north`` / ``south`` / ``sh`` / ``sz``，分别表示北向、南向、沪股通、深股通。
     ``flow_history`` 另支持 ``hk_sh`` / ``hk_sz``（港股通沪 / 港股通深）。
-    日期 YYYYMMDD：两端留空不限制日期，只给起始取到北京时间今天，只给结束取当天。
+    日期 YYYYMMDD：两端留空时 ``daily_holdings`` 取最近披露交易日，其他 dataset 不限制日期；
+    只给起始取到北京时间今天，只给结束取当天。
     ``flow_summary`` 始终返回全市场当日快照，忽略 market、code 和日期范围。
     北向每日持股当前上游返回 9701，接口抛 ``UpstreamBusyError``，不会把该错误当作空结果。
     北向个股持股与机构统计的上游最新披露日分别约为 2024-08-16 / 2024-09-30，南向仍更新。

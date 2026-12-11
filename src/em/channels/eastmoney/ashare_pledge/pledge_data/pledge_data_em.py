@@ -17,6 +17,8 @@ from em.channels.eastmoney.datacenter import (
     required_text,
     safe_value,
     text,
+    validate_optional_text,
+    validate_required_text,
 )
 from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import DataRecord
@@ -89,13 +91,17 @@ _INSTITUTION_FIELDS = (
 
 def pledge_request(query: PledgeQuery) -> DatacenterRequest[DataRecord]:
     """构造股权质押查询；未给日期时取最近交易日/公告日，各数据集使用稳定字段映射与数据中心自动分页。"""
-    dataset = query.dataset
+    dataset = validate_required_text(query.dataset, "dataset")
+    validate_required_text(query.institution_type, "institution_type")
+    validate_optional_text(query.date, "date")
+    validate_optional_text(query.code, "code")
     code = safe_value(query.code, "code") if query.code else ""
     if dataset == "profile":
         return record_request(
             "RPT_CSDC_STATISTICS",
             _PROFILE_FIELDS,
             sort=(("TRADE_DATE", -1),),
+            strict_pagination=True,
         )
     if dataset == "ratio":
         filters = []
@@ -110,6 +116,7 @@ def pledge_request(query: PledgeQuery) -> DatacenterRequest[DataRecord]:
             filter="".join(filters),
             sort=(("PLEDGE_RATIO", -1),),
             latest_of="" if query.date else "TRADE_DATE",
+            strict_pagination=True,
         )
     if dataset == "details":
         filters = [f'(SECURITY_CODE="{code}")'] if code else []
@@ -120,12 +127,14 @@ def pledge_request(query: PledgeQuery) -> DatacenterRequest[DataRecord]:
             sort=(("NOTICE_DATE", -1),),
             # 未指定代码时只取最近公告日，避免默认拉取十余万条明细。
             latest_of="" if code else "NOTICE_DATE",
+            strict_pagination=True,
         )
     if dataset == "industry":
         return record_request(
             "RPT_CSDC_INDUSTRY_STATISTICS",
             _INDUSTRY_FIELDS,
             sort=(("AVERAGE_PLEDGE_RATIO", -1),),
+            strict_pagination=True,
         )
     if dataset == "institutions":
         institution_types = {"bank": "银行Ⅱ", "securities": "证券Ⅱ"}
@@ -137,6 +146,7 @@ def pledge_request(query: PledgeQuery) -> DatacenterRequest[DataRecord]:
             _INSTITUTION_FIELDS,
             filter=f'(PFORG_TYPE="{institution}")',
             sort=(("ORG_NUM", -1),),
+            strict_pagination=True,
         )
     raise ValueError(f"未知质押数据类型：{dataset}")
 

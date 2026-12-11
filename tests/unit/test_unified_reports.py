@@ -2,6 +2,7 @@
 
 import json
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import datetime, timezone
 from typing import Any
 
@@ -10,6 +11,7 @@ import pytest
 import em
 from em.application import market_data
 from em.application.dataframe import to_data_record_dataframe, to_stock_notices_dataframe
+from em.application.reports import fetch_report
 from em.channels.eastmoney import datacenter
 from em.channels.eastmoney.ashare_notices.stock_notice.stock_notice_em import stock_notice_request
 from em.channels.eastmoney.ashare_pledge.pledge_data.pledge_data_em import pledge_request
@@ -18,9 +20,45 @@ from em.channels.eastmoney.ashare_shareholders.shareholder_data.shareholder_data
 )
 from em.channels.eastmoney.source import EastMoneySource, _is_valid_notice
 from em.channels.eastmoney.stock_connect.stock_connect_em import stock_connect_request
+from em.core.errors import IncompleteReportError, InvalidContentError
 from em.core.settings import Settings
 from em.domain.models import DataRecord, DataRecordPage, ReportPage
 from em.domain.queries import PledgeQuery, ShareholderQuery, StockConnectQuery, StockNoticeQuery
+
+
+def _quote_alias(column: str) -> str:
+    parts = column.split("~")
+    return parts[-1] if len(parts) >= 4 else parts[0]
+
+
+def _requested_columns(params: dict[str, Any]) -> list[str]:
+    columns = [
+        column for column in str(params.get("columns", "")).split(",") if column and column != "ALL"
+    ]
+    columns.extend(
+        _quote_alias(column) for column in str(params.get("quoteColumns", "")).split(",") if column
+    )
+    return columns
+
+
+def _request_row(request: Any, values: dict[str, Any]) -> dict[str, Any]:
+    names = [
+        *request.columns,
+        *(_quote_alias(item) for item in request.quote_columns.split(",") if item),
+    ]
+    return {**dict.fromkeys(names, None), **values}
+
+
+def _fill_requested_columns(params: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]:
+    result = payload.get("result")
+    if not isinstance(result, dict) or not isinstance(result.get("data"), list):
+        return payload
+    names = _requested_columns(params)
+    for row in result["data"]:
+        if isinstance(row, dict):
+            for name in names:
+                row.setdefault(name, None)
+    return payload
 
 
 def test_record_request_preserves_derived_fields() -> None:
@@ -46,7 +84,7 @@ def test_record_request_preserves_derived_fields() -> None:
         "f106": 1,
         "INDEX_f3": 0.5,
     }
-    item = request.mapper(row)
+    item = request.mapper(_request_row(request, row))
     assert item.fields == request.result_fields
     assert item.as_dict()["net_buy"] == pytest.approx(12.5)
     assert len(item.values) == len(request.result_fields)
@@ -254,11 +292,14 @@ def test_pledge_institution_ratios_are_percentages() -> None:
     request = pledge_request(PledgeQuery(dataset="institutions", institution_type="bank"))
     # 比例样本取自银行分布实测，三个值相加为 1；领域结果应相加为 100%。
     row = request.mapper(
-        {
-            "WARNING_STATE_1_RATE": 0.650273224,
-            "WARNING_STATE_2_RATE": 0.0601092896,
-            "WARNING_STATE_3_RATE": 0.2896174863,
-        }
+        _request_row(
+            request,
+            {
+                "WARNING_STATE_1_RATE": 0.650273224,
+                "WARNING_STATE_2_RATE": 0.0601092896,
+                "WARNING_STATE_3_RATE": 0.2896174863,
+            },
+        )
     ).as_dict()
     assert row["below_warning_ratio"] == pytest.approx(65.0273224)
     assert row["warning_ratio"] == pytest.approx(6.01092896)
@@ -266,7 +307,9 @@ def test_pledge_institution_ratios_are_percentages() -> None:
     assert sum(
         row[field] for field in ("below_warning_ratio", "warning_ratio", "closeout_ratio")
     ) == pytest.approx(100)
-    missing = request.mapper({"WARNING_STATE_1_RATE": "-", "WARNING_STATE_2_RATE": None}).as_dict()
+    missing = request.mapper(
+        _request_row(request, {"WARNING_STATE_1_RATE": "-", "WARNING_STATE_2_RATE": None})
+    ).as_dict()
     assert all(
         missing[field] is None
         for field in ("below_warning_ratio", "warning_ratio", "closeout_ratio")
@@ -290,7 +333,9 @@ def test_pledge_percentage_scales_by_dataset(
     expected: float,
 ) -> None:
     request = pledge_request(PledgeQuery(dataset=dataset))
-    assert request.mapper({source: value}).as_dict()[field] == pytest.approx(expected)
+    assert request.mapper(_request_row(request, {source: value})).as_dict()[field] == pytest.approx(
+        expected
+    )
 
 
 @pytest.mark.parametrize("date", ["20260230", "20261301", "2026-01-01", "bad"])
@@ -332,6 +377,19 @@ def test_notice_and_connect_share_date_rules(
         assert f"TRADE_DATE<='{expected[1]}'" in connect.filter
 
 
+def test_daily_holdings_blank_dates_use_latest_trade_date() -> None:
+    request = stock_connect_request(StockConnectQuery(dataset="daily_holdings", market="south"))
+    assert request.latest_of == "TRADE_DATE"
+    assert "TRADE_DATE>=" not in request.filter
+    assert stock_connect_request(StockConnectQuery()).latest_of == ""
+
+    dated = stock_connect_request(
+        StockConnectQuery(dataset="daily_holdings", market="south", end_date="20261112")
+    )
+    assert dated.latest_of == ""
+    assert "(TRADE_DATE<='2026-11-12')" in dated.filter
+
+
 @pytest.mark.parametrize(
     "start, end",
     [("20260230", None), (None, "20261301"), ("20240817", "20240816")],
@@ -358,9 +416,10 @@ class OfflineClient:
         read_timeout: float | None = None,
     ) -> str:
         self.calls.append(params)
-        payload = json.dumps(self.respond(params), ensure_ascii=False)
-        assert validator(payload)
-        return payload
+        payload = _fill_requested_columns(params, self.respond(params))
+        body = json.dumps(payload, ensure_ascii=False)
+        assert validator(body)
+        return body
 
     def available_proxies(self, _url: str) -> int:
         return 0
@@ -402,6 +461,44 @@ def test_flow_summary_public_dataframe_keeps_derived_fields(
     assert frame.iloc[0]["up_count"] == 1184
     assert "BOARD_CODE" not in frame.columns
     assert len(client.calls) == 1
+
+
+def test_public_daily_holdings_blank_dates_use_latest_trade_date(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def respond(params: dict[str, Any]) -> dict[str, Any]:
+        if params["pageSize"] == "1":
+            return {
+                "code": 0,
+                "result": {
+                    "count": 1,
+                    "pages": 1,
+                    "data": [{"TRADE_DATE": "2026-11-12 00:00:00"}],
+                },
+            }
+        assert "(TRADE_DATE='2026-11-12')" in params["filter"]
+        return {
+            "code": 0,
+            "result": {
+                "count": 1,
+                "pages": 1,
+                "data": [
+                    {
+                        "SECURITY_CODE": "00700",
+                        "TRADE_DATE": "2026-11-12 00:00:00",
+                    }
+                ],
+            },
+        }
+
+    client = OfflineClient(respond)
+    monkeypatch.setattr(market_data, "_build_client", lambda _settings: client)
+    page = em.stock_connect_em(
+        StockConnectQuery(dataset="daily_holdings", market="south"),
+        Settings(),
+    )
+    assert page.total == len(page.items) == 1
+    assert [call["pageSize"] for call in client.calls] == ["1", "1000"]
 
 
 @pytest.mark.parametrize("kind, 上游", [("bank", "银行Ⅱ"), ("securities", "证券Ⅱ")])
@@ -696,3 +793,148 @@ def test_notice_blank_dates_use_latest_day(monkeypatch: pytest.MonkeyPatch) -> N
     page = em.stock_notices_em(StockNoticeQuery(), Settings())
     assert page.total == len(page.items) == 1
     assert [call.get("begin_time") for call in client.calls] == [None, "2026-01-02"]
+
+
+def _paged_client(total: int, pages: int, rows: dict[int, list[dict[str, Any]]]) -> OfflineClient:
+    def respond(params: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "code": 0,
+            "result": {
+                "count": total,
+                "pages": pages,
+                "data": rows.get(int(params["pageNumber"]), []),
+            },
+        }
+
+    return OfflineClient(respond)
+
+
+def _shareholder_rows(start: int, count: int) -> list[dict[str, Any]]:
+    return [{"SECURITY_CODE": f"{index:06d}"} for index in range(start, start + count)]
+
+
+def test_strict_request_rejects_missing_response_column() -> None:
+    request = shareholder_request(ShareholderQuery(dataset="count", report_date="20260930"))
+    row = _request_row(request, {"SECURITY_CODE": "600519"})
+    del row["HOLDER_NUM"]
+    with pytest.raises(InvalidContentError, match="HOLDER_NUM"):
+        request.mapper(row)
+
+
+def test_strict_pagination_rejects_missing_page_without_identity() -> None:
+    request = replace(
+        shareholder_request(ShareholderQuery(dataset="count", report_date="20260930")),
+        page_size=2,
+    )
+    client = _paged_client(3, 2, {1: _shareholder_rows(0, 2), 2: []})
+    with pytest.raises(IncompleteReportError, match="第 2 页条数"):
+        fetch_report(client, request)
+    assert len(client.calls) == 4
+
+
+def test_strict_pagination_rejects_exact_duplicate_page() -> None:
+    request = replace(
+        shareholder_request(ShareholderQuery(dataset="holdings", report_date="20260930", limit=0)),
+        page_size=2,
+    )
+    rows = _shareholder_rows(0, 2)
+    client = _paged_client(4, 2, {1: rows, 2: rows})
+    with pytest.raises(IncompleteReportError, match="完全相同的原始行"):
+        fetch_report(client, request)
+    assert len(client.calls) == 4
+
+
+def test_strict_pagination_checks_limit_prefix() -> None:
+    request = replace(
+        shareholder_request(ShareholderQuery(dataset="holdings", report_date="20260930", limit=3)),
+        page_size=2,
+    )
+    client = _paged_client(10, 5, {1: _shareholder_rows(0, 2), 2: []})
+    with pytest.raises(IncompleteReportError, match="第 2 页条数"):
+        fetch_report(client, request)
+
+
+def test_strict_pagination_accepts_limit_prefix() -> None:
+    request = replace(
+        shareholder_request(ShareholderQuery(dataset="holdings", report_date="20260930", limit=3)),
+        page_size=2,
+    )
+    client = _paged_client(
+        10,
+        5,
+        {1: _shareholder_rows(0, 2), 2: _shareholder_rows(2, 2)},
+    )
+    page = fetch_report(client, request)
+    assert page.total == 10
+    assert len(page.items) == 3
+
+
+def test_strict_pagination_accepts_complete_result() -> None:
+    request = replace(
+        shareholder_request(ShareholderQuery(dataset="count", report_date="20260930")),
+        page_size=2,
+    )
+    client = _paged_client(3, 2, {1: _shareholder_rows(0, 2), 2: _shareholder_rows(2, 1)})
+    page = fetch_report(client, request)
+    assert page.total == len(page.items) == 3
+
+
+def test_unified_requests_enable_strict_pagination() -> None:
+    requests = [
+        *(
+            shareholder_request(ShareholderQuery(dataset=name))
+            for name in (
+                "count",
+                "holdings",
+                "free_holdings",
+                "holder_change",
+                "holder_analysis",
+                "holder_statistics",
+                "holder_teamwork",
+            )
+        ),
+        *(
+            pledge_request(PledgeQuery(dataset=name))
+            for name in (
+                "profile",
+                "ratio",
+                "details",
+                "industry",
+                "institutions",
+            )
+        ),
+        stock_connect_request(StockConnectQuery(dataset="flow_history", market="north")),
+        stock_connect_request(StockConnectQuery(dataset="flow_summary", market="north")),
+        stock_connect_request(StockConnectQuery(dataset="daily_holdings", market="south")),
+        stock_connect_request(StockConnectQuery(dataset="institution_statistics", market="north")),
+        stock_connect_request(StockConnectQuery(dataset="individual_history", code="600519")),
+        stock_connect_request(StockConnectQuery(dataset="individual_detail", code="600519")),
+    ]
+    assert all(request.strict_pagination for request in requests)
+
+
+@pytest.mark.parametrize(
+    "builder,query,field",
+    [
+        (shareholder_request, ShareholderQuery(dataset=None), "dataset"),
+        (shareholder_request, ShareholderQuery(holder_type=123), "holder_type"),
+        (shareholder_request, ShareholderQuery(change_type=None), "change_type"),
+        (shareholder_request, ShareholderQuery(report_date=False), "report_date"),
+        (shareholder_request, ShareholderQuery(code=0), "code"),
+        (shareholder_request, ShareholderQuery(limit=1.5), "limit"),
+        (shareholder_request, ShareholderQuery(limit=True), "limit"),
+        (pledge_request, PledgeQuery(dataset=None), "dataset"),
+        (pledge_request, PledgeQuery(institution_type=None), "institution_type"),
+        (pledge_request, PledgeQuery(date=False), "date"),
+        (pledge_request, PledgeQuery(code=0), "code"),
+        (stock_connect_request, StockConnectQuery(dataset=None), "dataset"),
+        (stock_connect_request, StockConnectQuery(market=None), "market"),
+        (stock_connect_request, StockConnectQuery(code=0), "code"),
+        (stock_connect_request, StockConnectQuery(start_date=False), "start_date"),
+        (stock_notice_request, StockNoticeQuery(code=0), "code"),
+        (stock_notice_request, StockNoticeQuery(notice_type=[]), "notice_type"),
+    ],
+)
+def test_unified_queries_reject_non_text_fields(builder, query, field) -> None:
+    with pytest.raises(ValueError, match=field):
+        builder(query)

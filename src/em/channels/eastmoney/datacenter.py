@@ -231,12 +231,14 @@ def record_request(
     latest_filter: str | None = None,
     max_items: int = 0,
     identity_columns: tuple[str, ...] = (),
+    strict_pagination: bool = False,
 ) -> DatacenterRequest[DataRecord]:
     """构造有序记录请求。
 
     ``computed_columns`` 使用上游分号后的计算列语法；``derived_columns`` 由 quoteColumns 提供。
     ``required_columns`` 补充计算依赖、不公开输出的上游列；``latest_of`` 指定日期留空时先取该列最新值。
     ``latest_filter`` 覆盖“取最新值”那一步的过滤条件；``max_items`` 最多返回的条数（0 表示不限制）。
+    ``strict_pagination`` 对未声明身份的报表启用响应列完整性、页数、页长和跨页重复行校验。
     """
 
     output_columns = (*columns, *computed_columns, *derived_columns)
@@ -252,7 +254,7 @@ def record_request(
     )
 
     def map_row(row: dict[str, Any]) -> DataRecord:
-        if identity_columns:
+        if identity_columns or strict_pagination:
             _require_response_columns(row, response_columns)
         values: list[Any] = []
         for column in output_columns:
@@ -282,6 +284,7 @@ def record_request(
         latest_filter=latest_filter,
         max_items=max_items,
         identity_columns=identity_columns,
+        strict_pagination=strict_pagination,
     )
 
 
@@ -365,6 +368,19 @@ def validate_text_query(query: Any) -> None:
         value = getattr(query, field.name)
         if value is not None and not isinstance(value, str):
             raise ValueError(f"{field.name} 必须是字符串或 None，收到 {value!r}")
+
+
+def validate_required_text(value: Any, name: str) -> str:
+    """必填文本参数：非字符串直接报错，避免 0 / False 被当成未传。"""
+    if not isinstance(value, str):
+        raise ValueError(f"{name} 必须是字符串，收到 {value!r}")
+    return value
+
+
+def validate_optional_text(value: Any, name: str) -> None:
+    """可选文本参数：只接受字符串或 None。"""
+    if value is not None and not isinstance(value, str):
+        raise ValueError(f"{name} 必须是字符串或 None，收到 {value!r}")
 
 
 def dash_date(value: str, name: str = "date") -> str:

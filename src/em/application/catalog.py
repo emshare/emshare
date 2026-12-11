@@ -3265,7 +3265,21 @@ _INTERFACES: tuple[Interface, ...] = (
                 "None",
                 "股票代码；individual_history / individual_detail 必填",
             ),
-            *_ALL_HISTORY_DATE_RANGE_PARAMS,
+            Param(
+                "start_date",
+                "str | None",
+                False,
+                "None",
+                "起始日期 YYYYMMDD；两端留空时 daily_holdings 取最近披露交易日，"
+                "其他 dataset 不限制日期；只给起始取到北京时间今天",
+            ),
+            Param(
+                "end_date",
+                "str | None",
+                False,
+                "None",
+                "结束日期 YYYYMMDD；只给结束日期时只取那一天，范围包含两端",
+            ),
         ),
         outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
         example=(

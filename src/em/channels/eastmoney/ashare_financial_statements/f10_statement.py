@@ -120,6 +120,8 @@ _TEXT_FIELDS = frozenset(
         "SECURITY_TYPE_CODE",
         "CURRENCY",
         "LISTING_STATE",
+        "OPINION_TYPE",
+        "OSOPINION_TYPE",
         "OSOOPINION_TYPE",
     }
 )
@@ -227,10 +229,11 @@ def statement_mapper(fieldset: str) -> Callable[[dict[str, Any]], DataRecord]:
     fields = TABLE_FIELDS[fieldset]
 
     def map_row(row: dict[str, Any]) -> DataRecord:
-        unknown = [column for column in row if column not in FIELD_LABELS]
+        known = set(fields)
+        unknown = [column for column in row if column not in known]
         if unknown:
             raise InvalidContentError(
-                f"报表响应出现未登记字段：{', '.join(unknown)}；请更新 f10_statement_fields"
+                f"报表响应出现当前报表未登记字段：{', '.join(unknown)}；请更新 f10_statement_fields"
             )
         missing = [column for column in ("SECUCODE", "REPORT_DATE") if column not in row]
         if missing:
