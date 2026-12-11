@@ -131,7 +131,7 @@ uv run python tools/capture_live_research_pagination.py --write --direct
 uv run python tools/capture_fund_flow_rankings.py --write --direct --output tests/fixtures/eastmoney/fund_flow_rankings_validation.json
 ```
 
-资金流完整分页、页长边界、其他周期与市场分支、`limit=0` 全历史及排序参数仍缺真实上游验证；样例更新或守卫通过不改变未验收状态，详见维护者本地研报、盈利预测与资金流排行验收记录。
+资金流排行的四种个股周期、八个证券范围、三类板块与三个周期、板块成分股三个周期已由 2026-12-10 参数矩阵覆盖；板块排行完整 5 页、496 条也已在同一矩阵中回放。2026-12-11 09:06-09:07（开盘前）另经正式公开入口完整回放个股排行 54 页、5303 条，主力排名 54 页、5303 条，板块成分股今日 4 页、36 条及 5日/10日各 1 页、36 条；开盘前今日资金流值为空，数值映射以参数矩阵样本为准。每页 100 条为应用限制，超过 100 在请求前报错；上游硬上限未单独测定，盘中跨页变化仍可能触发完整性错误。全量样本见 [资金流全量分页证据](../../tests/fixtures/eastmoney/fund_flow_rankings_full_validation_2026-12-11.json.gz)。
 
 ## 展示标准
 

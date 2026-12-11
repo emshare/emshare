@@ -379,14 +379,14 @@ _PROVENANCE_OVERRIDES: dict[str, dict[str, str]] = {
     "stock_fund_flow_individual_rank_em": {
         "目标地址": "https://data.eastmoney.com/zjlx/detail.html",
         "字段样本": "tests/fixtures/eastmoney/fund_flow_rankings_probe.json",
-        "限量": "应用页长限制 100，真实样本页长 2；默认自动翻页，也可指定 page 取单页",
-        "最近人工校验": "2026-12-08",
+        "限量": "应用页长限制 100；2026-12-11 以每页 100 条完整回放 54 页、5303 条；默认自动翻页，也可指定 page 取单页",
+        "最近人工校验": "2026-12-11",
     },
     "stock_fund_flow_main_em": {
         "目标地址": "https://data.eastmoney.com/zjlx/list.html",
         "字段样本": "tests/fixtures/eastmoney/fund_flow_rankings_probe.json",
-        "限量": "应用页长限制 100，真实样本页长 2；默认自动翻页，也可指定 page 取单页",
-        "最近人工校验": "2026-12-08",
+        "限量": "应用页长限制 100；2026-12-11 以每页 100 条完整回放全部股票范围 54 页、5303 条；默认自动翻页，也可指定 page 取单页",
+        "最近人工校验": "2026-12-11",
     },
 }
 
