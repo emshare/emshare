@@ -9,6 +9,7 @@ import logging
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+from datetime import date, timedelta
 from typing import Any, TypeVar, cast
 
 from em.application import registry
@@ -16,7 +17,7 @@ from em.application.pagination import PageRetryGuard
 from em.channels.eastmoney.ashare_shareholders.shareholder_behavior.shareholder_behavior_em import (
     ActionInConcertRequest,
 )
-from em.channels.eastmoney.datacenter import ReportChunk
+from em.channels.eastmoney.datacenter import ReportChunk, beijing_today
 from em.channels.eastmoney.fund_market.fund_holdings.fund_holdings_em import (
     FundMarketPage,
     FundMarketRequest,
@@ -39,6 +40,8 @@ _PAGE_ATTEMPTS = 2
 _PAGE_RETRY_BACKOFF_SEC = 1.1
 # 条数对不上（翻页期间上游增删）时整轮重取的次数
 _ROUND_ATTEMPTS = 2
+# 公告默认日期向前回退的最大自然日数，覆盖周末与长假
+_NOTICE_DEFAULT_LOOKBACK_DAYS = 14
 
 
 def fetch_report(client: HttpClient, request: DatacenterRequest[T]) -> ReportPage[T]:
@@ -453,7 +456,7 @@ def _fetch_notice_page(
 
 
 def fetch_notices(client: HttpClient, request: NoticeRequest) -> ReportPage[StockNotice]:
-    """按公告 API 的 total_hits 翻页；日期都留空时只取最近一天。
+    """按公告 API 的 total_hits 翻页；日期都留空时取最近一个有公告的完整自然日（跳过今天）。
 
     每轮固定首页总量，检查后续页总量、条数和真实公告身份；不完整时整轮重取一次，
     仍不完整抛 ``IncompleteReportError``，``partial`` 保留最后一轮的原始记录顺序。
@@ -461,22 +464,16 @@ def fetch_notices(client: HttpClient, request: NoticeRequest) -> ReportPage[Stoc
     source = registry.EastMoneySource(client)
     retry_guard = PageRetryGuard()
     if not request.start_date and not request.end_date:
-        for attempt in range(1, _ROUND_ATTEMPTS + 1):
-            total, first = _fetch_notice_page(source, request.with_page(1), retry_guard)
-            latest = next((item.notice_date for item in first if item.notice_date), None)
-            if latest is not None:
-                request = replace(request, start_date=latest, end_date=latest, page=1)
+        today = date.fromisoformat(beijing_today())
+        for days_back in range(1, _NOTICE_DEFAULT_LOOKBACK_DAYS + 1):
+            day = (today - timedelta(days=days_back)).isoformat()
+            probe = replace(request, start_date=day, end_date=day, page=1)
+            total, first = _fetch_notice_page(source, probe, retry_guard)
+            if total > 0 or first:
+                request = probe
                 break
-            if total == 0 and not first:
-                return ReportPage(total=0, items=())
-            if attempt == _ROUND_ATTEMPTS:
-                raise IncompleteReportError(
-                    "stock_notices",
-                    ReportPage(total=total, items=first),
-                    len(first),
-                    total,
-                    "缺少可用于确定默认日期的公告日期",
-                )
+        else:
+            return ReportPage(total=0, items=())
     for attempt in range(1, _ROUND_ATTEMPTS + 1):
         page, reason = _fetch_notice_round(source, request)
         if not reason:
@@ -495,18 +492,27 @@ def _fetch_notice_round(
     pages = max(1, -(-total // request.page_size))
     for page_number in range(2, pages + 1):
         chunks.append(_fetch_notice_page(source, request.with_page(page_number), retry_guard))
-    records = tuple(item for _, items in chunks for item in items)
-    page = ReportPage(total=total, items=records)
-    if any(chunk_total != total for chunk_total, _ in chunks):
-        return page, "各页总数不一致"
-    if total < 0 or len(records) != total:
+    raw_records = tuple(item for _, items in chunks for item in items)
+    # 首页 total 是本次调用的快照上限：公告当天持续新增时只截断多出的记录，
+    # 不把整轮结果判为失败；总量回退、缺页和重复身份仍显式报错。
+    page = ReportPage(total=total, items=raw_records[: max(total, 0)])
+    if total < 0 or (total == 0 and raw_records):
         return page, "返回条数与上游总数不一致"
+    if any(chunk_total < total for chunk_total, _ in chunks):
+        return page, "上游总数回退，数据可能缺失"
+    if len(raw_records) < total:
+        return page, "返回条数少于首页快照总数"
+    if len(raw_records) > total:
+        log.info("公告翻页期间上游新增 %d 条，按首页快照截断", len(raw_records) - total)
     for index, (_, items) in enumerate(chunks):
         expected = min(request.page_size, max(0, total - index * request.page_size))
-        if len(items) != expected:
-            return page, "单页条数与上游总数不一致"
+        if index < len(chunks) - 1:
+            if len(items) != request.page_size:
+                return page, "单页条数与上游总数不一致"
+        elif len(items) < expected:
+            return page, "返回条数少于首页快照总数"
     # 来源层把真实 art_code 放在详情 URL 的末段；同一公告即使关联不同证券，身份仍相同。
-    identities = [item.url.rsplit("/", 1)[-1] for item in records]
+    identities = [item.url.rsplit("/", 1)[-1] for item in page.items]
     if len(set(identities)) != len(identities):
         return page, "公告身份重复，可能存在重复页或分页漂移"
     return page, ""
