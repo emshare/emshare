@@ -135,7 +135,7 @@ def _fetch_rank_pages(
     request: FundFlowRankRequest,
     mapper: Callable[[dict[str, Any], int], DataRecord],
     page_numbers: range,
-) -> list[tuple[int, list[dict[str, Any]]] | ChannelError]:
+) -> list[tuple[int, tuple[DataRecord, ...]] | ChannelError]:
     """并发取其余页；单页异常作为结果返回，保证已取页仍能保留在 partial 中。"""
     if not page_numbers:
         return []
@@ -143,7 +143,7 @@ def _fetch_rank_pages(
         REPORT_FETCH_WORKERS, client.available_proxies(request.url), len(page_numbers)
     )
 
-    def fetch(page_number: int) -> tuple[int, list[dict[str, Any]]] | ChannelError:
+    def fetch(page_number: int) -> tuple[int, tuple[DataRecord, ...]] | ChannelError:
         try:
             return _fetch_rank_page(client, request.with_page(page_number), mapper)
         except ChannelError as exc:
