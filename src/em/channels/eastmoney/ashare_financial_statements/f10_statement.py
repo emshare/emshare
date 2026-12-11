@@ -4,6 +4,7 @@
 本模块把同一张报表的多个口径收敛为一套请求构造，供三个公开接口复用。
 """
 
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -132,6 +133,8 @@ LEGACY_COMPANY_TYPES = {"general": "4", "bank": "3", "securities": "1", "insuran
 LEGACY_CASHFLOW_DATE_PATH = "/PC_HSF10/NewFinanceAnalysis/xjllbDateAjaxNew"
 LEGACY_CASHFLOW_DATA_PATH = "/PC_HSF10/NewFinanceAnalysis/xjllbAjaxNew"
 
+log = logging.getLogger(__name__)
+
 
 @dataclass(frozen=True)
 class LegacyF10Request:
@@ -225,15 +228,30 @@ def _convert(field: str, value: Any) -> Any:
 
 
 def statement_mapper(fieldset: str) -> Callable[[dict[str, Any]], DataRecord]:
-    """按字段目录映射一行；响应出现目录外的新字段时显式失败，避免静默丢列。"""
+    """按字段目录映射一行。
+
+    其他报表已登记的字段视为映射错表并显式失败；完全未登记的新字段只告警并忽略，
+    避免上游扩列导致三个接口整体不可用；缺少记录身份列时显式失败。
+    """
     fields = TABLE_FIELDS[fieldset]
+    known = frozenset(fields)
+    all_known = frozenset(FIELD_LABELS)
+    warned = False
 
     def map_row(row: dict[str, Any]) -> DataRecord:
-        known = set(fields)
+        nonlocal warned
         unknown = [column for column in row if column not in known]
-        if unknown:
+        foreign = [column for column in unknown if column in all_known]
+        if foreign:
             raise InvalidContentError(
-                f"报表响应出现当前报表未登记字段：{', '.join(unknown)}；请更新 f10_statement_fields"
+                f"报表响应出现其他报表字段：{', '.join(foreign)}；请核对请求报表与字段目录"
+            )
+        if unknown and not warned:
+            warned = True
+            log.warning(
+                "F10 %s 响应出现未登记字段，已忽略：%s；如需输出请更新 f10_statement_fields",
+                fieldset,
+                ", ".join(unknown),
             )
         missing = [column for column in ("SECUCODE", "REPORT_DATE") if column not in row]
         if missing:

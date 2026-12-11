@@ -67,6 +67,9 @@ class _Replay:
             raise AssertionError("replay response failed protocol validation")
         return body
 
+    def available_proxies(self, _url: str) -> int:
+        return 0
+
 
 def _key(case: dict) -> tuple[str, str, str, int]:
     query = case["query"]
@@ -142,7 +145,7 @@ def test_full_validation_cases_match_expected_pages() -> None:
 def test_full_pagination_replays_every_page(case: dict) -> None:
     _, _, replay, page = _replay(case)
     total, pages = _EXPECTED[_key(case)]
-    assert replay.pages == list(range(1, pages + 1))
+    assert sorted(replay.pages) == list(range(1, pages + 1))
     assert page.total == total == len(page.items)
     fields = _MAIN_FIELDS if case["endpoint"] == "stock_fund_flow_main_em" else _FLOW_FIELDS
     assert page.fields == fields
