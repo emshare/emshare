@@ -249,6 +249,18 @@ def test_new_public_dataframe_contract(name, key, monkeypatch) -> None:
     frame = public(query, settings)
     naming = getattr(dataframe, f"{name.removesuffix('_em').upper()}_COLUMNS_ZH")
     dataset = getattr(query, "dataset", None)
+    if name == "stock_income_statement_em":
+        naming = (
+            dataframe.F10_INCOME_QUARTERLY_COLUMNS_ZH
+            if dataset == "quarterly"
+            else dataframe.F10_INCOME_COLUMNS_ZH
+        )
+    elif name == "stock_cash_flow_statement_em":
+        naming = (
+            dataframe.F10_CASHFLOW_QUARTERLY_COLUMNS_ZH
+            if dataset == "quarterly"
+            else dataframe.F10_CASHFLOW_COLUMNS_ZH
+        )
     if isinstance(naming, dict) and dataset in naming and isinstance(naming[dataset], dict):
         naming = naming[dataset]
     fields = page.fields if isinstance(page, DataRecordPage) else tuple(naming)

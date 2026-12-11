@@ -58,7 +58,7 @@
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
 | `code` | `str` | 否 | `"301389"` | 6 位 A 股代码 |
-| `market` | `str` | 否 | `"sz"` | 市场：sz 深市 / sh 沪市 / bj 北交所 |
+| `market` | `str` | 否 | `"sz"` | 市场：sz 深市 / sh 沪市 / bj 北交所；必须与代码前缀匹配 |
 | `dataset` | `str` | 否 | `"report"` | report 按报告期 / quarterly 按单季度；使用上游原始口径，不自行拆分或重算 |
 | `start_date` | `str \| None` | 否 | `None` | 报告期起始日 YYYYMMDD；两端留空取全部历史，只给起始取到北京时间今天 |
 | `end_date` | `str \| None` | 否 | `None` | 报告期结束日 YYYYMMDD；只给结束只查该日，范围包含两端 |

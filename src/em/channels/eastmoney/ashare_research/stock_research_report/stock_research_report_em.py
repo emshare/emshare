@@ -9,11 +9,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from datetime import datetime
 from typing import Any
 
 from em.channels.eastmoney import config
-from em.channels.eastmoney.datacenter import day, integer, number, text
+from em.channels.eastmoney.datacenter import beijing_today, day, integer, number, text
 from em.channels.eastmoney.mapping import parse_jsonp
 from em.channels.eastmoney.request import positive_int
 from em.core.errors import InvalidContentError
@@ -74,7 +73,7 @@ def stock_research_report_request(query: StockResearchReportQuery) -> StockResea
         code=query.code,
         page=query.page or 1,
         page_size=query.size,
-        end_time=f"{datetime.now().year + 1}-01-01",
+        end_time=f"{int(beijing_today()[:4]) + 1}-01-01",
     )
 
 

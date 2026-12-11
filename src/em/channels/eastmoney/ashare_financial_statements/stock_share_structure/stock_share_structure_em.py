@@ -12,6 +12,7 @@ from em.channels.eastmoney.datacenter import (
     number,
     record_request,
     text,
+    validate_a_share_market,
     validate_text_query,
 )
 from em.channels.eastmoney.request import DatacenterRequest
@@ -39,8 +40,7 @@ def stock_share_structure_request(
     code = query.code
     if len(code) != 6 or not code.isascii() or not code.isdigit():
         raise ValueError(f"code 必须是 6 位 A 股代码，收到 {code!r}")
-    if query.market not in ("sh", "sz", "bj"):
-        raise ValueError(f"market 必须是 sh / sz / bj，收到 {query.market!r}")
+    validate_a_share_market(code, query.market)
     return record_request(
         "RPT_F10_EH_EQUITY",
         SHARE_STRUCTURE_COLUMNS,

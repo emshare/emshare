@@ -34,7 +34,7 @@
 
 ## 限量 / 参数规则
 
-数据中心报表 500 条/页
+数据中心报表 500 条/页，自动翻页。`management_detail` / `executive_change` 没有日期过滤，无参调用会拉取全量（当前约 17 万 / 15 万条），建议传 `limit`，或配合 `code` / `person_name` 缩小范围。
 
 ## 输入参数 `ShareholderBehaviorQuery`
 

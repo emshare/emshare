@@ -22,6 +22,7 @@ from em.channels.eastmoney.datacenter import (
     required_text,
     safe_value,
     text,
+    validate_a_share_market,
     validate_text_query,
 )
 from em.channels.eastmoney.request import DatacenterRequest
@@ -191,8 +192,7 @@ def stock_code_filter(code: str, market: str) -> str:
     """单只 A 股的 ``SECUCODE`` 过滤条件；代码与市场在本地校验。"""
     if len(code) != 6 or not code.isascii() or not code.isdigit():
         raise ValueError(f"code 必须是 6 位 A 股代码，收到 {code!r}")
-    if market not in ("sh", "sz", "bj"):
-        raise ValueError(f"market 必须是 sh / sz / bj，收到 {market!r}")
+    validate_a_share_market(code, market)
     return f'(SECUCODE="{safe_value(code, "code")}.{market.upper()}")'
 
 

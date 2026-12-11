@@ -383,6 +383,22 @@ def validate_optional_text(value: Any, name: str) -> None:
         raise ValueError(f"{name} 必须是字符串或 None，收到 {value!r}")
 
 
+_A_SHARE_MARKET_PREFIXES = {
+    "sh": ("60", "68", "69", "90"),
+    "sz": ("00", "20", "30"),
+    "bj": ("43", "83", "87", "88", "92"),
+}
+
+
+def validate_a_share_market(code: str, market: str) -> None:
+    """A 股代码必须与市场匹配；前缀明确属于其他市场时本地报错，避免上游静默返回空页。"""
+    if market not in _A_SHARE_MARKET_PREFIXES:
+        raise ValueError(f"market 必须是 sh / sz / bj，收到 {market!r}")
+    for other, prefixes in _A_SHARE_MARKET_PREFIXES.items():
+        if other != market and code.startswith(prefixes):
+            raise ValueError(f"code {code} 属于 {other} 市场，与 market={market!r} 不匹配")
+
+
 def dash_date(value: str, name: str = "date") -> str:
     """``YYYYMMDD`` → ``YYYY-MM-DD``。格式不对在本地报错：上游对其他写法只回 9501 语法错误。"""
     if not isinstance(value, str) or not _YMD_RE.fullmatch(value):

@@ -36,7 +36,7 @@ import subprocess
 import sys
 from contextlib import contextmanager
 from dataclasses import replace
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -1595,7 +1595,13 @@ def _live_report_sample(
         heading = [title] if "," in keys else []
         domain_lines.extend([*heading, f"total: {page.total}", *(repr(item) for item in shown), ""])
         to_frame = getattr(dataframe_module, f"to_{name.removesuffix('_em')}_dataframe")
-        if name in {"institution_research_em", "fund_holdings_em", "shareholder_behavior_em"}:
+        if name in {
+            "institution_research_em",
+            "fund_holdings_em",
+            "shareholder_behavior_em",
+            "stock_income_statement_em",
+            "stock_cash_flow_statement_em",
+        }:
             frame = to_frame(page, query.dataset).head(rows).reset_index(drop=True)
         else:
             frame = to_frame(page).head(rows).reset_index(drop=True)
@@ -1664,11 +1670,11 @@ def _live_research_sample(
     with patch("em.channels.eastmoney.datacenter.datetime", wraps=datetime) as clock:
         clock.now.return_value = timestamp
         if name == "stock_research_report_em":
+            beijing_day = timestamp.astimezone(timezone(timedelta(hours=8))).date().isoformat()
             with patch(
-                "em.channels.eastmoney.ashare_research.stock_research_report.stock_research_report_em.datetime",
-                wraps=datetime,
-            ) as report_clock:
-                report_clock.now.return_value = timestamp
+                "em.channels.eastmoney.ashare_research.stock_research_report.stock_research_report_em.beijing_today",
+                return_value=beijing_day,
+            ):
                 request = request_builder(query)
         else:
             request = request_builder(query)

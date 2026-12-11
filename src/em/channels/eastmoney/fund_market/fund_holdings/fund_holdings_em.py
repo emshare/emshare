@@ -8,7 +8,7 @@
 
 import json
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from em.channels.eastmoney import config
@@ -118,8 +118,6 @@ class FundMarketRequest:
         }
 
     def with_page(self, page: int) -> "FundMarketRequest":
-        from dataclasses import replace
-
         return replace(self, page=page)
 
 

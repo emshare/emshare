@@ -37,7 +37,7 @@
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
 | `code` | `str` | 否 | `"600519"` | 6 位 A 股代码 |
-| `market` | `str` | 否 | `"sh"` | 市场：sh / sz / bj |
+| `market` | `str` | 否 | `"sh"` | 市场：sh / sz / bj；必须与代码前缀匹配 |
 | `dataset` | `str` | 否 | `"report"` | report 全部报告期 / yearly 仅年报 / quarterly 单季度 |
 | `company_type` | `str` | 否 | `"auto"` | auto 按 ORG_TYPE 自动判断；也可指定 general / bank / securities / insurance |
 | `start_date` | `str \| None` | 否 | `None` | 报告期起始日 YYYYMMDD；两端留空取全部历史 |
@@ -1146,45 +1146,41 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0  600519.SH  600519  贵州茅台  10002602   通用  2026-09-30  三季报  2026三季报  058001001  2026-10-31  2026-10-31  CNY                 1.332837e+11
 1  600519.SH  600519  贵州茅台  10002602   通用  2026-06-30   中报   2026中报  058001001  2026-08-15  2026-08-15  CNY                 9.227807e+10
 
-   营业总收入（TOTAL_OPERATE_INCOME_YOY）  营业收入（OPERATE_INCOME）  营业收入（OPERATE_INCOME_YOY）  利息收入（INTEREST_INCOME）  利息收入（INTEREST_INCOME_YOY） 已赚保费(元)  \
-0                         1.817947          1.309707e+11                  1.959489           2.312909e+09                  -5.602568    None
-1                         1.300099          9.070326e+10                  1.469869           1.574811e+09                  -7.603638    None
+   营业总收入（TOTAL_OPERATE_INCOME_YOY）  营业收入（OPERATE_INCOME）  营业收入（OPERATE_INCOME_YOY）  利息收入（INTEREST_INCOME）  利息收入（INTEREST_INCOME_YOY） 已赚保费(元)  已赚保费  \
+0                         1.817947          1.309707e+11                  1.959489           2.312909e+09                  -5.602568    None  None
+1                         1.300099          9.070326e+10                  1.469869           1.574811e+09                  -7.603638    None  None
 
-  已赚保费（EARNED_PREMIUM_YOY） 手续费及佣金收入（FEE_COMMISSION_INCOME） 手续费及佣金收入（FEE_COMMISSION_INCOME_YOY） 其他业务收入（OTHER_BUSINESS_INCOME）  \
-0                     None                            None                                None                          None
-1                     None                            None                                None                          None
+  手续费及佣金收入（FEE_COMMISSION_INCOME） 手续费及佣金收入（FEE_COMMISSION_INCOME_YOY） 其他业务收入（OTHER_BUSINESS_INCOME） 其他业务收入（OTHER_BUSINESS_INCOME_YOY） 营业总收入其他项目（TOI_OTHER）  \
+0                            None                                None                          None                              None                 None
+1                            None                                None                          None                              None                 None
 
-  其他业务收入（OTHER_BUSINESS_INCOME_YOY） 营业总收入其他项目（TOI_OTHER） 营业总收入其他项目（TOI_OTHER_YOY）  营业总成本（TOTAL_OPERATE_COST）  营业总成本（TOTAL_OPERATE_COST_YOY）  \
-0                              None                 None                     None               4.448692e+10                       7.388484
-1                              None                 None                     None               3.094604e+10                       9.141923
+  营业总收入其他项目（TOI_OTHER_YOY）  营业总成本（TOTAL_OPERATE_COST）  营业总成本（TOTAL_OPERATE_COST_YOY）  营业成本（OPERATE_COST）  营业成本（OPERATE_COST_YOY）  利息支出（INTEREST_EXPENSE）  \
+0                     None               4.448692e+10                       7.388484        1.364572e+10               22.011382            1.310401e+08
+1                     None               3.094604e+10                       9.141923        9.473763e+09               21.810009            7.658766e+07
 
-   营业成本（OPERATE_COST）  营业成本（OPERATE_COST_YOY）  利息支出（INTEREST_EXPENSE）  利息支出（INTEREST_EXPENSE_YOY）  手续费及佣金支出（FEE_COMMISSION_EXPENSE）  \
-0        1.364572e+10               22.011382            1.310401e+08                   -3.651352                         216201.81
-1        9.473763e+09               21.810009            7.658766e+07                  -16.394778                         183088.17
+   利息支出（INTEREST_EXPENSE_YOY）  手续费及佣金支出（FEE_COMMISSION_EXPENSE）  手续费及佣金支出（FEE_COMMISSION_EXPENSE_YOY）  研发费用（RESEARCH_EXPENSE）  研发费用（RESEARCH_EXPENSE_YOY）  \
+0                   -3.651352                         216201.81                            287.782566            1.476524e+08                   30.565769
+1                  -16.394778                         183088.17                            329.085812            1.149262e+08                   55.512605
 
-   手续费及佣金支出（FEE_COMMISSION_EXPENSE_YOY）  研发费用（RESEARCH_EXPENSE）  研发费用（RESEARCH_EXPENSE_YOY） 退保金（SURRENDER_VALUE） 退保金（SURRENDER_VALUE_YOY）  \
-0                            287.782566            1.476524e+08                   30.565769                 None                     None
-1                            329.085812            1.149262e+08                   55.512605                 None                     None
+  退保金（SURRENDER_VALUE） 退保金（SURRENDER_VALUE_YOY） 赔付支出净额（NET_COMPENSATE_EXPENSE） 赔付支出净额（NET_COMPENSATE_EXPENSE_YOY） 提取保险合同准备金净额（NET_CONTRACT_RESERVE）  \
+0                 None                     None                           None                               None                              None
+1                 None                     None                           None                               None                              None
 
-  赔付支出净额（NET_COMPENSATE_EXPENSE） 赔付支出净额（NET_COMPENSATE_EXPENSE_YOY） 提取保险合同准备金净额（NET_CONTRACT_RESERVE） 提取保险合同准备金净额（NET_CONTRACT_RESERVE_YOY）  \
-0                           None                               None                              None                                  None
-1                           None                               None                              None                                  None
+  提取保险合同准备金净额（NET_CONTRACT_RESERVE_YOY） 保单红利支出（POLICY_BONUS_EXPENSE） 保单红利支出（POLICY_BONUS_EXPENSE_YOY） 分保费用（REINSURE_EXPENSE） 分保费用（REINSURE_EXPENSE_YOY）  \
+0                                  None                         None                             None                   None                       None
+1                                  None                         None                             None                   None                       None
 
-  保单红利支出（POLICY_BONUS_EXPENSE） 保单红利支出（POLICY_BONUS_EXPENSE_YOY） 分保费用（REINSURE_EXPENSE） 分保费用（REINSURE_EXPENSE_YOY） 其他业务成本（OTHER_BUSINESS_COST）  \
-0                         None                             None                   None                       None                        None
-1                         None                             None                   None                       None                        None
+  其他业务成本（OTHER_BUSINESS_COST） 其他业务成本（OTHER_BUSINESS_COST_YOY）  税金及附加（OPERATE_TAX_ADD）  税金及附加（OPERATE_TAX_ADD_YOY）  销售费用（SALE_EXPENSE）  销售费用（SALE_EXPENSE_YOY）  \
+0                        None                            None            2.077602e+10                    0.631162        4.830629e+09                7.858503
+1                        None                            None            1.468216e+10                    5.305942        3.206308e+09               -1.660948
 
-  其他业务成本（OTHER_BUSINESS_COST_YOY）  税金及附加（OPERATE_TAX_ADD）  税金及附加（OPERATE_TAX_ADD_YOY）  销售费用（SALE_EXPENSE）  销售费用（SALE_EXPENSE_YOY）  管理费用（MANAGE_EXPENSE）  \
-0                            None            2.077602e+10                    0.631162        4.830629e+09                7.858503          5.322622e+09
-1                            None            1.468216e+10                    5.305942        3.206308e+09               -1.660948          3.635355e+09
+   管理费用（MANAGE_EXPENSE）  管理费用（MANAGE_EXPENSE_YOY） 研发费用（管理费用明细）（概念映射） 研发费用（管理费用明细）同比增长（概念映射）  财务费用（FINANCE_EXPENSE）  财务费用（FINANCE_EXPENSE_YOY）  \
+0          5.322622e+09                 -3.284548               None                   None          -3.669758e+08                  42.183990
+1          3.635355e+09                 -1.606324               None                   None          -2.432377e+08                  50.017388
 
-   管理费用（MANAGE_EXPENSE_YOY） 研发费用（管理费用明细）（概念映射） 研发费用（管理费用明细）同比增长（概念映射）  财务费用（FINANCE_EXPENSE）  财务费用（FINANCE_EXPENSE_YOY）  其中:利息费用（FE_INTEREST_EXPENSE）  \
-0                 -3.284548               None                   None          -3.669758e+08                  42.183990                   31912633.12
-1                 -1.606324               None                   None          -2.432377e+08                  50.017388                   21034591.16
-
-   其中:利息费用（FE_INTEREST_EXPENSE_YOY）  其中:利息收入（FE_INTEREST_INCOME）  其中:利息收入（FE_INTEREST_INCOME_YOY） 资产减值损失（ASSET_IMPAIRMENT_LOSS）  \
-0                        390.541833                 4.021020e+08                       -37.635696                          None
-1                        381.382559                 2.665741e+08                       -45.990915                          None
+   其中:利息费用（FE_INTEREST_EXPENSE）  其中:利息费用（FE_INTEREST_EXPENSE_YOY）  其中:利息收入（FE_INTEREST_INCOME）  其中:利息收入（FE_INTEREST_INCOME_YOY） 资产减值损失（ASSET_IMPAIRMENT_LOSS）  \
+0                   31912633.12                        390.541833                 4.021020e+08                       -37.635696                          None
+1                   21034591.16                        381.382559                 2.665741e+08                       -45.990915                          None
 
   资产减值损失（ASSET_IMPAIRMENT_LOSS_YOY） 信用减值损失（CREDIT_IMPAIRMENT_LOSS） 信用减值损失（CREDIT_IMPAIRMENT_LOSS_YOY） 营业总成本其他项目（TOC_OTHER） 营业总成本其他项目（TOC_OTHER_YOY）  \
 0                              None                           None                               None                 None                     None
@@ -1354,62 +1350,54 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                            None                                  None                                   None                                None
 1                            None                                  None                                   None                                None
 
-  其中:非保险业务手续费及佣金收入（UNINSURANCE_CI_YOY） 其中:非保险业务手续费及佣金支出（UNINSURANCE_CE_YOY） 公允价值变动损益（FAIRVALUE_CHANGE_YOY） 赔付支出（COMPENSATE_EXPENSE_YOY）  \
-0                                 None                                 None                           None                         None
-1                                 None                                 None                           None                         None
+  其中:非保险业务手续费及佣金收入（UNINSURANCE_CI_YOY） 其中:非保险业务手续费及佣金支出（UNINSURANCE_CE_YOY） 公允价值变动损益（FAIRVALUE_CHANGE_YOY）  赔付支出 减:摊回赔付支出（AMORTIZE_COMPENSATE_EXPENSE_YOY）  \
+0                                 None                                 None                           None  None                                      None
+1                                 None                                 None                           None  None                                      None
 
-  减:摊回赔付支出（AMORTIZE_COMPENSATE_EXPENSE_YOY） 提取保险责任准备金（EXTRACT_INSURANCE_RESERVE_YOY） 减:摊回保险责任准备金（AMORTIZE_INSURANCE_RESERVE_YOY）  \
-0                                      None                                     None                                        None
-1                                      None                                     None                                        None
-
-  减:摊回分保费用（AMORTIZE_REINSURE_EXPENSE_YOY）
-0                                    None
-1                                    None
+  提取保险责任准备金（EXTRACT_INSURANCE_RESERVE_YOY） 减:摊回保险责任准备金（AMORTIZE_INSURANCE_RESERVE_YOY） 减:摊回分保费用（AMORTIZE_REINSURE_EXPENSE_YOY）
+0                                     None                                        None                                    None
+1                                     None                                        None                                    None
 
 完整利润表（yearly）
      证券代码及市场    股票代码  股票简称      机构代码 机构类型         报告期 报告类型   报告期名称     证券类型代码        公告日期        更新日期   币种  营业总收入（TOTAL_OPERATE_INCOME）  \
 0  600519.SH  600519  贵州茅台  10002602   通用  2025-12-31   年报  2025年报  058001001  2026-04-17  2026-04-17  CNY                 1.720542e+11
 1  600519.SH  600519  贵州茅台  10002602   通用  2024-12-31   年报  2024年报  058001001  2025-04-03  2026-04-17  CNY                 1.741441e+11
 
-   营业总收入（TOTAL_OPERATE_INCOME_YOY）  营业收入（OPERATE_INCOME）  营业收入（OPERATE_INCOME_YOY）  利息收入（INTEREST_INCOME）  利息收入（INTEREST_INCOME_YOY） 已赚保费(元)  \
-0                        -1.200097          1.688381e+11                 -1.206004           3.216069e+09                  -0.889030    None
-1                        15.663980          1.708992e+11                 15.711951           3.244918e+09                  13.192487    None
+   营业总收入（TOTAL_OPERATE_INCOME_YOY）  营业收入（OPERATE_INCOME）  营业收入（OPERATE_INCOME_YOY）  利息收入（INTEREST_INCOME）  利息收入（INTEREST_INCOME_YOY） 已赚保费(元)  已赚保费  \
+0                        -1.200097          1.688381e+11                 -1.206004           3.216069e+09                  -0.889030    None  None
+1                        15.663980          1.708992e+11                 15.711951           3.244918e+09                  13.192487    None  None
 
-  已赚保费（EARNED_PREMIUM_YOY） 手续费及佣金收入（FEE_COMMISSION_INCOME） 手续费及佣金收入（FEE_COMMISSION_INCOME_YOY） 其他业务收入（OTHER_BUSINESS_INCOME）  \
-0                     None                            None                                None                          None
-1                     None                            None                                None                          None
+  手续费及佣金收入（FEE_COMMISSION_INCOME） 手续费及佣金收入（FEE_COMMISSION_INCOME_YOY） 其他业务收入（OTHER_BUSINESS_INCOME） 其他业务收入（OTHER_BUSINESS_INCOME_YOY） 营业总收入其他项目（TOI_OTHER）  \
+0                            None                                None                          None                              None                 None
+1                            None                                None                          None                              None                 None
 
-  其他业务收入（OTHER_BUSINESS_INCOME_YOY） 营业总收入其他项目（TOI_OTHER） 营业总收入其他项目（TOI_OTHER_YOY）  营业总成本（TOTAL_OPERATE_COST）  营业总成本（TOTAL_OPERATE_COST_YOY）  \
-0                              None                 None                     None               5.737082e+10                       5.221275
-1                              None                 None                     None               5.452397e+10                      16.105065
+  营业总收入其他项目（TOI_OTHER_YOY）  营业总成本（TOTAL_OPERATE_COST）  营业总成本（TOTAL_OPERATE_COST_YOY）  营业成本（OPERATE_COST）  营业成本（OPERATE_COST_YOY）  利息支出（INTEREST_EXPENSE）  \
+0                     None               5.737082e+10                       5.221275        1.489228e+10                7.997365            1.757760e+08
+1                     None               5.452397e+10                      16.105065        1.378948e+10               16.197558            1.051278e+08
 
-   营业成本（OPERATE_COST）  营业成本（OPERATE_COST_YOY）  利息支出（INTEREST_EXPENSE）  利息支出（INTEREST_EXPENSE_YOY）  手续费及佣金支出（FEE_COMMISSION_EXPENSE）  \
-0        1.489228e+10                7.997365            1.757760e+08                   67.202163                         103597.22
-1        1.378948e+10               16.197558            1.051278e+08                   -7.376492                          94078.17
+   利息支出（INTEREST_EXPENSE_YOY）  手续费及佣金支出（FEE_COMMISSION_EXPENSE）  手续费及佣金支出（FEE_COMMISSION_EXPENSE_YOY）  研发费用（RESEARCH_EXPENSE）  研发费用（RESEARCH_EXPENSE_YOY）  \
+0                   67.202163                         103597.22                             10.118235            1.901122e+08                  -12.942491
+1                   -7.376492                          94078.17                             37.183044            2.183755e+08                   38.763979
 
-   手续费及佣金支出（FEE_COMMISSION_EXPENSE_YOY）  研发费用（RESEARCH_EXPENSE）  研发费用（RESEARCH_EXPENSE_YOY） 退保金（SURRENDER_VALUE） 退保金（SURRENDER_VALUE_YOY）  \
-0                             10.118235            1.901122e+08                  -12.942491                 None                     None
-1                             37.183044            2.183755e+08                   38.763979                 None                     None
+  退保金（SURRENDER_VALUE） 退保金（SURRENDER_VALUE_YOY） 赔付支出净额（NET_COMPENSATE_EXPENSE） 赔付支出净额（NET_COMPENSATE_EXPENSE_YOY） 提取保险合同准备金净额（NET_CONTRACT_RESERVE）  \
+0                 None                     None                           None                               None                              None
+1                 None                     None                           None                               None                              None
 
-  赔付支出净额（NET_COMPENSATE_EXPENSE） 赔付支出净额（NET_COMPENSATE_EXPENSE_YOY） 提取保险合同准备金净额（NET_CONTRACT_RESERVE） 提取保险合同准备金净额（NET_CONTRACT_RESERVE_YOY）  \
-0                           None                               None                              None                                  None
-1                           None                               None                              None                                  None
+  提取保险合同准备金净额（NET_CONTRACT_RESERVE_YOY） 保单红利支出（POLICY_BONUS_EXPENSE） 保单红利支出（POLICY_BONUS_EXPENSE_YOY） 分保费用（REINSURE_EXPENSE） 分保费用（REINSURE_EXPENSE_YOY）  \
+0                                  None                         None                             None                   None                       None
+1                                  None                         None                             None                   None                       None
 
-  保单红利支出（POLICY_BONUS_EXPENSE） 保单红利支出（POLICY_BONUS_EXPENSE_YOY） 分保费用（REINSURE_EXPENSE） 分保费用（REINSURE_EXPENSE_YOY） 其他业务成本（OTHER_BUSINESS_COST）  \
-0                         None                             None                   None                       None                        None
-1                         None                             None                   None                       None                        None
+  其他业务成本（OTHER_BUSINESS_COST） 其他业务成本（OTHER_BUSINESS_COST_YOY）  税金及附加（OPERATE_TAX_ADD）  税金及附加（OPERATE_TAX_ADD_YOY）  销售费用（SALE_EXPENSE）  销售费用（SALE_EXPENSE_YOY）  \
+0                        None                            None            2.735423e+10                    1.589778        7.253500e+09               28.624112
+1                        None                            None            2.692616e+10                   21.102584        5.639300e+09               21.311440
 
-  其他业务成本（OTHER_BUSINESS_COST_YOY）  税金及附加（OPERATE_TAX_ADD）  税金及附加（OPERATE_TAX_ADD_YOY）  销售费用（SALE_EXPENSE）  销售费用（SALE_EXPENSE_YOY）  管理费用（MANAGE_EXPENSE）  \
-0                            None            2.735423e+10                    1.589778        7.253500e+09               28.624112          8.320062e+09
-1                            None            2.692616e+10                   21.102584        5.639300e+09               21.311440          9.315650e+09
+   管理费用（MANAGE_EXPENSE）  管理费用（MANAGE_EXPENSE_YOY） 研发费用（管理费用明细）（概念映射） 研发费用（管理费用明细）同比增长（概念映射）  财务费用（FINANCE_EXPENSE）  财务费用（FINANCE_EXPENSE_YOY）  \
+0          8.320062e+09                -10.687267               None                   None          -8.152403e+08                  44.549771
+1          9.315650e+09                 -4.252468               None                   None          -1.470220e+09                  17.842033
 
-   管理费用（MANAGE_EXPENSE_YOY） 研发费用（管理费用明细）（概念映射） 研发费用（管理费用明细）同比增长（概念映射）  财务费用（FINANCE_EXPENSE）  财务费用（FINANCE_EXPENSE_YOY）  其中:利息费用（FE_INTEREST_EXPENSE）  \
-0                -10.687267               None                   None          -8.152403e+08                  44.549771                   28734948.29
-1                 -4.252468               None                   None          -1.470220e+09                  17.842033                   14474584.09
-
-   其中:利息费用（FE_INTEREST_EXPENSE_YOY）  其中:利息收入（FE_INTEREST_INCOME）  其中:利息收入（FE_INTEREST_INCOME_YOY） 资产减值损失（ASSET_IMPAIRMENT_LOSS）  \
-0                         98.520027                 8.429882e+08                       -42.925305                          None
-1                         14.653546                 1.476991e+09                       -23.956662                          None
+   其中:利息费用（FE_INTEREST_EXPENSE）  其中:利息费用（FE_INTEREST_EXPENSE_YOY）  其中:利息收入（FE_INTEREST_INCOME）  其中:利息收入（FE_INTEREST_INCOME_YOY） 资产减值损失（ASSET_IMPAIRMENT_LOSS）  \
+0                   28734948.29                         98.520027                 8.429882e+08                       -42.925305                          None
+1                   14474584.09                         14.653546                 1.476991e+09                       -23.956662                          None
 
   资产减值损失（ASSET_IMPAIRMENT_LOSS_YOY） 信用减值损失（CREDIT_IMPAIRMENT_LOSS） 信用减值损失（CREDIT_IMPAIRMENT_LOSS_YOY） 营业总成本其他项目（TOC_OTHER） 营业总成本其他项目（TOC_OTHER_YOY）  \
 0                              None                           None                               None                 None                     None
@@ -1579,17 +1567,13 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 0                            None                                  None                                   None                                None
 1                            None                                  None                                   None                                None
 
-  其中:非保险业务手续费及佣金收入（UNINSURANCE_CI_YOY） 其中:非保险业务手续费及佣金支出（UNINSURANCE_CE_YOY） 公允价值变动损益（FAIRVALUE_CHANGE_YOY） 赔付支出（COMPENSATE_EXPENSE_YOY）  \
-0                                 None                                 None                           None                         None
-1                                 None                                 None                           None                         None
+  其中:非保险业务手续费及佣金收入（UNINSURANCE_CI_YOY） 其中:非保险业务手续费及佣金支出（UNINSURANCE_CE_YOY） 公允价值变动损益（FAIRVALUE_CHANGE_YOY）  赔付支出 减:摊回赔付支出（AMORTIZE_COMPENSATE_EXPENSE_YOY）  \
+0                                 None                                 None                           None  None                                      None
+1                                 None                                 None                           None  None                                      None
 
-  减:摊回赔付支出（AMORTIZE_COMPENSATE_EXPENSE_YOY） 提取保险责任准备金（EXTRACT_INSURANCE_RESERVE_YOY） 减:摊回保险责任准备金（AMORTIZE_INSURANCE_RESERVE_YOY）  \
-0                                      None                                     None                                        None
-1                                      None                                     None                                        None
-
-  减:摊回分保费用（AMORTIZE_REINSURE_EXPENSE_YOY）
-0                                    None
-1                                    None
+  提取保险责任准备金（EXTRACT_INSURANCE_RESERVE_YOY） 减:摊回保险责任准备金（AMORTIZE_INSURANCE_RESERVE_YOY） 减:摊回分保费用（AMORTIZE_REINSURE_EXPENSE_YOY）
+0                                     None                                        None                                    None
+1                                     None                                        None                                    None
 
 完整利润表（quarterly）
      证券代码及市场    股票代码  股票简称      机构代码 机构类型         报告期 报告类型    报告期名称     证券类型代码        公告日期        更新日期   币种 审计意见(境内) 审计意见(境外)  营业总收入（TOTAL_OPERATE_INCOME）  \

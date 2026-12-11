@@ -37,7 +37,7 @@
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
 | `code` | `str` | 否 | `"600519"` | 6 位 A 股代码 |
-| `market` | `str` | 否 | `"sh"` | 市场：sh / sz / bj |
+| `market` | `str` | 否 | `"sh"` | 市场：sh / sz / bj；必须与代码前缀匹配 |
 | `dataset` | `str` | 否 | `"report"` | report 全部报告期 / yearly 仅年报 / quarterly 单季度 |
 | `company_type` | `str` | 否 | `"auto"` | auto 按 ORG_TYPE 自动判断；也可指定 general / bank / securities / insurance |
 | `start_date` | `str \| None` | 否 | `None` | 报告期起始日 YYYYMMDD；两端留空取全部历史 |

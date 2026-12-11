@@ -1055,6 +1055,7 @@ def stock_balance_sheet_em(
 ) -> DataRecordPage:
     """抓取单只 A 股的完整资产负债表（F10 全部科目），自动翻完全部页。"""
     query = query or StockBalanceSheetQuery()
+    # 先构造一次请求完成全部参数校验，避免非法 dataset / 日期在探测公司类型后才失败
     registry.stock_balance_sheet_request(query)
     client = _build_client(settings or Settings.from_env())
     company_type = _resolve_company_type(client, query)
@@ -1078,6 +1079,7 @@ def stock_income_statement_em(
 ) -> DataRecordPage:
     """抓取单只 A 股的完整利润表（F10 全部科目），自动翻完全部页。"""
     query = query or StockIncomeStatementQuery()
+    # 先构造一次请求完成全部参数校验，避免非法 dataset / 日期在探测公司类型后才失败
     registry.stock_income_statement_request(query)
     client = _build_client(settings or Settings.from_env())
     company_type = _resolve_company_type(client, query)
@@ -1101,6 +1103,7 @@ def stock_cash_flow_statement_em(
 ) -> DataRecordPage:
     """抓取单只 A 股的完整现金流量表（F10 全部科目），自动翻完全部页。"""
     query = query or StockCashFlowStatementQuery()
+    # 先构造一次请求完成全部参数校验，避免非法 dataset / 日期在探测公司类型后才失败
     registry.stock_cash_flow_statement_request(query)
     client = _build_client(settings or Settings.from_env())
     company_type = _resolve_company_type(client, query)

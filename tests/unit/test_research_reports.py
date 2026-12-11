@@ -295,3 +295,12 @@ def test_public_research_entries_replay_all_captured_pages(monkeypatch) -> None:
     assert research.total == len(research.items) == 227
     assert [item.as_dict()["sequence"] for item in research.items[:2]] == [1, 2]
     assert [item.as_dict()["sequence"] for item in research.items[-2:]] == [226, 227]
+
+
+def test_research_request_end_time_uses_beijing_year(monkeypatch) -> None:
+    monkeypatch.setattr(
+        "em.channels.eastmoney.ashare_research.stock_research_report.stock_research_report_em.beijing_today",
+        lambda: "2026-12-31",
+    )
+    request = registry.stock_research_report_request(StockResearchReportQuery(code="000001"))
+    assert request.end_time == "2027-01-01"
