@@ -1,5 +1,7 @@
 """沪深港通持股与资金流（东方财富数据中心）。
 
+每日持股未给日期时只取最近披露交易日，避免默认拉取全部历史。
+
 目标地址：https://data.eastmoney.com/hsgt/ https://data.eastmoney.com/hsgtcg/
 字段样本：tests/fixtures/eastmoney/unified_reports_comprehensive.json（connect_* 案例）
 限量：汇总每页 2000 条，每日持股每页 1000 条，其他每页 500 条；自动翻完全部页
@@ -183,6 +185,7 @@ def stock_connect_request(query: StockConnectQuery) -> DatacenterRequest[DataRec
             filter="".join(filters),
             sort=(("TRADE_DATE", -1), ("SECURITY_CODE", 1)),
             page_size=1000,
+            latest_of="" if span else "TRADE_DATE",
             strict_pagination=True,
         )
 

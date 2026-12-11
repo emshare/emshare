@@ -36,7 +36,7 @@
 
 `start_date`、`end_date` 使用有效日历日期 `YYYYMMDD`，范围包含两端：
 
-- 两端留空：不限制日期，翻完上游可用范围。
+- 两端留空：`daily_holdings` 只取最近披露交易日；其他 dataset 不限制日期，翻完上游可用范围。
 - 只给起始：取到北京时间今天。
 - 只给结束：仅取结束日期当天。
 - 日期格式、日历日期或范围倒置在本地抛 `ValueError`。
@@ -52,7 +52,7 @@
 | `dataset` | `str` | 否 | `"flow_history"` | flow_history / flow_summary / daily_holdings / institution_statistics / individual_history / individual_detail；flow_summary 为全市场当日快照，不按 market、code、日期范围过滤 |
 | `market` | `str` | 否 | `"north"` | north / south / sh / sz；flow_history 另支持 hk_sh / hk_sz；individual_history 按代码区分 A 股和港股 |
 | `code` | `str \| None` | 否 | `None` | 股票代码；individual_history / individual_detail 必填 |
-| `start_date` | `str \| None` | 否 | `None` | 起始日期 YYYYMMDD；两端留空不限制日期，只给起始取到北京时间今天 |
+| `start_date` | `str \| None` | 否 | `None` | 起始日期 YYYYMMDD；两端留空时 daily_holdings 取最近披露交易日，其他 dataset 不限制日期；只给起始取到北京时间今天 |
 | `end_date` | `str \| None` | 否 | `None` | 结束日期 YYYYMMDD；只给结束日期时只取那一天，范围包含两端 |
 
 ## 输出参数 `DataRecordPage`

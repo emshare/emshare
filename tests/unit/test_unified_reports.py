@@ -377,6 +377,19 @@ def test_notice_and_connect_share_date_rules(
         assert f"TRADE_DATE<='{expected[1]}'" in connect.filter
 
 
+def test_daily_holdings_blank_dates_use_latest_trade_date() -> None:
+    request = stock_connect_request(StockConnectQuery(dataset="daily_holdings", market="south"))
+    assert request.latest_of == "TRADE_DATE"
+    assert "TRADE_DATE>=" not in request.filter
+    assert stock_connect_request(StockConnectQuery()).latest_of == ""
+
+    dated = stock_connect_request(
+        StockConnectQuery(dataset="daily_holdings", market="south", end_date="20261112")
+    )
+    assert dated.latest_of == ""
+    assert "(TRADE_DATE<='2026-11-12')" in dated.filter
+
+
 @pytest.mark.parametrize(
     "start, end",
     [("20260230", None), (None, "20261301"), ("20240817", "20240816")],
@@ -448,6 +461,44 @@ def test_flow_summary_public_dataframe_keeps_derived_fields(
     assert frame.iloc[0]["up_count"] == 1184
     assert "BOARD_CODE" not in frame.columns
     assert len(client.calls) == 1
+
+
+def test_public_daily_holdings_blank_dates_use_latest_trade_date(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def respond(params: dict[str, Any]) -> dict[str, Any]:
+        if params["pageSize"] == "1":
+            return {
+                "code": 0,
+                "result": {
+                    "count": 1,
+                    "pages": 1,
+                    "data": [{"TRADE_DATE": "2026-11-12 00:00:00"}],
+                },
+            }
+        assert "(TRADE_DATE='2026-11-12')" in params["filter"]
+        return {
+            "code": 0,
+            "result": {
+                "count": 1,
+                "pages": 1,
+                "data": [
+                    {
+                        "SECURITY_CODE": "00700",
+                        "TRADE_DATE": "2026-11-12 00:00:00",
+                    }
+                ],
+            },
+        }
+
+    client = OfflineClient(respond)
+    monkeypatch.setattr(market_data, "_build_client", lambda _settings: client)
+    page = em.stock_connect_em(
+        StockConnectQuery(dataset="daily_holdings", market="south"),
+        Settings(),
+    )
+    assert page.total == len(page.items) == 1
+    assert [call["pageSize"] for call in client.calls] == ["1", "1000"]
 
 
 @pytest.mark.parametrize("kind, 上游", [("bank", "银行Ⅱ"), ("securities", "证券Ⅱ")])
