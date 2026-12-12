@@ -9,6 +9,7 @@
 import math
 
 from em.channels.eastmoney import config
+from em.channels.eastmoney.datacenter import validate_required_text
 from em.channels.eastmoney.request import KlineRequest
 from em.domain.models import ChipDistributionPoint, Kline
 from em.domain.queries import ChipDistributionQuery
@@ -18,11 +19,13 @@ _ADJUSTS = {"qfq": 1, "hfq": 2, "none": 0}
 _CHIP_FACTOR = 150
 # 上游只展示最近 90 个交易日
 _VISIBLE_DAYS = 90
+# 计算窗口：上游固定取最近 210 根日 K
+_LOOKBACK_BARS = 210
 
 
 def stock_cyq_request(query: ChipDistributionQuery) -> KlineRequest:
     """构造筹码计算所需的最近 210 根日 K 请求。"""
-    code = query.code.strip()
+    code = validate_required_text(query.code, "code").strip()
     if not code.isdigit() or len(code) != 6:
         raise ValueError(f"股票代码必须是 6 位数字：{query.code!r}")
     if query.adjust not in _ADJUSTS:
@@ -32,15 +35,18 @@ def stock_cyq_request(query: ChipDistributionQuery) -> KlineRequest:
         secid=f"{config.MARKET_IDS.get(query.market, '0')}.{code}",
         klt=101,
         fqt=_ADJUSTS[query.adjust],
-        lmt=210,
+        lmt=_LOOKBACK_BARS,
         period="day",
         adjust=query.adjust,
     )
 
 
 def calculate_chip_distribution(klines: tuple[Kline, ...]) -> tuple[ChipDistributionPoint, ...]:
-    """按上游三角分布 + 换手衰减算法逐日计算，返回最后 90 个交易日。"""
-    bars = list(klines)
+    """按上游三角分布 + 换手衰减算法逐日计算，返回最后 90 个交易日。
+
+    只使用最近 210 根 K 线：上游页面固定该窗口，超出部分会同时改变筹码分布与计算耗时。
+    """
+    bars = list(klines)[-_LOOKBACK_BARS:]
     points = tuple(_calculate_day(bars, index) for index in range(len(bars)))
     return points[-_VISIBLE_DAYS:]
 

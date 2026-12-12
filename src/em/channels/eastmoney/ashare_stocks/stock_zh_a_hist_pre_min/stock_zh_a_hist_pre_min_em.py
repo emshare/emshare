@@ -7,13 +7,14 @@
 """
 
 from em.channels.eastmoney import config
+from em.channels.eastmoney.datacenter import validate_required_text
 from em.channels.eastmoney.request import TrendsRequest
 from em.domain.queries import PreMinTrendQuery
 
 
 def stock_zh_a_hist_pre_min_request(query: PreMinTrendQuery) -> TrendsRequest:
     """构造 iscr=1 的当日分时请求，返回包含 09:15 起盘前点的全部分时。"""
-    code = query.code.strip()
+    code = validate_required_text(query.code, "code").strip()
     if not code.isdigit() or len(code) != 6:
         raise ValueError(f"股票代码必须是 6 位数字：{query.code!r}")
     return TrendsRequest(

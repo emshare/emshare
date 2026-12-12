@@ -3,7 +3,7 @@
     "source": "EastMoney Data Center",
     "transport": "emshare HttpClient and EastMoneySource",
     "capture_tool": "tools/capture_live_issuance_event_samples.py",
-    "captured_at": "2026-12-12T04:03:11Z",
+    "captured_at": "2026-12-12T10:32:03Z",
     "sample_rule": "Actual upstream response captured live from the first page with pageSize=2; retained in original field order."
   },
   "issuance_apply": {
@@ -15,7 +15,7 @@
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
         "reportName": "RPTA_APP_IPOAPPLY",
-        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,APPLY_CODE,APPLY_DATE,RESULT_NOTICE_DATE,BALLOT_NUM_DATE,BALLOT_PAY_DATE,LISTING_DATE,ISSUE_PRICE,ISSUE_NUM,ONLINE_ISSUE_NUM,ONLINE_APPLY_UPPER,TOP_APPLY_MARKETCAP,LATELY_PRICE,CLOSE_PRICE,AFTER_ISSUE_PE,INDUSTRY_PE_RATIO,ONLINE_ISSUE_LWR,ONLINE_VA_SHARES,ONLINE_VA_NUM,ONLINE_ES_MULTIPLE,OFFLINE_VAP_RATIO,OFFLINE_VATS,OFFLINE_VAP_OBJECT,OFFLINE_VAS_MULTIPLE,INITIAL_MULTIPLE,OFFLINE_EP_OBJECT,LD_OPEN_PREMIUM,LD_CLOSE_CHANGE,LD_HIGH_CHANG,LD_AVERAGE_PRICE,PROFIT,TURNOVERRATE,IPO_YIELD,INFO_CODE,ORG_CODE",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,APPLY_CODE,APPLY_DATE,RESULT_NOTICE_DATE,BALLOT_NUM_DATE,BALLOT_PAY_DATE,LISTING_DATE,ISSUE_PRICE,ISSUE_NUM,ONLINE_ISSUE_NUM,ONLINE_APPLY_UPPER,TOP_APPLY_MARKETCAP,LATELY_PRICE,CLOSE_PRICE,AFTER_ISSUE_PE,INDUSTRY_PE_RATIO,ONLINE_ISSUE_LWR,ONLINE_VA_SHARES,ONLINE_VA_NUM,ONLINE_ES_MULTIPLE,OFFLINE_VAP_RATIO,OFFLINE_VATS,OFFLINE_VAP_OBJECT,OFFLINE_VAS_MULTIPLE,INITIAL_MULTIPLE,OFFLINE_EP_OBJECT,LD_OPEN_PREMIUM,LD_CLOSE_CHANGE,LD_HIGH_CHANG,LD_AVERAGE_PRICE,PROFIT,TURNOVERRATE,IPO_YIELD,INFO_CODE,ORG_CODE,TOTAL_RAISE_FUNDS,BALLOT_NUM,ONLINE_APPLY_LOWER,RECOMMEND_ORG,INDUSTRY_NAME,INDUSTRY_CODE,OPEN_PRICE,AMPLITUDE",
         "pageNumber": "1",
         "pageSize": "2",
         "source": "WEB",
@@ -26,7 +26,7 @@
       }
     },
     "response": {
-      "version": "79e76e775fe43a54f529558de88e7749",
+      "version": "4351096b881c7b874e5214531c7dfe2b",
       "result": {
         "pages": 2021,
         "data": [
@@ -67,6 +67,14 @@
             "IPO_YIELD": null,
             "INFO_CODE": "AN202610141830470301",
             "ORG_CODE": "10000729619",
+            "TOTAL_RAISE_FUNDS": null,
+            "BALLOT_NUM": null,
+            "ONLINE_APPLY_LOWER": null,
+            "RECOMMEND_ORG": "国泰海通证券股份有限公司",
+            "INDUSTRY_NAME": null,
+            "INDUSTRY_CODE": null,
+            "OPEN_PRICE": null,
+            "AMPLITUDE": null,
             "IS_REGISTRATION": "1",
             "IS_REGISTRATION_NEW": "1"
           },
@@ -107,6 +115,14 @@
             "IPO_YIELD": null,
             "INFO_CODE": "AN202608231828341837",
             "ORG_CODE": "10511924",
+            "TOTAL_RAISE_FUNDS": 7.488,
+            "BALLOT_NUM": null,
+            "ONLINE_APPLY_LOWER": null,
+            "RECOMMEND_ORG": "申万宏源证券承销保荐有限责任公司",
+            "INDUSTRY_NAME": "计算机、通信和其他电子设备制造业",
+            "INDUSTRY_CODE": "39",
+            "OPEN_PRICE": null,
+            "AMPLITUDE": null,
             "IS_REGISTRATION": "1",
             "IS_REGISTRATION_NEW": "1"
           }
@@ -117,7 +133,7 @@
       "message": "ok",
       "code": 0
     },
-    "response_sha256": "ad48c42b26dc47bc5805148fc51dc127cf1195ec2a5edaece1902ccc3c1a04aa"
+    "response_sha256": "9fc58f99417a7bf16fdbf1d04e3232aa179fd3c31f27c0a6d7636f5ec8b61a3c"
   },
   "issuance_apply_bj": {
     "query": {
@@ -128,7 +144,7 @@
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
         "reportName": "RPT_NEEQ_ISSUEINFO_LIST",
-        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,APPLY_CODE,APPLY_DATE,RESULT_NOTICE_DATE,SELECT_LISTING_DATE,ISSUE_PRICE,EXPECT_ISSUE_NUM,ONLINE_ISSUE_NUM,APPLY_NUM_UPPER,NEWEST_PRICE,CLOSE_PRICE,ISSUE_PE_RATIO,INDUSTRY_PE_RATIO,ONLINE_ISSUE_LWR,INITIAL_MULTIPLE,LD_CLOSE_CHANGE,AVERAGE_PRICE,APPLY_AMT_UPPER,APPLY_AMT_100,PER_SHARES_INCOME,CAPTURE_PROFIT,VA_AMT,ORG_VAN,TAKE_UP_TIME,TURNOVERRATE,INFO_CODE,ORG_CODE",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,APPLY_CODE,APPLY_DATE,RESULT_NOTICE_DATE,SELECT_LISTING_DATE,ISSUE_PRICE,EXPECT_ISSUE_NUM,ONLINE_ISSUE_NUM,APPLY_NUM_UPPER,NEWEST_PRICE,CLOSE_PRICE,ISSUE_PE_RATIO,INDUSTRY_PE_RATIO,ONLINE_ISSUE_LWR,INITIAL_MULTIPLE,FRIST_CLOSE_CHANGE,AVERAGE_PRICE,APPLY_AMT_UPPER,APPLY_AMT_100,PER_SHARES_INCOME,CAPTURE_PROFIT,VA_AMT,ORG_VAN,TAKE_UP_TIME,TURNOVERRATE,INFO_CODE,ORG_CODE,ONLINE_APPLY_LOWER,AMPLITUDE",
         "pageNumber": "1",
         "pageSize": "2",
         "source": "WEB",
@@ -138,7 +154,7 @@
       }
     },
     "response": {
-      "version": "df45bfab450c08ac5314fdef0a5c9563",
+      "version": "08590b77b5e2545631b677c231956c03",
       "result": {
         "pages": 183,
         "data": [
@@ -159,7 +175,7 @@
             "INDUSTRY_PE_RATIO": 19.96,
             "ONLINE_ISSUE_LWR": 0.04445658,
             "INITIAL_MULTIPLE": null,
-            "LD_CLOSE_CHANGE": null,
+            "FRIST_CLOSE_CHANGE": -100,
             "AVERAGE_PRICE": null,
             "APPLY_AMT_UPPER": 30871865,
             "APPLY_AMT_100": 3034500,
@@ -170,7 +186,9 @@
             "TAKE_UP_TIME": 3,
             "TURNOVERRATE": null,
             "INFO_CODE": "AN202612071832449475",
-            "ORG_CODE": "10493460"
+            "ORG_CODE": "10493460",
+            "ONLINE_APPLY_LOWER": 100,
+            "AMPLITUDE": null
           },
           {
             "SECURITY_CODE": "920113",
@@ -189,7 +207,7 @@
             "INDUSTRY_PE_RATIO": 37.78,
             "ONLINE_ISSUE_LWR": 0.02697028,
             "INITIAL_MULTIPLE": null,
-            "LD_CLOSE_CHANGE": 46.60209102091,
+            "FRIST_CLOSE_CHANGE": 35.516605166052,
             "AVERAGE_PRICE": 47.675,
             "APPLY_AMT_UPPER": 13821000,
             "APPLY_AMT_100": 12057800,
@@ -200,7 +218,9 @@
             "TAKE_UP_TIME": 3,
             "TURNOVERRATE": 95.5457,
             "INFO_CODE": "AN202611301832224940",
-            "ORG_CODE": "10000615630"
+            "ORG_CODE": "10000615630",
+            "ONLINE_APPLY_LOWER": 100,
+            "AMPLITUDE": 18.7577
           }
         ],
         "count": 365
@@ -209,7 +229,134 @@
       "message": "ok",
       "code": 0
     },
-    "response_sha256": "bf94ba0f76a97447ec82abfbead12be994835e8f5fba2c7c0b665fd72951b11e"
+    "response_sha256": "62c770e027f6bebae378053d816782ad4e64ab7a7088c81020f0d02b8416811b",
+    "merge": {
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPTA_APP_IPOAPPLY",
+          "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,APPLY_CODE,APPLY_DATE,RESULT_NOTICE_DATE,BALLOT_NUM_DATE,BALLOT_PAY_DATE,LISTING_DATE,ISSUE_PRICE,ISSUE_NUM,ONLINE_ISSUE_NUM,ONLINE_APPLY_UPPER,TOP_APPLY_MARKETCAP,LATELY_PRICE,CLOSE_PRICE,AFTER_ISSUE_PE,INDUSTRY_PE_RATIO,ONLINE_ISSUE_LWR,ONLINE_VA_SHARES,ONLINE_VA_NUM,ONLINE_ES_MULTIPLE,OFFLINE_VAP_RATIO,OFFLINE_VATS,OFFLINE_VAP_OBJECT,OFFLINE_VAS_MULTIPLE,INITIAL_MULTIPLE,OFFLINE_EP_OBJECT,LD_OPEN_PREMIUM,LD_CLOSE_CHANGE,LD_HIGH_CHANG,LD_AVERAGE_PRICE,PROFIT,TURNOVERRATE,IPO_YIELD,INFO_CODE,ORG_CODE,TOTAL_RAISE_FUNDS,BALLOT_NUM,ONLINE_APPLY_LOWER,RECOMMEND_ORG,INDUSTRY_NAME,INDUSTRY_CODE,OPEN_PRICE,AMPLITUDE,TRADE_MARKET_CODE",
+          "pageNumber": "1",
+          "pageSize": "2",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "APPLY_DATE,SECURITY_CODE",
+          "sortTypes": "-1,-1",
+          "filter": "(APPLY_DATE>'2010-01-01')(TRADE_MARKET_CODE=\"069001017\")"
+        }
+      },
+      "response": {
+        "version": "0edfcc57b67a58efd67488ba83fdb4ea",
+        "result": {
+          "pages": 183,
+          "data": [
+            {
+              "SECURITY_CODE": "920097",
+              "SECURITY_NAME_ABBR": "泓毅股份",
+              "APPLY_CODE": "920097",
+              "APPLY_DATE": "2026-12-09 00:00:00",
+              "RESULT_NOTICE_DATE": "2026-12-14 00:00:00",
+              "BALLOT_NUM_DATE": "2026-12-14 00:00:00",
+              "BALLOT_PAY_DATE": null,
+              "LISTING_DATE": null,
+              "ISSUE_PRICE": 13.49,
+              "ISSUE_NUM": 5168,
+              "ONLINE_ISSUE_NUM": 45771300,
+              "ONLINE_APPLY_UPPER": 2288500,
+              "TOP_APPLY_MARKETCAP": 3087.1865,
+              "LATELY_PRICE": null,
+              "CLOSE_PRICE": null,
+              "AFTER_ISSUE_PE": 9.76,
+              "INDUSTRY_PE_RATIO": null,
+              "ONLINE_ISSUE_LWR": 0.04445658,
+              "ONLINE_VA_SHARES": 102957318400,
+              "ONLINE_VA_NUM": 475910,
+              "ONLINE_ES_MULTIPLE": 2249.38593,
+              "OFFLINE_VAP_RATIO": null,
+              "OFFLINE_VATS": null,
+              "OFFLINE_VAP_OBJECT": null,
+              "OFFLINE_VAS_MULTIPLE": null,
+              "INITIAL_MULTIPLE": null,
+              "OFFLINE_EP_OBJECT": null,
+              "LD_OPEN_PREMIUM": null,
+              "LD_CLOSE_CHANGE": null,
+              "LD_HIGH_CHANG": null,
+              "LD_AVERAGE_PRICE": null,
+              "PROFIT": null,
+              "TURNOVERRATE": null,
+              "IPO_YIELD": null,
+              "INFO_CODE": "AN202612071832449475",
+              "ORG_CODE": "10493460",
+              "TOTAL_RAISE_FUNDS": null,
+              "BALLOT_NUM": null,
+              "ONLINE_APPLY_LOWER": 100,
+              "RECOMMEND_ORG": null,
+              "INDUSTRY_NAME": null,
+              "INDUSTRY_CODE": null,
+              "OPEN_PRICE": null,
+              "AMPLITUDE": null,
+              "TRADE_MARKET_CODE": "069001017",
+              "IS_REGISTRATION": "1",
+              "IS_REGISTRATION_NEW": "1"
+            },
+            {
+              "SECURITY_CODE": "920113",
+              "SECURITY_NAME_ABBR": "邦泽创科",
+              "APPLY_CODE": "920113",
+              "APPLY_DATE": "2026-12-02 00:00:00",
+              "RESULT_NOTICE_DATE": "2026-12-07 00:00:00",
+              "BALLOT_NUM_DATE": "2026-12-07 00:00:00",
+              "BALLOT_PAY_DATE": null,
+              "LISTING_DATE": "2026-12-11 00:00:00",
+              "ISSUE_PRICE": 32.52,
+              "ISSUE_NUM": 1000,
+              "ONLINE_ISSUE_NUM": 8500000,
+              "ONLINE_APPLY_UPPER": 425000,
+              "TOP_APPLY_MARKETCAP": 1382.1,
+              "LATELY_PRICE": 44.07,
+              "CLOSE_PRICE": 44.07,
+              "AFTER_ISSUE_PE": 12.8,
+              "INDUSTRY_PE_RATIO": null,
+              "ONLINE_ISSUE_LWR": 0.02697028,
+              "ONLINE_VA_SHARES": 31516176100,
+              "ONLINE_VA_NUM": 454056,
+              "ONLINE_ES_MULTIPLE": 3707.78542,
+              "OFFLINE_VAP_RATIO": null,
+              "OFFLINE_VATS": null,
+              "OFFLINE_VAP_OBJECT": null,
+              "OFFLINE_VAS_MULTIPLE": null,
+              "INITIAL_MULTIPLE": null,
+              "OFFLINE_EP_OBJECT": null,
+              "LD_OPEN_PREMIUM": 45.879458794588,
+              "LD_CLOSE_CHANGE": 35.5166,
+              "LD_HIGH_CHANG": null,
+              "LD_AVERAGE_PRICE": null,
+              "PROFIT": null,
+              "TURNOVERRATE": 95.5457,
+              "IPO_YIELD": null,
+              "INFO_CODE": "AN202611301832224940",
+              "ORG_CODE": "10000615630",
+              "TOTAL_RAISE_FUNDS": null,
+              "BALLOT_NUM": null,
+              "ONLINE_APPLY_LOWER": 100,
+              "RECOMMEND_ORG": null,
+              "INDUSTRY_NAME": null,
+              "INDUSTRY_CODE": null,
+              "OPEN_PRICE": 47.44,
+              "AMPLITUDE": 18.7577,
+              "TRADE_MARKET_CODE": "069001017",
+              "IS_REGISTRATION": "1",
+              "IS_REGISTRATION_NEW": "1"
+            }
+          ],
+          "count": 365
+        },
+        "success": true,
+        "message": "ok",
+        "code": 0
+      },
+      "response_sha256": "b8373a4f3cc6b2afc4c82ce0f3357a083dc56cde551d849449dcfc1968a11bea"
+    }
   },
   "issuance_declare": {
     "query": {
@@ -220,7 +367,7 @@
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
         "reportName": "RPT_IPO_DECORGNEWEST",
-        "columns": "SECURITY_CODE,DECLARE_ORG,STATE,PREDICT_LISTING_MARKET,REG_ADDRESS,RECOMMEND_ORG,LAW_FIRM,ACCOUNT_FIRM,END_DATE,ORG_CODE,IS_REGISTER",
+        "columns": "SECURITY_CODE,DECLARE_ORG,STATE,PREDICT_LISTING_MARKET,REG_ADDRESS,RECOMMEND_ORG,LAW_FIRM,ACCOUNT_FIRM,END_DATE,INFO_CODE,ORG_CODE,IS_REGISTER",
         "pageNumber": "1",
         "pageSize": "2",
         "source": "WEB",
@@ -230,7 +377,7 @@
       }
     },
     "response": {
-      "version": "6cbef61a137f2e2941d87c3e7e7f99f5",
+      "version": "6c24b5f572615696e339aeb3d3f23ed3",
       "result": {
         "pages": 1959,
         "data": [
@@ -244,6 +391,7 @@
             "LAW_FIRM": "北京盈科(成都)律师事务所",
             "ACCOUNT_FIRM": "大信会计师事务所(特殊普通合伙)",
             "END_DATE": "2026-12-11 00:00:00",
+            "INFO_CODE": "AN202606301826611809",
             "ORG_CODE": "10566318",
             "IS_REGISTER": "1"
           },
@@ -257,6 +405,7 @@
             "LAW_FIRM": "国浩律师(上海)事务所",
             "ACCOUNT_FIRM": "容诚会计师事务所(特殊普通合伙)",
             "END_DATE": "2026-12-11 00:00:00",
+            "INFO_CODE": "AN202606221823744676",
             "ORG_CODE": "10000206943",
             "IS_REGISTER": "1"
           }
@@ -267,7 +416,7 @@
       "message": "ok",
       "code": 0
     },
-    "response_sha256": "e8d82886be527b29024a0dd2934ca22f7ed942cbc0cd46e386d9bd4b111eb584"
+    "response_sha256": "2c7755743a36e26e43d730ada0eccdb63f8f970a41267b01cf9eaba4be406f19"
   },
   "issuance_review": {
     "query": {
@@ -278,7 +427,7 @@
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
         "reportName": "RPT_IPO_REVIEW",
-        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_MARKET,REVIEW_DATE,REVIEW_STATE,REVIEW_MEMBER,NOTICE_DATE,LISTING_DATE,ISSUE_NUM,FINANCE_AMT_UPPER,PAR_VALUE,TOTAL_SHARES_AFTER,ISSUE_RATIO_AFTER,LEAD_UNDERWRITER,UNDERWRITE_WAY,INFO_CODE,ORG_CODE",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_MARKET,REVIEW_DATE,REVIEW_STATE,REVIEW_MEMBER,NOTICE_DATE,LISTING_DATE,ISSUE_NUM,FINANCE_AMT_UPPER,PAR_VALUE,TOTAL_SHARES,TOTAL_SHARES_AFTER,ISSUE_RATIO_AFTER,LEAD_UNDERWRITER,UNDERWRITE_WAY,INFO_CODE,ORG_CODE",
         "pageNumber": "1",
         "pageSize": "2",
         "source": "WEB",
@@ -288,7 +437,7 @@
       }
     },
     "response": {
-      "version": "35f8a4b029f4e98fa4a74acbb89feb06",
+      "version": "79abec50ec434099d4b14431f75c4d3c",
       "result": {
         "pages": 2611,
         "data": [
@@ -304,6 +453,7 @@
             "ISSUE_NUM": 28477400,
             "FINANCE_AMT_UPPER": 568591000,
             "PAR_VALUE": 1,
+            "TOTAL_SHARES": 85432042,
             "TOTAL_SHARES_AFTER": 113909442,
             "ISSUE_RATIO_AFTER": 0.25,
             "LEAD_UNDERWRITER": "中信建投证券",
@@ -323,6 +473,7 @@
             "ISSUE_NUM": 23000000,
             "FINANCE_AMT_UPPER": 987100000,
             "PAR_VALUE": 1,
+            "TOTAL_SHARES": 68997893,
             "TOTAL_SHARES_AFTER": 91997893,
             "ISSUE_RATIO_AFTER": 0.25001,
             "LEAD_UNDERWRITER": "兴业证券",
@@ -337,7 +488,7 @@
       "message": "ok",
       "code": 0
     },
-    "response_sha256": "d49fde57f6973b2833d07a333bef0fca2e892a8fba1e4110d67bbbe4ec719493"
+    "response_sha256": "c1bffb2b61150d470e66dc716e54a0c0fb8533c05f32b362b675a00d4ad87eee"
   },
   "issuance_tutor": {
     "query": {
@@ -466,7 +617,7 @@
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
         "reportName": "RPT_KCB_IPO",
-        "columns": "ORG_NAME,SECURITY_CODE,SECURITY_NAME_ABBR,ORG_TYPE,BUSINESS_SCOPE,YEAR_1Y,OPERATE_INCOME_1Y,NETPROFIT_1Y,ACCUM_NETPROFIT_2Y,ACCUM_OPERATEINCOME_3Y,ACCUM_RESEARCH_3Y,RESEARCH_RATIO_3Y,ACCUM_CASHFLOW_3Y,ZSZ,LISTING_DATE,REVIEW_DATE,REVIEW_RESLUT,FOUND_DATE,LEGAL_PERSON,CHAIRMAN,ORG_TYPE_CODE,ORG_CODE",
+        "columns": "ORG_NAME,SECURITY_CODE,SECURITY_NAME_ABBR,ORG_TYPE,BUSINESS_SCOPE,YEAR_1Y,OPERATE_INCOME_1Y,NETPROFIT_1Y,ACCUM_NETPROFIT_2Y,ACCUM_OPERATEINCOME_3Y,ACCUM_RESEARCH_3Y,RESEARCH_RATIO_3Y,ACCUM_CASHFLOW_3Y,ZSZ,LISTING_DATE,REVIEW_DATE,REVIEW_RESLUT,FOUND_DATE,LEGAL_PERSON,CHAIRMAN,AREA,LISTING_STATE,IS_MARGININFO,ORG_TYPE_CODE,ORG_CODE",
         "pageNumber": "1",
         "pageSize": "2",
         "source": "WEB",
@@ -477,7 +628,7 @@
       }
     },
     "response": {
-      "version": "6b6945e81b8eff415c0b3ba8f9e5f230",
+      "version": "6e4050c42f3d13fe2a2e838d7312b4c6",
       "result": {
         "pages": 107,
         "data": [
@@ -502,6 +653,9 @@
             "FOUND_DATE": "2003-11-03",
             "LEGAL_PERSON": "吴德华",
             "CHAIRMAN": "吴德华",
+            "AREA": "510000",
+            "LISTING_STATE": "0",
+            "IS_MARGININFO": "0",
             "ORG_TYPE_CODE": "03",
             "ORG_CODE": "10030543"
           },
@@ -526,6 +680,9 @@
             "FOUND_DATE": "2002-12-26",
             "LEGAL_PERSON": "朱康建",
             "CHAIRMAN": "朱康建",
+            "AREA": "440000",
+            "LISTING_STATE": "0",
+            "IS_MARGININFO": "0",
             "ORG_TYPE_CODE": "03",
             "ORG_CODE": "10133903"
           }
@@ -536,7 +693,7 @@
       "message": "ok",
       "code": 0
     },
-    "response_sha256": "facc3608a7818b286c813525174768963fcb75f2dfa11a43a4060a500ed2a462"
+    "response_sha256": "93a6038f0a1496a349683cc8a8405756bfe819b01f35269bd5c74a75e18cb790"
   },
   "issuance_allotment": {
     "query": {
@@ -547,7 +704,7 @@
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
         "reportName": "RPT_IPO_ALLOTMENT",
-        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,CORRECODE,CORRECODE_NAME_ABBR,PLACING_RATIO,ISSUE_PRICE,TOTAL_SHARES_BEFORE,ISSUE_NUM,TOTAL_SHARES_AFTER,EQUITY_RECORD_DATE,PAY_START_DATE,PAY_END_DATE,LISTING_DATE,EX_DIVIDEND_DATE,TOTAL_RAISE_FUNDS,NET_RAISE_FUNDS,UNDERWRITE_WAY,FIRST_NOTICE_DATE,CHANGE_RATE,FINANCE_CODE",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,CORRECODE,CORRECODE_NAME_ABBR,PLACING_RATIO,ISSUE_PRICE,TOTAL_SHARES_BEFORE,ISSUE_NUM,TOTAL_SHARES_AFTER,EQUITY_RECORD_DATE,PAY_START_DATE,PAY_END_DATE,LISTING_DATE,EX_DIVIDEND_DATE,TOTAL_RAISE_FUNDS,NET_RAISE_FUNDS,UNDERWRITE_WAY,FIRST_NOTICE_DATE,CHANGE_RATE,ORG_CODE,FINANCE_CODE",
         "pageNumber": "1",
         "pageSize": "2",
         "source": "WEB",
@@ -557,7 +714,7 @@
       }
     },
     "response": {
-      "version": "6542fce1454b0a6eb49833db8eca5e75",
+      "version": "16a4dd150a78dc0a6958ec16fe3f4720",
       "result": {
         "pages": 491,
         "data": [
@@ -581,6 +738,7 @@
             "UNDERWRITE_WAY": "代销",
             "FIRST_NOTICE_DATE": "2026-08-10 00:00:00",
             "CHANGE_RATE": 26.5356,
+            "ORG_CODE": "10157982",
             "FINANCE_CODE": "44597"
           },
           {
@@ -603,6 +761,7 @@
             "UNDERWRITE_WAY": "代销",
             "FIRST_NOTICE_DATE": "2023-11-27 00:00:00",
             "CHANGE_RATE": null,
+            "ORG_CODE": "10004132",
             "FINANCE_CODE": "43263"
           }
         ],
@@ -612,7 +771,7 @@
       "message": "ok",
       "code": 0
     },
-    "response_sha256": "2f097039967f17983b213ebeca16ff96faaca863e64c0ba2d55b35fe69a8426a"
+    "response_sha256": "5d36da556a13e6c0daa4af6676770c380e8474c2e15496b4086305725afcbb52"
   },
   "issuance_seasoned_issue": {
     "query": {
@@ -623,7 +782,7 @@
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
         "reportName": "RPT_SEO_DETAIL",
-        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_MARKET,ISSUE_NUM,ISSUE_WAY,ISSUE_PRICE,PLACING_RATIO,ISSUE_SHARE_BEFORE,ISSUE_SHARE_AFTER,SEO_TYPE,TOTAL_RAISE_FUNDS,NET_RAISE_FUNDS,ISSUE_OBJECT,ISSUE_LISTING_DATE,EQUITY_RECORD_DATE,ONLINE_ISSUE_NUM,OFFLINE_PLACING_NUM,FROZEN_CAPITAL,ONLINE_ISSUE_LWR,BVPS_BEFORE,BVPS_AFTER,PRICE_PRINCIPLE,BALLOT_NUM,LEAD_UNDER_WRITER,ISSUE_DATE,FINANCE_CODE",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_MARKET,ISSUE_NUM,ISSUE_WAY,ISSUE_PRICE,PLACING_RATIO,ISSUE_SHARE_BEFORE,ISSUE_SHARE_AFTER,SEO_TYPE,TOTAL_RAISE_FUNDS,NET_RAISE_FUNDS,ISSUE_OBJECT,ISSUE_LISTING_DATE,EQUITY_RECORD_DATE,ONLINE_ISSUE_NUM,OFFLINE_PLACING_NUM,FROZEN_CAPITAL,ONLINE_ISSUE_LWR,BVPS_BEFORE,BVPS_AFTER,PRICE_PRINCIPLE,BALLOT_NUM,LEAD_UNDER_WRITER,ISSUE_DATE,LOCKIN_PERIOD,FINANCE_CODE",
         "pageNumber": "1",
         "pageSize": "2",
         "source": "WEB",
@@ -633,7 +792,7 @@
       }
     },
     "response": {
-      "version": "07595111145c4aa8c49fa0053439010d",
+      "version": "1196812a2e39f2f14036b8c4cb32b90a",
       "result": {
         "pages": 2981,
         "data": [
@@ -663,6 +822,7 @@
             "BALLOT_NUM": null,
             "LEAD_UNDER_WRITER": null,
             "ISSUE_DATE": "2026-12-07 00:00:00",
+            "LOCKIN_PERIOD": "3年",
             "FINANCE_CODE": "44785"
           },
           {
@@ -691,6 +851,7 @@
             "BALLOT_NUM": null,
             "LEAD_UNDER_WRITER": "东莞证券股份有限公司",
             "ISSUE_DATE": "2026-12-02 00:00:00",
+            "LOCKIN_PERIOD": "0.5-1年",
             "FINANCE_CODE": "44770"
           }
         ],
@@ -700,7 +861,7 @@
       "message": "ok",
       "code": 0
     },
-    "response_sha256": "60ed387e68fc284077af0623bddc7585f2c510e522ced6505c514801371899f7"
+    "response_sha256": "c4f8ca414e25243d7e9588c8bd270b0f7cb7052d597db308c03a44959c4982a2"
   },
   "event_calendar": {
     "query": {
@@ -713,7 +874,7 @@
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
         "reportName": "RPT_ORGOP_ALL",
-        "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME_ABBR,EVENT_TYPE,EVENT_CONTENT",
+        "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME_ABBR,EVENT_TYPE,EVENT_CODE,EVENT_CONTENT",
         "pageNumber": "1",
         "pageSize": "2",
         "source": "WEB",
@@ -724,7 +885,7 @@
       }
     },
     "response": {
-      "version": "44c59d1b5eff6f3c5f1231a72cc33afc",
+      "version": "ecfe055fda47c6c8c7394585343ba549",
       "result": {
         "pages": 63,
         "data": [
@@ -733,6 +894,7 @@
             "SECURITY_CODE": "000032",
             "SECURITY_NAME_ABBR": "深桑达A",
             "EVENT_TYPE": "资产重组",
+            "EVENT_CODE": "01",
             "EVENT_CONTENT": "为深入贯彻国务院国资委关于推动央企专业化整合的要求,坚定落实中国电子信息产业集团有限公司“1355”发展战略,公司计划实施专业化整合,以内部增资及内部协议转让相结合的方式整合内部资源,打造专业化子公司。本次专业化整合不涉及公司合并财务报表范围的变更,不涉及对外投资。本次专业化整合涉及洁净系统产品、水处理、智能工厂、海外业务四个方向,共包含八项事项。桑达国际工程(深圳)有限公司(曾用名:深圳中电桑飞智能照明科技有限公司,以下简称“桑达国际(深圳)”)为公司全资子公司,主要从事智能照明系统研发与系统集成、合同能源管理、节能技术评估与推广、智慧城市应用系统解决方案及相关产品的研发与销售、运营服务等。近年来已无增量业务,经营持续亏损。为盘活低效无效资产,优化业务布局,公司拟以非公开协议方式向桑达国际转让所持桑达国际(深圳)100%股权,转让价格7,135.06万元。"
           },
           {
@@ -740,6 +902,7 @@
             "SECURITY_CODE": "000032",
             "SECURITY_NAME_ABBR": "深桑达A",
             "EVENT_TYPE": "资产重组",
+            "EVENT_CODE": "01",
             "EVENT_CONTENT": "为深入贯彻国务院国资委关于推动央企专业化整合的要求,坚定落实中国电子信息产业集团有限公司“1355”发展战略,公司计划实施专业化整合,以内部增资及内部协议转让相结合的方式整合内部资源,打造专业化子公司。本次专业化整合不涉及公司合并财务报表范围的变更,不涉及对外投资。本次专业化整合涉及洁净系统产品、水处理、智能工厂、海外业务四个方向,共包含八项事项。桑达国际有限公司为公司全资子公司,是公司国际业务统一运营平台。为加快海外市场拓展,建立合规、专业、高效的海外业务管理体系,加强风险管控并提升国际品牌影响力,公司拟以自有或自筹资金现金出资5,400万元人民币,对桑达国际进行增资。增资完成后,桑达国际的注册资本将从720万港币增至约7,080万港币(按实际出资配发新股时汇率折算,最终以香港公司注册处登记为准)。"
           }
         ],
@@ -749,7 +912,7 @@
       "message": "ok",
       "code": 0
     },
-    "response_sha256": "135b7e00dca6d98c36599a943d7fe76454531ee4917de62d43dab2597568670b"
+    "response_sha256": "42008bd5465b8ea8e190f147f02f9123a331042eaee52f766be9bff303a1123c"
   },
   "event_contract": {
     "query": {

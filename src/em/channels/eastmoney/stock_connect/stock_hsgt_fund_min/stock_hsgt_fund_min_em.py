@@ -7,6 +7,7 @@
 """
 
 from em.channels.eastmoney import config
+from em.channels.eastmoney.datacenter import validate_required_text
 from em.channels.eastmoney.request import HsgtFundMinRequest
 from em.domain.queries import HsgtFundMinQuery
 
@@ -15,7 +16,7 @@ _MARKETS = frozenset({"north", "south"})
 
 def stock_hsgt_fund_min_request(query: HsgtFundMinQuery) -> HsgtFundMinRequest:
     """构造成交金额分时请求；``market`` 只接受 north / south。"""
-    market = query.market.strip().lower()
+    market = validate_required_text(query.market, "market").strip().lower()
     if market not in _MARKETS:
         raise ValueError(f"market 必须是 north / south，收到 {query.market!r}")
     return HsgtFundMinRequest(

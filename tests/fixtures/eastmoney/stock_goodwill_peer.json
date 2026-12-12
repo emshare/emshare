@@ -3,7 +3,7 @@
     "source": "EastMoney Data Center",
     "transport": "emshare HttpClient and EastMoneySource",
     "capture_tool": "tools/capture_live_company_analysis_samples.py",
-    "captured_at": "2026-12-12T00:38:48Z",
+    "captured_at": "2026-12-12T10:32:44Z",
     "sample_rule": "Actual upstream response captured live from the first page with pageSize=2; retained in original field order."
   },
   "goodwill_detail": {
@@ -15,7 +15,7 @@
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
         "reportName": "RPT_GOODWILL_STOCKDETAILS",
-        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_BOARD,ORG_CODE,LISTING_DATE,INDUSTRY_CFT,REPORT_DATE,NOTICE_DATE,GOODWILL,GOODWILL_PRE,GOODWILL_CHANGE,SUMSHEQUITY,SUMSHEQUITY_RATIO,PARENTNETPROFIT,PNP_CHANGE_RATIO,PNP_YOY_RATIO",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_BOARD,ORG_CODE,LISTING_DATE,INDUSTRY_CFT,INDUSTRY_CFTCODE,REPORT_DATE,NOTICE_DATE,GOODWILL,GOODWILL_PRE,GOODWILL_CHANGE,SUMSHEQUITY,SUMSHEQUITY_RATIO,PARENTNETPROFIT,PNP_CHANGE_RATIO,PNP_YOY_RATIO",
         "pageNumber": "1",
         "pageSize": "2",
         "source": "WEB",
@@ -26,7 +26,7 @@
       }
     },
     "response": {
-      "version": "46a9e1b5d3745e9931baeb528d60036a",
+      "version": "31aa1b7ab3a21ed2f16cde523878e38d",
       "result": {
         "pages": 1384,
         "data": [
@@ -37,6 +37,7 @@
             "ORG_CODE": "10455577",
             "LISTING_DATE": "2022-04-20 00:00:00",
             "INDUSTRY_CFT": "IT服务Ⅱ",
+            "INDUSTRY_CFTCODE": "1238",
             "REPORT_DATE": "2026-09-30 00:00:00",
             "NOTICE_DATE": "2026-12-11 00:00:00",
             "GOODWILL": 10995964.1,
@@ -55,6 +56,7 @@
             "ORG_CODE": "10362225",
             "LISTING_DATE": "2017-06-13 00:00:00",
             "INDUSTRY_CFT": "化学制品",
+            "INDUSTRY_CFTCODE": "538",
             "REPORT_DATE": "2026-09-30 00:00:00",
             "NOTICE_DATE": "2026-12-02 00:00:00",
             "GOODWILL": 7734657.26,
@@ -73,7 +75,7 @@
       "message": "ok",
       "code": 0
     },
-    "response_sha256": "3484fa23898eb07d658d0d35cb0fe46abb111453159b0fad6bb2e9059765197e"
+    "response_sha256": "aaefcd724ff9367c6d1f5a59c76d34e56f1bf2a0673fe44133323923a81c1d0b"
   },
   "goodwill_industry": {
     "query": {
@@ -200,7 +202,7 @@
       "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
       "params": {
         "reportName": "RPT_GOODWILL_STOCKPREDICT",
-        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_MARKET,INDUSTRY_NAME,NOTICE_DATE,REPORT_DATE,PE_REPORT_DATE,PREDICT_NETPROFIT_LOWER,PREDICT_NETPROFIT_UPPER,PERFORM_CHANGE_UPPER,PERFORM_CHANGE_LOWER,PERFORM_CHANGE,PERFORM_CHANGE_EXPLAIN,PREDICT_TYPE,PE_SAMEREPORT_NETPROFIT,NETPROFIT,PE_GOODWILL,NEWEST_GOODWILL,INDUSTRY_CODE",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,ORG_CODE,TRADE_MARKET,INDUSTRY_NAME,NOTICE_DATE,REPORT_DATE,PREDICT_PERIOD,PE_REPORT_DATE,NEWEST_REPORT_DATE,PREDICT_NETPROFIT_LOWER,PREDICT_NETPROFIT_UPPER,PERFORM_CHANGE_UPPER,PERFORM_CHANGE_LOWER,PERFORM_CHANGE,PERFORM_CHANGE_EXPLAIN,PREDICT_TYPE,PE_SAMEREPORT_DATE,PE_SAMEREPORT_NETPROFIT,NETPROFIT,PE_GOODWILL,NEWEST_GOODWILL,INDUSTRY_CODE",
         "pageNumber": "1",
         "pageSize": "2",
         "source": "WEB",
@@ -211,18 +213,21 @@
       }
     },
     "response": {
-      "version": "e16acbfb53a07a915752193ba7934c40",
+      "version": "f2fb9894021db9520ca1f8c93fef6145",
       "result": {
         "pages": 5,
         "data": [
           {
             "SECURITY_CODE": "688106",
             "SECURITY_NAME_ABBR": "金宏气体",
+            "ORG_CODE": "10184085",
             "TRADE_MARKET": "kcb",
             "INDUSTRY_NAME": "电子化学品Ⅱ",
             "NOTICE_DATE": "2026-10-17 00:00:00",
             "REPORT_DATE": "2026-09-30 00:00:00",
+            "PREDICT_PERIOD": "06",
             "PE_REPORT_DATE": "2025-12-31 00:00:00",
+            "NEWEST_REPORT_DATE": "2026-09-30 00:00:00",
             "PREDICT_NETPROFIT_LOWER": 15259600,
             "PREDICT_NETPROFIT_UPPER": 18245200,
             "PERFORM_CHANGE_UPPER": -84.27,
@@ -230,6 +235,7 @@
             "PERFORM_CHANGE": "预计2026年1-9月归属于上市公司股东的净利润盈利:1,525.96万元至1,824.52万元,同比上年下降:84.27%至86.84%,同比上年降低9,772.29万元至10,070.85万元。",
             "PERFORM_CHANGE_EXPLAIN": "1、报告期内,公司积极把握市场机遇,营业收入持续增长。2、报告期内,公司归属于母公司所有者的净利润同比下滑明显,主要系公司前期逆势布局的项目投资逐步完工导致折旧费用增加以及部分原材料涨价,对公司综合毛利率水平有一定的影响;前期收并购的项目中,湖南区域受当地行业周期性影响业绩爬坡较慢,基于谨慎性原则对湖南区域计提商誉减值损失及无形资产减值损失约7,000万元,导致公司本期归母净利润大幅减少;此外,报告期内公司实施限制性股票激励计划,确认股份支付费用超1,000万元,对本期归母净利润也产生了一定影响。3、报告期内,公司归属于母公司所有者的净利润同比下滑幅度明显小于归属于母公司所有者的扣除非经常性损益的净利润的下滑幅度,主要系本期电子大宗载气等项目以融资租赁业务模式增加了资产处置损益超过4,600万元,导致本期非经常性损益金额同比增加明显。",
             "PREDICT_TYPE": "预减",
+            "PE_SAMEREPORT_DATE": "2025-09-30 00:00:00",
             "PE_SAMEREPORT_NETPROFIT": 115968100,
             "NETPROFIT": 15694630.83,
             "PE_GOODWILL": 352667445.87,
@@ -239,11 +245,14 @@
           {
             "SECURITY_CODE": "688106",
             "SECURITY_NAME_ABBR": "金宏气体",
+            "ORG_CODE": "10184085",
             "TRADE_MARKET": "kcb",
             "INDUSTRY_NAME": "电子化学品Ⅱ",
             "NOTICE_DATE": "2026-10-17 00:00:00",
             "REPORT_DATE": "2026-09-30 00:00:00",
+            "PREDICT_PERIOD": "06",
             "PE_REPORT_DATE": "2025-12-31 00:00:00",
+            "NEWEST_REPORT_DATE": "2026-09-30 00:00:00",
             "PREDICT_NETPROFIT_LOWER": 15259600,
             "PREDICT_NETPROFIT_UPPER": 18245200,
             "PERFORM_CHANGE_UPPER": -84.27,
@@ -251,6 +260,7 @@
             "PERFORM_CHANGE": "预计2026年1-9月归属于上市公司股东的净利润盈利:1,525.96万元至1,824.52万元,同比上年下降:84.27%至86.84%,同比上年降低9,772.29万元至10,070.85万元。",
             "PERFORM_CHANGE_EXPLAIN": "1、报告期内,公司积极把握市场机遇,营业收入持续增长。2、报告期内,公司归属于母公司所有者的净利润同比下滑明显,主要系公司前期逆势布局的项目投资逐步完工导致折旧费用增加以及部分原材料涨价,对公司综合毛利率水平有一定的影响;前期收并购的项目中,湖南区域受当地行业周期性影响业绩爬坡较慢,基于谨慎性原则对湖南区域计提商誉减值损失及无形资产减值损失约7,000万元,导致公司本期归母净利润大幅减少;此外,报告期内公司实施限制性股票激励计划,确认股份支付费用超1,000万元,对本期归母净利润也产生了一定影响。3、报告期内,公司归属于母公司所有者的净利润同比下滑幅度明显小于归属于母公司所有者的扣除非经常性损益的净利润的下滑幅度,主要系本期电子大宗载气等项目以融资租赁业务模式增加了资产处置损益超过4,600万元,导致本期非经常性损益金额同比增加明显。",
             "PREDICT_TYPE": "预减",
+            "PE_SAMEREPORT_DATE": "2025-09-30 00:00:00",
             "PE_SAMEREPORT_NETPROFIT": 115968100,
             "NETPROFIT": 15694630.83,
             "PE_GOODWILL": 352667445.87,
@@ -264,7 +274,7 @@
       "message": "ok",
       "code": 0
     },
-    "response_sha256": "e56dc4f45f4e63f3e9a700995396b786811b0bcc4c61b218bed264b328695d19"
+    "response_sha256": "554bca81ce019caf4e79d431201872edd7530799f149d2f2c37adf3498792851"
   },
   "peer_dupont": {
     "query": {
@@ -276,7 +286,7 @@
       "url": "https://datacenter.eastmoney.com/api/data/v1/get",
       "params": {
         "reportName": "RPT_PCF10_INDUSTRY_DBFX",
-        "columns": "SECUCODE,CORRE_SECURITY_CODE,CORRE_SECURITY_NAME,ROEPJ_L3,ROEPJ_L2,ROEPJ_L1,ROE_AVG,XSJLL_L3,XSJLL_L2,XSJLL_L1,XSJLL_AVG,TOAZZL_L3,TOAZZL_L2,TOAZZL_L1,TOAZZL_AVG,QYCS_L3,QYCS_L2,QYCS_L1,QYCS_AVG,REPORT_DATE,TOTAL_COUNT,CORRE_SECUCODE",
+        "columns": "SECUCODE,CORRE_SECURITY_CODE,CORRE_SECURITY_NAME,ROEPJ_L3,ROEPJ_L2,ROEPJ_L1,ROE_AVG,XSJLL_L3,XSJLL_L2,XSJLL_L1,XSJLL_AVG,TOAZZL_L3,TOAZZL_L2,TOAZZL_L1,TOAZZL_AVG,QYCS_L3,QYCS_L2,QYCS_L1,QYCS_AVG,PAIMING,REPORT_DATE,TOTAL_COUNT,CORRE_SECUCODE",
         "pageNumber": "1",
         "pageSize": "2",
         "source": "WEB",
@@ -514,7 +524,7 @@
       "url": "https://datacenter.eastmoney.com/api/data/v1/get",
       "params": {
         "reportName": "RPT_PCF10_INDUSTRY_CVALUE",
-        "columns": "SECUCODE,CORRE_SECURITY_CODE,CORRE_SECURITY_NAME,PE,PE_TTM,PE_1Y,PE_2Y,PE_3Y,PS,PS_TTM,PS_1Y,PS_2Y,PS_3Y,PB,PB_MRQ,PCE_TTM,PCE,PCF_TTM,PCF,QYBS,PEG,REPORT_DATE,TOTAL_COUNT,CORRE_SECUCODE",
+        "columns": "SECUCODE,CORRE_SECURITY_CODE,CORRE_SECURITY_NAME,PE,PE_TTM,PE_1Y,PE_2Y,PE_3Y,PS,PS_TTM,PS_1Y,PS_2Y,PS_3Y,PB,PB_MRQ,PCE_TTM,PCE,PCF_TTM,PCF,QYBS,PEG,PAIMING,REPORT_DATE,TOTAL_COUNT,CORRE_SECUCODE",
         "pageNumber": "1",
         "pageSize": "2",
         "source": "WEB",

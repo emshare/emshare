@@ -35,6 +35,7 @@ CALENDAR_FIELDS = (
     Column("code", "SECURITY_CODE", required_text),
     Column("name", "SECURITY_NAME_ABBR", text),
     Column("event_type", "EVENT_TYPE", text),
+    Column("event_code", "EVENT_CODE", text),
     Column("content", "EVENT_CONTENT", text),
 )
 

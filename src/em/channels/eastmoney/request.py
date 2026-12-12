@@ -284,6 +284,8 @@ class DatacenterRequest(Generic[T]):
     （例如排除只用于结果过滤的股东类型）；``max_items`` 为最多返回条数，0 表示不限制。
     ``distinct`` 为 True 时整行去重（只对已知会重复返回同一行的报表打开）。
     ``identity_columns`` 声明原始记录身份，分页后检查唯一性；持续不完整时显式失败。
+    ``optional_columns`` 是上游只对部分行返回的列（如同行比较的 ``PAIMING``）：
+    仍会请求并映射，缺失时按 ``None`` 处理，不触发响应列完整性检查。
     """
 
     report: str
@@ -304,6 +306,7 @@ class DatacenterRequest(Generic[T]):
     host: str = config.DATACENTER_HOST
     computed_columns: tuple[str, ...] = ()
     identity_columns: tuple[str, ...] = ()
+    optional_columns: tuple[str, ...] = ()
     strict_pagination: bool = False
 
     def url(self) -> str:

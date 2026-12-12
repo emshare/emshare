@@ -34,7 +34,7 @@
 
 `dataset` 默认 `holdings`；`report_date`、`code`、`limit` 默认 `None`；`holder_type` 默认“个人”，`change_type` 默认“新进”。后两项仅过滤 `holdings`，其中 `holder_type` 还用于 `holder_teamwork`。
 
-日期为 `YYYYMMDD`，校验实际日历日期。持股报表一般传季末，`count` 可传其他统计日。`count` 留空报告期时使用 `RPT_HOLDERNUMLATEST` 取各股最新记录，指定日期时使用 `RPT_HOLDERNUM_DET`；`count_history` 固定使用 `RPT_HOLDERNUM_DET`，必须传 6 位 `code`，忽略 `report_date`，按 `END_DATE` 降序返回该股全部历史 23 列（含 `SECUCODE`、股本变动、统计日收盘价与市场代码）；其他有报告期的 dataset 留空时，未给 `code` 取最近季末，给了 `code` 的个股报表（holdings / free_holdings / holder_analysis）取该股最新 `END_DATE`。`holdings` 取最新报告期时不带 `holder_type` / `change_type` 过滤，若该期没有匹配的股东则返回空结果，不会回退到更早的报告期。全市场股东报表数据量可能很大：`holdings` / `free_holdings` / `holder_change` / `holder_analysis` / `holder_statistics` 不传 `limit` 时默认只取前 10000 条，`holder_teamwork` 默认前 5000 条；传 `limit=0` 才取全部。`code` 仅作用于上表列明的数据集。
+日期为 `YYYYMMDD`，校验实际日历日期。持股报表一般传季末，`count` 可传其他统计日。`count` 留空报告期时使用 `RPT_HOLDERNUMLATEST` 取各股最新记录，指定日期时使用 `RPT_HOLDERNUM_DET`；`count_history` 固定使用 `RPT_HOLDERNUM_DET`，必须传 6 位 `code`，忽略 `report_date`，按 `END_DATE` 降序返回该股全部历史 23 列（含 `SECUCODE`、股本变动、统计日收盘价与市场代码）；其他有报告期的 dataset 留空时，未给 `code` 取最近季末，给了 `code` 的个股报表（holdings / free_holdings / holder_analysis）取该股最新 `END_DATE`。`holdings` 取最新报告期时不带 `holder_type` / `change_type` 过滤，若该期没有匹配的股东则返回空结果，不会回退到更早的报告期。全市场股东报表数据量可能很大：`holdings` / `free_holdings` / `holder_change` / `holder_analysis` / `holder_statistics` 不传 `limit` 时默认只取前 10000 条，`holder_teamwork` 默认前 5000 条；传 `limit=0` 才取全部。`code` 仅作用于上表列明的数据集。`count_history` 的 `change_reason` 在抽样中上游为空；字段保留以兼容上游后续回填。
 
 ## 输入参数 `ShareholderQuery`
 

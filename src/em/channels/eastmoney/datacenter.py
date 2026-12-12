@@ -237,6 +237,7 @@ def record_request(
     latest_filter: str | None = None,
     max_items: int = 0,
     identity_columns: tuple[str, ...] = (),
+    optional_columns: tuple[str, ...] = (),
     strict_pagination: bool = False,
     distinct: bool = False,
     host: str = config.DATACENTER_HOST,
@@ -246,6 +247,8 @@ def record_request(
     ``computed_columns`` 使用上游分号后的计算列语法；``derived_columns`` 由 quoteColumns 提供。
     ``required_columns`` 补充计算依赖、不公开输出的上游列；``latest_of`` 指定日期留空时先取该列最新值。
     ``latest_filter`` 覆盖“取最新值”那一步的过滤条件；``max_items`` 最多返回的条数（0 表示不限制）。
+    ``optional_columns`` 是上游只对部分行返回的列（如同行比较的 ``PAIMING``）：仍会请求，
+    缺失时映射为 ``None``，不参与响应列完整性检查。
     ``strict_pagination`` 对未声明身份的报表启用响应列完整性、页数、页长和跨页重复行校验。
     """
 
@@ -260,10 +263,12 @@ def record_request(
         identity_columns,
         quote_response_columns,
     )
+    optional = frozenset(optional_columns)
+    strict_columns = tuple(column for column in response_columns if column not in optional)
 
     def map_row(row: dict[str, Any]) -> DataRecord:
         if identity_columns or strict_pagination:
-            _require_response_columns(row, response_columns)
+            _require_response_columns(row, strict_columns)
         values: list[Any] = []
         for column in output_columns:
             if isinstance(column.source, tuple):
@@ -292,6 +297,7 @@ def record_request(
         latest_filter=latest_filter,
         max_items=max_items,
         identity_columns=identity_columns,
+        optional_columns=optional_columns,
         strict_pagination=strict_pagination,
         distinct=distinct,
         host=host,

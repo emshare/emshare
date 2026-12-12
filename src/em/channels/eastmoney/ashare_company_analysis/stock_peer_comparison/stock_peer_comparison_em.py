@@ -24,8 +24,16 @@ from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import DataRecord
 from em.domain.queries import StockPeerComparisonQuery
 
+
+def _code_of_secucode(value: object) -> str:
+    """``000895.SZ`` → ``000895``；同行报表只有目标 SECUCODE，没有独立的目标代码列。"""
+    s = text(value) or ""
+    return s.split(".", 1)[0]
+
+
 DUPONT_FIELDS = (
     Column("target_secucode", "SECUCODE", required_text),
+    Column("target_code", "SECUCODE", _code_of_secucode),
     Column("peer_code", "CORRE_SECURITY_CODE", required_text),
     Column("peer_name", "CORRE_SECURITY_NAME", text),
     Column("roe_l3", "ROEPJ_L3", number),
@@ -44,12 +52,15 @@ DUPONT_FIELDS = (
     Column("equity_multiplier_l2", "QYCS_L2", number),
     Column("equity_multiplier_l1", "QYCS_L1", number),
     Column("equity_multiplier_avg", "QYCS_AVG", number),
+    # 行业平均/中值行上游省略 PAIMING 键，按可选列处理。
+    Column("ranking", "PAIMING", number),
     Column("report_date", "REPORT_DATE", day),
     Column("peer_count", "TOTAL_COUNT", number),
 )
 
 GROWTH_FIELDS = (
     Column("target_secucode", "SECUCODE", required_text),
+    Column("target_code", "SECUCODE", _code_of_secucode),
     Column("peer_code", "CORRE_SECURITY_CODE", required_text),
     Column("peer_name", "CORRE_SECURITY_NAME", text),
     Column("revenue_yoy", "YYSRTB", number),
@@ -95,6 +106,7 @@ SCALE_FIELDS = (
 
 VALUATION_FIELDS = (
     Column("target_secucode", "SECUCODE", required_text),
+    Column("target_code", "SECUCODE", _code_of_secucode),
     Column("peer_code", "CORRE_SECURITY_CODE", required_text),
     Column("peer_name", "CORRE_SECURITY_NAME", text),
     Column("pe", "PE", number),
@@ -113,8 +125,11 @@ VALUATION_FIELDS = (
     Column("pce", "PCE", number),
     Column("pcf_ttm", "PCF_TTM", number),
     Column("pcf", "PCF", number),
-    Column("equity_multiplier", "QYBS", number),
+    # QYBS 上游名为“企业倍数”，经东财 F10 估值比较页核对为 EV/EBITDA，不是权益乘数。
+    Column("ev_ebitda", "QYBS", number),
     Column("peg", "PEG", number),
+    # 行业平均/中值行上游省略 PAIMING 键，按可选列处理。
+    Column("ranking", "PAIMING", number),
     Column("report_date", "REPORT_DATE", day),
     Column("peer_count", "TOTAL_COUNT", number),
 )
@@ -166,5 +181,6 @@ def stock_peer_comparison_request(
         page_size=500,
         strict_pagination=True,
         identity_columns=identity,
+        optional_columns=("PAIMING",) if dataset in {"dupont", "valuation"} else (),
         host=config.SECURITIES_DATACENTER_HOST,
     )

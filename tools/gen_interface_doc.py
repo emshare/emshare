@@ -82,6 +82,8 @@ from em.channels.eastmoney.ashare_financial_statements.stock_business_compositio
     parse_business_composition_page,
 )
 from em.channels.eastmoney.ashare_issuance.stock_issuance.stock_issuance_em import (
+    ApplyMergeRequest,
+    merge_apply_pages,
     stock_issuance_request,
 )
 from em.channels.eastmoney.ashare_notices.stock_notice.stock_notice_em import stock_notice_request
@@ -1709,6 +1711,29 @@ def _live_series_sample(
     return domain_lines[:-1], frame_lines[:-1]
 
 
+def _merge_bj_sample(request: Any, sample: dict[str, Any], page: Any) -> Any:
+    """把沪深报表的北交所子集并入北交所样例页，与正式接口的字段并集一致。"""
+    if not isinstance(request, ApplyMergeRequest) or not request.primary_is_bj:
+        return page
+    merge = sample.get("merge")
+    if not isinstance(merge, dict) or not isinstance(merge.get("request"), dict):
+        raise ValueError("北交所样例缺少沪深报表合并证据")
+    secondary = replace(request.secondary, page_size=2)
+    if merge["request"] != {"url": secondary.url(), "params": secondary.params()}:
+        raise ValueError("北交所样例的沪深报表请求与实现不一致")
+    response = merge.get("response")
+    if not isinstance(response, dict):
+        raise ValueError("北交所样例缺少沪深报表响应")
+    digest = hashlib.sha256(
+        json.dumps(response, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    if digest != merge.get("response_sha256"):
+        raise ValueError("北交所样例的沪深报表响应哈希不匹配")
+    chunk = to_report_chunk(response, secondary.mapper, secondary.identity_columns)
+    secondary_page = DataRecordPage(secondary.result_fields, chunk.total, chunk.items)
+    return merge_apply_pages(page, secondary_page, primary_is_bj=True)
+
+
 def _live_report_sample(
     name: str, data: dict[str, Any], keys: str, rows: int
 ) -> tuple[list[str], list[str]]:
@@ -1886,6 +1911,11 @@ def _live_report_sample(
             else:
                 page = ReportPage(chunk.total, chunk.items)
                 shown = list(page.items[:rows])
+
+        merged = _merge_bj_sample(request, sample, page)
+        if merged is not page:
+            page = merged
+            shown = [item.as_dict() for item in page.items[:rows]]
 
         title = _sample_title(key)
         heading = [title] if "," in keys else []

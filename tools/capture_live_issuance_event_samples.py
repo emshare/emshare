@@ -15,6 +15,7 @@ from em.channels.eastmoney.ashare_company_events.stock_company_event.stock_compa
     stock_company_event_request,
 )
 from em.channels.eastmoney.ashare_issuance.stock_issuance.stock_issuance_em import (
+    ApplyMergeRequest,
     stock_issuance_request,
 )
 from em.channels.eastmoney.mapping import parse_jsonp
@@ -49,16 +50,19 @@ def _request(name: str, query: Any):
     return stock_company_event_request(query)
 
 
-def _record(query: Any, call: dict[str, Any]) -> dict[str, Any]:
+def _call_payload(call: dict[str, Any]) -> dict[str, Any]:
     payload = json.dumps(call["response"], ensure_ascii=False, separators=(",", ":")).encode(
         "utf-8"
     )
     return {
-        "query": asdict(query),
         "request": {"url": call["url"], "params": call["params"]},
         "response": call["response"],
         "response_sha256": hashlib.sha256(payload).hexdigest(),
     }
+
+
+def _record(query: Any, call: dict[str, Any]) -> dict[str, Any]:
+    return {"query": asdict(query), **_call_payload(call)}
 
 
 def capture(names: set[str], output: Path, direct: bool) -> dict[str, Any]:
@@ -71,14 +75,29 @@ def capture(names: set[str], output: Path, direct: bool) -> dict[str, Any]:
         for name, query in _CASES.items():
             if names and name not in names:
                 continue
-            request = replace(_request(name, query), page_size=2)
+            request = _request(name, query)
+            secondary = None
+            if isinstance(request, ApplyMergeRequest):
+                if request.primary_is_bj:
+                    secondary = replace(request.secondary, page_size=2)
+                request = request.primary
+            request = replace(request, page_size=2)
             chunk = source.fetch_report_page(request)
             if not chunk.items:
                 raise RuntimeError(f"{name}: 上游响应为空，拒绝写入样例")
             call = client.last_call
             if call is None:
                 raise RuntimeError(f"{name}: 没有捕获到实际请求")
-            captured[name] = _record(query, call)
+            record = _record(query, call)
+            if secondary is not None:
+                merge_chunk = source.fetch_report_page(secondary)
+                if not merge_chunk.items:
+                    raise RuntimeError(f"{name}: 合并报表响应为空，拒绝写入样例")
+                merge_call = client.last_call
+                if merge_call is None:
+                    raise RuntimeError(f"{name}: 没有捕获到合并报表请求")
+                record["merge"] = _call_payload(merge_call)
+            captured[name] = record
             print(f"{name}: total={chunk.total} rows={len(chunk.items)}")
     finally:
         client.close()

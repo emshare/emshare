@@ -7,7 +7,14 @@ from pathlib import Path
 import pytest
 
 from em.application import market_data, registry
+from em.application.dataframe import STOCK_PEER_COMPARISON_COLUMNS_ZH
 from em.channels.eastmoney import config
+from em.channels.eastmoney.ashare_company_analysis.stock_goodwill.stock_goodwill_em import (
+    stock_goodwill_request,
+)
+from em.channels.eastmoney.ashare_company_analysis.stock_peer_comparison.stock_peer_comparison_em import (
+    stock_peer_comparison_request,
+)
 from em.channels.eastmoney.ashare_market.stock_account.stock_account_em import (
     stock_account_request,
 )
@@ -41,7 +48,9 @@ from em.domain.queries import (
     PreMinTrendQuery,
     ShareholderQuery,
     StockAccountQuery,
+    StockGoodwillQuery,
     StockNoticeQuery,
+    StockPeerComparisonQuery,
 )
 
 _FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "eastmoney"
@@ -242,6 +251,16 @@ def test_intraday_parse_real_snapshot() -> None:
     assert (last.time, last.direction) == ("15:27:00", "买盘")
 
 
+def test_intraday_preopen_ticks_are_virtual_auction() -> None:
+    """09:15–09:25 的虚拟撮合记录 trades 为 0，其成交量不能与当日成交量相加。"""
+    sample = _sample("stock_intraday_ticks.json", "intraday")
+    series = to_intraday_series(sample["response"])
+    virtual = [item for item in series.items if item.trades == 0]
+    assert len(virtual) == 61
+    assert all(item.time < "09:25:00" for item in virtual)
+    assert sum(item.volume or 0 for item in virtual) == pytest.approx(236_078)
+
+
 def test_hsgt_fund_min_units_and_north_zeros() -> None:
     sample = _sample("stock_hsgt_fund_min.json", "south")
     south = to_hsgt_fund_min_series(sample["response"], "south")
@@ -340,3 +359,99 @@ def test_intraday_and_fund_min_requests_are_stable() -> None:
     fund_min = registry.stock_hsgt_fund_min_request(HsgtFundMinQuery(market="north"))
     assert fund_min.url() == f"{config.QUOTE_HOST}{config.HSGT_FUND_MIN_PATH}"
     assert fund_min.params()["fields2"] == config.HSGT_FUND_MIN_FIELDS2
+
+
+def test_peer_dupont_period_labels_match_f10_and_valuation_is_ev_ebitda() -> None:
+    """东财 F10 同行比较：杜邦 23A/24A/25A 对应 l3/l2/l1；估值 QYBS 列是 EV/EBITDA。"""
+    dupont = _sample("stock_goodwill_peer.json", "peer_dupont")
+    request = replace(
+        stock_peer_comparison_request(StockPeerComparisonQuery(**dupont["query"])), page_size=2
+    )
+    chunk = to_report_chunk(dupont["response"], request.mapper, request.identity_columns)
+    row = chunk.items[0].as_dict()
+    # F10 杜邦表（000895.SZ）：3年平均 2.24、23A 2.31、24A 5.60、25A -1.18
+    assert (row["roe_l3"], row["roe_l2"], row["roe_l1"], row["roe_avg"]) == (
+        2.31,
+        5.6,
+        -1.18,
+        2.24,
+    )
+    assert STOCK_PEER_COMPARISON_COLUMNS_ZH["roe_l1"] == "ROE 最近一年"
+    assert STOCK_PEER_COMPARISON_COLUMNS_ZH["roe_l3"] == "ROE 两年前"
+
+    valuation = _sample("stock_goodwill_peer.json", "peer_valuation")
+    request = replace(
+        stock_peer_comparison_request(StockPeerComparisonQuery(**valuation["query"])),
+        page_size=2,
+    )
+    chunk = to_report_chunk(valuation["response"], request.mapper, request.identity_columns)
+    row = chunk.items[0].as_dict()
+    # F10 估值比较 EV/EBITDA 25A：行业中值 23.02、行业平均 28.65
+    assert row["ev_ebitda"] == pytest.approx(23.021866485952)
+    assert "equity_multiplier" not in row
+    assert STOCK_PEER_COMPARISON_COLUMNS_ZH["ev_ebitda"] == "企业价值倍数（EV/EBITDA）"
+    assert STOCK_PEER_COMPARISON_COLUMNS_ZH["ranking"] == "排名"
+
+
+def test_peer_ranking_is_optional_and_maps_target_rows() -> None:
+    """行业平均/中值行上游省略 PAIMING，映射为 None；目标行排名正常输出。
+
+    目标排名真实值（东财 F10 同行比较 000895.SZ）：杜邦 1/28、估值 13/28。
+    """
+    for key, target_rank in (("peer_dupont", 1), ("peer_valuation", 13)):
+        sample = _sample("stock_goodwill_peer.json", key)
+        request = replace(
+            stock_peer_comparison_request(StockPeerComparisonQuery(**sample["query"])),
+            page_size=2,
+        )
+        assert request.optional_columns == ("PAIMING",)
+        chunk = to_report_chunk(sample["response"], request.mapper, request.identity_columns)
+        assert all(item.as_dict()["ranking"] is None for item in chunk.items)
+        raw = dict(sample["response"]["result"]["data"][0])
+        raw["PAIMING"] = target_rank
+        assert request.mapper(raw).as_dict()["ranking"] == target_rank
+
+
+def test_peer_target_code_and_forecast_aux_fields() -> None:
+    """同行比较补目标代码（由 SECUCODE 解析），商誉预期补机构/期间辅助列。"""
+    for key in ("peer_dupont", "peer_growth", "peer_valuation"):
+        sample = _sample("stock_goodwill_peer.json", key)
+        request = replace(
+            stock_peer_comparison_request(StockPeerComparisonQuery(**sample["query"])),
+            page_size=2,
+        )
+        chunk = to_report_chunk(sample["response"], request.mapper, request.identity_columns)
+        row = chunk.items[0].as_dict()
+        assert row["target_secucode"] == "000895.SZ"
+        assert row["target_code"] == "000895"
+
+    sample = _sample("stock_goodwill_peer.json", "goodwill_forecast")
+    request = replace(stock_goodwill_request(StockGoodwillQuery(**sample["query"])), page_size=2)
+    chunk = to_report_chunk(sample["response"], request.mapper, request.identity_columns)
+    row = chunk.items[0].as_dict()
+    assert row["org_code"] == "10184085"
+    assert row["predict_period"] == "06"
+    assert row["newest_report_date"] == "2026-09-30"
+    assert row["same_period_report_date"] == "2025-09-30"
+
+
+def test_goodwill_detail_exposes_industry_code() -> None:
+    """个股商誉明细补上行业代码，与行业商誉 dataset 的 industry_code 对齐。"""
+    sample = _sample("stock_goodwill_peer.json", "goodwill_detail")
+    request = replace(stock_goodwill_request(StockGoodwillQuery(**sample["query"])), page_size=2)
+    chunk = to_report_chunk(sample["response"], request.mapper, request.identity_columns)
+    row = next(item.as_dict() for item in chunk.items if item.as_dict()["code"] == "301248")
+    assert row["industry"] == "IT服务Ⅱ"
+    assert row["industry_code"] == "1238"
+
+
+def test_new_quote_requests_reject_non_string_inputs() -> None:
+    """行情类新接口与其他接口一致：非字符串参数在本地报 ValueError，而不是 AttributeError。"""
+    with pytest.raises(ValueError, match="必须是字符串"):
+        registry.stock_cyq_request(ChipDistributionQuery(code=1))  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="必须是字符串"):
+        registry.stock_intraday_request(IntradayQuery(code=None))  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="必须是字符串"):
+        registry.stock_zh_a_hist_pre_min_request(PreMinTrendQuery(code=1))  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="必须是字符串"):
+        registry.stock_hsgt_fund_min_request(HsgtFundMinQuery(market=None))  # type: ignore[arg-type]

@@ -558,6 +558,20 @@ def test_printed_examples_match_displayed_samples(
             chunk = tool.to_report_chunk(
                 sample["response"], request.mapper, request.identity_columns
             )
+        if isinstance(request, tool.ApplyMergeRequest) and request.primary_is_bj:
+            merge = sample["merge"]
+            secondary = dataclass_replace(request.secondary, page_size=2)
+            assert merge["request"] == {"url": secondary.url(), "params": secondary.params()}
+            secondary_chunk = tool.to_report_chunk(
+                merge["response"], secondary.mapper, secondary.identity_columns
+            )
+            return tool.merge_apply_pages(
+                tool.DataRecordPage(request.result_fields, chunk.total, chunk.items),
+                tool.DataRecordPage(
+                    secondary.result_fields, secondary_chunk.total, secondary_chunk.items
+                ),
+                primary_is_bj=True,
+            )
         if request.result_fields:
             return tool.DataRecordPage(request.result_fields, chunk.total, chunk.items)
         return tool.ReportPage(chunk.total, chunk.items)

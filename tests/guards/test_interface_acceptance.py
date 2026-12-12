@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import logging
@@ -107,6 +108,22 @@ def _flow_fixture_client(sample: dict[str, object]):
     return FixtureClient()
 
 
+def _merge_bj_page(request, sample: dict[str, object], page: DataRecordPage) -> DataRecordPage:
+    """按正式接口的并集逻辑合并沪深北交所子集，作为公开输出的期望页。"""
+    merge = sample.get("merge")
+    if not isinstance(merge, dict) or not isinstance(merge.get("request"), dict):
+        raise AssertionError("北交所样例缺少沪深报表合并证据")
+    secondary = replace(request.secondary, page_size=2)
+    assert merge["request"] == {"url": secondary.url(), "params": secondary.params()}
+    response = merge.get("response")
+    assert isinstance(response, dict)
+    payload = json.dumps(response, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    assert hashlib.sha256(payload).hexdigest() == merge.get("response_sha256")
+    chunk = _tool.to_report_chunk(response, secondary.mapper, secondary.identity_columns)
+    secondary_page = DataRecordPage(secondary.result_fields, chunk.total, chunk.items)
+    return _tool.merge_apply_pages(page, secondary_page, primary_is_bj=True)
+
+
 def _sample_page(request, sample: dict[str, object]) -> DataRecordPage | ReportPage:
     if "dates_request" in sample:
         from em.channels.eastmoney.ashare_financial_statements.f10_statement import (
@@ -135,11 +152,18 @@ def _sample_page(request, sample: dict[str, object]) -> DataRecordPage | ReportP
         chunk = parse_action_in_concert_page(response, request)
         return DataRecordPage(request.result_fields, chunk.total, chunk.items)
     chunk = _tool.to_report_chunk(response, request.mapper, request.identity_columns)
-    return (
+    page: DataRecordPage | ReportPage = (
         DataRecordPage(request.result_fields, chunk.total, chunk.items)
         if request.result_fields
         else ReportPage(chunk.total, chunk.items)
     )
+    if (
+        isinstance(request, _tool.ApplyMergeRequest)
+        and request.primary_is_bj
+        and isinstance(page, DataRecordPage)
+    ):
+        page = _merge_bj_page(request, sample, page)
+    return page
 
 
 @pytest.mark.parametrize("name,key", _CASES, ids=[f"{name}/{key}" for name, key in _CASES])
@@ -689,6 +713,7 @@ def test_named_mappings_reject_missing_fields_but_preserve_explicit_nulls(name, 
     row = sample["response"]["result"]["data"][0]
     # 请求选择的展示、筛选和身份字段都必须存在；行情派生列也必须检查。
     required = set(request.columns)
+    required.difference_update(getattr(request, "optional_columns", ()))
     required.update(
         (value.split("~")[-1] if len(value.split("~")) >= 4 else value.split("~")[0])
         for value in request.quote_columns.split(",")

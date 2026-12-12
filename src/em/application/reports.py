@@ -14,6 +14,10 @@ from typing import Any, TypeVar, cast
 
 from em.application import registry
 from em.application.pagination import PageRetryGuard
+from em.channels.eastmoney.ashare_issuance.stock_issuance.stock_issuance_em import (
+    ApplyMergeRequest,
+    merge_apply_pages,
+)
 from em.channels.eastmoney.ashare_shareholders.shareholder_behavior.shareholder_behavior_em import (
     ActionInConcertRequest,
 )
@@ -254,11 +258,20 @@ def _merge(chunks: list[ReportChunk[T]], distinct: bool) -> ReportPage[T]:
 
 def fetch_data_records(
     client: HttpClient,
-    request: DatacenterRequest[DataRecord] | FundMarketRequest | ActionInConcertRequest,
+    request: DatacenterRequest[DataRecord]
+    | FundMarketRequest
+    | ActionInConcertRequest
+    | ApplyMergeRequest,
 ) -> DataRecordPage:
     """取完一张宽字段数据中心报表并保留领域字段名。"""
     if isinstance(request, FundMarketRequest):
         return fetch_fund_market_data_records(client, request)
+    if isinstance(request, ApplyMergeRequest):
+        return merge_apply_pages(
+            fetch_data_records(client, request.primary),
+            fetch_data_records(client, request.secondary),
+            primary_is_bj=request.primary_is_bj,
+        )
     datacenter_request = cast(DatacenterRequest[DataRecord], request)
     try:
         page = fetch_report(client, datacenter_request)

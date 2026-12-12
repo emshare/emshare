@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from em.application import reports
 from em.channels.eastmoney.ashare_company_events.stock_company_event import (
     stock_company_event_em as company_event_module,
 )
@@ -17,9 +18,12 @@ from em.channels.eastmoney.ashare_company_events.stock_company_event.stock_compa
 from em.channels.eastmoney.ashare_issuance.stock_issuance.stock_issuance_em import (
     APPLY_BJ_FIELDS,
     APPLY_FIELDS,
+    ApplyMergeRequest,
+    merge_apply_pages,
     stock_issuance_request,
 )
 from em.channels.eastmoney.datacenter import to_report_chunk
+from em.domain.models import DataRecord, DataRecordPage
 from em.domain.queries import StockCompanyEventQuery, StockIssuanceQuery
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures/eastmoney/stock_issuance_events.json"
@@ -48,7 +52,7 @@ def test_apply_bj_keeps_same_output_fields_as_main_report() -> None:
 def test_apply_covers_offer_and_subscription_fields() -> None:
     """申购覆盖上市/发行、网上与网下申购、首日表现与北交所资金指标；两报表同序。"""
     fields = tuple(column.field for column in APPLY_FIELDS)
-    assert len(fields) == 44
+    assert len(fields) == 52
     assert fields[:9] == (
         "code",
         "name",
@@ -85,6 +89,14 @@ def test_apply_covers_offer_and_subscription_fields() -> None:
         "apply_fund",
         "apply_account_count",
         "fund_lock_days",
+        "raise_funds",
+        "ballot_num",
+        "online_apply_lower",
+        "recommend_org",
+        "industry_name",
+        "industry_code",
+        "open_price",
+        "amplitude",
     } <= set(fields)
     assert tuple(column.field for column in APPLY_BJ_FIELDS) == fields
 
@@ -196,6 +208,267 @@ def test_apply_bj_funding_metrics_match_real_values() -> None:
             rel=1e-4,
         )
     assert checked >= 1
+
+
+def test_apply_bj_first_day_close_change_uses_close_column() -> None:
+    """北交所报表的 LD_CLOSE_CHANGE 是均价涨幅，首日收盘涨跌幅应取 FRIST_CLOSE_CHANGE。
+
+    实测 920113：FRIST_CLOSE_CHANGE=35.5166（与沪深报表 LD_CLOSE_CHANGE 一致），
+    而北交所报表的 LD_CLOSE_CHANGE=46.6021 是首日均价 47.675 相对发行价 32.52 的涨幅；
+    未上市（920097）上游以 -100 占位，应映射为 None。
+    """
+    sample = json.loads(FIXTURE.read_text(encoding="utf-8"))["issuance_apply_bj"]
+    request = replace(stock_issuance_request(StockIssuanceQuery(**sample["query"])), page_size=2)
+    chunk = to_report_chunk(sample["response"], request.mapper, request.identity_columns)
+    by_code = {item.as_dict()["code"]: item.as_dict() for item in chunk.items}
+    assert by_code["920113"]["first_day_close_change_pct"] == pytest.approx(35.516605166052)
+    assert by_code["920097"]["first_day_close_change_pct"] is None
+
+
+def test_apply_all_includes_bj_rows_with_share_unit() -> None:
+    """沪深报表 all 范围含北交所行：其网上有效申购股数上游为股，不能再按万股放大。
+
+    真实值：920097（2026-12-09 申购）ONLINE_VA_SHARES=102957318400，与冻结资金
+    VA_AMT 1388894225216 ÷ 发行价 13.49 一致；301639 的 6995571.3 才是万股。
+    """
+    request = stock_issuance_request(StockIssuanceQuery(dataset="apply"))
+
+    def record(**values: object) -> dict[str, object]:
+        row: dict[str, object] = dict.fromkeys(request.columns, None)
+        row.update(values)
+        return request.mapper(row).as_dict()  # type: ignore[arg-type]
+
+    bj = record(
+        SECURITY_CODE="920097", SECURITY_NAME_ABBR="泓毅股份", ONLINE_VA_SHARES=102_957_318_400
+    )
+    assert bj["market"] == "bj"
+    assert bj["online_valid_shares"] == 102_957_318_400
+
+    sz = record(SECURITY_CODE="301639", SECURITY_NAME_ABBR="优邦科技", ONLINE_VA_SHARES=6_995_571.3)
+    assert sz["market"] == "sz"
+    assert sz["online_valid_shares"] == pytest.approx(69_955_713_000)
+
+
+def _apply_page(
+    fields: tuple[str, ...], total: int, rows: list[dict[str, object]]
+) -> DataRecordPage:
+    items = tuple(DataRecord(fields, tuple(row.get(field) for field in fields)) for row in rows)
+    return DataRecordPage(fields, total, items)
+
+
+def test_apply_all_request_carries_bj_report() -> None:
+    """apply 的 all/bj 都是复合请求：沪深报表与北交所报表互相补齐字段。"""
+    request = stock_issuance_request(StockIssuanceQuery(dataset="apply"))
+    assert isinstance(request, ApplyMergeRequest)
+    assert request.primary.report == "RPTA_APP_IPOAPPLY"
+    assert request.secondary.report == "RPT_NEEQ_ISSUEINFO_LIST"
+    assert request.primary_is_bj is False
+    assert request.result_fields == request.secondary.result_fields
+    assert request.params()["reportName"] == "RPTA_APP_IPOAPPLY"
+
+    bj = stock_issuance_request(StockIssuanceQuery(dataset="apply", market="bj"))
+    assert isinstance(bj, ApplyMergeRequest)
+    assert bj.primary.report == "RPT_NEEQ_ISSUEINFO_LIST"
+    assert bj.secondary.report == "RPTA_APP_IPOAPPLY"
+    assert bj.primary_is_bj is True
+    assert bj.secondary.filter == "(APPLY_DATE>'2010-01-01')(TRADE_MARKET_CODE=\"069001017\")"
+
+
+def test_merge_apply_pages_unions_bj_and_sh_fields() -> None:
+    """北交所资金指标取北交所，沪深独有的网上有效申购/首日开盘溢价由沪深补。"""
+    fields = tuple(column.field for column in APPLY_FIELDS)
+    primary = _apply_page(
+        fields,
+        3,
+        [
+            {"code": "688815", "market": "sh"},
+            {
+                "code": "920097",
+                "market": "bj",
+                "online_valid_shares": 102_957_318_400,
+                "online_valid_accounts": 475_910,
+                "first_day_open_premium_pct": -9.547738693467,
+                "top_apply_market_cap": 30_871_865.0,
+            },
+            {"code": "301639", "market": "sz"},
+        ],
+    )
+    secondary = _apply_page(
+        fields,
+        1,
+        [
+            {
+                "code": "920097",
+                "market": "bj",
+                "apply_fund_upper": 30_871_865.0,
+                "apply_fund": 1_388_894_225_216.0,
+                "fund_lock_days": 3,
+            }
+        ],
+    )
+    merged = merge_apply_pages(primary, secondary, primary_is_bj=False)
+    assert merged.total == 3
+    assert [item.values[merged.fields.index("code")] for item in merged.items] == [
+        "688815",
+        "920097",
+        "301639",
+    ]
+    bj = merged.items[1].as_dict()
+    assert bj["apply_fund_upper"] == 30_871_865.0
+    assert bj["apply_fund"] == 1_388_894_225_216.0
+    assert bj["fund_lock_days"] == 3
+    assert bj["online_valid_shares"] == 102_957_318_400
+    assert bj["online_valid_accounts"] == 475_910
+    assert bj["first_day_open_premium_pct"] == pytest.approx(-9.547738693467)
+    # 沪深报表的 TOP_APPLY_MARKETCAP 在北交所行是顶格资金，不补到需配市值字段。
+    assert bj["top_apply_market_cap"] is None
+
+
+def test_merge_apply_pages_appends_rows_missing_from_primary() -> None:
+    """主报表偶发缺少另一张报表的代码时追加并同步 total，不能静默丢数据。"""
+    fields = tuple(column.field for column in APPLY_FIELDS)
+    primary = _apply_page(fields, 1, [{"code": "688815", "market": "sh"}])
+    secondary = _apply_page(fields, 1, [{"code": "920113", "market": "bj", "apply_fund": 1.0}])
+    merged = merge_apply_pages(primary, secondary, primary_is_bj=False)
+    assert merged.total == 2
+    assert [item.as_dict()["code"] for item in merged.items] == ["688815", "920113"]
+
+
+def test_fetch_apply_all_merges_both_reports(monkeypatch: pytest.MonkeyPatch) -> None:
+    """fetch_data_records 对复合请求分别取两张报表并按字段并集合并。"""
+    fields = tuple(column.field for column in APPLY_FIELDS)
+    primary = _apply_page(
+        fields,
+        2,
+        [
+            {"code": "688815"},
+            {"code": "920097", "online_valid_shares": 102_957_318_400},
+        ],
+    )
+    secondary = _apply_page(fields, 1, [{"code": "920097", "apply_fund_upper": 30_871_865.0}])
+    request = stock_issuance_request(StockIssuanceQuery(dataset="apply"))
+    assert isinstance(request, ApplyMergeRequest)
+
+    def fetch(_client: object, sub_request: object) -> DataRecordPage:
+        return primary if getattr(sub_request, "report", "") == "RPTA_APP_IPOAPPLY" else secondary
+
+    monkeypatch.setattr(reports, "fetch_report", fetch)
+    page = reports.fetch_data_records(object(), request)  # type: ignore[arg-type]
+    record = page.items[1].as_dict()
+    assert record["apply_fund_upper"] == 30_871_865.0
+    assert record["online_valid_shares"] == 102_957_318_400
+
+
+def test_apply_bj_merges_sh_side_fields() -> None:
+    """北交所分支用沪深报表的北交所子集补齐首日开盘溢价与网上有效申购字段。"""
+    sample = json.loads(FIXTURE.read_text(encoding="utf-8"))["issuance_apply_bj"]
+    request = stock_issuance_request(StockIssuanceQuery(**sample["query"]))
+    assert isinstance(request, ApplyMergeRequest)
+    primary = replace(request.primary, page_size=2)
+    secondary = replace(request.secondary, page_size=2)
+    primary_chunk = to_report_chunk(sample["response"], primary.mapper, primary.identity_columns)
+    merge = sample["merge"]
+    secondary_chunk = to_report_chunk(
+        merge["response"], secondary.mapper, secondary.identity_columns
+    )
+    merged = merge_apply_pages(
+        DataRecordPage(primary.result_fields, primary_chunk.total, primary_chunk.items),
+        DataRecordPage(secondary.result_fields, secondary_chunk.total, secondary_chunk.items),
+        primary_is_bj=True,
+    )
+    row = next(item.as_dict() for item in merged.items if item.as_dict()["code"] == "920113")
+    assert row["apply_fund_upper"] == 13_821_000
+    assert row["first_day_open_premium_pct"] == pytest.approx(45.879458794588)
+    assert row["online_valid_shares"] == 31_516_176_100
+    assert row["online_valid_accounts"] == 454_056
+    assert row["online_oversubscribe"] == pytest.approx(3707.78542)
+    assert row["online_apply_lower"] == 100
+    assert row["amplitude"] == pytest.approx(18.7577)
+    assert row["top_apply_market_cap"] is None
+
+
+def test_issuance_added_fields_have_real_values() -> None:
+    """补齐的 declare / review / allotment / seasoned_issue 字段取真实上游值。"""
+    data = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    cases = (
+        ("issuance_declare", "A26125", "info_code", "AN202606301826611809"),
+        ("issuance_review", "A26161", "shares_before", 85_432_042),
+        ("issuance_allotment", "300176", "org_code", "10157982"),
+        ("issuance_seasoned_issue", "600529", "lockin_period", "3年"),
+    )
+    for key, code, field, expected in cases:
+        sample = data[key]
+        request = replace(
+            stock_issuance_request(StockIssuanceQuery(**sample["query"])), page_size=2
+        )
+        assert not isinstance(request, ApplyMergeRequest)
+        chunk = to_report_chunk(sample["response"], request.mapper, request.identity_columns)
+        row = next(item.as_dict() for item in chunk.items if item.as_dict()["code"] == code)
+        assert row[field] == expected
+
+
+def test_calendar_and_qualified_added_fields() -> None:
+    data = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    calendar = data["event_calendar"]
+    request = replace(
+        stock_company_event_request(StockCompanyEventQuery(**calendar["query"])), page_size=2
+    )
+    chunk = to_report_chunk(calendar["response"], request.mapper, request.identity_columns)
+    row = next(item.as_dict() for item in chunk.items if item.as_dict()["code"] == "000032")
+    assert row["event_code"] == "01"
+
+    qualified = data["issuance_qualified"]
+    request = replace(stock_issuance_request(StockIssuanceQuery(**qualified["query"])), page_size=2)
+    chunk = to_report_chunk(qualified["response"], request.mapper, request.identity_columns)
+    row = next(item.as_dict() for item in chunk.items if item.as_dict()["code"] == "875295")
+    assert (row["area"], row["listing_state"], row["is_margin_target"]) == ("510000", "0", "0")
+
+
+def test_apply_added_sh_fields_have_real_values() -> None:
+    """apply 沪深报表新增的募集资金、保荐机构、行业等字段取真实值。"""
+    sample = json.loads(FIXTURE.read_text(encoding="utf-8"))["issuance_apply"]
+    request = stock_issuance_request(StockIssuanceQuery(**sample["query"]))
+    assert isinstance(request, ApplyMergeRequest)
+    primary = replace(request.primary, page_size=2)
+    chunk = to_report_chunk(sample["response"], primary.mapper, primary.identity_columns)
+    row = next(item.as_dict() for item in chunk.items if item.as_dict()["code"] == "301639")
+    assert row["raise_funds"] == pytest.approx(748_800_000)  # 上游 7.488 亿元
+    assert row["recommend_org"] == "申万宏源证券承销保荐有限责任公司"
+    assert row["industry_name"] == "计算机、通信和其他电子设备制造业"
+    assert row["industry_code"] == "39"
+
+
+def test_review_bj_finance_amount_is_ten_thousand_yuan() -> None:
+    """上会信息北交所行拟融资额上游为万元，沪深行为元，统一换算为元。
+
+    真实值：A25156（北交所）FINANCE_AMT_UPPER=25092.18 万元；
+    A26161（深交所创业板）FINANCE_AMT_UPPER=568591000 元。
+    """
+    request = stock_issuance_request(StockIssuanceQuery(dataset="review"))
+
+    def record(**values: object) -> dict[str, object]:
+        row: dict[str, object] = dict.fromkeys(request.columns, None)
+        row.update(values)
+        return request.mapper(row).as_dict()  # type: ignore[arg-type]
+
+    bj = record(
+        SECURITY_CODE="A25156",
+        SECURITY_NAME_ABBR="华脉泰科",
+        TRADE_MARKET="北交所",
+        FINANCE_AMT_UPPER=25_092.18,
+        ORG_CODE="10500000",
+    )
+    assert bj["market"] == "北交所"
+    assert bj["finance_amount"] == pytest.approx(250_921_800)
+
+    sz = record(
+        SECURITY_CODE="A26161",
+        SECURITY_NAME_ABBR="柳鑫股份",
+        TRADE_MARKET="深交所创业板",
+        FINANCE_AMT_UPPER=568_591_000,
+        ORG_CODE="10483546",
+    )
+    assert sz["finance_amount"] == pytest.approx(568_591_000)
 
 
 def test_unknown_market_falls_back_to_all() -> None:
