@@ -19,8 +19,12 @@ from em.domain.models import (
     FundQuote,
     HkQuote,
     HkStockListPage,
+    HsgtFundMinPoint,
+    HsgtFundMinSeries,
     IndexListPage,
     IndexQuote,
+    IntradaySeries,
+    IntradayTick,
     Kline,
     KlineSeries,
     LimitPoolPage,
@@ -159,6 +163,70 @@ def _to_trend(line: Any) -> Trend:
         volume=as_float(parts[5]),
         amount=as_float(parts[6]),
         avg_price2=as_float(parts[7]),
+    )
+
+
+_HSGT_FUND_MIN_KEYS = {"north": "s2n", "south": "n2s"}
+_INTRADAY_DIRECTIONS = {"1": "卖盘", "2": "买盘", "4": "中性盘"}
+
+
+def to_hsgt_fund_min_series(data: dict[str, Any], market: str = "south") -> HsgtFundMinSeries:
+    """把 kamtbs.rtmin 响应映射为 ``HsgtFundMinSeries``。
+
+    每行是 ``时间,f54,f52,f58,f53,f62,f56,f57,f60,f61``：取 f54（沪股通 / 港股通沪）、
+    f58（深股通 / 港股通深）与 f62（北向 / 南向合计），上游单位为万元，此处换算为元。
+    """
+    key = _HSGT_FUND_MIN_KEYS.get(market)
+    if key is None:
+        raise ValueError(f"market 必须是 north / south，收到 {market!r}")
+    block = data.get("data") or {}
+    date = str(block.get(f"{key}Date") or "")
+    items = tuple(_to_hsgt_fund_min_point(line, date) for line in (block.get(key) or []))
+    return HsgtFundMinSeries(market=market, date=date, items=items)
+
+
+def _to_hsgt_fund_min_point(line: Any, date: str) -> HsgtFundMinPoint:
+    parts: list[str | None] = list(str(line).split(","))
+    parts += [None] * (10 - len(parts))
+
+    def amount(value: Any) -> float | None:
+        f = as_float(value)
+        return None if f is None else f * YUAN_PER_WAN
+
+    return HsgtFundMinPoint(
+        date=date,
+        time=str(parts[0] or ""),
+        sh_connect=amount(parts[1]),
+        sz_connect=amount(parts[3]),
+        total=amount(parts[5]),
+    )
+
+
+def to_intraday_series(data: dict[str, Any]) -> IntradaySeries:
+    """把 details/get 响应映射为 ``IntradaySeries``。
+
+    每行是 ``时间,成交价,手数,笔数,买卖盘性质``；价格不做 100 倍还原，
+    性质 1 卖盘 / 2 买盘 / 4 中性盘，未知值保留 ``None``。
+    """
+    block = data.get("data") or {}
+    items = tuple(_to_intraday_tick(line) for line in (block.get("details") or []))
+    return IntradaySeries(
+        code=str(block.get("code", "")),
+        pre_close=as_float(block.get("prePrice")),
+        items=items,
+    )
+
+
+def _to_intraday_tick(line: Any) -> IntradayTick:
+    parts: list[str | None] = list(str(line).split(","))
+    parts += [None] * (5 - len(parts))
+    trades = parts[3]
+    return IntradayTick(
+        time=str(parts[0] or ""),
+        price=as_float(parts[1]),
+        volume=as_float(parts[2]),
+        trades=_to_int(trades),
+        direction=_INTRADAY_DIRECTIONS.get(str(parts[4])),
     )
 
 

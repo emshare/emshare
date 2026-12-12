@@ -25,12 +25,24 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 │   ├── stock_info/             # 个股信息      │   ├── stock_info_em.md
 │   ├── stock_valuation/        # 个股历史估值  │   ├── stock_valuation_em.md
 │   ├── stock_bid_ask/          # 五档盘口      │   ├── stock_bid_ask_em.md
-│   └── stock_changes/          # 盘口异动      │   └── stock_changes_em.md
+│   ├── stock_changes/          # 盘口异动      │   ├── stock_changes_em.md
+│   ├── stock_cyq/              # 筹码分布      │   ├── stock_cyq_em.md
+│   ├── stock_intraday/         # 当日逐笔      │   ├── stock_intraday_em.md
+│   └── stock_zh_a_hist_pre_min/ # 含盘前分钟分时│   └── stock_zh_a_hist_pre_min_em.md
 ├── ashare_corporate_actions/   # 公司行动      ├── ashare_corporate_actions/
 │   ├── stock_dividend/         # 分红送配      │   ├── stock_dividend_em.md
 │   ├── stock_repurchase/       # 股票回购      │   ├── stock_repurchase_em.md
 │   ├── stock_restricted_release/ # 限售解禁    │   ├── stock_restricted_release_em.md
 │   └── stock_suspension/       # 停复牌        │   └── stock_suspension_em.md
+├── ashare_issuance/            # 发行与 IPO    ├── ashare_issuance/
+│   └── stock_issuance/         # 统一查询      │   └── stock_issuance_em.md
+├── ashare_company_events/      # 公司事件      ├── ashare_company_events/
+│   └── stock_company_event/    # 统一查询      │   └── stock_company_event_em.md
+├── ashare_company_analysis/    # 公司分析      ├── ashare_company_analysis/
+│   ├── stock_goodwill/         # 商誉          │   ├── stock_goodwill_em.md
+│   └── stock_peer_comparison/  # 同行比较      │   └── stock_peer_comparison_em.md
+├── ashare_market/              # 市场账户      ├── ashare_market/
+│   └── stock_account/          # 账户统计      │   └── stock_account_em.md
 ├── ashare_billboard/           # 龙虎榜        ├── ashare_billboard/
 │   ├── billboard_detail/       # 龙虎榜详情    │   ├── billboard_detail_em.md
 │   ├── billboard_stock_stats/  # 个股上榜统计  │   ├── billboard_stock_stats_em.md
@@ -92,7 +104,9 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 ├── futures_market/.gitkeep     # 期货市场      ├── futures_market/.gitkeep
 ├── special_quotes/.gitkeep     # 特色行情      ├── special_quotes/.gitkeep
 ├── stock_connect/              # 沪深港通      ├── stock_connect/
-│   └── stock_connect_em.py     # 统一查询      │   └── stock_connect_em.md
+│   ├── stock_connect_em.py     # 统一查询      │   ├── stock_connect_em.md
+│   ├── stock_hsgt_fund_min/    # 资金分时      │   ├── stock_hsgt_fund_min_em.md
+│   └── stock_hsgt_sh_hk_spot/  # 港股通行情    │   └── stock_hsgt_sh_hk_spot_em.md
 ├── fund_flow_rankings.py       # 资金流排行公共请求构造与响应映射（跨分组共用）
 ├── config.py                   # 渠道配置      ├── overview.md          # 接口预览
 ├── request.py                  # 请求句柄      ├── directory_tree.md   # 目录结构(本页)

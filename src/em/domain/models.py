@@ -85,6 +85,71 @@ class TrendSeries:
 
 
 @dataclass(frozen=True)
+class HsgtFundMinPoint:
+    """沪深港通资金流的一个分时点。金额单位为元，``time`` 保留上游 ``H:MM`` / ``HH:MM``。"""
+
+    date: str  # 交易日 YYYY-MM-DD
+    time: str  # 上游时间文本
+    sh_connect: Yuan = None  # 沪股通 / 港股通（沪）净流入
+    sz_connect: Yuan = None  # 深股通 / 港股通（深）净流入
+    total: Yuan = None  # 北向 / 南向资金合计净流入
+
+
+@dataclass(frozen=True)
+class HsgtFundMinSeries:
+    """沪深港通资金分时序列；``market`` 为 north 北向 / south 南向。"""
+
+    market: str
+    date: str  # 上游返回的日期 YYYY-MM-DD
+    items: tuple[HsgtFundMinPoint, ...]
+
+
+@dataclass(frozen=True)
+class IntradayTick:
+    """一笔当日逐笔成交。价格单位为元，成交量单位为手。"""
+
+    time: str  # HH:MM:SS
+    price: Yuan = None  # 成交价
+    volume: Lot = None  # 成交量（手）
+    trades: int | None = None  # 上游聚合笔数
+    direction: str | None = None  # 买盘 / 卖盘 / 中性盘
+
+
+@dataclass(frozen=True)
+class IntradaySeries:
+    """一只证券当日逐笔成交序列；``pre_close`` 为上游昨收。"""
+
+    code: str
+    pre_close: Yuan
+    items: tuple[IntradayTick, ...]
+
+
+@dataclass(frozen=True)
+class ChipDistributionPoint:
+    """一个交易日的筹码分布指标。成本单位为元，比例与集中度为小数（非百分数）。"""
+
+    date: str  # 交易日 YYYY-MM-DD
+    benefit_part: float | None = None  # 获利比例
+    average_cost: Yuan = None  # 平均成本（50% 筹码成本）
+    cost_90_low: Yuan = None  # 90% 筹码成本下界
+    cost_90_high: Yuan = None  # 90% 筹码成本上界
+    concentration_90: float | None = None  # 90% 集中度
+    cost_70_low: Yuan = None  # 70% 筹码成本下界
+    cost_70_high: Yuan = None  # 70% 筹码成本上界
+    concentration_70: float | None = None  # 70% 集中度
+
+
+@dataclass(frozen=True)
+class ChipDistributionSeries:
+    """一只证券最近若干交易日的筹码分布；``adjust`` 为 qfq / hfq / none。"""
+
+    code: str
+    name: str
+    adjust: str
+    items: tuple[ChipDistributionPoint, ...]
+
+
+@dataclass(frozen=True)
 class FundFlow:
     """单日资金流。净额单位为元，占比单位为 %，价格单位为元。"""
 

@@ -34,8 +34,9 @@ def test_search_kline_by_keyword() -> None:
 
 
 def test_search_trends_by_keyword() -> None:
-    rows = search("分时")
-    assert rows and rows[0]["接口名"] == "stock_trends_em"
+    names = [row["接口名"] for row in search("分时")]
+    assert "stock_trends_em" in names
+    assert "stock_zh_a_hist_pre_min_em" in names
 
 
 def test_search_fund_flow_by_keyword() -> None:
@@ -312,10 +313,13 @@ def test_interface_info_board_industry_list() -> None:
 def test_list_categories() -> None:
     cats = list_categories()
     assert cats == [
+        {"类目": "account", "接口数": 1},
         {"类目": "billboard", "接口数": 10},
         {"类目": "block_trade", "接口数": 6},
         {"类目": "board", "接口数": 2},
         {"类目": "changes", "接口数": 2},
+        {"类目": "company_analysis", "接口数": 2},
+        {"类目": "company_event", "接口数": 1},
         {"类目": "corporate_action", "接口数": 4},
         {"类目": "earnings", "接口数": 4},
         {"类目": "financial_statements", "接口数": 9},
@@ -323,6 +327,7 @@ def test_list_categories() -> None:
         {"类目": "fund_flow", "接口数": 7},
         {"类目": "hk", "接口数": 1},
         {"类目": "index", "接口数": 1},
+        {"类目": "issuance", "接口数": 1},
         {"类目": "kline", "接口数": 2},
         {"类目": "market", "接口数": 2},
         {"类目": "notice", "接口数": 1},
@@ -330,9 +335,9 @@ def test_list_categories() -> None:
         {"类目": "pool", "接口数": 1},
         {"类目": "research", "接口数": 3},
         {"类目": "shareholder", "接口数": 2},
-        {"类目": "stock", "接口数": 3},
-        {"类目": "stock_connect", "接口数": 1},
-        {"类目": "trends", "接口数": 1},
+        {"类目": "stock", "接口数": 4},
+        {"类目": "stock_connect", "接口数": 3},
+        {"类目": "trends", "接口数": 3},
     ]
 
 

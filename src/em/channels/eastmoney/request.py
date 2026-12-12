@@ -63,22 +63,28 @@ class KlineRequest:
     period: str = "day"
     adjust: str = "qfq"
     rtntype: str = "6"
+    lmt: int = 0  # >0 时只取最近 N 根，附加到请求参数；0 表示不限
 
     def url(self) -> str:
         return f"{self.host}{config.KLINE_PATH}"
 
     def params(self) -> dict[str, Any]:
-        return {
+        params = {
             "fields1": config.KLINE_FIELDS1,
             "fields2": config.KLINE_FIELDS2,
             "ut": config.UT,
             "klt": str(self.klt),
             "fqt": str(self.fqt),
             "secid": self.secid,
-            "beg": self.beg,
             "end": self.end,
             "rtntype": self.rtntype,
         }
+        # lmt 与 beg 同时出现时上游忽略 lmt 返回全历史（实测），按 lmt 取最近 N 根时不传 beg。
+        if self.lmt > 0:
+            params["lmt"] = str(self.lmt)
+        else:
+            params["beg"] = self.beg
+        return params
 
 
 @dataclass(frozen=True)
@@ -103,6 +109,46 @@ class TrendsRequest:
             "ndays": str(self.ndays),
             "iscr": str(self.iscr),
             "iscca": str(self.iscca),
+        }
+
+
+@dataclass(frozen=True)
+class IntradayRequest:
+    """details/get 当日逐笔快照请求句柄：host/secid，一次返回采集时点前的全部逐笔。"""
+
+    host: str
+    secid: str
+
+    def url(self) -> str:
+        return f"{self.host}{config.INTRADAY_PATH}"
+
+    def params(self) -> dict[str, Any]:
+        return {
+            "fields1": config.INTRADAY_FIELDS1,
+            "fields2": config.INTRADAY_FIELDS2,
+            "ut": config.INTRADAY_UT,
+            "fltt": "2",
+            "pos": "-0",
+            "secid": self.secid,
+        }
+
+
+@dataclass(frozen=True)
+class HsgtFundMinRequest:
+    """沪深港通资金分时请求句柄：host/path，一次返回北向与南向当日全部分时点。"""
+
+    host: str
+    path: str
+    market: str = "south"
+
+    def url(self) -> str:
+        return f"{self.host}{self.path}"
+
+    def params(self) -> dict[str, Any]:
+        return {
+            "fields1": config.HSGT_FUND_MIN_FIELDS1,
+            "fields2": config.HSGT_FUND_MIN_FIELDS2,
+            "ut": config.HSGT_FUND_MIN_UT,
         }
 
 
@@ -326,6 +372,7 @@ class NoticeRequest:
     notice_type: str = "全部"
     start_date: str | None = None
     end_date: str | None = None
+    ann_type: str = "A"
     page: int = 1
     page_size: int = 100
     host: str = config.NOTICE_HOST
@@ -339,7 +386,7 @@ class NoticeRequest:
             "sr": "-1",
             "page_size": str(self.page_size),
             "page_index": str(self.page),
-            "ann_type": "A",
+            "ann_type": self.ann_type,
             "client_source": "web",
             "f_node": config.NOTICE_TYPE_CODES[self.notice_type],
             "s_node": "0",

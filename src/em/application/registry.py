@@ -65,6 +65,15 @@ from em.channels.eastmoney.ashare_boards.board_industry_list.board_industry_list
     board_industry_list_request,
 )
 from em.channels.eastmoney.ashare_boards.board_kline.board_kline_em import board_kline_request
+from em.channels.eastmoney.ashare_company_analysis.stock_goodwill.stock_goodwill_em import (
+    stock_goodwill_request,
+)
+from em.channels.eastmoney.ashare_company_analysis.stock_peer_comparison.stock_peer_comparison_em import (
+    stock_peer_comparison_request,
+)
+from em.channels.eastmoney.ashare_company_events.stock_company_event.stock_company_event_em import (
+    stock_company_event_request,
+)
 from em.channels.eastmoney.ashare_corporate_actions.stock_dividend.stock_dividend_em import (
     stock_dividend_request,
 )
@@ -119,6 +128,12 @@ from em.channels.eastmoney.ashare_financial_statements.stock_share_structure.sto
     stock_share_structure_request,
 )
 from em.channels.eastmoney.ashare_indices.index_list.index_list_em import index_list_request
+from em.channels.eastmoney.ashare_issuance.stock_issuance.stock_issuance_em import (
+    stock_issuance_request,
+)
+from em.channels.eastmoney.ashare_market.stock_account.stock_account_em import (
+    stock_account_request,
+)
 from em.channels.eastmoney.ashare_notices.stock_notice.stock_notice_em import stock_notice_request
 from em.channels.eastmoney.ashare_pledge.pledge_data.pledge_data_em import pledge_request
 from em.channels.eastmoney.ashare_research.institution_research.institution_research_em import (
@@ -142,12 +157,16 @@ from em.channels.eastmoney.ashare_stocks.stock_bid_ask.stock_bid_ask_em import (
 from em.channels.eastmoney.ashare_stocks.stock_changes.stock_changes_em import (
     stock_changes_request,
 )
+from em.channels.eastmoney.ashare_stocks.stock_cyq.stock_cyq_em import stock_cyq_request
 from em.channels.eastmoney.ashare_stocks.stock_fund_flow.stock_fund_flow_em import (
     fund_flow_request,
     stock_fund_flow_individual_rank_request,
     stock_fund_flow_main_request,
 )
 from em.channels.eastmoney.ashare_stocks.stock_info.stock_info_em import stock_info_request
+from em.channels.eastmoney.ashare_stocks.stock_intraday.stock_intraday_em import (
+    stock_intraday_request,
+)
 from em.channels.eastmoney.ashare_stocks.stock_kline.stock_kline_em import kline_request
 from em.channels.eastmoney.ashare_stocks.stock_limit_pool.stock_limit_pool_em import (
     stock_limit_pool_request,
@@ -156,6 +175,9 @@ from em.channels.eastmoney.ashare_stocks.stock_list.stock_list_em import stock_l
 from em.channels.eastmoney.ashare_stocks.stock_trends.stock_trends_em import trends_request
 from em.channels.eastmoney.ashare_stocks.stock_valuation.stock_valuation_em import (
     stock_valuation_request,
+)
+from em.channels.eastmoney.ashare_stocks.stock_zh_a_hist_pre_min.stock_zh_a_hist_pre_min_em import (
+    stock_zh_a_hist_pre_min_request,
 )
 from em.channels.eastmoney.fund_flow_rankings import (
     board_fund_flow_component_request,
@@ -167,6 +189,12 @@ from em.channels.eastmoney.fund_market.fund_list.fund_list_em import fund_list_r
 from em.channels.eastmoney.hk_market.hk_stock_list.hk_stock_list_em import hk_stock_list_request
 from em.channels.eastmoney.source import EastMoneySource
 from em.channels.eastmoney.stock_connect.stock_connect_em import stock_connect_request
+from em.channels.eastmoney.stock_connect.stock_hsgt_fund_min.stock_hsgt_fund_min_em import (
+    stock_hsgt_fund_min_request,
+)
+from em.channels.eastmoney.stock_connect.stock_hsgt_sh_hk_spot.stock_hsgt_sh_hk_spot_em import (
+    stock_hsgt_sh_hk_spot_request,
+)
 
 __all__ = [
     "FINANCIAL_INDICATOR_SCHEMAS",
@@ -214,21 +242,30 @@ __all__ = [
     "pledge_request",
     "shareholder_behavior_request",
     "shareholder_request",
+    "stock_account_request",
     "stock_balance_sheet_request",
     "stock_bid_ask_request",
     "stock_business_composition_request",
     "stock_cash_flow_statement_request",
     "stock_changes_request",
+    "stock_company_event_request",
     "stock_connect_request",
+    "stock_cyq_request",
     "stock_dividend_request",
     "stock_financial_indicator_request",
     "stock_fund_flow_individual_rank_request",
     "stock_fund_flow_main_request",
+    "stock_goodwill_request",
+    "stock_hsgt_fund_min_request",
+    "stock_hsgt_sh_hk_spot_request",
     "stock_income_statement_request",
     "stock_info_request",
+    "stock_intraday_request",
+    "stock_issuance_request",
     "stock_limit_pool_request",
     "stock_list_request",
     "stock_notice_request",
+    "stock_peer_comparison_request",
     "stock_profit_forecast_request",
     "stock_repurchase_request",
     "stock_research_report_request",
@@ -236,5 +273,6 @@ __all__ = [
     "stock_share_structure_request",
     "stock_suspension_request",
     "stock_valuation_request",
+    "stock_zh_a_hist_pre_min_request",
     "trends_request",
 ]

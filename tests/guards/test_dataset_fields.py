@@ -30,6 +30,11 @@ _DOCS = {
     "stock_notices_em": "docs/interfaces/eastmoney/ashare_notices/stock_notices_em.md",
     "stock_dividend_em": "docs/interfaces/eastmoney/ashare_corporate_actions/stock_dividend_em.md",
     "stock_restricted_release_em": "docs/interfaces/eastmoney/ashare_corporate_actions/stock_restricted_release_em.md",
+    "stock_issuance_em": "docs/interfaces/eastmoney/ashare_issuance/stock_issuance_em.md",
+    "stock_company_event_em": "docs/interfaces/eastmoney/ashare_company_events/stock_company_event_em.md",
+    "stock_goodwill_em": "docs/interfaces/eastmoney/ashare_company_analysis/stock_goodwill_em.md",
+    "stock_peer_comparison_em": "docs/interfaces/eastmoney/ashare_company_analysis/stock_peer_comparison_em.md",
+    "stock_account_em": "docs/interfaces/eastmoney/ashare_market/stock_account_em.md",
 }
 
 

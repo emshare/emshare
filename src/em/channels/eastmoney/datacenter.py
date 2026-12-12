@@ -50,6 +50,12 @@ def day(value: Any) -> str | None:
     return s[:10] if s else None
 
 
+def month(value: Any) -> str | None:
+    """月度日期截断：``2023-08`` / ``2023-08-01 00:00:00`` → ``2023-08``。"""
+    s = text(value)
+    return s[:7] if s else None
+
+
 def pct_of_ratio(value: Any) -> float | None:
     """比例 → %（``0.0215`` → ``2.15``）：数据中心有的列给比例、有的给 %，统一成本工程的 % 口径。"""
     f = as_float(value)
@@ -232,6 +238,8 @@ def record_request(
     max_items: int = 0,
     identity_columns: tuple[str, ...] = (),
     strict_pagination: bool = False,
+    distinct: bool = False,
+    host: str = config.DATACENTER_HOST,
 ) -> DatacenterRequest[DataRecord]:
     """构造有序记录请求。
 
@@ -285,6 +293,8 @@ def record_request(
         max_items=max_items,
         identity_columns=identity_columns,
         strict_pagination=strict_pagination,
+        distinct=distinct,
+        host=host,
     )
 
 

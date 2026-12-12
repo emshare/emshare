@@ -301,12 +301,28 @@ def test_check_detects_example_drift(tmp_path: Path) -> None:
     doc = tmp_path / "example.md"
     doc.write_text(
         source.read_text(encoding="utf-8").replace(
-            "print(page.items[0].as_dict())", "print(page.items[:3])"
+            "for item in page.items[:2]:", "for item in page.items[:3]:"
         ),
         encoding="utf-8",
     )
     errors = tool.check_doc(interface_info("shareholder_data_em"), MODULE, doc)
     assert any("领域模型示例" in error for error in errors)
+
+
+def test_replay_sample_groups_every_registered_case() -> None:
+    """多 dataset 的 replay 样例按中文标题分组，并保留各组的真实总数与前两条记录。"""
+    domain, frame = tool._generate_sample("shareholder_data_em")
+    count_title = tool._sample_title("shareholder_count")
+    history_title = tool._sample_title("shareholder_count_history")
+    assert domain[:2] == [count_title, "total: 5414"]
+    assert domain.count(history_title) == 1
+    assert "total: 136" in domain
+    first = next(line for line in domain if line.startswith("{'code': '688981'"))
+    assert "'name': '中芯国际'" in first and "'holder_count': 267691.0" in first
+    history = next(line for line in domain if line.startswith("{'code': '002631'"))
+    assert "'secucode': '002631.SZ'" in history and "'close_price': 8.69" in history
+    assert frame.count(count_title) == 1 and frame.count(history_title) == 1
+    assert any("002631.SZ" in line for line in frame) and not any("..." in line for line in frame)
 
 
 @pytest.mark.parametrize("field", ["captured_at", "source", "capture_tool", "transport"])
@@ -354,6 +370,48 @@ def test_printed_examples_match_displayed_samples(
 
     kind, fixture, keys, _ = tool._SAMPLE_SPECS[name]
     data = json.loads((tool._FIXTURE_DIR / fixture).read_text())
+    if name in tool._SERIES_LIVE_NAMES:
+        sample = data[keys]
+        query = getattr(tool.query_models, tool._LIVE_QUERY_TYPES[name])(**sample["query"])
+        request = getattr(tool.registry, f"{name.removesuffix('_em')}_request")(query)
+        if name == "stock_hsgt_sh_hk_spot_em":
+            pages = {
+                index + 1: tool.to_hk_stock_list_page(page["response"])
+                for index, page in enumerate(sample["pages"])
+            }
+
+            class PagedSource:
+                def __init__(self, _client):
+                    pass
+
+                def fetch_hk_stock_list(self, actual_request):
+                    return pages[actual_request.page]
+
+            monkeypatch.setattr(market_data, "_build_client", lambda _: object())
+            monkeypatch.setattr(market_data.registry, "EastMoneySource", PagedSource)
+        else:
+
+            class FixtureClient:
+                def get_text(
+                    self, actual_url, actual_params, _headers, validator=None, *, read_timeout=None
+                ):
+                    assert actual_url == request.url()
+                    assert actual_params == request.params()
+                    body = json.dumps(sample["response"], ensure_ascii=False)
+                    assert validator is None or validator(body)
+                    return body
+
+            monkeypatch.setattr(market_data, "_build_client", lambda _: FixtureClient())
+        info = interface_info(name)
+        domain, frame = tool._generate_sample(name)
+        for code, expected in (
+            (tool.render_domain_example(info), domain),
+            (tool.render_dataframe_example(info), frame),
+        ):
+            exec("\n".join(code), {})
+            actual = "\n".join(line.rstrip() for line in capsys.readouterr().out.splitlines())
+            assert actual == "\n".join(expected)
+        return
     if kind == "live_fund_flow":
         sample = tool._sample_case(data, keys, kind)
         expected_request = sample["request"]
@@ -548,7 +606,16 @@ def test_new_examples_keep_native_complete_output(name: str) -> None:
     assert "import pandas" not in code
     domain_code = "\n".join(tool.render_domain_example(info))
     assert "pprint" not in domain_code
-    if name in {"institution_research_em", "fund_holdings_em", "shareholder_behavior_em"}:
+    if name in {
+        "institution_research_em",
+        "fund_holdings_em",
+        "shareholder_behavior_em",
+        "stock_issuance_em",
+        "stock_company_event_em",
+        "stock_goodwill_em",
+        "stock_peer_comparison_em",
+        "stock_account_em",
+    }:
         assert "for item in page.items:" in domain_code
         assert 'print(df.to_string(na_rep="None"))' in code
         assert "head(" not in code

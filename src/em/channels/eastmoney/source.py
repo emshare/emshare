@@ -34,7 +34,9 @@ from em.channels.eastmoney.mapping import (
     to_fund_flow_series,
     to_fund_list_page,
     to_hk_stock_list_page,
+    to_hsgt_fund_min_series,
     to_index_list_page,
+    to_intraday_series,
     to_kline_series,
     to_limit_pool_page,
     to_quote_page,
@@ -48,6 +50,8 @@ from em.channels.eastmoney.request import (
     ClistRequest,
     DatacenterRequest,
     FundFlowRequest,
+    HsgtFundMinRequest,
+    IntradayRequest,
     KlineRequest,
     LimitPoolRequest,
     NoticeRequest,
@@ -70,7 +74,9 @@ from em.domain.models import (
     FundFlowSeries,
     FundListPage,
     HkStockListPage,
+    HsgtFundMinSeries,
     IndexListPage,
+    IntradaySeries,
     KlineSeries,
     LimitPoolPage,
     QuotePage,
@@ -194,6 +200,14 @@ class EastMoneySource:
     def fetch_trends(self, request: TrendsRequest) -> TrendSeries:
         data = _fetch_json(self._client, request)
         return to_trend_series(data, request.ndays)
+
+    def fetch_intraday(self, request: IntradayRequest) -> IntradaySeries:
+        data = _fetch_json(self._client, request)
+        return to_intraday_series(data)
+
+    def fetch_hsgt_fund_min(self, request: HsgtFundMinRequest) -> HsgtFundMinSeries:
+        data = _fetch_json(self._client, request)
+        return to_hsgt_fund_min_series(data, request.market)
 
     def fetch_fund_flow(self, request: FundFlowRequest) -> FundFlowSeries:
         data = _fetch_json(self._client, request)

@@ -125,9 +125,17 @@ def _incomplete_reason(chunks: list[ReportChunk[T]], request: DatacenterRequest[
     expected_rows = min(total, request.max_items) if request.max_items > 0 else total
     if (request.max_items <= 0 and rows != expected_rows) or rows < expected_rows:
         return "返回条数与上游总数不一致"
-    identities = [identity for chunk in chunks for identity in chunk.identities]
-    if len(identities) != rows:
-        return "缺少记录身份"
+    if request.distinct:
+        # 已知会整行重复的报表先去重再校验身份；身份不同的真实记录仍不能重复。
+        distinct_identities: dict[str, str] = {}
+        for chunk in chunks:
+            for key, identity in zip(chunk.keys, chunk.identities, strict=True):
+                distinct_identities[key] = identity
+        identities = list(distinct_identities.values())
+    else:
+        identities = [identity for chunk in chunks for identity in chunk.identities]
+        if len(identities) != rows:
+            return "缺少记录身份"
     if len(set(identities)) != len(identities):
         return "记录身份重复，可能存在重复页或分页漂移"
     return ""

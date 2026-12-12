@@ -187,7 +187,9 @@ from em import (
 | 沪深京 A 股全市场列表 | [stock_list_em.md](./ashare_stocks/stock_list_em.md) | `channels/eastmoney/ashare_stocks/stock_list/stock_list_em.py` | `stock_list_em` / `df_stock_list_em` |
 | 板块（行业 / 概念 / 地域）历史 K 线 | [board_kline_em.md](./ashare_boards/board_kline_em.md) | `channels/eastmoney/ashare_boards/board_kline/board_kline_em.py` | `board_kline_em` / `df_board_kline_em` |
 | 历史 K 线 | [stock_kline_em.md](./ashare_stocks/stock_kline_em.md) | `channels/eastmoney/ashare_stocks/stock_kline/stock_kline_em.py` | `stock_kline_em` / `df_stock_kline_em` |
+| 当日逐笔成交 | [stock_intraday_em.md](./ashare_stocks/stock_intraday_em.md) | `channels/eastmoney/ashare_stocks/stock_intraday/stock_intraday_em.py` | `stock_intraday_em` / `df_stock_intraday_em` |
 | 分时行情 | [stock_trends_em.md](./ashare_stocks/stock_trends_em.md) | `channels/eastmoney/ashare_stocks/stock_trends/stock_trends_em.py` | `stock_trends_em` / `df_stock_trends_em` |
+| 含盘前分钟的当日分时 | [stock_zh_a_hist_pre_min_em.md](./ashare_stocks/stock_zh_a_hist_pre_min_em.md) | `channels/eastmoney/ashare_stocks/stock_zh_a_hist_pre_min/stock_zh_a_hist_pre_min_em.py` | `stock_zh_a_hist_pre_min_em` / `df_stock_zh_a_hist_pre_min_em` |
 | 板块成分股资金流 | [board_fund_flow_component_em.md](./ashare_boards/board_fund_flow_component_em.md) | `channels/eastmoney/ashare_boards/board_fund_flow_component/board_fund_flow_component_em.py` | `board_fund_flow_component_em` / `df_board_fund_flow_component_em` |
 | 板块（行业 / 概念 / 地域）历史资金流 | [board_fund_flow_em.md](./ashare_boards/board_fund_flow_em.md) | `channels/eastmoney/ashare_boards/board_fund_flow/board_fund_flow_em.py` | `board_fund_flow_em` / `df_board_fund_flow_em` |
 | 板块资金流排行 | [board_fund_flow_rank_em.md](./ashare_boards/board_fund_flow_rank_em.md) | `channels/eastmoney/ashare_boards/board_fund_flow_rank/board_fund_flow_rank_em.py` | `board_fund_flow_rank_em` / `df_board_fund_flow_rank_em` |
@@ -233,6 +235,11 @@ from em import (
 | A 股回购计划与实施情况 | [stock_repurchase_em.md](./ashare_corporate_actions/stock_repurchase_em.md) | `channels/eastmoney/ashare_corporate_actions/stock_repurchase/stock_repurchase_em.py` | `stock_repurchase_em` / `df_stock_repurchase_em` |
 | A 股限售股解禁数据 | [stock_restricted_release_em.md](./ashare_corporate_actions/stock_restricted_release_em.md) | `channels/eastmoney/ashare_corporate_actions/stock_restricted_release/stock_restricted_release_em.py` | `stock_restricted_release_em` / `df_stock_restricted_release_em` |
 | A 股停复牌信息 | [stock_suspension_em.md](./ashare_corporate_actions/stock_suspension_em.md) | `channels/eastmoney/ashare_corporate_actions/stock_suspension/stock_suspension_em.py` | `stock_suspension_em` / `df_stock_suspension_em` |
+| A 股发行与 IPO 审核数据 | [stock_issuance_em.md](./ashare_issuance/stock_issuance_em.md) | `channels/eastmoney/ashare_issuance/stock_issuance/stock_issuance_em.py` | `stock_issuance_em` / `df_stock_issuance_em` |
+| 公司动态、重大合同与券商业绩月报 | [stock_company_event_em.md](./ashare_company_events/stock_company_event_em.md) | `channels/eastmoney/ashare_company_events/stock_company_event/stock_company_event_em.py` | `stock_company_event_em` / `df_stock_company_event_em` |
+| A 股商誉专题 | [stock_goodwill_em.md](./ashare_company_analysis/stock_goodwill_em.md) | `channels/eastmoney/ashare_company_analysis/stock_goodwill/stock_goodwill_em.py` | `stock_goodwill_em` / `df_stock_goodwill_em` |
+| A 股同行比较 | [stock_peer_comparison_em.md](./ashare_company_analysis/stock_peer_comparison_em.md) | `channels/eastmoney/ashare_company_analysis/stock_peer_comparison/stock_peer_comparison_em.py` | `stock_peer_comparison_em` / `df_stock_peer_comparison_em` |
+| 股票账户与两融账户统计 | [stock_account_em.md](./ashare_market/stock_account_em.md) | `channels/eastmoney/ashare_market/stock_account/stock_account_em.py` | `stock_account_em` / `df_stock_account_em` |
 | 机构调研 | [institution_research_em.md](./ashare_research/institution_research_em.md) | `channels/eastmoney/ashare_research/institution_research/institution_research_em.py` | `institution_research_em` / `df_institution_research_em` |
 | 分析师盈利预测 | [stock_profit_forecast_em.md](./ashare_research/stock_profit_forecast_em.md) | `channels/eastmoney/ashare_research/stock_profit_forecast/stock_profit_forecast_em.py` | `stock_profit_forecast_em` / `df_stock_profit_forecast_em` |
 | 个股研报 | [stock_research_report_em.md](./ashare_research/stock_research_report_em.md) | `channels/eastmoney/ashare_research/stock_research_report/stock_research_report_em.py` | `stock_research_report_em` / `df_stock_research_report_em` |
@@ -242,8 +249,11 @@ from em import (
 | 股东数据统一查询 | [shareholder_data_em.md](./ashare_shareholders/shareholder_data_em.md) | `channels/eastmoney/ashare_shareholders/shareholder_data/shareholder_data_em.py` | `shareholder_data_em` / `df_shareholder_data_em` |
 | 股权质押统一查询 | [pledge_data_em.md](./ashare_pledge/pledge_data_em.md) | `channels/eastmoney/ashare_pledge/pledge_data/pledge_data_em.py` | `pledge_data_em` / `df_pledge_data_em` |
 | 沪深港通统一查询 | [stock_connect_em.md](./stock_connect/stock_connect_em.md) | `channels/eastmoney/stock_connect/stock_connect_em.py` | `stock_connect_em` / `df_stock_connect_em` |
-| A 股公告统一查询 | [stock_notices_em.md](./ashare_notices/stock_notices_em.md) | `channels/eastmoney/ashare_notices/stock_notice/stock_notice_em.py` | `stock_notices_em` / `df_stock_notices_em` |
+| 沪深港通资金分时 | [stock_hsgt_fund_min_em.md](./stock_connect/stock_hsgt_fund_min_em.md) | `channels/eastmoney/stock_connect/stock_hsgt_fund_min/stock_hsgt_fund_min_em.py` | `stock_hsgt_fund_min_em` / `df_stock_hsgt_fund_min_em` |
+| 港股通（沪>港）标的行情 | [stock_hsgt_sh_hk_spot_em.md](./stock_connect/stock_hsgt_sh_hk_spot_em.md) | `channels/eastmoney/stock_connect/stock_hsgt_sh_hk_spot/stock_hsgt_sh_hk_spot_em.py` | `stock_hsgt_sh_hk_spot_em` / `df_stock_hsgt_sh_hk_spot_em` |
+| A 股与科创板公告统一查询 | [stock_notices_em.md](./ashare_notices/stock_notices_em.md) | `channels/eastmoney/ashare_notices/stock_notice/stock_notice_em.py` | `stock_notices_em` / `df_stock_notices_em` |
 | 个股五档盘口 | [stock_bid_ask_em.md](./ashare_stocks/stock_bid_ask_em.md) | `channels/eastmoney/ashare_stocks/stock_bid_ask/stock_bid_ask_em.py` | `stock_bid_ask_em` / `df_stock_bid_ask_em` |
+| 个股筹码分布 | [stock_cyq_em.md](./ashare_stocks/stock_cyq_em.md) | `channels/eastmoney/ashare_stocks/stock_cyq/stock_cyq_em.py` | `stock_cyq_em` / `df_stock_cyq_em` |
 | 个股基本信息 | [stock_info_em.md](./ashare_stocks/stock_info_em.md) | `channels/eastmoney/ashare_stocks/stock_info/stock_info_em.py` | `stock_info_em` / `df_stock_info_em` |
 | 个股历史估值 | [stock_valuation_em.md](./ashare_stocks/stock_valuation_em.md) | `channels/eastmoney/ashare_stocks/stock_valuation/stock_valuation_em.py` | `stock_valuation_em` / `df_stock_valuation_em` |
 | 指数列表 | [index_list_em.md](./ashare_indices/index_list_em.md) | `channels/eastmoney/ashare_indices/index_list/index_list_em.py` | `index_list_em` / `df_index_list_em` |

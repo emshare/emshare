@@ -71,6 +71,53 @@ _TREND_FIELDS = (
     ("avg_price2", "float | None", "元", "均价（3 位精度，f58）"),
 )
 
+_HSGT_FUND_MIN_FIELDS = (
+    ("date", "str", "—", "交易日 YYYY-MM-DD"),
+    ("time", "str", "—", "上游时间文本 H:MM"),
+    ("sh_connect", "float | None", "元", "沪股通 / 港股通（沪）净流入"),
+    ("sz_connect", "float | None", "元", "深股通 / 港股通（深）净流入"),
+    ("total", "float | None", "元", "北向 / 南向资金合计净流入"),
+)
+
+_HSGT_FUND_MIN_SERIES_FIELDS = (
+    ("market", "str", "—", "north 北向 / south 南向"),
+    ("date", "str", "—", "上游返回的日期 YYYY-MM-DD"),
+    ("items", "tuple[HsgtFundMinPoint, ...]", "—", "分时点序列，按时间升序"),
+)
+
+_INTRADAY_FIELDS = (
+    ("time", "str", "—", "时间 HH:MM:SS"),
+    ("price", "float | None", "元", "成交价"),
+    ("volume", "float | None", "手", "成交量"),
+    ("trades", "int | None", "笔", "上游聚合笔数"),
+    ("direction", "str | None", "—", "买盘 / 卖盘 / 中性盘"),
+)
+
+_INTRADAY_SERIES_FIELDS = (
+    ("code", "str", "—", "证券代码"),
+    ("pre_close", "float | None", "元", "昨收"),
+    ("items", "tuple[IntradayTick, ...]", "—", "逐笔序列，按时间升序"),
+)
+
+_CYQ_FIELDS = (
+    ("date", "str", "—", "交易日 YYYY-MM-DD"),
+    ("benefit_part", "float | None", "—", "获利比例（0–1 小数）"),
+    ("average_cost", "float | None", "元", "平均成本（50% 筹码成本）"),
+    ("cost_90_low", "float | None", "元", "90% 筹码成本下界"),
+    ("cost_90_high", "float | None", "元", "90% 筹码成本上界"),
+    ("concentration_90", "float | None", "—", "90% 集中度（0–1 小数）"),
+    ("cost_70_low", "float | None", "元", "70% 筹码成本下界"),
+    ("cost_70_high", "float | None", "元", "70% 筹码成本上界"),
+    ("concentration_70", "float | None", "—", "70% 集中度（0–1 小数）"),
+)
+
+_CYQ_SERIES_FIELDS = (
+    ("code", "str", "—", "证券代码"),
+    ("name", "str", "—", "证券简称"),
+    ("adjust", "str", "—", "复权方式 qfq / hfq / none"),
+    ("items", "tuple[ChipDistributionPoint, ...]", "—", "筹码指标，按日期升序，最多 90 条"),
+)
+
 _FUND_FLOW_FIELDS = (
     ("date", "str", "—", "交易日期 YYYY-MM-DD"),
     ("close", "float | None", "元", "收盘价（f62）"),
@@ -2053,6 +2100,78 @@ _INTERFACES: tuple[Interface, ...] = (
         dataframe_variant="df_stock_trends_em",
     ),
     Interface(
+        name="stock_zh_a_hist_pre_min_em",
+        category="trends",
+        desc="含 09:15 起盘前集合竞价分钟的当日分时行情（trends2，iscr=1）",
+        documented=True,
+        inputs=(
+            Param("code", "str", False, '"000001"', "证券代码，如 000001"),
+            Param("market", "str", False, '"sz"', "市场：sz 深市 / sh 沪市 / bj 北交所"),
+        ),
+        outputs=tuple(Field(*f) for f in _TREND_FIELDS),
+        container_fields=tuple(Field(*f) for f in _TREND_SERIES_FIELDS),
+        example=(
+            "from em import stock_zh_a_hist_pre_min_em\n"
+            "from em.domain.queries import PreMinTrendQuery\n"
+            "\n"
+            'series = stock_zh_a_hist_pre_min_em(PreMinTrendQuery(code="000001", market="sz"))\n'
+            "print(series.code, series.name, len(series.items))\n"
+            "for t in series.items[:3]:\n"
+            "    print(t.time, t.price, t.volume)"
+        ),
+        dataframe_variant="df_stock_zh_a_hist_pre_min_em",
+    ),
+    Interface(
+        name="stock_intraday_em",
+        category="trends",
+        desc="当日逐笔成交快照（details，一次返回采集时点前的当日全部逐笔）",
+        documented=True,
+        inputs=(
+            Param("code", "str", False, '"000001"', "证券代码，如 000001"),
+            Param("market", "str", False, '"sz"', "市场：sz 深市 / sh 沪市 / bj 北交所"),
+        ),
+        outputs=tuple(Field(*f) for f in _INTRADAY_FIELDS),
+        container_fields=tuple(Field(*f) for f in _INTRADAY_SERIES_FIELDS),
+        example=(
+            "from em import stock_intraday_em\n"
+            "from em.domain.queries import IntradayQuery\n"
+            "\n"
+            'series = stock_intraday_em(IntradayQuery(code="000001", market="sz"))\n'
+            "print(series.code, series.pre_close, len(series.items))\n"
+            "for tick in series.items[:3]:\n"
+            "    print(tick.time, tick.price, tick.volume, tick.direction)"
+        ),
+        dataframe_variant="df_stock_intraday_em",
+    ),
+    Interface(
+        name="stock_cyq_em",
+        category="stock",
+        desc="个股筹码分布（由最近 210 根日 K 在本地按上游算法计算，返回最后 90 个交易日）",
+        documented=True,
+        inputs=(
+            Param("code", "str", False, '"000001"', "证券代码，如 000001"),
+            Param("market", "str", False, '"sz"', "市场：sz 深市 / sh 沪市 / bj 北交所"),
+            Param(
+                "adjust",
+                "str",
+                False,
+                '"none"',
+                "复权：qfq 前复权 / hfq 后复权 / none 不复权",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _CYQ_FIELDS),
+        container_fields=tuple(Field(*f) for f in _CYQ_SERIES_FIELDS),
+        example=(
+            "from em import stock_cyq_em\n"
+            "from em.domain.queries import ChipDistributionQuery\n"
+            "\n"
+            'series = stock_cyq_em(ChipDistributionQuery(code="000001", market="sz"))\n'
+            "print(series.code, series.name, series.adjust, len(series.items))\n"
+            "print(series.items[-1])"
+        ),
+        dataframe_variant="df_stock_cyq_em",
+    ),
+    Interface(
         name="stock_fund_flow_em",
         category="fund_flow",
         desc="个股历史资金流（日线，主力/超大单/大单/中单/小单净流入）",
@@ -3026,21 +3145,21 @@ _INTERFACES: tuple[Interface, ...] = (
                 "str",
                 False,
                 '"holdings"',
-                "count / holdings / free_holdings / holder_change / holder_analysis / holder_statistics / holder_teamwork",
+                "count / count_history / holdings / free_holdings / holder_change / holder_analysis / holder_statistics / holder_teamwork",
             ),
             Param(
                 "report_date",
                 "str | None",
                 False,
                 "None",
-                "报告期 YYYYMMDD，持股报表一般使用季末；留空时 count 取各股最新，未给 code 的其他报表取最近季末，给了 code 的个股报表取该股最新报告期；holder_teamwork 不使用",
+                "报告期 YYYYMMDD，持股报表一般使用季末；留空时 count 取各股最新，未给 code 的其他报表取最近季末，给了 code 的个股报表取该股最新报告期；count_history 与 holder_teamwork 不使用",
             ),
             Param(
                 "code",
                 "str | None",
                 False,
                 "None",
-                "股票代码；支持 holdings、free_holdings、holder_analysis、count",
+                "股票代码；支持 count_history（必填 6 位）、holdings、free_holdings、holder_analysis、count",
             ),
             Param(
                 "holder_type",
@@ -3194,6 +3313,139 @@ _INTERFACES: tuple[Interface, ...] = (
         dataframe_variant="df_shareholder_behavior_em",
     ),
     Interface(
+        name="stock_goodwill_em",
+        category="company_analysis",
+        desc="A 股商誉专题：个股商誉明细、行业商誉、市场概况与减值预期",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"detail"',
+                "detail 个股明细 / industry 行业 / market 市场概况 / forecast 减值预期",
+            ),
+            Param(
+                "report_date",
+                "str | None",
+                False,
+                "None",
+                "报告期 YYYYMMDD；留空取最新报告期，market 不使用",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_goodwill_em\n"
+            "from em.domain.queries import StockGoodwillQuery\n\n"
+            'page = stock_goodwill_em(StockGoodwillQuery(dataset="detail"))\n'
+            "print(page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_goodwill_em",
+    ),
+    Interface(
+        name="stock_peer_comparison_em",
+        category="company_analysis",
+        desc="A 股同行比较：杜邦分析、成长性、规模与估值四类比较，包含行业平均/中值行",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"dupont"',
+                "dupont 杜邦 / growth 成长性 / scale 规模 / valuation 估值",
+            ),
+            Param("code", "str", False, '"000895"', "6 位 A 股代码"),
+            Param("market", "str", False, '"sz"', "sh / sz / bj；未知回退 sz"),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_peer_comparison_em\n"
+            "from em.domain.queries import StockPeerComparisonQuery\n\n"
+            'page = stock_peer_comparison_em(StockPeerComparisonQuery(dataset="dupont"))\n'
+            "print(page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_peer_comparison_em",
+    ),
+    Interface(
+        name="stock_issuance_em",
+        category="issuance",
+        desc="A 股新股申购与打新收益率、首发申报、上会、IPO 辅导、注册审核、注册制达标企业、配股与增发",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"apply"',
+                "apply / declare / review / tutor / register / qualified / allotment / seasoned_issue",
+            ),
+            Param(
+                "market",
+                "str",
+                False,
+                '"all"',
+                "apply 与 register 的市场范围：all / sh / sz / bj / kcb / cy；apply.sh 含科创板，register.sh 仅沪主板；未知回退 all",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_issuance_em\n"
+            "from em.domain.queries import StockIssuanceQuery\n\n"
+            'page = stock_issuance_em(StockIssuanceQuery(dataset="apply", market="sh"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_issuance_em",
+    ),
+    Interface(
+        name="stock_company_event_em",
+        category="company_event",
+        desc="公司动态、重大合同与券商业绩月报；由 dataset 选择报表，日期留空时取最新可用日期或最近一年",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"calendar"',
+                "calendar 公司动态 / major_contract 重大合同 / broker_monthly 券商业绩月报",
+            ),
+            Param(
+                "date",
+                "str | None",
+                False,
+                "None",
+                "calendar 与 broker_monthly 的日期 YYYYMMDD；留空取上游最新可用日期",
+            ),
+            Param(
+                "start_date",
+                "str | None",
+                False,
+                "None",
+                "major_contract 起始日期 YYYYMMDD；两端留空取最近一年，只给起始取到今天",
+            ),
+            Param(
+                "end_date",
+                "str | None",
+                False,
+                "None",
+                "major_contract 结束日期 YYYYMMDD；只给结束只取那一天",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_company_event_em\n"
+            "from em.domain.queries import StockCompanyEventQuery\n\n"
+            'page = stock_company_event_em(StockCompanyEventQuery(dataset="calendar", date="20261210"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_company_event_em",
+    ),
+    Interface(
         name="pledge_data_em",
         category="pledge",
         desc="股权质押市场概况、上市公司质押比例、明细、行业和机构分布；由 dataset 选择报表，日期留空取最近交易日",
@@ -3295,6 +3547,85 @@ _INTERFACES: tuple[Interface, ...] = (
             "print(page.items[0].as_dict())"
         ),
         dataframe_variant="df_stock_connect_em",
+    ),
+    Interface(
+        name="stock_hsgt_fund_min_em",
+        category="stock_connect",
+        desc="北向/南向资金当日分时净流入（金额单位元；北向上游当前全为 0）",
+        documented=True,
+        inputs=(
+            Param(
+                "market",
+                "str",
+                False,
+                '"south"',
+                "north 北向（沪股通 / 深股通）/ south 南向（港股通沪 / 港股通深）",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _HSGT_FUND_MIN_FIELDS),
+        container_fields=tuple(Field(*f) for f in _HSGT_FUND_MIN_SERIES_FIELDS),
+        example=(
+            "from em import stock_hsgt_fund_min_em\n"
+            "from em.domain.queries import HsgtFundMinQuery\n"
+            "\n"
+            'series = stock_hsgt_fund_min_em(HsgtFundMinQuery(market="south"))\n'
+            "print(series.market, series.date, len(series.items))\n"
+            "print(series.items[-1])"
+        ),
+        dataframe_variant="df_stock_hsgt_fund_min_em",
+    ),
+    Interface(
+        name="stock_hsgt_sh_hk_spot_em",
+        category="stock_connect",
+        desc="港股通（沪>港）全部标的行情快照（价格港元、成交量股、成交额港元）",
+        documented=True,
+        inputs=(
+            Param(
+                "query",
+                "HsgtHkSpotQuery | None",
+                False,
+                "None",
+                "无业务筛选参数，仅用于统一查询签名",
+            ),
+            Param("settings", "Settings | None", False, "None", "留空从环境变量读取"),
+        ),
+        outputs=tuple(Field(*f) for f in _HK_STOCK_LIST_FIELDS),
+        container_fields=tuple(Field(*f) for f in _HK_STOCK_PAGE_FIELDS),
+        example=(
+            "from em import stock_hsgt_sh_hk_spot_em\n"
+            "from em.domain.queries import HsgtHkSpotQuery\n"
+            "\n"
+            "page = stock_hsgt_sh_hk_spot_em(HsgtHkSpotQuery())\n"
+            "print(page.total, len(page.items))\n"
+            "for q in page.items[:3]:\n"
+            "    print(q.code, q.name, q.price, q.change_pct)"
+        ),
+        dataframe_variant="df_stock_hsgt_sh_hk_spot_em",
+    ),
+    Interface(
+        name="stock_account_em",
+        category="account",
+        desc="全市场股票账户与两融账户历史统计；由 dataset 选择月度股票账户或日度两融账户",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"stock_account"',
+                "stock_account 股票账户统计（月度，上游止于 2023-08）/ "
+                "margin_account 两融账户统计（日度）",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_account_em\n"
+            "from em.domain.queries import StockAccountQuery\n\n"
+            'page = stock_account_em(StockAccountQuery(dataset="margin_account"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[-1].as_dict())"
+        ),
+        dataframe_variant="df_stock_account_em",
     ),
     Interface(
         name="stock_financial_indicator_em",
@@ -3648,10 +3979,17 @@ _INTERFACES: tuple[Interface, ...] = (
     Interface(
         name="stock_notices_em",
         category="notice",
-        desc="沪深京 A 股公告索引，可按公告类型、代码和日期范围过滤并返回详情链接；日期留空取最近一个有公告的完整自然日（跳过今天）",
+        desc="沪深京 A 股及科创板公告索引，可按公告类型、代码和日期范围过滤并返回详情链接；日期留空取最近一个有公告的完整自然日（跳过今天）",
         documented=True,
         inputs=(
             Param("code", "str | None", False, "None", "6 位 A 股代码；留空查询市场公告"),
+            Param(
+                "ann_type",
+                "str",
+                False,
+                '"A"',
+                "公告板块：A 全部 A 股 / KCB 科创板；科创板 total_hits 上游截断为 50000",
+            ),
             Param(
                 "notice_type",
                 "str",
@@ -3666,7 +4004,9 @@ _INTERFACES: tuple[Interface, ...] = (
             "from em import stock_notices_em\n"
             "from em.domain.queries import StockNoticeQuery\n\n"
             'page = stock_notices_em(StockNoticeQuery(code="600519", start_date="20260101"))\n'
-            "for notice in page.items[:3]:\n    print(notice.notice_date, notice.title, notice.url)"
+            "for notice in page.items[:3]:\n    print(notice.notice_date, notice.title, notice.url)\n"
+            "\n"
+            'kcb = stock_notices_em(StockNoticeQuery(ann_type="KCB", start_date="20261201"))'
         ),
         dataframe_variant="df_stock_notices_em",
     ),
@@ -3891,7 +4231,15 @@ _PAGING: dict[str, Paging] = {
     "shareholder_data_em": _paging("per_dataset", 50, 500),
     "stock_bid_ask_em": _paging("single_call"),
     "stock_changes_em": _paging("single_call"),
+    "stock_company_event_em": _paging("paginated", 500),
+    "stock_goodwill_em": _paging("paginated", 500),
+    "stock_peer_comparison_em": _paging("single_call"),
     "stock_connect_em": _paging("per_dataset", 500, 1000, 2000),
+    "stock_account_em": _paging("paginated", 500),
+    "stock_cyq_em": _paging("single_call"),
+    "stock_hsgt_fund_min_em": _paging("single_call"),
+    "stock_hsgt_sh_hk_spot_em": _paging("paginated", 100, default=100),
+    "stock_intraday_em": _paging("single_call"),
     "stock_dividend_em": _paging("paginated", 500),
     "stock_financial_indicator_em": _paging("paginated", 50),
     "stock_balance_sheet_em": _paging("paginated", 500),
@@ -3903,6 +4251,7 @@ _PAGING: dict[str, Paging] = {
     "stock_fund_flow_individual_rank_em": _paging("paginated", 100, default=100),
     "stock_fund_flow_main_em": _paging("paginated", 100, default=100),
     "stock_info_em": _paging("single_call"),
+    "stock_issuance_em": _paging("paginated", 500),
     "stock_kline_em": _paging("single_call"),
     "stock_limit_pool_em": _paging("single_call"),
     "stock_list_all_em": _paging("paginated", 100, default=100),
@@ -3914,6 +4263,7 @@ _PAGING: dict[str, Paging] = {
     "stock_restricted_release_em": _paging("paginated", 500),
     "stock_suspension_em": _paging("paginated", 500),
     "stock_trends_em": _paging("single_call"),
+    "stock_zh_a_hist_pre_min_em": _paging("single_call"),
     "stock_valuation_em": _paging("paginated", 500),
 }
 

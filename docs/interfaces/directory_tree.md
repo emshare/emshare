@@ -40,12 +40,24 @@ em/                                          # 东方财富行情抓取
 │   │   │   ├── stock_info/                  # 个股基本信息（stock_info_em.py，stock/get）
 │   │   │   ├── stock_valuation/             # 个股历史估值（stock_valuation_em.py）
 │   │   │   ├── stock_bid_ask/               # 个股五档盘口（stock_bid_ask_em.py，stock/get）
-│   │   │   └── stock_changes/               # 盘口异动（stock_changes_em.py，push2ex）
+│   │   │   ├── stock_changes/               # 盘口异动（stock_changes_em.py，push2ex）
+│   │   │   ├── stock_cyq/                   # 筹码分布（stock_cyq_em.py，本地算法）
+│   │   │   ├── stock_intraday/              # 当日逐笔成交（stock_intraday_em.py，details/get）
+│   │   │   └── stock_zh_a_hist_pre_min/     # 含盘前分钟的当日分时（stock_zh_a_hist_pre_min_em.py）
 │   │   ├── ashare_corporate_actions/        # 公司行动
 │   │   │   ├── stock_dividend/              # 分红送配（stock_dividend_em.py）
 │   │   │   ├── stock_repurchase/            # 股票回购（stock_repurchase_em.py）
 │   │   │   ├── stock_restricted_release/    # 限售股解禁（stock_restricted_release_em.py）
 │   │   │   └── stock_suspension/            # 停复牌（stock_suspension_em.py）
+│   │   ├── ashare_issuance/                 # 发行与 IPO 审核
+│   │   │   └── stock_issuance/              # 统一查询（stock_issuance_em.py）
+│   │   ├── ashare_company_events/           # 公司动态与重大合同
+│   │   │   └── stock_company_event/         # 统一查询（stock_company_event_em.py）
+│   │   ├── ashare_company_analysis/         # 公司分析
+│   │   │   ├── stock_goodwill/              # 商誉（stock_goodwill_em.py）
+│   │   │   └── stock_peer_comparison/       # 同行比较（stock_peer_comparison_em.py）
+│   │   ├── ashare_market/                   # 市场账户
+│   │   │   └── stock_account/               # 股票账户与两融账户（stock_account_em.py）
 │   │   ├── ashare_billboard/                # 龙虎榜（数据中心）
 │   │   │   ├── billboard_detail/            # 龙虎榜详情（billboard_detail_em.py）
 │   │   │   ├── billboard_stock_stats/       # 个股上榜统计（billboard_stock_stats_em.py）
@@ -108,8 +120,10 @@ em/                                          # 东方财富行情抓取
 │   │   ├── option_market/.gitkeep           # 期权市场（占位）
 │   │   ├── futures_market/.gitkeep          # 期货市场（占位）
 │   │   ├── special_quotes/.gitkeep          # 特色行情（占位）
-│   │   ├── stock_connect/                   # 沪深港通统一查询
-│   │   │   └── stock_connect_em.py          # 沪深港通（stock_connect_em.py）
+│   │   ├── stock_connect/                   # 沪深港通
+│   │   │   ├── stock_connect_em.py          # 统一查询（stock_connect_em.py）
+│   │   │   ├── stock_hsgt_fund_min/         # 北向/南向资金分时（stock_hsgt_fund_min_em.py）
+│   │   │   └── stock_hsgt_sh_hk_spot/       # 港股通（沪>港）行情（stock_hsgt_sh_hk_spot_em.py）
 │   │   ├── fund_flow_rankings.py            # 资金流排行公共请求构造与响应映射（跨分组共用）
 │   │   ├── config.py                        # 域名 / 请求头 / 字段集 / 周期与复权映射
 │   │   ├── request.py                       # ClistRequest / KlineRequest / TrendsRequest / FundFlowRequest / LimitPoolRequest / StockGetRequest / StockChangesRequest / BoardChangesRequest / DatacenterRequest / NoticeRequest

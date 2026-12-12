@@ -35,6 +35,7 @@ from em.domain.models import (
     BoardFundFlowSeries,
     BoardListPage,
     CashFlowStatement,
+    ChipDistributionSeries,
     DataRecordPage,
     EarningsExpress,
     EarningsForecast,
@@ -43,8 +44,10 @@ from em.domain.models import (
     FundFlowSeries,
     FundListPage,
     HkStockListPage,
+    HsgtFundMinSeries,
     IncomeStatement,
     IndexListPage,
+    IntradaySeries,
     KlineSeries,
     LimitPoolPage,
     QuotePage,
@@ -1473,6 +1476,303 @@ def to_data_record_dataframe(
     return pd.DataFrame(rows, columns=output_columns)  # type: ignore[no-any-return, unused-ignore]
 
 
+STOCK_ISSUANCE_COLUMNS_ZH = {
+    "code": "代码",
+    "name": "简称",
+    "market": "市场",
+    "apply_code": "申购代码",
+    "apply_date": "申购日期",
+    "result_date": "中签结果公告日",
+    "ballot_num_date": "中签号公布日",
+    "ballot_pay_date": "中签缴款日期",
+    "issue_price": "发行价",
+    "industry_pe": "行业市盈率",
+    "issue_pe": "发行市盈率",
+    "online_issue_shares": "网上发行数量",
+    "online_apply_upper": "网上申购上限",
+    "top_apply_market_cap": "顶格申购需配市值",
+    "latest_price": "最新价",
+    "online_lottery_rate": "网上中签率",
+    "online_valid_shares": "网上有效申购股数",
+    "online_valid_accounts": "网上有效申购户数",
+    "online_oversubscribe": "网上超额认购倍数",
+    "offline_lottery_rate": "网下配售中签率",
+    "offline_valid_shares": "网下有效申购股数",
+    "offline_valid_accounts": "网下有效申购户数",
+    "offline_oversubscribe": "网下配售认购倍数",
+    "inquiry_multiple": "询价累计报价倍数",
+    "offline_quote_count": "配售对象报价家数",
+    "first_day_open_premium_pct": "首日开盘溢价",
+    "first_day_close_change_pct": "上市首日收盘涨跌幅",
+    "first_day_high_change_pct": "首日最高涨幅",
+    "first_day_average_price": "首日均价",
+    "profit_per_lot": "每中一签获利",
+    "apply_fund_upper": "顶格申购所需资金",
+    "apply_fund_100": "稳获百股所需资金",
+    "profit_per_100_shares": "每百股获利",
+    "annualized_return_pct": "约合年化收益",
+    "apply_fund": "参与申购资金",
+    "apply_account_count": "参与申购人数",
+    "fund_lock_days": "资金占用天数",
+    "close_price": "收盘价",
+    "turnover_rate": "换手率",
+    "info_code": "招股说明书信息代码",
+    "org_code": "机构代码",
+    "ipo_yield": "打新收益率",
+    "declare_org": "申报企业",
+    "state": "审核状态",
+    "reg_address": "注册地",
+    "recommend_org": "保荐机构",
+    "law_firm": "律师事务所",
+    "account_firm": "会计师事务所",
+    "end_date": "更新日期",
+    "is_register": "是否注册制",
+    "review_date": "上会日期",
+    "review_state": "审核状态",
+    "review_member": "参会委员",
+    "notice_date": "公告日期",
+    "listing_date": "上市日期",
+    "issue_shares": "发行数量",
+    "finance_amount": "拟融资额",
+    "par_value": "每股面值",
+    "total_shares_after": "发行后总股本",
+    "issue_ratio_after": "发行后发行比例",
+    "lead_underwriter": "主承销商",
+    "underwrite_way": "承销方式",
+    "tutor_object": "辅导对象",
+    "tutor_org_code": "辅导机构代码",
+    "tutor_org": "辅导机构",
+    "process_state": "辅导备案状态",
+    "dispatch_org": "派出机构",
+    "report_type": "报告类型",
+    "report_title": "报告标题",
+    "record_date": "备案日期",
+    "industry": "所属行业",
+    "accept_date": "受理日期",
+    "update_date": "更新日期",
+    "is_registration": "是否注册制",
+    "org_name": "企业名称",
+    "org_type": "企业类型",
+    "business_scope": "经营范围",
+    "year_1y": "最近年度",
+    "operate_income_1y": "最近一年营业收入",
+    "net_profit_1y": "最近一年净利润",
+    "accum_net_profit_2y": "最近两年累计净利润",
+    "accum_operate_income_3y": "最近三年累计营业收入",
+    "accum_research_3y": "最近三年累计研发投入",
+    "research_ratio_3y": "最近三年研发投入占比",
+    "accum_cashflow_3y": "最近三年累计经营现金流",
+    "total_market_cap": "总市值",
+    "review_result": "审核结果",
+    "found_date": "成立日期",
+    "legal_person": "法定代表人",
+    "chairman": "董事长",
+    "allotment_code": "配股代码",
+    "allotment_name": "配股简称",
+    "allotment_ratio": "每 10 股配股数",
+    "total_shares_before": "配股前总股本",
+    "equity_record_date": "股权登记日",
+    "pay_start_date": "缴款起始日",
+    "pay_end_date": "缴款截止日",
+    "ex_dividend_date": "除权日",
+    "raise_funds": "募集资金",
+    "net_raise_funds": "募集净额",
+    "first_notice_date": "首次公告日",
+    "change_pct": "涨跌幅",
+    "issue_way": "发行方式",
+    "placing_ratio": "配售比例",
+    "shares_before": "发行前总股本",
+    "shares_after": "发行后总股本",
+    "seo_type": "增发类型",
+    "issue_object": "发行对象",
+    "issue_listing_date": "发行上市日",
+    "offline_placing_shares": "网下配售数量",
+    "frozen_capital": "冻结资金",
+    "bvps_before": "发行前每股净资产",
+    "bvps_after": "发行后每股净资产",
+    "price_principle": "定价原则",
+    "ballot_num": "中签号码",
+    "issue_date": "发行日期",
+}
+
+STOCK_COMPANY_EVENT_COLUMNS_ZH = {
+    "trade_date": "交易日",
+    "code": "代码",
+    "name": "简称",
+    "event_type": "事件类型",
+    "content": "内容",
+    "contract_name": "合同名称",
+    "contract_type": "合同类型",
+    "counterparty": "合同对方",
+    "counterparty_relation": "对方关联关系",
+    "signatory": "签署方",
+    "signatory_relation": "签署方关联关系",
+    "amount": "合同金额",
+    "year": "年份",
+    "sign_date": "签署日期",
+    "notice_date": "公告日期",
+    "update_date": "更新日期",
+    "effect": "合同影响",
+    "is_abolished": "是否废止",
+    "remark": "备注",
+    "recent_1d_change_pct": "公告后 1 日涨跌幅",
+    "recent_20d_change_pct": "公告后 20 日涨跌幅",
+    "last_year_revenue": "最近一年营业收入",
+    "operating_revenue": "营业收入",
+    "amount_to_revenue_pct": "合同金额占营收比例",
+    "end_date": "统计月份末",
+    "net_profit": "当月净利润",
+    "net_profit_yoy": "净利润同比",
+    "net_profit_qoq": "净利润环比",
+    "accum_net_profit": "累计净利润",
+    "accum_net_profit_yoy": "累计净利润同比",
+    "operating_income": "当月营业收入",
+    "operating_income_yoy": "营业收入同比",
+    "operating_income_qoq": "营业收入环比",
+    "accum_operating_income": "累计营业收入",
+    "accum_operating_income_yoy": "累计营业收入同比",
+    "net_assets": "净资产",
+    "net_assets_yoy": "净资产同比",
+}
+
+
+def to_stock_issuance_dataframe(
+    page: DataRecordPage, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """发行与 IPO 审核数据的 DataFrame 版，字段随 dataset 变化。"""
+    return _named_record_dataframe(page, STOCK_ISSUANCE_COLUMNS_ZH, columns)
+
+
+STOCK_GOODWILL_COLUMNS_ZH = {
+    "code": "代码",
+    "name": "简称",
+    "market": "板块",
+    "org_code": "机构代码",
+    "listing_date": "上市日期",
+    "industry": "所属行业",
+    "report_date": "报告期",
+    "notice_date": "公告日期",
+    "goodwill": "商誉",
+    "previous_goodwill": "上期商誉",
+    "goodwill_change": "商誉变动",
+    "net_assets": "净资产",
+    "goodwill_ratio": "商誉占净资产比例",
+    "net_profit": "归母净利润",
+    "net_profit_change_pct": "净利润变动比例",
+    "net_profit_yoy_pct": "净利润同比",
+    "industry_name": "行业",
+    "industry_code": "行业代码",
+    "company_count": "公司数",
+    "net_assets_change_pct": "净资产变动比例",
+    "goodwill_state": "商誉状态",
+    "impairment_state": "减值状态",
+    "forecast_report_date": "预测基准报告期",
+    "predict_net_profit_lower": "预测净利润下限",
+    "predict_net_profit_upper": "预测净利润上限",
+    "change_upper_pct": "变动上限",
+    "change_lower_pct": "变动下限",
+    "forecast_summary": "业绩预告摘要",
+    "forecast_reason": "业绩预告原因",
+    "forecast_type": "预告类型",
+    "same_period_net_profit": "上年同期净利润",
+    "newest_goodwill": "最新商誉",
+}
+
+STOCK_PEER_COMPARISON_COLUMNS_ZH = {
+    "target_secucode": "目标证券代码",
+    "peer_code": "对比代码",
+    "peer_name": "对比名称",
+    "target_code": "目标代码",
+    "target_name": "目标名称",
+    "peer_secucode": "对比证券代码",
+    "roe_l3": "ROE 最新",
+    "roe_l2": "ROE 前一期",
+    "roe_l1": "ROE 前两期",
+    "roe_avg": "ROE 平均",
+    "net_margin_l3": "净利率最新",
+    "net_margin_l2": "净利率前一期",
+    "net_margin_l1": "净利率前两期",
+    "net_margin_avg": "净利率平均",
+    "asset_turnover_l3": "总资产周转率最新",
+    "asset_turnover_l2": "总资产周转率前一期",
+    "asset_turnover_l1": "总资产周转率前两期",
+    "asset_turnover_avg": "总资产周转率平均",
+    "equity_multiplier_l3": "权益乘数最新",
+    "equity_multiplier_l2": "权益乘数前一期",
+    "equity_multiplier_l1": "权益乘数前两期",
+    "equity_multiplier_avg": "权益乘数平均",
+    "revenue_yoy": "营收同比",
+    "eps_yoy": "每股收益同比",
+    "net_profit_yoy": "净利润同比",
+    "net_profit_3y": "净利润三年复合",
+    "revenue_3y": "营收三年复合",
+    "eps_3y": "每股收益三年复合",
+    "revenue_ttm": "营收 TTM",
+    "eps_ttm": "每股收益 TTM",
+    "net_profit_ttm": "净利润 TTM",
+    "eps_forecast_1y": "每股收益预测 1 年",
+    "eps_forecast_2y": "每股收益预测 2 年",
+    "eps_forecast_3y": "每股收益预测 3 年",
+    "net_profit_forecast_1y": "净利润预测 1 年",
+    "net_profit_forecast_2y": "净利润预测 2 年",
+    "net_profit_forecast_3y": "净利润预测 3 年",
+    "revenue_forecast_1y": "营收预测 1 年",
+    "revenue_forecast_2y": "营收预测 2 年",
+    "revenue_forecast_3y": "营收预测 3 年",
+    "ranking": "排名",
+    "peer_count": "同行数",
+    "total_market_cap": "总市值",
+    "free_market_cap": "流通市值",
+    "operating_income": "营业收入",
+    "net_profit": "净利润",
+    "report_type": "报告类型",
+    "total_market_cap_rank": "总市值排名",
+    "free_market_cap_rank": "流通市值排名",
+    "operating_income_rank": "营收排名",
+    "net_profit_rank": "净利润排名",
+    "pe": "PE",
+    "pe_ttm": "PE 滚动",
+    "pe_1y": "PE 1 年",
+    "pe_2y": "PE 2 年",
+    "pe_3y": "PE 3 年",
+    "ps": "PS",
+    "ps_ttm": "PS 滚动",
+    "ps_1y": "PS 1 年",
+    "ps_2y": "PS 2 年",
+    "ps_3y": "PS 3 年",
+    "pb": "PB",
+    "pb_mrq": "PB 最新",
+    "pce_ttm": "PCE 滚动",
+    "pce": "PCE 估值",
+    "pcf_ttm": "PCF 滚动",
+    "pcf": "PCF 估值",
+    "equity_multiplier": "权益乘数",
+    "peg": "PEG",
+    "report_date": "报告期",
+}
+
+
+def to_stock_company_event_dataframe(
+    page: DataRecordPage, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """公司动态、重大合同与券商业绩月报的 DataFrame 版。"""
+    return _named_record_dataframe(page, STOCK_COMPANY_EVENT_COLUMNS_ZH, columns)
+
+
+def to_stock_goodwill_dataframe(
+    page: DataRecordPage, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """商誉专题数据的 DataFrame 版。"""
+    return _named_record_dataframe(page, STOCK_GOODWILL_COLUMNS_ZH, columns)
+
+
+def to_stock_peer_comparison_dataframe(
+    page: DataRecordPage, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """同行比较数据的 DataFrame 版。"""
+    return _named_record_dataframe(page, STOCK_PEER_COMPARISON_COLUMNS_ZH, columns)
+
+
 # 新增估值与公司行动接口沿用行情 / K 线的默认中文列名；领域字段仍为英文。
 STOCK_FINANCIAL_INDICATOR_COLUMNS_ZH = {
     field.field: field.label
@@ -2109,3 +2409,126 @@ def to_stock_notices_dataframe(
     naming = {**default_names, **(columns or {})}
     rows = [{naming[field]: getattr(item, field) for field in fields} for item in page.items]
     return pd.DataFrame(rows, columns=[naming[field] for field in fields])  # type: ignore[no-any-return, unused-ignore]
+
+
+STOCK_ACCOUNT_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "stock_account": {
+        "statistics_month": "统计月份",
+        "new_investors": "新增投资者数量（户）",
+        "new_investors_qoq_pct": "新增投资者环比（%）",
+        "new_investors_yoy_pct": "新增投资者同比（%）",
+        "end_investors": "期末投资者数量（户）",
+        "end_investors_a": "期末A股账户数（户）",
+        "end_investors_b": "期末B股账户数（户）",
+        "close_price": "上证指数收盘",
+        "change_pct": "上证指数涨跌幅（%）",
+        "total_market_cap": "沪深总市值（元）",
+        "average_market_cap": "沪深户均市值（元）",
+        "statistics_month_text": "统计月份文本",
+    },
+    "margin_account": {
+        "statistics_date": "统计日期",
+        "date_mark": "日期标记",
+        "financing_balance": "融资余额（元）",
+        "securities_balance": "融券余额（元）",
+        "margin_balance": "融资融券余额（元）",
+        "balance_ratio": "融资融券余额占流通市值（%）",
+        "financing_buy_amount": "融资买入额（元）",
+        "securities_sell_amount": "融券卖出额（元）",
+        "margin_trade_amount": "融资融券交易额（元）",
+        "trade_amount_ratio": "融资融券交易额占比（%）",
+        "security_company_count": "证券公司数量（家）",
+        "business_department_count": "营业部数量（家）",
+        "individual_investor_count": "个人投资者数量（户）",
+        "institution_investor_count": "机构投资者数量（户）",
+        "trading_investor_count": "参与交易的投资者数量（户）",
+        "margin_liability_investor_count": "有融资融券负债的投资者数量（户）",
+        "fund_market_cap": "基金总市值（元）",
+        "total_guarantee": "担保物总价值（元）",
+        "average_guarantee_ratio": "平均维持担保比例（%）",
+        "sci_close_price": "上证指数收盘",
+        "sci_change_pct": "上证指数涨跌幅（%）",
+        "substitution_cap": "补充担保物市值（元）",
+    },
+}
+
+
+def to_stock_account_dataframe(
+    page: DataRecordPage,
+    dataset: str = "stock_account",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """股票账户 / 两融账户统计的完整中文列；按 dataset 选择列名映射。"""
+    defaults = STOCK_ACCOUNT_COLUMNS_ZH.get(dataset)
+    if defaults is None:
+        raise ValueError(f"未知账户数据类型：{dataset}")
+    return _named_record_dataframe(page, defaults, columns)
+
+
+STOCK_HSGT_FUND_MIN_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "north": {
+        "date": "日期",
+        "time": "时间",
+        "sh_connect": "沪股通净流入（元）",
+        "sz_connect": "深股通净流入（元）",
+        "total": "北向资金净流入（元）",
+    },
+    "south": {
+        "date": "日期",
+        "time": "时间",
+        "sh_connect": "港股通（沪）净流入（元）",
+        "sz_connect": "港股通（深）净流入（元）",
+        "total": "南向资金净流入（元）",
+    },
+}
+_HSGT_FUND_MIN_FIELDS = ("date", "time", "sh_connect", "sz_connect", "total")
+
+
+def to_stock_hsgt_fund_min_dataframe(
+    series: HsgtFundMinSeries,
+    market: str = "south",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """沪深港通资金分时的完整中文列；北向 / 南向使用不同列名。"""
+    naming = {**STOCK_HSGT_FUND_MIN_COLUMNS_ZH[market], **(columns or {})}
+    return _records_frame(series.items, naming, _HSGT_FUND_MIN_FIELDS)
+
+
+STOCK_INTRADAY_COLUMNS_ZH: dict[str, str] = {
+    "time": "时间",
+    "price": "成交价",
+    "volume": "成交量（手）",
+    "trades": "笔数",
+    "direction": "买卖盘性质",
+}
+_INTRADAY_FIELDS = tuple(STOCK_INTRADAY_COLUMNS_ZH)
+
+
+def to_stock_intraday_dataframe(
+    series: IntradaySeries, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """当日逐笔成交的完整中文列，空结果保留列头。"""
+    naming = {**STOCK_INTRADAY_COLUMNS_ZH, **(columns or {})}
+    return _records_frame(series.items, naming, _INTRADAY_FIELDS)
+
+
+STOCK_CYQ_COLUMNS_ZH: dict[str, str] = {
+    "date": "日期",
+    "benefit_part": "获利比例",
+    "average_cost": "平均成本",
+    "cost_90_low": "90%成本下界",
+    "cost_90_high": "90%成本上界",
+    "concentration_90": "90%集中度",
+    "cost_70_low": "70%成本下界",
+    "cost_70_high": "70%成本上界",
+    "concentration_70": "70%集中度",
+}
+_CYQ_FIELDS = tuple(STOCK_CYQ_COLUMNS_ZH)
+
+
+def to_stock_cyq_dataframe(
+    series: ChipDistributionSeries, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """筹码分布的完整中文列，空结果保留列头。"""
+    naming = {**STOCK_CYQ_COLUMNS_ZH, **(columns or {})}
+    return _records_frame(series.items, naming, _CYQ_FIELDS)

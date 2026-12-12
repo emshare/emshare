@@ -22,6 +22,7 @@
 | dataset | 数据集 | 主要条件 |
 | --- | --- | --- |
 | `count` | 股东户数 | `report_date` 可选，留空取各股最新；可传 `code` |
+| `count_history` | 个股股东户数全历史（23 列） | 必须传 6 位 `code`；忽略 `report_date`，返回该股全部统计期 |
 | `holdings` | 十大股东持股明细 | `report_date`（留空：给了 `code` 取该股最新报告期，否则取最近季末）、`code`、`holder_type`、`change_type` |
 | `free_holdings` | 十大流通股东明细 | `report_date`（留空：给了 `code` 取该股最新报告期，否则取最近季末）、`code` |
 | `holder_change` | 股东持股变动统计 | `report_date`（留空取最近季末） |
@@ -33,15 +34,15 @@
 
 `dataset` 默认 `holdings`；`report_date`、`code`、`limit` 默认 `None`；`holder_type` 默认“个人”，`change_type` 默认“新进”。后两项仅过滤 `holdings`，其中 `holder_type` 还用于 `holder_teamwork`。
 
-日期为 `YYYYMMDD`，校验实际日历日期。持股报表一般传季末，`count` 可传其他统计日。`count` 留空报告期时使用 `RPT_HOLDERNUMLATEST` 取各股最新记录，指定日期时使用 `RPT_HOLDERNUM_DET`；其他有报告期的 dataset 留空时，未给 `code` 取最近季末，给了 `code` 的个股报表（holdings / free_holdings / holder_analysis）取该股最新 `END_DATE`。`holdings` 取最新报告期时不带 `holder_type` / `change_type` 过滤，若该期没有匹配的股东则返回空结果，不会回退到更早的报告期。全市场股东报表数据量可能很大：`holdings` / `free_holdings` / `holder_change` / `holder_analysis` / `holder_statistics` 不传 `limit` 时默认只取前 10000 条，`holder_teamwork` 默认前 5000 条；传 `limit=0` 才取全部。`code` 仅作用于上表列明的数据集。
+日期为 `YYYYMMDD`，校验实际日历日期。持股报表一般传季末，`count` 可传其他统计日。`count` 留空报告期时使用 `RPT_HOLDERNUMLATEST` 取各股最新记录，指定日期时使用 `RPT_HOLDERNUM_DET`；`count_history` 固定使用 `RPT_HOLDERNUM_DET`，必须传 6 位 `code`，忽略 `report_date`，按 `END_DATE` 降序返回该股全部历史 23 列（含 `SECUCODE`、股本变动、统计日收盘价与市场代码）；其他有报告期的 dataset 留空时，未给 `code` 取最近季末，给了 `code` 的个股报表（holdings / free_holdings / holder_analysis）取该股最新 `END_DATE`。`holdings` 取最新报告期时不带 `holder_type` / `change_type` 过滤，若该期没有匹配的股东则返回空结果，不会回退到更早的报告期。全市场股东报表数据量可能很大：`holdings` / `free_holdings` / `holder_change` / `holder_analysis` / `holder_statistics` 不传 `limit` 时默认只取前 10000 条，`holder_teamwork` 默认前 5000 条；传 `limit=0` 才取全部。`code` 仅作用于上表列明的数据集。
 
 ## 输入参数 `ShareholderQuery`
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
-| `dataset` | `str` | 否 | `"holdings"` | count / holdings / free_holdings / holder_change / holder_analysis / holder_statistics / holder_teamwork |
-| `report_date` | `str \| None` | 否 | `None` | 报告期 YYYYMMDD，持股报表一般使用季末；留空时 count 取各股最新，未给 code 的其他报表取最近季末，给了 code 的个股报表取该股最新报告期；holder_teamwork 不使用 |
-| `code` | `str \| None` | 否 | `None` | 股票代码；支持 holdings、free_holdings、holder_analysis、count |
+| `dataset` | `str` | 否 | `"holdings"` | count / count_history / holdings / free_holdings / holder_change / holder_analysis / holder_statistics / holder_teamwork |
+| `report_date` | `str \| None` | 否 | `None` | 报告期 YYYYMMDD，持股报表一般使用季末；留空时 count 取各股最新，未给 code 的其他报表取最近季末，给了 code 的个股报表取该股最新报告期；count_history 与 holder_teamwork 不使用 |
+| `code` | `str \| None` | 否 | `None` | 股票代码；支持 count_history（必填 6 位）、holdings、free_holdings、holder_analysis、count |
 | `holder_type` | `str` | 否 | `"个人"` | 股东类型过滤，仅 holdings / holder_teamwork 使用；“其它”会按上游写法“其他”归一（忽略首尾空白） |
 | `change_type` | `str` | 否 | `"新进"` | 持股变动过滤，仅 holdings 使用：新进 / 增加 / 不变 / 减少 |
 | `limit` | `int \| None` | 否 | `None` | 最多返回条数；None 时 holdings / free_holdings / holder_change / holder_analysis / holder_statistics 默认 10000 条、holder_teamwork 默认 5000 条，其他数据集不限制；0 表示不限制 |
@@ -86,6 +87,36 @@ DataFrame 默认使用上表英文领域字段，顺序与 `fields` 一致；`co
 | `average_shares` | `AVG_HOLD_NUM` | 股 / 户 | 户均持股数 |
 | `total_market_value` | `TOTAL_MARKET_CAP` | 元 | 总市值 |
 | `total_shares` | `TOTAL_A_SHARES` | 股 | 总股本 |
+
+### count_history
+
+报表：`RPT_HOLDERNUM_DET`。必须传 6 位 `code`，返回该股全部统计期（实测 002631 共 136 期），按 `END_DATE` 降序；`PRE_E_DATE`、`HOLD_N_DATE` 保留上游 `MM/DD` 文本。
+
+| 领域字段 | 上游列 | 单位 | 含义 |
+| --- | --- | --- | --- |
+| `code` | `SECURITY_CODE` | — | 股票代码 |
+| `secucode` | `SECUCODE` | — | 带市场后缀的证券代码 |
+| `name` | `SECURITY_NAME_ABBR` | — | 股票简称 |
+| `holder_count` | `HOLDER_NUM` | 户 | 股东户数（历史） |
+| `previous_holder_count` | `PRE_HOLDER_NUM` | 户 | 上期股东户数 |
+| `holder_count_change` | `HOLDER_NUM_CHANGE` | 户 | 股东户数变化 |
+| `holder_count_change_pct` | `HOLDER_NUM_RATIO` | % | 股东户数变化比例 |
+| `interval_change_pct` | `INTERVAL_CHRATE` | % | 区间涨跌幅 |
+| `report_date` | `END_DATE` | — | 本次统计日 |
+| `previous_report_date` | `PRE_END_DATE` | — | 上次统计日 |
+| `previous_report_date_short` | `PRE_E_DATE` | — | 上游上次统计日短文本 |
+| `average_market_value` | `AVG_MARKET_CAP` | 元 / 户 | 户均市值 |
+| `average_shares` | `AVG_HOLD_NUM` | 股 / 户 | 户均持股数 |
+| `total_market_value` | `TOTAL_MARKET_CAP` | 元 | 总市值 |
+| `total_shares` | `TOTAL_A_SHARES` | 股 | 总股本 |
+| `notice_date` | `HOLD_NOTICE_DATE` | — | 公告日 |
+| `notice_date_short` | `HOLD_N_DATE` | — | 上游公告日短文本 |
+| `change_shares` | `CHANGE_SHARES` | 股 | 股本变动数量 |
+| `change_reason` | `CHANGE_REASON` | — | 股本变动原因 |
+| `close_price` | `CLOSE_PRICE` | 元 | 统计日收盘价 |
+| `trade_market_code` | `TRADE_MARKET_CODE` | — | 上游交易市场代码 |
+| `org_code` | `ORG_CODE` | — | 上游机构代码 |
+| `report` | `REPORT` | — | 上游报告标识 |
 
 ### holdings
 
@@ -205,16 +236,32 @@ DataFrame 默认使用上表英文领域字段，顺序与 `fields` 一致；`co
 from em import shareholder_data_em
 from em.domain.queries import ShareholderQuery
 
-page = shareholder_data_em(ShareholderQuery(dataset="count", code="600519"))
-print(page.fields, page.total)
-print(page.items[0].as_dict())
+print("全市场股东户数（count）")
+page = shareholder_data_em(ShareholderQuery(dataset="count", report_date="20260930"))
+print(f"total: {page.total}")
+for item in page.items[:2]:
+    print(item.as_dict())
+
+print()
+print("个股股东户数全历史（count_history）")
+page = shareholder_data_em(ShareholderQuery(dataset="count_history", code="002631"))
+print(f"total: {page.total}")
+for item in page.items[:2]:
+    print(item.as_dict())
 ```
 
 ## 数据示例（领域模型）
 
 ```text
-('code', 'name', 'report_date', 'previous_report_date', 'notice_date', 'holder_count', 'previous_holder_count', 'holder_count_change', 'holder_count_change_pct', 'interval_change_pct', 'average_market_value', 'average_shares', 'total_market_value', 'total_shares') 1
-{'code': '600519', 'name': '贵州茅台', 'report_date': '2026-09-30', 'previous_report_date': '2026-06-30', 'notice_date': '2026-10-31', 'holder_count': 278364.0, 'previous_holder_count': 296404.0, 'holder_count_change': -18040.0, 'holder_count_change_pct': -6.086287634445, 'interval_change_pct': 6.16875722, 'average_market_value': 5652231.26787451, 'average_shares': 4490.81634478596, 'total_market_value': 1573377704650.62, 'total_shares': 1250081601.0}
+全市场股东户数（count）
+total: 5414
+{'code': '688981', 'name': '中芯国际', 'report_date': '2026-09-30', 'previous_report_date': '2026-06-30', 'notice_date': '2026-11-13', 'holder_count': 267691.0, 'previous_holder_count': 287089.0, 'holder_count_change': -19398.0, 'holder_count_change_pct': -6.756789706328, 'interval_change_pct': -29.4862108, 'average_market_value': 1065876.07437, 'average_shares': 9517.60044977231, 'total_market_value': 285325432224.18, 'total_shares': 2547775982.0}
+{'code': '688235', 'name': '百济神州', 'report_date': '2026-09-30', 'previous_report_date': '2026-06-30', 'notice_date': '2026-11-10', 'holder_count': 37552.0, 'previous_holder_count': 39521.0, 'holder_count_change': -1969.0, 'holder_count_change_pct': -4.982161382556, 'interval_change_pct': 3.849024, 'average_market_value': 810123.596522156, 'average_shares': 3063.8916702173, 'total_market_value': 30421761296.6, 'total_shares': 115055260.0}
+
+个股股东户数全历史（count_history）
+total: 136
+{'code': '002631', 'secucode': '002631.SZ', 'name': '德尔未来', 'holder_count': 31264.0, 'previous_holder_count': 31486.0, 'holder_count_change': -222.0, 'holder_count_change_pct': -0.705075271549, 'interval_change_pct': 17.91044776, 'report_date': '2026-11-30', 'previous_report_date': '2026-11-20', 'previous_report_date_short': '11/20', 'average_market_value': 221609.142652572, 'average_shares': 25501.6274628966, 'total_market_value': 6928388235.89, 'total_shares': 797282881.0, 'notice_date': '2026-12-02', 'notice_date_short': '12/02', 'change_shares': 0.0, 'change_reason': None, 'close_price': 8.69, 'trade_market_code': '069001002001', 'org_code': '10190953', 'report': None}
+{'code': '002631', 'secucode': '002631.SZ', 'name': '德尔未来', 'holder_count': 31486.0, 'previous_holder_count': 30606.0, 'holder_count_change': 880.0, 'holder_count_change_pct': 2.875253218323, 'interval_change_pct': -24.33264887, 'report_date': '2026-11-20', 'previous_report_date': '2026-11-10', 'previous_report_date_short': '11/10', 'average_market_value': 186621.826620403, 'average_shares': 25321.8217938131, 'total_market_value': 5875974832.97, 'total_shares': 797282881.0, 'notice_date': '2026-11-30', 'notice_date_short': '11/30', 'change_shares': 0.0, 'change_reason': None, 'close_price': 7.37, 'trade_market_code': '069001002001', 'org_code': '10190953', 'report': None}
 ```
 
 ## 接口示例（DataFrame）
@@ -223,12 +270,38 @@ print(page.items[0].as_dict())
 from em import df_shareholder_data_em
 from em.domain.queries import ShareholderQuery
 
-df = df_shareholder_data_em(ShareholderQuery(dataset="count", code="600519"))
+print("全市场股东户数（count）")
+df = df_shareholder_data_em(ShareholderQuery(dataset="count", report_date="20260930"))
+print(df.head(2).to_string(na_rep="None", line_width=160))
+
+print()
+print("个股股东户数全历史（count_history）")
+df = df_shareholder_data_em(ShareholderQuery(dataset="count_history", code="002631"))
+print(df.head(2).to_string(na_rep="None", line_width=160))
 ```
 
 ## 数据示例（DataFrame）
 
 ```text
-     code  name report_date previous_report_date  ... average_market_value  average_shares  total_market_value  total_shares
-0  600519  贵州茅台  2026-09-30           2026-06-30  ...         5.652231e+06     4490.816345        1.573378e+12  1.250082e+09
+全市场股东户数（count）
+     code  name report_date previous_report_date notice_date  holder_count  previous_holder_count  holder_count_change  holder_count_change_pct  \
+0  688981  中芯国际  2026-09-30           2026-06-30  2026-11-13      267691.0               287089.0             -19398.0                -6.756790
+1  688235  百济神州  2026-09-30           2026-06-30  2026-11-10       37552.0                39521.0              -1969.0                -4.982161
+
+   interval_change_pct  average_market_value  average_shares  total_market_value  total_shares
+0           -29.486211          1.065876e+06      9517.60045        2.853254e+11  2.547776e+09
+1             3.849024          8.101236e+05      3063.89167        3.042176e+10  1.150553e+08
+
+个股股东户数全历史（count_history）
+     code   secucode  name  holder_count  previous_holder_count  holder_count_change  holder_count_change_pct  interval_change_pct report_date  \
+0  002631  002631.SZ  德尔未来       31264.0                31486.0               -222.0                -0.705075            17.910448  2026-11-30
+1  002631  002631.SZ  德尔未来       31486.0                30606.0                880.0                 2.875253           -24.332649  2026-11-20
+
+  previous_report_date previous_report_date_short  average_market_value  average_shares  total_market_value  total_shares notice_date notice_date_short  \
+0           2026-11-20                      11/20         221609.142653    25501.627463        6.928388e+09   797282881.0  2026-12-02             12/02
+1           2026-11-10                      11/10         186621.826620    25321.821794        5.875975e+09   797282881.0  2026-11-30             11/30
+
+   change_shares change_reason  close_price trade_market_code  org_code report
+0            0.0          None         8.69      069001002001  10190953   None
+1            0.0          None         7.37      069001002001  10190953   None
 ```
