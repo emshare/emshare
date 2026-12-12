@@ -39,5 +39,9 @@ docs/financial-indicators-acceptance-*.md
 docs/research-*-acceptance-*.md
 docs/p1-acceptance-*.md
 docs/p2-batch3-acceptance-*.md
+docs/p2-batch3-precheck-*.md
 docs/proxy-*.md
 docs/interfaces/eastmoney/unified_reports_*.md
+
+# P2 第三批上游预检响应只留本地，不入库
+tests/fixtures/eastmoney/p2_batch3_precheck*.json
