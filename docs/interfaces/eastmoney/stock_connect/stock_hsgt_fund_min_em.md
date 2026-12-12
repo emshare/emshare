@@ -90,4 +90,4 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 1  2026-12-11  9:01           0.0           0.0         0.0
 ```
 
-> 黄金样本：`tests/fixtures/eastmoney/stock_hsgt_min_spot.json` ｜ 最近人工校验：2026-12-12
+> 黄金样本：`tests/fixtures/eastmoney/stock_hsgt_fund_min.json` ｜ 最近人工校验：2026-12-12

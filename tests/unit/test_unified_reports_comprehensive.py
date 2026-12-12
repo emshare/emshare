@@ -51,7 +51,11 @@ def _request(name, case):
         request = stock_connect_request(StockConnectQuery(**query))
     else:
         request = stock_notice_request(StockNoticeQuery(**query))
-    return request if name == "connect_flow_summary" else replace(request, page_size=2)
+    return (
+        request
+        if name == "connect_flow_summary"
+        else replace(request, page_size=case.get("page_size", 2))
+    )
 
 
 @pytest.mark.parametrize("name", sorted(CASES))

@@ -96,4 +96,4 @@ print(df.head(2).to_string(na_rep="None", line_width=160))
 1  09995  荣昌生物   62.45 -0.9 -1.42   61.85   62.65   61.0   63.35   1377074.0  8.528952e+07
 ```
 
-> 黄金样本：`tests/fixtures/eastmoney/stock_hsgt_min_spot.json` ｜ 最近人工校验：2026-12-12
+> 黄金样本：`tests/fixtures/eastmoney/stock_hsgt_hk_spot.json` ｜ 最近人工校验：2026-12-12

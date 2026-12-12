@@ -316,7 +316,7 @@ DATASETS: dict[str, tuple[Dataset, ...]] = {
             "RPT_STOCK_OPEN_DATA",
             (
                 DatasetField("statistics_month", "STATISTICS_DATE", "—", "统计月份 YYYY-MM"),
-                DatasetField("new_investors", "ADD_INVESTOR", "户", "新增投资者数量（上游万股）"),
+                DatasetField("new_investors", "ADD_INVESTOR", "户", "新增投资者数量（上游万户）"),
                 DatasetField("new_investors_qoq_pct", "ADD_INVESTOR_QOQ", "%", "新增投资者环比"),
                 DatasetField("new_investors_yoy_pct", "ADD_INVESTOR_YOY", "%", "新增投资者同比"),
                 DatasetField("end_investors", "END_INVESTOR", "户", "期末投资者数量"),

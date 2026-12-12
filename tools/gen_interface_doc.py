@@ -58,6 +58,7 @@ from em.application.dataframe import (
     to_index_list_dataframe,
     to_kline_dataframe,
     to_limit_pool_dataframe,
+    to_shareholder_data_dataframe,
     to_stock_bid_ask_dataframe,
     to_stock_changes_dataframe,
     to_stock_cyq_dataframe,
@@ -604,7 +605,12 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
     "stock_connect_em": ("replay", "unified_reports_comprehensive.json", "connect_individual_a", 1),
     "stock_hsgt_fund_min_em": ("live_report", "stock_hsgt_fund_min.json", "south", 2),
     "stock_hsgt_sh_hk_spot_em": ("live_report", "stock_hsgt_hk_spot.json", "hsgt_hk_spot", 2),
-    "stock_notices_em": ("replay", "unified_reports_comprehensive.json", "notice_stock", 1),
+    "stock_notices_em": (
+        "replay",
+        "unified_reports_comprehensive.json",
+        "notice_stock,notice_kcb",
+        2,
+    ),
     "stock_info_em": ("stock_info", "stock_get.json", "1.600519", 1),
     "stock_bid_ask_em": ("stock_bid_ask", "stock_get.json", "0.000001", 1),
     "hk_stock_list_em": ("hk_list", "clist_hk_stock.json", "", 3),
@@ -999,6 +1005,7 @@ _LIVE_QUERY_TYPES = {
     "stock_hsgt_fund_min_em": "HsgtFundMinQuery",
     "stock_hsgt_sh_hk_spot_em": "HsgtHkSpotQuery",
     "shareholder_data_em": "ShareholderQuery",
+    "stock_notices_em": "StockNoticeQuery",
 }
 
 
@@ -1073,6 +1080,8 @@ _SAMPLE_TITLES = {
     "peer_growth": "成长性比较（growth）",
     "peer_scale": "规模比较（scale）",
     "peer_valuation": "估值比较（valuation）",
+    "notice_stock": "A 股公告（ann_type=A）",
+    "notice_kcb": "科创板公告（ann_type=KCB）",
     "account_stock": "股票账户统计（stock_account）",
     "account_margin": "两融账户统计（margin_account）",
     "pre_min": "含盘前集合竞价分钟的当日分时（pre_min）",
@@ -1198,6 +1207,14 @@ def _live_example(info: dict[str, Any], *, dataframe: bool) -> list[str] | None:
                 )
             continue
         if dataframe:
+            if name == "stock_notices_em":
+                lines.extend(
+                    [
+                        f"df = {call}",
+                        f'print(df.head({rows}).to_string(na_rep="None", line_width={_SAMPLE_FRAME_WIDTH}))',
+                    ]
+                )
+                continue
             if name in _MULTI_DATASET_SAMPLE_NAMES:
                 lines.extend([f"df = {call}", 'print(df.to_string(na_rep="None"))'])
             elif spec[0] in {"live_research", "live_fund_flow"}:
@@ -1217,6 +1234,15 @@ def _live_example(info: dict[str, Any], *, dataframe: bool) -> list[str] | None:
                     ]
                 )
         else:
+            if name == "stock_notices_em":
+                lines.extend(
+                    [
+                        f"page = {call}",
+                        f"for notice in page.items[:{rows}]:",
+                        "    print(notice.notice_date, notice.title, notice.url)",
+                    ]
+                )
+                continue
             if name in _MULTI_DATASET_SAMPLE_NAMES:
                 items = "page.items"
             elif name == "index_fund_flow_em":
@@ -2316,7 +2342,8 @@ def _generate_sample(name: str) -> tuple[list[str], list[str]]:
     for key in keys:
         case = cases[key]
         source = EastMoneySource(_ReplayClient(case))
-        request = replace(_sample_request(name, case["query"]), page_size=2)
+        request = _sample_request(name, case["query"])
+        request = replace(request, page_size=case.get("page_size", 2))
         heading = [_sample_title(key)] if multiple else []
         if name == "stock_notices_em":
             total, items = source.fetch_notice_page(request)
@@ -2333,8 +2360,13 @@ def _generate_sample(name: str) -> tuple[list[str], list[str]]:
             domain.extend(
                 [*heading, lead, *(repr(item.as_dict()) for item in page.items[:rows]), ""]
             )
+            frame = (
+                to_shareholder_data_dataframe(page, case["query"]["dataset"])
+                if name == "shareholder_data_em"
+                else to_data_record_dataframe(page)
+            )
             frame_text = _frame_text(
-                to_data_record_dataframe(page).head(rows),
+                frame.head(rows),
                 max_cols=None if multiple else 8,
                 line_width=_SAMPLE_FRAME_WIDTH if multiple else 240,
             )

@@ -54,6 +54,7 @@ from em.application.dataframe import (
     to_kline_dataframe,
     to_limit_pool_dataframe,
     to_shareholder_behavior_dataframe,
+    to_shareholder_data_dataframe,
     to_stock_account_dataframe,
     to_stock_balance_sheet_dataframe,
     to_stock_bid_ask_dataframe,
@@ -1883,7 +1884,10 @@ def df_shareholder_data_em(
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
     """``shareholder_data_em`` 的 DataFrame 版。"""
-    return to_data_record_dataframe(shareholder_data_em(query, settings), columns)
+    query = query or ShareholderQuery()
+    return to_shareholder_data_dataframe(
+        shareholder_data_em(query, settings), query.dataset, columns
+    )
 
 
 def stock_account_em(

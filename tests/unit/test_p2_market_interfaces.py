@@ -35,6 +35,7 @@ from em.channels.eastmoney.mapping import (
 from em.core.errors import IncompleteSnapshotError
 from em.domain.models import (
     ChipDistributionPoint,
+    DataRecordPage,
     HkQuote,
     HkStockListPage,
     HsgtFundMinPoint,
@@ -179,6 +180,49 @@ def test_shareholder_count_history_real_response() -> None:
     assert first["report_date"] == "2026-11-30"
     assert first["holder_count"] == 31_264
     assert first["close_price"] == pytest.approx(8.69)
+
+
+def test_shareholder_history_dataframe_uses_chinese_columns_without_changing_count(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def empty_page(query: ShareholderQuery, _settings: object = None) -> DataRecordPage:
+        request = shareholder_request(query)
+        return DataRecordPage(request.result_fields, 0, ())
+
+    monkeypatch.setattr(market_data, "shareholder_data_em", empty_page)
+    history = market_data.df_shareholder_data_em(
+        ShareholderQuery(dataset="count_history", code="002631")
+    )
+    assert history.columns.tolist() == [
+        "代码",
+        "证券代码",
+        "名称",
+        "股东户数",
+        "上期股东户数",
+        "股东户数变化",
+        "股东户数变化比例",
+        "区间涨跌幅",
+        "本次统计日",
+        "上次统计日",
+        "上次统计日文本",
+        "户均市值",
+        "户均持股数",
+        "总市值",
+        "总股本",
+        "公告日",
+        "公告日文本",
+        "股本变动数量",
+        "股本变动原因",
+        "统计日收盘价",
+        "交易市场代码",
+        "机构代码",
+        "报告标识",
+    ]
+
+    count = market_data.df_shareholder_data_em(ShareholderQuery(dataset="count"))
+    assert count.columns.tolist() == list(
+        shareholder_request(ShareholderQuery(dataset="count")).result_fields
+    )
 
 
 def test_chip_distribution_single_price_limit_up() -> None:

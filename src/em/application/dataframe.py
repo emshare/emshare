@@ -2199,6 +2199,64 @@ FUND_HOLDINGS_COLUMNS_ZH: dict[str, dict[str, str]] = {
     },
 }
 
+SHAREHOLDER_COUNT_HISTORY_COLUMNS_ZH = {
+    "code": "代码",
+    "secucode": "证券代码",
+    "name": "名称",
+    "holder_count": "股东户数",
+    "previous_holder_count": "上期股东户数",
+    "holder_count_change": "股东户数变化",
+    "holder_count_change_pct": "股东户数变化比例",
+    "interval_change_pct": "区间涨跌幅",
+    "report_date": "本次统计日",
+    "previous_report_date": "上次统计日",
+    "previous_report_date_short": "上次统计日文本",
+    "average_market_value": "户均市值",
+    "average_shares": "户均持股数",
+    "total_market_value": "总市值",
+    "total_shares": "总股本",
+    "notice_date": "公告日",
+    "notice_date_short": "公告日文本",
+    "change_shares": "股本变动数量",
+    "change_reason": "股本变动原因",
+    "close_price": "统计日收盘价",
+    "trade_market_code": "交易市场代码",
+    "org_code": "机构代码",
+    "report": "报告标识",
+}
+
+
+def to_shareholder_data_dataframe(
+    page: DataRecordPage, dataset: str, columns: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """股东户数 DataFrame；为新增全历史 dataset 提供完整中文列名。"""
+    if dataset == "count_history":
+        return _named_record_dataframe(page, SHAREHOLDER_COUNT_HISTORY_COLUMNS_ZH, columns)
+    return to_data_record_dataframe(page, columns)
+
+
+SHAREHOLDER_DATA_COLUMNS_ZH = {
+    # ``count`` 是既有公开出口，保留历史英文列名以维持兼容。
+    "count": {
+        "code": "code",
+        "name": "name",
+        "report_date": "report_date",
+        "previous_report_date": "previous_report_date",
+        "notice_date": "notice_date",
+        "holder_count": "holder_count",
+        "previous_holder_count": "previous_holder_count",
+        "holder_count_change": "holder_count_change",
+        "holder_count_change_pct": "holder_count_change_pct",
+        "interval_change_pct": "interval_change_pct",
+        "average_market_value": "average_market_value",
+        "average_shares": "average_shares",
+        "total_market_value": "total_market_value",
+        "total_shares": "total_shares",
+    },
+    "count_history": SHAREHOLDER_COUNT_HISTORY_COLUMNS_ZH,
+}
+
+
 SHAREHOLDER_BEHAVIOR_COLUMNS_ZH: dict[str, dict[str, str]] = {
     "free_analysis": {
         "rank": "序号",

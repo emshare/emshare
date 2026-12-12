@@ -4006,7 +4006,8 @@ _INTERFACES: tuple[Interface, ...] = (
             'page = stock_notices_em(StockNoticeQuery(code="600519", start_date="20260101"))\n'
             "for notice in page.items[:3]:\n    print(notice.notice_date, notice.title, notice.url)\n"
             "\n"
-            'kcb = stock_notices_em(StockNoticeQuery(ann_type="KCB", start_date="20261201"))'
+            'kcb = stock_notices_em(StockNoticeQuery(ann_type="KCB", start_date="20261201"))\n'
+            "for notice in kcb.items[:2]:\n    print(notice.notice_date, notice.title, notice.url)"
         ),
         dataframe_variant="df_stock_notices_em",
     ),

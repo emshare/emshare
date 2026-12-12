@@ -1,7 +1,7 @@
 {
   "_meta": {
     "captured_date": "2026-12-03",
-    "description": "全部新增 dataset、分支、默认参数及前两页的真实响应；经项目 HttpClient 直连；无代理凭证。 2026-12-04 清理冗余 key/quote 列后，部分请求参数按当前构建器重建；payload 仍为原始真实响应。 2026-12-06 按“全市场留空报告期取最近季末”重建 shareholder_default 请求，并重取前两页。 2026-12-12 增补 shareholder_count_history（个股股东户数全历史，002631）的真实响应。",
+    "description": "全部新增 dataset、分支、默认参数及前两页的真实响应；经项目 HttpClient 直连；无代理凭证。 2026-12-04 清理冗余 key/quote 列后，部分请求参数按当前构建器重建；payload 仍为原始真实响应。 2026-12-06 按“全市场留空报告期取最近季末”重建 shareholder_default 请求，并重取前两页。 2026-12-12 增补 shareholder_count_history（个股股东户数全历史，002631）的真实响应。 2026-12-12 补充科创板公告 KCB 分支真实响应样例。",
     "page_size": 2,
     "expected_nonempty": 54,
     "expected_errors": [
@@ -6907,6 +6907,193 @@
             "success": true,
             "message": "ok",
             "code": 0
+          }
+        }
+      ]
+    },
+    "notice_kcb": {
+      "query": {
+        "code": null,
+        "notice_type": "全部",
+        "start_date": null,
+        "end_date": null,
+        "ann_type": "KCB"
+      },
+      "captured_at": "2026-12-11T11:49:09Z",
+      "status": "nonempty",
+      "page_size": 5,
+      "calls": [
+        {
+          "utc": "2026-12-11T11:49:09Z",
+          "url": "https://np-anotice-stock.eastmoney.com/api/security/ann",
+          "params": {
+            "sr": "-1",
+            "page_size": "5",
+            "page_index": "1",
+            "ann_type": "KCB",
+            "client_source": "web",
+            "f_node": "0",
+            "s_node": "0"
+          },
+          "payload": {
+            "data": {
+              "list": [
+                {
+                  "art_code": "AN202612111832635328",
+                  "codes": [
+                    {
+                      "ann_type": "A,KCB,SHA",
+                      "inner_code": "32326703240741",
+                      "market_code": "1",
+                      "short_name": "航天环宇",
+                      "stock_code": "688523"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002011001002",
+                      "column_name": "回复问询函公告"
+                    }
+                  ],
+                  "display_time": "2026-12-11 19:47:59:232",
+                  "eiTime": "2026-12-11 19:48:31:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-12 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-12 12:00:00",
+                  "source_type": "313",
+                  "title": "航天环宇:关于湖南航天环宇通信科技股份有限公司向特定对象发行股票申请文件的审核问询函的回复",
+                  "title_ch": "航天环宇:关于湖南航天环宇通信科技股份有限公司向特定对象发行股票申请文件的审核问询函的回复",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612111832635326",
+                  "codes": [
+                    {
+                      "ann_type": "A,KCB,SHA",
+                      "inner_code": "32326703240741",
+                      "market_code": "1",
+                      "short_name": "航天环宇",
+                      "stock_code": "688523"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002011001004001",
+                      "column_name": "会计师事务所问询函回复公告"
+                    }
+                  ],
+                  "display_time": "2026-12-11 19:47:59:223",
+                  "eiTime": "2026-12-11 19:48:31:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-12 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-12 12:00:00",
+                  "source_type": "313",
+                  "title": "航天环宇:天职国际会计师事务所关于湖南航天环宇通信科技股份有限公司向特定对象发行股票申请文件的审核问询函的回复",
+                  "title_ch": "航天环宇:天职国际会计师事务所关于湖南航天环宇通信科技股份有限公司向特定对象发行股票申请文件的审核问询函的回复",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612111832635188",
+                  "codes": [
+                    {
+                      "ann_type": "A,KCB,SHA",
+                      "inner_code": "41977394392315",
+                      "market_code": "1",
+                      "short_name": "迈信林",
+                      "stock_code": "688685"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002006005",
+                      "column_name": "签订协议"
+                    }
+                  ],
+                  "display_time": "2026-12-11 19:41:54:305",
+                  "eiTime": "2026-12-11 19:42:53:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-12 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-12 12:00:00",
+                  "source_type": "313",
+                  "title": "迈信林:江苏迈信林航空科技股份有限公司关于采购合同的进展暨签署和解协议的公告",
+                  "title_ch": "迈信林:江苏迈信林航空科技股份有限公司关于采购合同的进展暨签署和解协议的公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612111832634446",
+                  "codes": [
+                    {
+                      "ann_type": "A,KCB,SHA",
+                      "inner_code": "44944735281978",
+                      "market_code": "1",
+                      "short_name": "爱科赛博",
+                      "stock_code": "688719"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002006006",
+                      "column_name": "借贷"
+                    },
+                    {
+                      "column_code": "001002008",
+                      "column_name": "其他"
+                    }
+                  ],
+                  "display_time": "2026-12-11 19:16:58:266",
+                  "eiTime": "2026-12-11 19:18:39:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-12 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-12 12:00:00",
+                  "source_type": "313",
+                  "title": "爱科赛博:西安爱科赛博电气股份有限公司关于持股5%以上股东获得增持贷款承诺函的公告",
+                  "title_ch": "爱科赛博:西安爱科赛博电气股份有限公司关于持股5%以上股东获得增持贷款承诺函的公告",
+                  "title_en": ""
+                },
+                {
+                  "art_code": "AN202612111832634447",
+                  "codes": [
+                    {
+                      "ann_type": "A,KCB,SHA",
+                      "inner_code": "44944735281978",
+                      "market_code": "1",
+                      "short_name": "爱科赛博",
+                      "stock_code": "688719"
+                    }
+                  ],
+                  "columns": [
+                    {
+                      "column_code": "001002007003009004",
+                      "column_name": "回购进展情况"
+                    }
+                  ],
+                  "display_time": "2026-12-11 19:16:58:248",
+                  "eiTime": "2026-12-11 19:18:35:000",
+                  "language": "0",
+                  "listing_state": "0",
+                  "notice_date": "2026-12-12 00:00:00",
+                  "product_code": "",
+                  "sort_date": "2026-12-12 12:00:00",
+                  "source_type": "313",
+                  "title": "爱科赛博:西安爱科赛博电气股份有限公司关于2026年第二期以集中竞价交易方式回购公司股份比例达到总股本2%的公告",
+                  "title_ch": "爱科赛博:西安爱科赛博电气股份有限公司关于2026年第二期以集中竞价交易方式回购公司股份比例达到总股本2%的公告",
+                  "title_en": ""
+                }
+              ],
+              "page_index": 1,
+              "page_size": 5,
+              "total_hits": 50000
+            },
+            "error": "",
+            "success": 1
           }
         }
       ]

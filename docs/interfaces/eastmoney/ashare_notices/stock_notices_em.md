@@ -68,17 +68,28 @@
 from em import stock_notices_em
 from em.domain.queries import StockNoticeQuery
 
-page = stock_notices_em(StockNoticeQuery(code="600519", start_date="20260101"))
-for notice in page.items[:3]:
+print("A 股公告（ann_type=A）")
+page = stock_notices_em(StockNoticeQuery(code="600519", start_date="20260101", end_date="20261202"))
+for notice in page.items[:2]:
     print(notice.notice_date, notice.title, notice.url)
 
-kcb = stock_notices_em(StockNoticeQuery(ann_type="KCB", start_date="20261201"))
+print()
+print("科创板公告（ann_type=KCB）")
+page = stock_notices_em(StockNoticeQuery(ann_type="KCB"))
+for notice in page.items[:2]:
+    print(notice.notice_date, notice.title, notice.url)
 ```
 
 ## 数据示例（领域模型）
 
 ```text
+A 股公告（ann_type=A）
 StockNotice(code='600519', name='贵州茅台', title='贵州茅台:贵州茅台第五届董事会2026年度第八次会议决议公告', notice_type='分配预案', notice_date='2026-11-28', url='https://data.eastmoney.com/notices/detail/600519/AN202611271832113732.html')
+StockNotice(code='600519', name='贵州茅台', title='贵州茅台:贵州茅台2026年中期利润分配方案公告', notice_type='分配预案', notice_date='2026-11-28', url='https://data.eastmoney.com/notices/detail/600519/AN202611271832113728.html')
+
+科创板公告（ann_type=KCB）
+StockNotice(code='688523', name='航天环宇', title='航天环宇:关于湖南航天环宇通信科技股份有限公司向特定对象发行股票申请文件的审核问询函的回复', notice_type='回复问询函公告', notice_date='2026-12-12', url='https://data.eastmoney.com/notices/detail/688523/AN202612111832635328.html')
+StockNotice(code='688523', name='航天环宇', title='航天环宇:天职国际会计师事务所关于湖南航天环宇通信科技股份有限公司向特定对象发行股票申请文件的审核问询函的回复', notice_type='会计师事务所问询函回复公告', notice_date='2026-12-12', url='https://data.eastmoney.com/notices/detail/688523/AN202612111832635326.html')
 ```
 
 ## 接口示例（DataFrame）
@@ -87,12 +98,28 @@ StockNotice(code='600519', name='贵州茅台', title='贵州茅台:贵州茅台
 from em import df_stock_notices_em
 from em.domain.queries import StockNoticeQuery
 
-df = df_stock_notices_em(StockNoticeQuery(code="600519", start_date="20260101"))
+print("A 股公告（ann_type=A）")
+df = df_stock_notices_em(
+    StockNoticeQuery(code="600519", start_date="20260101", end_date="20261202")
+)
+print(df.head(2).to_string(na_rep="None", line_width=160))
+
+print()
+print("科创板公告（ann_type=KCB）")
+df = df_stock_notices_em(StockNoticeQuery(ann_type="KCB"))
+print(df.head(2).to_string(na_rep="None", line_width=160))
 ```
 
 ## 数据示例（DataFrame）
 
 ```text
+A 股公告（ann_type=A）
        代码    名称                            公告标题  公告类型        公告日期                                                                          网址
 0  600519  贵州茅台  贵州茅台:贵州茅台第五届董事会2026年度第八次会议决议公告  分配预案  2026-11-28  https://data.eastmoney.com/notices/detail/600519/AN202611271832113732.html
+1  600519  贵州茅台        贵州茅台:贵州茅台2026年中期利润分配方案公告  分配预案  2026-11-28  https://data.eastmoney.com/notices/detail/600519/AN202611271832113728.html
+
+科创板公告（ann_type=KCB）
+       代码    名称                                                     公告标题           公告类型        公告日期                                                                          网址
+0  688523  航天环宇            航天环宇:关于湖南航天环宇通信科技股份有限公司向特定对象发行股票申请文件的审核问询函的回复        回复问询函公告  2026-12-12  https://data.eastmoney.com/notices/detail/688523/AN202612111832635328.html
+1  688523  航天环宇  航天环宇:天职国际会计师事务所关于湖南航天环宇通信科技股份有限公司向特定对象发行股票申请文件的审核问询函的回复  会计师事务所问询函回复公告  2026-12-12  https://data.eastmoney.com/notices/detail/688523/AN202612111832635326.html
 ```

@@ -281,16 +281,17 @@ def test_merge_apply_pages_unions_bj_and_sh_fields() -> None:
         fields,
         3,
         [
-            {"code": "688815", "market": "sh"},
+            {"code": "688815", "market": "sh", "apply_date": "2026-12-10"},
             {
                 "code": "920097",
                 "market": "bj",
+                "apply_date": "2026-12-09",
                 "online_valid_shares": 102_957_318_400,
                 "online_valid_accounts": 475_910,
                 "first_day_open_premium_pct": -9.547738693467,
                 "top_apply_market_cap": 30_871_865.0,
             },
-            {"code": "301639", "market": "sz"},
+            {"code": "301639", "market": "sz", "apply_date": "2026-12-08"},
         ],
     )
     secondary = _apply_page(
@@ -300,6 +301,7 @@ def test_merge_apply_pages_unions_bj_and_sh_fields() -> None:
             {
                 "code": "920097",
                 "market": "bj",
+                "apply_date": "2026-12-09",
                 "apply_fund_upper": 30_871_865.0,
                 "apply_fund": 1_388_894_225_216.0,
                 "fund_lock_days": 3,
@@ -325,13 +327,42 @@ def test_merge_apply_pages_unions_bj_and_sh_fields() -> None:
 
 
 def test_merge_apply_pages_appends_rows_missing_from_primary() -> None:
-    """主报表偶发缺少另一张报表的代码时追加并同步 total，不能静默丢数据。"""
+    """次级报表独有的代码也要按申购日、代码降序插回结果并同步 total。"""
     fields = tuple(column.field for column in APPLY_FIELDS)
-    primary = _apply_page(fields, 1, [{"code": "688815", "market": "sh"}])
-    secondary = _apply_page(fields, 1, [{"code": "920113", "market": "bj", "apply_fund": 1.0}])
+    primary = _apply_page(
+        fields,
+        2,
+        [
+            {"code": "688815", "market": "sh", "apply_date": "2026-12-10"},
+            {"code": "688816", "market": "sh", "apply_date": "2026-12-08"},
+        ],
+    )
+    secondary = _apply_page(
+        fields,
+        2,
+        [
+            {
+                "code": "920113",
+                "market": "bj",
+                "apply_date": "2026-12-11",
+                "apply_fund": 1.0,
+            },
+            {
+                "code": "920114",
+                "market": "bj",
+                "apply_date": "2026-12-09",
+                "apply_fund": 2.0,
+            },
+        ],
+    )
     merged = merge_apply_pages(primary, secondary, primary_is_bj=False)
-    assert merged.total == 2
-    assert [item.as_dict()["code"] for item in merged.items] == ["688815", "920113"]
+    assert merged.total == 4
+    assert [item.as_dict()["code"] for item in merged.items] == [
+        "920113",
+        "688815",
+        "920114",
+        "688816",
+    ]
 
 
 def test_fetch_apply_all_merges_both_reports(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -341,11 +372,19 @@ def test_fetch_apply_all_merges_both_reports(monkeypatch: pytest.MonkeyPatch) ->
         fields,
         2,
         [
-            {"code": "688815"},
-            {"code": "920097", "online_valid_shares": 102_957_318_400},
+            {"code": "688815", "apply_date": "2026-12-10"},
+            {
+                "code": "920097",
+                "apply_date": "2026-12-09",
+                "online_valid_shares": 102_957_318_400,
+            },
         ],
     )
-    secondary = _apply_page(fields, 1, [{"code": "920097", "apply_fund_upper": 30_871_865.0}])
+    secondary = _apply_page(
+        fields,
+        1,
+        [{"code": "920097", "apply_date": "2026-12-09", "apply_fund_upper": 30_871_865.0}],
+    )
     request = stock_issuance_request(StockIssuanceQuery(dataset="apply"))
     assert isinstance(request, ApplyMergeRequest)
 

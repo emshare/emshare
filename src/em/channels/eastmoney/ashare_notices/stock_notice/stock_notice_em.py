@@ -1,9 +1,9 @@
 """东方财富 A 股公告查询请求构建。
 
 目标地址：https://data.eastmoney.com/notices/
-字段样本：tests/fixtures/eastmoney/unified_reports_comprehensive.json（notice_* 案例）
+字段样本：tests/fixtures/eastmoney/unified_reports_comprehensive.json（notice_stock / notice_kcb 案例）
 限量：每页 100 条，按 total_hits 自动翻页；日期都留空时先取最近公告日
-最近人工校验：2026-12-04
+最近人工校验：2026-12-12
 """
 
 from em.channels.eastmoney import config

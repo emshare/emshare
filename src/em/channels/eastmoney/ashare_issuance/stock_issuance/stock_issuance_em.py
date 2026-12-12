@@ -534,7 +534,16 @@ def merge_apply_pages(
         items.append(DataRecord(fields, values))
     other = sh_page if primary_is_bj else bj_page
     extra = [item for item in other.items if item.values[code_index] not in used]
-    return DataRecordPage(fields, primary.total + len(extra), (*items, *extra))
+    apply_date_index = fields.index("apply_date")
+    ordered_items = sorted(
+        (*items, *extra),
+        key=lambda item: (
+            item.values[apply_date_index] or "",
+            item.values[code_index] or "",
+        ),
+        reverse=True,
+    )
+    return DataRecordPage(fields, primary.total + len(extra), tuple(ordered_items))
 
 
 def stock_issuance_request(

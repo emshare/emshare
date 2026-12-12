@@ -59,7 +59,7 @@
 | 领域字段 | 上游列 | 单位 | 含义 |
 | --- | --- | --- | --- |
 | `statistics_month` | `STATISTICS_DATE` | — | 统计月份 YYYY-MM |
-| `new_investors` | `ADD_INVESTOR` | 户 | 新增投资者数量（上游万股） |
+| `new_investors` | `ADD_INVESTOR` | 户 | 新增投资者数量（上游万户） |
 | `new_investors_qoq_pct` | `ADD_INVESTOR_QOQ` | % | 新增投资者环比 |
 | `new_investors_yoy_pct` | `ADD_INVESTOR_YOY` | % | 新增投资者同比 |
 | `end_investors` | `END_INVESTOR` | 户 | 期末投资者数量 |
