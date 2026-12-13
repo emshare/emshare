@@ -6,6 +6,15 @@ recursive-include src/em *.py py.typed env.example
 recursive-include tests *.py *.json *.json.gz
 recursive-include tools *.py
 recursive-include docs/interfaces *.md
+
+# sdist 只分发可独立运行的测试所需的小型 fixture。以下大型在线验收证据仅在仓库内
+# 供离线重放与语义复核，不随源码包分发；check_distribution.py 会反向校验未被打包。
+prune tests/fixtures/eastmoney/research_holdings_behavior_full_validation
+prune tests/fixtures/eastmoney/research_holdings_behavior_identity_probe
+exclude tests/fixtures/eastmoney/financial_indicators_field_evidence.json.gz
+# 本地预检记录被 .gitignore 忽略，但 recursive-include 会把它们打进本地构建。
+exclude tests/fixtures/eastmoney/p2_batch3_precheck*.json
+exclude tests/fixtures/eastmoney/p3_batch4_precheck*.json
 # 本地维护的统一报表在线验收记录不进入 sdist
 exclude docs/interfaces/eastmoney/unified_reports_*.md
 # 根目录文档按白名单打包，避免把 .gitignore 排除的本地研究资料带进 sdist
