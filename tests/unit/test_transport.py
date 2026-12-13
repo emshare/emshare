@@ -92,6 +92,34 @@ def test_invalid_content_reported_as_failure_and_retried():
     assert used == ["http://1.1.1.1:8080", "http://2.2.2.2:8080"]
 
 
+def test_post_text_uses_post_json_and_direct_route():
+    """POST JSON 必须走 session.post，直连时不构造 proxies。"""
+    router = _router_returning(["1.1.1.1:8080"], mode="auto")
+    session = MagicMock(spec=requests.Session)
+    session.post.return_value = MagicMock(status_code=200, text='{"code":0}')
+    client = HttpClient(session, router, RetryPolicy(max_retries=0), timeout_sec=5)
+
+    assert client.post_text("http://x", {"a": 1}, {}) == '{"code":0}'
+    session.post.assert_called_once()
+    _, kwargs = session.post.call_args
+    assert kwargs["json"] == {"a": 1}
+    assert kwargs["proxies"] is None
+
+
+def test_post_text_retries_after_connection_failure():
+    """POST 连接失败与 GET 共用重试链，成功后才返回。"""
+    router = _router_returning(["1.1.1.1:8080", "2.2.2.2:8080"], mode="always")
+    session = MagicMock(spec=requests.Session)
+    session.post.side_effect = [
+        requests.ConnectionError("boom"),
+        MagicMock(status_code=200, text="ok"),
+    ]
+    client = HttpClient(session, router, RetryPolicy(max_retries=1), timeout_sec=5)
+
+    assert client.post_text("http://x", {"a": 1}, {}) == "ok"
+    assert session.post.call_count == 2
+
+
 def test_auto_mode_starts_direct():
     # auto 模式默认直连，acquire 返回 None → 不走代理
     router = _router_returning(["1.1.1.1:8080"], mode="auto")
