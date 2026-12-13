@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import logging
@@ -23,15 +24,25 @@ from em.channels.eastmoney.ashare_shareholders.shareholder_behavior.shareholder_
     ActionInConcertRequest,
     parse_action_in_concert_page,
 )
+from em.channels.eastmoney.ashare_stocks.stock_cyq.stock_cyq_em import (
+    calculate_chip_distribution,
+)
 from em.channels.eastmoney.datacenter import to_report_chunk
 from em.channels.eastmoney.fund_market.fund_holdings.fund_holdings_em import (
     _INDEX_FUND_FLOW_FIELDS,
     FundMarketRequest,
     parse_fund_market_page,
 )
+from em.channels.eastmoney.mapping import (
+    to_hk_stock_list_page,
+    to_hsgt_fund_min_series,
+    to_intraday_series,
+    to_kline_series,
+    to_trend_series,
+)
 from em.core.errors import InvalidContentError
 from em.core.settings import Settings
-from em.domain.models import DataRecordPage, ReportPage
+from em.domain.models import ChipDistributionSeries, DataRecordPage, ReportPage
 
 _ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location(
@@ -40,10 +51,23 @@ _spec = importlib.util.spec_from_file_location(
 assert _spec is not None and _spec.loader is not None
 _tool = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_tool)
+_SERIES_LIVE_NAMES = {
+    "stock_zh_a_hist_pre_min_em",
+    "stock_intraday_em",
+    "stock_cyq_em",
+    "stock_hsgt_fund_min_em",
+    "stock_hsgt_sh_hk_spot_em",
+}
 _CASES = [
     (name, key)
     for name, (kind, _, keys, _) in _tool._SAMPLE_SPECS.items()
-    if kind in {"live_report", "live_research", "live_fund_flow"}
+    if kind in {"live_report", "live_research", "live_fund_flow"} and name not in _SERIES_LIVE_NAMES
+    for key in keys.split(",")
+]
+_SERIES_CASES = [
+    (name, key)
+    for name, (kind, _, keys, _) in _tool._SAMPLE_SPECS.items()
+    if kind in {"live_report", "live_research", "live_fund_flow"} and name in _SERIES_LIVE_NAMES
     for key in keys.split(",")
 ]
 
@@ -84,6 +108,22 @@ def _flow_fixture_client(sample: dict[str, object]):
     return FixtureClient()
 
 
+def _merge_bj_page(request, sample: dict[str, object], page: DataRecordPage) -> DataRecordPage:
+    """按正式接口的并集逻辑合并沪深北交所子集，作为公开输出的期望页。"""
+    merge = sample.get("merge")
+    if not isinstance(merge, dict) or not isinstance(merge.get("request"), dict):
+        raise AssertionError("北交所样例缺少沪深报表合并证据")
+    secondary = replace(request.secondary, page_size=2)
+    assert merge["request"] == {"url": secondary.url(), "params": secondary.params()}
+    response = merge.get("response")
+    assert isinstance(response, dict)
+    payload = json.dumps(response, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    assert hashlib.sha256(payload).hexdigest() == merge.get("response_sha256")
+    chunk = _tool.to_report_chunk(response, secondary.mapper, secondary.identity_columns)
+    secondary_page = DataRecordPage(secondary.result_fields, chunk.total, chunk.items)
+    return _tool.merge_apply_pages(page, secondary_page, primary_is_bj=True)
+
+
 def _sample_page(request, sample: dict[str, object]) -> DataRecordPage | ReportPage:
     if "dates_request" in sample:
         from em.channels.eastmoney.ashare_financial_statements.f10_statement import (
@@ -112,11 +152,134 @@ def _sample_page(request, sample: dict[str, object]) -> DataRecordPage | ReportP
         chunk = parse_action_in_concert_page(response, request)
         return DataRecordPage(request.result_fields, chunk.total, chunk.items)
     chunk = _tool.to_report_chunk(response, request.mapper, request.identity_columns)
-    return (
+    page: DataRecordPage | ReportPage = (
         DataRecordPage(request.result_fields, chunk.total, chunk.items)
         if request.result_fields
         else ReportPage(chunk.total, chunk.items)
     )
+    if (
+        isinstance(request, _tool.ApplyMergeRequest)
+        and request.primary_is_bj
+        and isinstance(page, DataRecordPage)
+    ):
+        page = _merge_bj_page(request, sample, page)
+    return page
+
+
+@pytest.mark.parametrize("name,key", _CASES, ids=[f"{name}/{key}" for name, key in _CASES])
+def _series_page(name: str, query, response: dict[str, object]):
+    if name == "stock_zh_a_hist_pre_min_em":
+        return to_trend_series(response, 1)
+    if name == "stock_intraday_em":
+        return to_intraday_series(response)
+    if name == "stock_hsgt_fund_min_em":
+        return to_hsgt_fund_min_series(response, query.market)
+    if name == "stock_hsgt_sh_hk_spot_em":
+        return to_hk_stock_list_page(response)
+    klines = to_kline_series(response, "day", query.adjust)
+    return ChipDistributionSeries(
+        code=klines.code,
+        name=klines.name,
+        adjust=query.adjust,
+        items=calculate_chip_distribution(klines.items),
+    )
+
+
+def _series_naming(name: str, query):
+    if name == "stock_zh_a_hist_pre_min_em":
+        return dataframe.TRENDS_COLUMNS_ZH
+    if name == "stock_hsgt_sh_hk_spot_em":
+        return dataframe.HK_STOCK_LIST_COLUMNS_ZH
+    naming = getattr(dataframe, f"{name.removesuffix('_em').upper()}_COLUMNS_ZH")
+    return naming[query.market] if name == "stock_hsgt_fund_min_em" else naming
+
+
+@pytest.mark.parametrize(
+    "name,key", _SERIES_CASES, ids=[f"{name}/{key}" for name, key in _SERIES_CASES]
+)
+def test_new_series_public_dataframe_contract(name, key, monkeypatch) -> None:
+    """行情 / 派生序列的完整中文列、真实值、自定义列名与空结果。"""
+    kind, fixture, _, _ = _tool._SAMPLE_SPECS[name]
+    data = json.loads((_tool._FIXTURE_DIR / fixture).read_text(encoding="utf-8"))
+    sample = _tool._sample_case(data, key, kind)
+    query = _query_for_sample(name, sample)
+    request = _request_builder(name)(query)
+    assert request.url() == sample["request"]["url"]
+    assert request.params() == sample["request"]["params"]
+
+    expected_page = _series_page(name, query, sample["response"])
+    if name == "stock_hsgt_sh_hk_spot_em":
+        pages = {
+            index + 1: to_hk_stock_list_page(page["response"])
+            for index, page in enumerate(sample["pages"])
+        }
+        expected_page = replace(
+            expected_page,
+            total=expected_page.total,
+            items=tuple(item for page in pages.values() for item in page.items),
+        )
+
+        class PagedSource:
+            def __init__(self, _client):
+                pass
+
+            def fetch_hk_stock_list(self, request):
+                return pages[request.page]
+
+        monkeypatch.setattr(market_data.registry, "EastMoneySource", PagedSource)
+    else:
+
+        class FixtureClient:
+            def get_text(
+                self, actual_url, actual_params, _headers, validator=None, *, read_timeout=None
+            ):
+                assert actual_url == request.url()
+                assert actual_params == request.params()
+                body = json.dumps(sample["response"], ensure_ascii=False)
+                assert validator is None or validator(body)
+                return body
+
+        monkeypatch.setattr(market_data, "_build_client", lambda _settings: FixtureClient())
+
+    settings = Settings()
+    page = getattr(em, name)(query, settings)
+    assert page == expected_page
+    variant = _tool.interface_info(name)["dataframe_variant"]
+    public = getattr(em, variant)
+    frame = public(query, settings)
+    naming = _series_naming(name, query)
+    fields = tuple(vars(page.items[0]))
+    assert set(fields) == set(naming), "中文列映射必须覆盖全部返回字段"
+    expected_fields = tuple(naming)
+    assert list(frame.columns) == [naming[field] for field in expected_fields]
+    assert frame.columns.is_unique
+    assert len(frame) == len(page.items)
+    for index, item in enumerate(page.items):
+        for field in expected_fields:
+            value = getattr(item, field)
+            actual = frame.iloc[index][naming[field]]
+            if value is None:
+                assert pd.isna(actual)
+            else:
+                assert actual == value
+
+    renamed = public(query, settings, columns={field: field for field in expected_fields})
+    assert list(renamed.columns) == list(expected_fields)
+
+    empty_page = replace(page, items=())
+    if hasattr(empty_page, "total"):
+        empty_page = replace(empty_page, total=0)
+
+    class StubSource:
+        def __init__(self, _client):
+            pass
+
+        def __getattr__(self, _item):
+            return lambda _request: empty_page
+
+    monkeypatch.setattr(market_data.registry, "EastMoneySource", StubSource)
+    empty = public(query, settings)
+    assert empty.empty and list(empty.columns) == list(frame.columns)
 
 
 @pytest.mark.parametrize("name,key", _CASES, ids=[f"{name}/{key}" for name, key in _CASES])
@@ -550,6 +713,7 @@ def test_named_mappings_reject_missing_fields_but_preserve_explicit_nulls(name, 
     row = sample["response"]["result"]["data"][0]
     # 请求选择的展示、筛选和身份字段都必须存在；行情派生列也必须检查。
     required = set(request.columns)
+    required.difference_update(getattr(request, "optional_columns", ()))
     required.update(
         (value.split("~")[-1] if len(value.split("~")) >= 4 else value.split("~")[0])
         for value in request.quote_columns.split(",")
@@ -647,3 +811,22 @@ def test_registered_reports_have_real_unique_identity_columns(name, key) -> None
         return
     chunk = _tool.to_report_chunk(sample["response"], request.mapper, request.identity_columns)
     assert len(chunk.identities) == len(chunk.items) == len(set(chunk.identities))
+
+
+def test_goodwill_forecast_identity_includes_industry_columns() -> None:
+    """商誉减值预期同一股票同一行业代码会按行业层级名重复返回，身份必须含行业名。"""
+    request = _tool.registry.stock_goodwill_request(
+        _tool.query_models.StockGoodwillQuery(dataset="forecast")
+    )
+    assert request.identity_columns == (
+        "SECURITY_CODE",
+        "REPORT_DATE",
+        "INDUSTRY_CODE",
+        "INDUSTRY_NAME",
+    )
+    sample = json.loads(
+        (_tool._FIXTURE_DIR / "stock_goodwill_peer.json").read_text(encoding="utf-8")
+    )["goodwill_forecast"]
+    rows = sample["response"]["result"]["data"]
+    assert len({(row["SECURITY_CODE"], row["REPORT_DATE"]) for row in rows}) == 1
+    assert len({row["INDUSTRY_CODE"] for row in rows}) > 1

@@ -50,6 +50,43 @@ class TrendQuery:
 
 
 @dataclass(frozen=True)
+class PreMinTrendQuery:
+    """含盘前集合竞价分钟（09:15–09:25）的当日分时行情（trends2，iscr=1）。"""
+
+    code: str = "000001"
+    market: str = "sz"  # sz / sh / bj
+
+
+@dataclass(frozen=True)
+class IntradayQuery:
+    """当日逐笔成交（details，一次返回采集时点前的当日全部逐笔）。"""
+
+    code: str = "000001"
+    market: str = "sz"  # sz / sh / bj
+
+
+@dataclass(frozen=True)
+class ChipDistributionQuery:
+    """个股筹码分布（由最近 210 根日 K 在本地按上游算法计算）。"""
+
+    code: str = "000001"
+    market: str = "sz"  # sz / sh / bj
+    adjust: str = "none"  # qfq 前复权 / hfq 后复权 / none 不复权
+
+
+@dataclass(frozen=True)
+class HsgtFundMinQuery:
+    """沪深港通资金分时（kamtbs.rtmin）；``market`` 为 north 北向 / south 南向。"""
+
+    market: str = "south"
+
+
+@dataclass(frozen=True)
+class HsgtHkSpotQuery:
+    """港股通（沪>港）标的行情快照；无业务筛选参数，保留查询句柄以统一签名。"""
+
+
+@dataclass(frozen=True)
 class FundFlowQuery:
     """个股历史资金流（fflow/daykline，日线）。"""
 
@@ -526,11 +563,12 @@ class CashFlowStatementQuery:
 class ShareholderQuery:
     """股东持股与股东户数查询（数据中心）。
 
-    ``dataset``：``count`` 股东户数 / ``holdings`` 十大股东明细 / ``free_holdings`` 十大流通股东明细 /
-    ``holder_change`` 股东变动明细 / ``holder_statistics`` 股东统计 / ``holder_analysis`` 持股分析 /
-    ``holder_teamwork`` 股东协同。报告期为 ``YYYYMMDD``；持股报表一般使用季末，户数支持其他统计日。
+    ``dataset``：``count`` 股东户数 / ``count_history`` 个股股东户数全历史 / ``holdings`` 十大股东明细 /
+    ``free_holdings`` 十大流通股东明细 / ``holder_change`` 股东变动明细 / ``holder_statistics`` 股东统计 /
+    ``holder_analysis`` 持股分析 / ``holder_teamwork`` 股东协同。报告期为 ``YYYYMMDD``；持股报表一般使用季末，户数支持其他统计日。
     留空时 ``count`` 取各股最新数据；``holdings`` / ``free_holdings`` / ``holder_analysis`` 给了 ``code`` 时取该股最新报告期，未给 ``code`` 时与其他有报告期的报表一样取最近季末；``holder_teamwork`` 不使用报告期、没有股票过滤，可能返回大量记录。
-    ``code`` 仅用于 ``count`` / ``holdings`` / ``free_holdings`` / ``holder_analysis``。
+    ``count_history`` 必须给 6 位 ``code``，返回该股全部历史 23 列，忽略 ``report_date``。
+    ``code`` 仅用于 ``count`` / ``count_history`` / ``holdings`` / ``free_holdings`` / ``holder_analysis``。
     ``holder_type`` 传“其它”会按上游写法“其他”归一。
     ``limit`` 为最多返回条数：``None`` 时 ``holdings`` / ``free_holdings`` / ``holder_change`` /
     ``holder_analysis`` / ``holder_statistics`` 默认取 10000 条、``holder_teamwork`` 默认取 5000 条，
@@ -543,6 +581,17 @@ class ShareholderQuery:
     holder_type: str = "个人"
     change_type: str = "新进"
     limit: int | None = None
+
+
+@dataclass(frozen=True)
+class StockAccountQuery:
+    """市场账户统计查询（数据中心）。
+
+    ``dataset``：``stock_account`` 股票账户统计（月度，上游止于 2023-08）/
+    ``margin_account`` 两融账户统计（日度）。两者都是全市场历史序列，无筛选参数。
+    """
+
+    dataset: str = "stock_account"
 
 
 @dataclass(frozen=True)
@@ -590,12 +639,14 @@ class StockNoticeQuery:
     """A 股公告查询。``code`` 留空查市场公告；日期均为 ``YYYYMMDD``。
 
     两端留空取最近一天；只给起始取到北京时间今天，只给结束取当天；范围包含起止日期。
+    ``ann_type`` 为 ``A`` 全部 A 股 / ``KCB`` 科创板；科创板 `total_hits` 上游截断为 50000。
     """
 
     code: str | None = None
     notice_type: str = "全部"
     start_date: str | None = None
     end_date: str | None = None
+    ann_type: str = "A"
 
 
 @dataclass(frozen=True)
@@ -705,3 +756,57 @@ class StockBusinessCompositionQuery:
 
     code: str = "600519"
     market: str = "sh"
+
+
+@dataclass(frozen=True)
+class StockIssuanceQuery:
+    """A 股发行与 IPO 审核数据查询。
+
+    ``dataset``：``apply`` 新股申购与打新收益率 / ``declare`` 首发申报 /
+    ``review`` 上会信息 / ``tutor`` IPO 辅导 / ``register`` IPO 审核信息 /
+    ``qualified`` 注册制达标企业 / ``allotment`` 配股 / ``seasoned_issue`` 增发。
+    ``market`` 仅用于 ``apply`` 与 ``register``：all / sh / sz / bj / kcb / cy，
+    未知值回退 all；``apply.sh`` 含科创板，``register.sh`` 仅沪主板。
+    """
+
+    dataset: str = "apply"
+    market: str = "all"
+
+
+@dataclass(frozen=True)
+class StockCompanyEventQuery:
+    """公司动态、重大合同与券商业绩月报查询。
+
+    ``dataset``：``calendar`` 公司动态 / ``major_contract`` 重大合同 /
+    ``broker_monthly`` 券商业绩月报。
+    ``date`` 用于 ``calendar`` 与 ``broker_monthly``，留空取上游最新可用日期；
+    ``start_date`` / ``end_date`` 用于 ``major_contract``，两端留空取最近一年。
+    日期均为 ``YYYYMMDD``。
+    """
+
+    dataset: str = "calendar"
+    date: str | None = None
+    start_date: str | None = None
+    end_date: str | None = None
+
+
+@dataclass(frozen=True)
+class StockGoodwillQuery:
+    """A 股商誉专题查询。
+
+    ``dataset``：``detail`` 个股明细 / ``industry`` 行业 / ``market`` 市场概况 /
+    ``forecast`` 减值预期。``report_date`` 为 ``YYYYMMDD`` 报告期，留空取最新报告期；
+    ``market`` 不使用报告期。
+    """
+
+    dataset: str = "detail"
+    report_date: str | None = None
+
+
+@dataclass(frozen=True)
+class StockPeerComparisonQuery:
+    """A 股同行比较查询；``dataset`` 为 ``dupont`` / ``growth`` / ``scale`` / ``valuation``。"""
+
+    dataset: str = "dupont"
+    code: str = "000895"
+    market: str = "sz"

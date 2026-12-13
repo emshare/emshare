@@ -1,0 +1,96 @@
+{
+  "_provenance": {
+    "source": "EastMoney Data Center",
+    "transport": "emshare HttpClient and EastMoneySource",
+    "capture_tool": "tools/capture_live_p2_market_samples.py",
+    "captured_at": "2026-12-13T03:26:29Z",
+    "sample_rule": "Actual upstream response captured live from the first page with pageSize=2; retained in original field order."
+  },
+  "count_history": {
+    "query": {
+      "dataset": "count_history",
+      "report_date": null,
+      "code": "002631",
+      "holder_type": "个人",
+      "change_type": "新进",
+      "limit": null
+    },
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_HOLDERNUM_DET",
+        "columns": "SECURITY_CODE,SECUCODE,SECURITY_NAME_ABBR,HOLDER_NUM,PRE_HOLDER_NUM,HOLDER_NUM_CHANGE,HOLDER_NUM_RATIO,INTERVAL_CHRATE,END_DATE,PRE_END_DATE,PRE_E_DATE,AVG_MARKET_CAP,AVG_HOLD_NUM,TOTAL_MARKET_CAP,TOTAL_A_SHARES,HOLD_NOTICE_DATE,HOLD_N_DATE,CHANGE_SHARES,CHANGE_REASON,CLOSE_PRICE,TRADE_MARKET_CODE,ORG_CODE,REPORT",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "END_DATE",
+        "sortTypes": "-1",
+        "filter": "(SECURITY_CODE=\"002631\")"
+      }
+    },
+    "response": {
+      "version": "1a878a7e243f14868c19b289befafcc5",
+      "result": {
+        "pages": 68,
+        "data": [
+          {
+            "SECURITY_CODE": "002631",
+            "SECUCODE": "002631.SZ",
+            "SECURITY_NAME_ABBR": "德尔未来",
+            "HOLDER_NUM": 31264,
+            "PRE_HOLDER_NUM": 31486,
+            "HOLDER_NUM_CHANGE": -222,
+            "HOLDER_NUM_RATIO": -0.705075271549,
+            "INTERVAL_CHRATE": 17.91044776,
+            "END_DATE": "2026-11-30 00:00:00",
+            "PRE_END_DATE": "2026-11-20 00:00:00",
+            "PRE_E_DATE": "11/20",
+            "AVG_MARKET_CAP": 221609.142652572,
+            "AVG_HOLD_NUM": 25501.6274628966,
+            "TOTAL_MARKET_CAP": 6928388235.89,
+            "TOTAL_A_SHARES": 797282881,
+            "HOLD_NOTICE_DATE": "2026-12-02 00:00:00",
+            "HOLD_N_DATE": "12/02",
+            "CHANGE_SHARES": 0,
+            "CHANGE_REASON": null,
+            "CLOSE_PRICE": 8.69,
+            "TRADE_MARKET_CODE": "069001002001",
+            "ORG_CODE": "10190953",
+            "REPORT": null
+          },
+          {
+            "SECURITY_CODE": "002631",
+            "SECUCODE": "002631.SZ",
+            "SECURITY_NAME_ABBR": "德尔未来",
+            "HOLDER_NUM": 31486,
+            "PRE_HOLDER_NUM": 30606,
+            "HOLDER_NUM_CHANGE": 880,
+            "HOLDER_NUM_RATIO": 2.875253218323,
+            "INTERVAL_CHRATE": -24.33264887,
+            "END_DATE": "2026-11-20 00:00:00",
+            "PRE_END_DATE": "2026-11-10 00:00:00",
+            "PRE_E_DATE": "11/10",
+            "AVG_MARKET_CAP": 186621.826620403,
+            "AVG_HOLD_NUM": 25321.8217938131,
+            "TOTAL_MARKET_CAP": 5875974832.97,
+            "TOTAL_A_SHARES": 797282881,
+            "HOLD_NOTICE_DATE": "2026-11-30 00:00:00",
+            "HOLD_N_DATE": "11/30",
+            "CHANGE_SHARES": 0,
+            "CHANGE_REASON": null,
+            "CLOSE_PRICE": 7.37,
+            "TRADE_MARKET_CODE": "069001002001",
+            "ORG_CODE": "10190953",
+            "REPORT": null
+          }
+        ],
+        "count": 136
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "e281515cf9975174d56e9a040ec55ad04325b7deb784970184a15c7a9c7e74a0"
+  }
+}

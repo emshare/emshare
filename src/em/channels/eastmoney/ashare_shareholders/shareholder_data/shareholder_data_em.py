@@ -2,8 +2,8 @@
 
 目标地址：https://data.eastmoney.com/gdhs/ https://data.eastmoney.com/gdfx/
 字段样本：tests/fixtures/eastmoney/unified_reports_comprehensive.json（shareholder_* 案例）
-限量：holdings 每页 50 条，其余报表每页 500 条，自动翻页；limit 可截断；有报告期的报表留空时取最近季末（指定 code 的个股报表取该股最新报告期）
-最近人工校验：2026-12-06
+限量：holdings 每页 50 条，其余报表每页 500 条，自动翻页；limit 可截断；有报告期的报表留空时取最近季末（指定 code 的个股报表取该股最新报告期）；count_history 必须给 6 位代码，返回该股全部历史 23 列
+最近人工校验：2026-12-12
 """
 
 from em.channels.eastmoney import config
@@ -16,6 +16,7 @@ from em.channels.eastmoney.datacenter import (
     report_period,
     required_text,
     safe_value,
+    text,
     validate_optional_text,
     validate_required_text,
 )
@@ -69,6 +70,33 @@ _COUNT_FIELDS = (
     Column("average_shares", "AVG_HOLD_NUM", number),
     Column("total_market_value", "TOTAL_MARKET_CAP", number),
     Column("total_shares", "TOTAL_A_SHARES", number),
+)
+
+# 个股全历史股东户数：RPT_HOLDERNUM_DET 的全部上游列，比 count 多 9 列辅助信息。
+_COUNT_HISTORY_FIELDS = (
+    Column("code", "SECURITY_CODE", required_text),
+    Column("secucode", "SECUCODE", text),
+    Column("name", "SECURITY_NAME_ABBR", required_text),
+    Column("holder_count", "HOLDER_NUM", number),
+    Column("previous_holder_count", "PRE_HOLDER_NUM", number),
+    Column("holder_count_change", "HOLDER_NUM_CHANGE", number),
+    Column("holder_count_change_pct", "HOLDER_NUM_RATIO", number),
+    Column("interval_change_pct", "INTERVAL_CHRATE", number),
+    Column("report_date", "END_DATE", day),
+    Column("previous_report_date", "PRE_END_DATE", day),
+    Column("previous_report_date_short", "PRE_E_DATE", text),
+    Column("average_market_value", "AVG_MARKET_CAP", number),
+    Column("average_shares", "AVG_HOLD_NUM", number),
+    Column("total_market_value", "TOTAL_MARKET_CAP", number),
+    Column("total_shares", "TOTAL_A_SHARES", number),
+    Column("notice_date", "HOLD_NOTICE_DATE", day),
+    Column("notice_date_short", "HOLD_N_DATE", text),
+    Column("change_shares", "CHANGE_SHARES", number),
+    Column("change_reason", "CHANGE_REASON", text),
+    Column("close_price", "CLOSE_PRICE", number),
+    Column("trade_market_code", "TRADE_MARKET_CODE", text),
+    Column("org_code", "ORG_CODE", text),
+    Column("report", "REPORT", text),
 )
 
 _CHANGE_FIELDS = (
@@ -169,6 +197,7 @@ def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord
     sort: tuple[tuple[str, int], ...] = ()
     latest_of = ""
     latest_filter: str | None = None
+    identity_columns: tuple[str, ...] = ()
     page_size = config.DATACENTER_PAGE_SIZE
 
     if dataset == "count":
@@ -179,6 +208,15 @@ def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord
             filters.append(f"(END_DATE='{dashed}')")
         if code:
             filters.append(f'(SECURITY_CODE="{code}")')
+    elif dataset == "count_history":
+        if not code:
+            raise ValueError("count_history 需要提供 6 位股票代码")
+        if not code.isdigit() or len(code) != 6:
+            raise ValueError(f"count_history 的 code 必须是 6 位股票代码：{query.code!r}")
+        report, fields = "RPT_HOLDERNUM_DET", _COUNT_HISTORY_FIELDS
+        filters.append(f'(SECURITY_CODE="{safe_value(code, "code")}")')
+        sort = (("END_DATE", -1),)
+        identity_columns = ("SECURITY_CODE", "END_DATE")
     elif dataset == "holdings":
         report, fields = "RPT_DMSK_HOLDERS", _HOLDING_FIELDS
         filters.extend(
@@ -257,6 +295,7 @@ def shareholder_request(query: ShareholderQuery) -> DatacenterRequest[DataRecord
         latest_filter=latest_filter,
         page_size=page_size,
         max_items=max_items,
+        identity_columns=identity_columns,
         strict_pagination=True,
     )
 

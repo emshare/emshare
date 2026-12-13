@@ -1,0 +1,1071 @@
+{
+  "_provenance": {
+    "source": "EastMoney Data Center",
+    "transport": "emshare HttpClient and EastMoneySource",
+    "capture_tool": "tools/capture_live_issuance_event_samples.py",
+    "captured_at": "2026-12-13T03:26:51Z",
+    "sample_rule": "Actual upstream response captured live from the first page with pageSize=2; retained in original field order."
+  },
+  "issuance_apply": {
+    "query": {
+      "dataset": "apply",
+      "market": "all"
+    },
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPTA_APP_IPOAPPLY",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,APPLY_CODE,APPLY_DATE,RESULT_NOTICE_DATE,BALLOT_NUM_DATE,BALLOT_PAY_DATE,LISTING_DATE,ISSUE_PRICE,ISSUE_NUM,ONLINE_ISSUE_NUM,ONLINE_APPLY_UPPER,TOP_APPLY_MARKETCAP,LATELY_PRICE,CLOSE_PRICE,AFTER_ISSUE_PE,INDUSTRY_PE_RATIO,ONLINE_ISSUE_LWR,ONLINE_VA_SHARES,ONLINE_VA_NUM,ONLINE_ES_MULTIPLE,OFFLINE_VAP_RATIO,OFFLINE_VATS,OFFLINE_VAP_OBJECT,OFFLINE_VAS_MULTIPLE,INITIAL_MULTIPLE,OFFLINE_EP_OBJECT,LD_OPEN_PREMIUM,LD_CLOSE_CHANGE,LD_HIGH_CHANG,LD_AVERAGE_PRICE,PROFIT,TURNOVERRATE,IPO_YIELD,INFO_CODE,ORG_CODE,TOTAL_RAISE_FUNDS,BALLOT_NUM,ONLINE_APPLY_LOWER,RECOMMEND_ORG,INDUSTRY_NAME,INDUSTRY_CODE,OPEN_PRICE,AMPLITUDE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "APPLY_DATE,SECURITY_CODE",
+        "sortTypes": "-1,-1",
+        "filter": "(APPLY_DATE>'2010-01-01')"
+      }
+    },
+    "response": {
+      "version": "4351096b881c7b874e5214531c7dfe2b",
+      "result": {
+        "pages": 2021,
+        "data": [
+          {
+            "SECURITY_CODE": "688815",
+            "SECURITY_NAME_ABBR": "羲禾科技",
+            "APPLY_CODE": "787815",
+            "APPLY_DATE": "2026-12-16 00:00:00",
+            "RESULT_NOTICE_DATE": null,
+            "BALLOT_NUM_DATE": "2026-12-18 00:00:00",
+            "BALLOT_PAY_DATE": "2026-12-18 00:00:00",
+            "LISTING_DATE": null,
+            "ISSUE_PRICE": null,
+            "ISSUE_NUM": 3254.742,
+            "ONLINE_ISSUE_NUM": 7811000,
+            "ONLINE_APPLY_UPPER": 7500,
+            "TOP_APPLY_MARKETCAP": 7.5,
+            "LATELY_PRICE": null,
+            "CLOSE_PRICE": null,
+            "AFTER_ISSUE_PE": null,
+            "INDUSTRY_PE_RATIO": null,
+            "ONLINE_ISSUE_LWR": null,
+            "ONLINE_VA_SHARES": null,
+            "ONLINE_VA_NUM": null,
+            "ONLINE_ES_MULTIPLE": null,
+            "OFFLINE_VAP_RATIO": null,
+            "OFFLINE_VATS": null,
+            "OFFLINE_VAP_OBJECT": null,
+            "OFFLINE_VAS_MULTIPLE": null,
+            "INITIAL_MULTIPLE": null,
+            "OFFLINE_EP_OBJECT": null,
+            "LD_OPEN_PREMIUM": null,
+            "LD_CLOSE_CHANGE": null,
+            "LD_HIGH_CHANG": null,
+            "LD_AVERAGE_PRICE": null,
+            "PROFIT": null,
+            "TURNOVERRATE": null,
+            "IPO_YIELD": null,
+            "INFO_CODE": "AN202610141830470301",
+            "ORG_CODE": "10000729619",
+            "TOTAL_RAISE_FUNDS": null,
+            "BALLOT_NUM": null,
+            "ONLINE_APPLY_LOWER": null,
+            "RECOMMEND_ORG": "国泰海通证券股份有限公司",
+            "INDUSTRY_NAME": null,
+            "INDUSTRY_CODE": null,
+            "OPEN_PRICE": null,
+            "AMPLITUDE": null,
+            "IS_REGISTRATION": "1",
+            "IS_REGISTRATION_NEW": "1"
+          },
+          {
+            "SECURITY_CODE": "301639",
+            "SECURITY_NAME_ABBR": "优邦科技",
+            "APPLY_CODE": "301639",
+            "APPLY_DATE": "2026-12-10 00:00:00",
+            "RESULT_NOTICE_DATE": null,
+            "BALLOT_NUM_DATE": "2026-12-14 00:00:00",
+            "BALLOT_PAY_DATE": "2026-12-14 00:00:00",
+            "LISTING_DATE": null,
+            "ISSUE_PRICE": 28.08,
+            "ISSUE_NUM": 2666.6667,
+            "ONLINE_ISSUE_NUM": 11600500,
+            "ONLINE_APPLY_UPPER": 6500,
+            "TOP_APPLY_MARKETCAP": 6.5,
+            "LATELY_PRICE": null,
+            "CLOSE_PRICE": null,
+            "AFTER_ISSUE_PE": 30,
+            "INDUSTRY_PE_RATIO": 52.31,
+            "ONLINE_ISSUE_LWR": 0.0165826342,
+            "ONLINE_VA_SHARES": 6995571.3,
+            "ONLINE_VA_NUM": 12841068,
+            "ONLINE_ES_MULTIPLE": 6030.4,
+            "OFFLINE_VAP_RATIO": null,
+            "OFFLINE_VATS": null,
+            "OFFLINE_VAP_OBJECT": null,
+            "OFFLINE_VAS_MULTIPLE": null,
+            "INITIAL_MULTIPLE": 5021.53,
+            "OFFLINE_EP_OBJECT": 10543,
+            "LD_OPEN_PREMIUM": null,
+            "LD_CLOSE_CHANGE": null,
+            "LD_HIGH_CHANG": null,
+            "LD_AVERAGE_PRICE": null,
+            "PROFIT": null,
+            "TURNOVERRATE": null,
+            "IPO_YIELD": null,
+            "INFO_CODE": "AN202608231828341837",
+            "ORG_CODE": "10511924",
+            "TOTAL_RAISE_FUNDS": 7.488,
+            "BALLOT_NUM": null,
+            "ONLINE_APPLY_LOWER": null,
+            "RECOMMEND_ORG": "申万宏源证券承销保荐有限责任公司",
+            "INDUSTRY_NAME": "计算机、通信和其他电子设备制造业",
+            "INDUSTRY_CODE": "39",
+            "OPEN_PRICE": null,
+            "AMPLITUDE": null,
+            "IS_REGISTRATION": "1",
+            "IS_REGISTRATION_NEW": "1"
+          }
+        ],
+        "count": 4041
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "9fc58f99417a7bf16fdbf1d04e3232aa179fd3c31f27c0a6d7636f5ec8b61a3c"
+  },
+  "issuance_apply_bj": {
+    "query": {
+      "dataset": "apply",
+      "market": "bj"
+    },
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_NEEQ_ISSUEINFO_LIST",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,APPLY_CODE,APPLY_DATE,RESULT_NOTICE_DATE,SELECT_LISTING_DATE,ISSUE_PRICE,EXPECT_ISSUE_NUM,ONLINE_ISSUE_NUM,APPLY_NUM_UPPER,NEWEST_PRICE,CLOSE_PRICE,ISSUE_PE_RATIO,INDUSTRY_PE_RATIO,ONLINE_ISSUE_LWR,INITIAL_MULTIPLE,FRIST_CLOSE_CHANGE,AVERAGE_PRICE,APPLY_AMT_UPPER,APPLY_AMT_100,PER_SHARES_INCOME,CAPTURE_PROFIT,VA_AMT,ORG_VAN,TAKE_UP_TIME,TURNOVERRATE,INFO_CODE,ORG_CODE,ONLINE_APPLY_LOWER,AMPLITUDE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "APPLY_DATE",
+        "sortTypes": "-1"
+      }
+    },
+    "response": {
+      "version": "08590b77b5e2545631b677c231956c03",
+      "result": {
+        "pages": 183,
+        "data": [
+          {
+            "SECURITY_CODE": "920097",
+            "SECURITY_NAME_ABBR": "泓毅股份",
+            "APPLY_CODE": "920097",
+            "APPLY_DATE": "2026-12-09 00:00:00",
+            "RESULT_NOTICE_DATE": "2026-12-14 00:00:00",
+            "SELECT_LISTING_DATE": null,
+            "ISSUE_PRICE": 13.49,
+            "EXPECT_ISSUE_NUM": 51680000,
+            "ONLINE_ISSUE_NUM": 45771300,
+            "APPLY_NUM_UPPER": 2288500,
+            "NEWEST_PRICE": null,
+            "CLOSE_PRICE": null,
+            "ISSUE_PE_RATIO": 9.76,
+            "INDUSTRY_PE_RATIO": 19.96,
+            "ONLINE_ISSUE_LWR": 0.04445658,
+            "INITIAL_MULTIPLE": null,
+            "FRIST_CLOSE_CHANGE": -100,
+            "AVERAGE_PRICE": null,
+            "APPLY_AMT_UPPER": 30871865,
+            "APPLY_AMT_100": 3034500,
+            "PER_SHARES_INCOME": null,
+            "CAPTURE_PROFIT": null,
+            "VA_AMT": 1388894225216,
+            "ORG_VAN": 475910,
+            "TAKE_UP_TIME": 3,
+            "TURNOVERRATE": null,
+            "INFO_CODE": "AN202612071832449475",
+            "ORG_CODE": "10493460",
+            "ONLINE_APPLY_LOWER": 100,
+            "AMPLITUDE": null
+          },
+          {
+            "SECURITY_CODE": "920113",
+            "SECURITY_NAME_ABBR": "邦泽创科",
+            "APPLY_CODE": "920113",
+            "APPLY_DATE": "2026-12-02 00:00:00",
+            "RESULT_NOTICE_DATE": "2026-12-07 00:00:00",
+            "SELECT_LISTING_DATE": "2026-12-11 00:00:00",
+            "ISSUE_PRICE": 32.52,
+            "EXPECT_ISSUE_NUM": 10000000,
+            "ONLINE_ISSUE_NUM": 8500000,
+            "APPLY_NUM_UPPER": 425000,
+            "NEWEST_PRICE": 44.07,
+            "CLOSE_PRICE": 44.07,
+            "ISSUE_PE_RATIO": 12.8,
+            "INDUSTRY_PE_RATIO": 37.78,
+            "ONLINE_ISSUE_LWR": 0.02697028,
+            "INITIAL_MULTIPLE": null,
+            "FRIST_CLOSE_CHANGE": 35.516605166052,
+            "AVERAGE_PRICE": 47.675,
+            "APPLY_AMT_UPPER": 13821000,
+            "APPLY_AMT_100": 12057800,
+            "PER_SHARES_INCOME": 1515.5,
+            "CAPTURE_PROFIT": 1.529183046106,
+            "VA_AMT": 1024906046772,
+            "ORG_VAN": 454056,
+            "TAKE_UP_TIME": 3,
+            "TURNOVERRATE": 95.5457,
+            "INFO_CODE": "AN202611301832224940",
+            "ORG_CODE": "10000615630",
+            "ONLINE_APPLY_LOWER": 100,
+            "AMPLITUDE": 18.7577
+          }
+        ],
+        "count": 365
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "62c770e027f6bebae378053d816782ad4e64ab7a7088c81020f0d02b8416811b",
+    "merge": {
+      "request": {
+        "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "params": {
+          "reportName": "RPTA_APP_IPOAPPLY",
+          "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,APPLY_CODE,APPLY_DATE,RESULT_NOTICE_DATE,BALLOT_NUM_DATE,BALLOT_PAY_DATE,LISTING_DATE,ISSUE_PRICE,ISSUE_NUM,ONLINE_ISSUE_NUM,ONLINE_APPLY_UPPER,TOP_APPLY_MARKETCAP,LATELY_PRICE,CLOSE_PRICE,AFTER_ISSUE_PE,INDUSTRY_PE_RATIO,ONLINE_ISSUE_LWR,ONLINE_VA_SHARES,ONLINE_VA_NUM,ONLINE_ES_MULTIPLE,OFFLINE_VAP_RATIO,OFFLINE_VATS,OFFLINE_VAP_OBJECT,OFFLINE_VAS_MULTIPLE,INITIAL_MULTIPLE,OFFLINE_EP_OBJECT,LD_OPEN_PREMIUM,LD_CLOSE_CHANGE,LD_HIGH_CHANG,LD_AVERAGE_PRICE,PROFIT,TURNOVERRATE,IPO_YIELD,INFO_CODE,ORG_CODE,TOTAL_RAISE_FUNDS,BALLOT_NUM,ONLINE_APPLY_LOWER,RECOMMEND_ORG,INDUSTRY_NAME,INDUSTRY_CODE,OPEN_PRICE,AMPLITUDE,TRADE_MARKET_CODE",
+          "pageNumber": "1",
+          "pageSize": "2",
+          "source": "WEB",
+          "client": "WEB",
+          "sortColumns": "APPLY_DATE,SECURITY_CODE",
+          "sortTypes": "-1,-1",
+          "filter": "(APPLY_DATE>'2010-01-01')(TRADE_MARKET_CODE=\"069001017\")"
+        }
+      },
+      "response": {
+        "version": "0edfcc57b67a58efd67488ba83fdb4ea",
+        "result": {
+          "pages": 183,
+          "data": [
+            {
+              "SECURITY_CODE": "920097",
+              "SECURITY_NAME_ABBR": "泓毅股份",
+              "APPLY_CODE": "920097",
+              "APPLY_DATE": "2026-12-09 00:00:00",
+              "RESULT_NOTICE_DATE": "2026-12-14 00:00:00",
+              "BALLOT_NUM_DATE": "2026-12-14 00:00:00",
+              "BALLOT_PAY_DATE": null,
+              "LISTING_DATE": null,
+              "ISSUE_PRICE": 13.49,
+              "ISSUE_NUM": 5168,
+              "ONLINE_ISSUE_NUM": 45771300,
+              "ONLINE_APPLY_UPPER": 2288500,
+              "TOP_APPLY_MARKETCAP": 3087.1865,
+              "LATELY_PRICE": null,
+              "CLOSE_PRICE": null,
+              "AFTER_ISSUE_PE": 9.76,
+              "INDUSTRY_PE_RATIO": null,
+              "ONLINE_ISSUE_LWR": 0.04445658,
+              "ONLINE_VA_SHARES": 102957318400,
+              "ONLINE_VA_NUM": 475910,
+              "ONLINE_ES_MULTIPLE": 2249.38593,
+              "OFFLINE_VAP_RATIO": null,
+              "OFFLINE_VATS": null,
+              "OFFLINE_VAP_OBJECT": null,
+              "OFFLINE_VAS_MULTIPLE": null,
+              "INITIAL_MULTIPLE": null,
+              "OFFLINE_EP_OBJECT": null,
+              "LD_OPEN_PREMIUM": null,
+              "LD_CLOSE_CHANGE": null,
+              "LD_HIGH_CHANG": null,
+              "LD_AVERAGE_PRICE": null,
+              "PROFIT": null,
+              "TURNOVERRATE": null,
+              "IPO_YIELD": null,
+              "INFO_CODE": "AN202612071832449475",
+              "ORG_CODE": "10493460",
+              "TOTAL_RAISE_FUNDS": null,
+              "BALLOT_NUM": null,
+              "ONLINE_APPLY_LOWER": 100,
+              "RECOMMEND_ORG": null,
+              "INDUSTRY_NAME": null,
+              "INDUSTRY_CODE": null,
+              "OPEN_PRICE": null,
+              "AMPLITUDE": null,
+              "TRADE_MARKET_CODE": "069001017",
+              "IS_REGISTRATION": "1",
+              "IS_REGISTRATION_NEW": "1"
+            },
+            {
+              "SECURITY_CODE": "920113",
+              "SECURITY_NAME_ABBR": "邦泽创科",
+              "APPLY_CODE": "920113",
+              "APPLY_DATE": "2026-12-02 00:00:00",
+              "RESULT_NOTICE_DATE": "2026-12-07 00:00:00",
+              "BALLOT_NUM_DATE": "2026-12-07 00:00:00",
+              "BALLOT_PAY_DATE": null,
+              "LISTING_DATE": "2026-12-11 00:00:00",
+              "ISSUE_PRICE": 32.52,
+              "ISSUE_NUM": 1000,
+              "ONLINE_ISSUE_NUM": 8500000,
+              "ONLINE_APPLY_UPPER": 425000,
+              "TOP_APPLY_MARKETCAP": 1382.1,
+              "LATELY_PRICE": 44.07,
+              "CLOSE_PRICE": 44.07,
+              "AFTER_ISSUE_PE": 12.8,
+              "INDUSTRY_PE_RATIO": null,
+              "ONLINE_ISSUE_LWR": 0.02697028,
+              "ONLINE_VA_SHARES": 31516176100,
+              "ONLINE_VA_NUM": 454056,
+              "ONLINE_ES_MULTIPLE": 3707.78542,
+              "OFFLINE_VAP_RATIO": null,
+              "OFFLINE_VATS": null,
+              "OFFLINE_VAP_OBJECT": null,
+              "OFFLINE_VAS_MULTIPLE": null,
+              "INITIAL_MULTIPLE": null,
+              "OFFLINE_EP_OBJECT": null,
+              "LD_OPEN_PREMIUM": 45.879458794588,
+              "LD_CLOSE_CHANGE": 35.5166,
+              "LD_HIGH_CHANG": null,
+              "LD_AVERAGE_PRICE": null,
+              "PROFIT": null,
+              "TURNOVERRATE": 95.5457,
+              "IPO_YIELD": null,
+              "INFO_CODE": "AN202611301832224940",
+              "ORG_CODE": "10000615630",
+              "TOTAL_RAISE_FUNDS": null,
+              "BALLOT_NUM": null,
+              "ONLINE_APPLY_LOWER": 100,
+              "RECOMMEND_ORG": null,
+              "INDUSTRY_NAME": null,
+              "INDUSTRY_CODE": null,
+              "OPEN_PRICE": 47.44,
+              "AMPLITUDE": 18.7577,
+              "TRADE_MARKET_CODE": "069001017",
+              "IS_REGISTRATION": "1",
+              "IS_REGISTRATION_NEW": "1"
+            }
+          ],
+          "count": 365
+        },
+        "success": true,
+        "message": "ok",
+        "code": 0
+      },
+      "response_sha256": "b8373a4f3cc6b2afc4c82ce0f3357a083dc56cde551d849449dcfc1968a11bea"
+    }
+  },
+  "issuance_declare": {
+    "query": {
+      "dataset": "declare",
+      "market": "all"
+    },
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_IPO_DECORGNEWEST",
+        "columns": "SECURITY_CODE,DECLARE_ORG,STATE,PREDICT_LISTING_MARKET,REG_ADDRESS,RECOMMEND_ORG,LAW_FIRM,ACCOUNT_FIRM,END_DATE,INFO_CODE,ORG_CODE,IS_REGISTER",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "END_DATE,SECURITY_CODE",
+        "sortTypes": "-1,-1"
+      }
+    },
+    "response": {
+      "version": "6c24b5f572615696e339aeb3d3f23ed3",
+      "result": {
+        "pages": 1959,
+        "data": [
+          {
+            "SECURITY_CODE": "A26125",
+            "DECLARE_ORG": "森泰英格(成都)数控刀具股份有限公司",
+            "STATE": "已问询",
+            "PREDICT_LISTING_MARKET": "北交所",
+            "REG_ADDRESS": "四川",
+            "RECOMMEND_ORG": "开源证券股份有限公司",
+            "LAW_FIRM": "北京盈科(成都)律师事务所",
+            "ACCOUNT_FIRM": "大信会计师事务所(特殊普通合伙)",
+            "END_DATE": "2026-12-11 00:00:00",
+            "INFO_CODE": "AN202606301826611809",
+            "ORG_CODE": "10566318",
+            "IS_REGISTER": "1"
+          },
+          {
+            "SECURITY_CODE": "A25156",
+            "DECLARE_ORG": "北京华脉泰科医疗器械股份有限公司",
+            "STATE": "上市委会议通过",
+            "PREDICT_LISTING_MARKET": "北交所",
+            "REG_ADDRESS": "北京",
+            "RECOMMEND_ORG": "中信证券股份有限公司",
+            "LAW_FIRM": "国浩律师(上海)事务所",
+            "ACCOUNT_FIRM": "容诚会计师事务所(特殊普通合伙)",
+            "END_DATE": "2026-12-11 00:00:00",
+            "INFO_CODE": "AN202606221823744676",
+            "ORG_CODE": "10000206943",
+            "IS_REGISTER": "1"
+          }
+        ],
+        "count": 3917
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "2c7755743a36e26e43d730ada0eccdb63f8f970a41267b01cf9eaba4be406f19"
+  },
+  "issuance_review": {
+    "query": {
+      "dataset": "review",
+      "market": "all"
+    },
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_IPO_REVIEW",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_MARKET,REVIEW_DATE,REVIEW_STATE,REVIEW_MEMBER,NOTICE_DATE,LISTING_DATE,ISSUE_NUM,FINANCE_AMT_UPPER,PAR_VALUE,TOTAL_SHARES,TOTAL_SHARES_AFTER,ISSUE_RATIO_AFTER,LEAD_UNDERWRITER,UNDERWRITE_WAY,INFO_CODE,ORG_CODE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "REVIEW_DATE,ORG_CODE",
+        "sortTypes": "-1,-1"
+      }
+    },
+    "response": {
+      "version": "79abec50ec434099d4b14431f75c4d3c",
+      "result": {
+        "pages": 2611,
+        "data": [
+          {
+            "SECURITY_CODE": "A26161",
+            "SECURITY_NAME_ABBR": "柳鑫股份",
+            "TRADE_MARKET": "深交所创业板",
+            "REVIEW_DATE": "2026-12-18 00:00:00",
+            "REVIEW_STATE": "未上会",
+            "REVIEW_MEMBER": "王靓,杨莉莉,钟文芳,高丁丁,喻婕",
+            "NOTICE_DATE": "2026-11-13 00:00:00",
+            "LISTING_DATE": null,
+            "ISSUE_NUM": 28477400,
+            "FINANCE_AMT_UPPER": 568591000,
+            "PAR_VALUE": 1,
+            "TOTAL_SHARES": 85432042,
+            "TOTAL_SHARES_AFTER": 113909442,
+            "ISSUE_RATIO_AFTER": 0.25,
+            "LEAD_UNDERWRITER": "中信建投证券",
+            "UNDERWRITE_WAY": "余额包销",
+            "INFO_CODE": "AN202611131831700905",
+            "ORG_CODE": "10483546"
+          },
+          {
+            "SECURITY_CODE": "A26199",
+            "SECURITY_NAME_ABBR": "点夺技术",
+            "TRADE_MARKET": "深交所创业板",
+            "REVIEW_DATE": "2026-12-17 00:00:00",
+            "REVIEW_STATE": "未上会",
+            "REVIEW_MEMBER": "王琨,李岚,贾蕊,高丁丁,黄路",
+            "NOTICE_DATE": "2026-09-30 00:00:00",
+            "LISTING_DATE": null,
+            "ISSUE_NUM": 23000000,
+            "FINANCE_AMT_UPPER": 987100000,
+            "PAR_VALUE": 1,
+            "TOTAL_SHARES": 68997893,
+            "TOTAL_SHARES_AFTER": 91997893,
+            "ISSUE_RATIO_AFTER": 0.25001,
+            "LEAD_UNDERWRITER": "兴业证券",
+            "UNDERWRITE_WAY": "余额包销",
+            "INFO_CODE": "AN202609301830039198",
+            "ORG_CODE": "10000597051"
+          }
+        ],
+        "count": 5221
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "c1bffb2b61150d470e66dc716e54a0c0fb8533c05f32b362b675a00d4ad87eee"
+  },
+  "issuance_tutor": {
+    "query": {
+      "dataset": "tutor",
+      "market": "all"
+    },
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_IPO_TUTRECORD",
+        "columns": "TUTOR_OBJECT,ORG_CODE,TUTOR_ORG_CODE,TUTOR_ORG,TUTOR_PROCESS_STATE,DISPATCH_ORG,REPORT_TYPE,REPORT_TITLE,RECORD_DATE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "RECORD_DATE,TUTOR_OBJECT",
+        "sortTypes": "-1,-1"
+      }
+    },
+    "response": {
+      "version": "a9072c5bb6407fe1d8aac48204392364",
+      "result": {
+        "pages": 2709,
+        "data": [
+          {
+            "TUTOR_OBJECT": "青岛锐智智能装备科技股份有限公司",
+            "ORG_CODE": "10000257222",
+            "TUTOR_ORG_CODE": "10004894",
+            "TUTOR_ORG": "中泰证券股份有限公司",
+            "TUTOR_PROCESS_STATE": "辅导备案",
+            "DISPATCH_ORG": "青岛证监局",
+            "REPORT_TYPE": "辅导备案报告",
+            "REPORT_TITLE": "关于青岛锐智智能装备科技股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告",
+            "RECORD_DATE": "2026-12-10 00:00:00"
+          },
+          {
+            "TUTOR_OBJECT": "湖南德智新材料股份有限公司",
+            "ORG_CODE": "10000573470",
+            "TUTOR_ORG_CODE": "10002269",
+            "TUTOR_ORG": "中信证券股份有限公司",
+            "TUTOR_PROCESS_STATE": "辅导备案",
+            "DISPATCH_ORG": "湖南证监局",
+            "REPORT_TYPE": "辅导备案报告",
+            "REPORT_TITLE": "关于湖南德智新材料股份有限公司首次公开发行股票并上市辅导备案报告",
+            "RECORD_DATE": "2026-12-09 00:00:00"
+          }
+        ],
+        "count": 5417
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "b465b6265f45c7460d95ace0f9e309eb02cf0ff9614d75faca091e1824e43288"
+  },
+  "issuance_register": {
+    "query": {
+      "dataset": "register",
+      "market": "all"
+    },
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_IPO_INFOALLNEW",
+        "columns": "SECURITY_CODE,DECLARE_ORG,STATE,PREDICT_LISTING_MARKET,REG_ADDRESS,CSRC_INDUSTRY,ACCEPT_DATE,UPDATE_DATE,RECOMMEND_ORG,LAW_FIRM,ACCOUNT_FIRM,IS_REGISTRATION,INFO_CODE,ORG_CODE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "UPDATE_DATE,ORG_CODE",
+        "sortTypes": "-1,-1"
+      }
+    },
+    "response": {
+      "version": "bb243ed0fac4b5c33d1b8e3b7fdc61e7",
+      "result": {
+        "pages": 2204,
+        "data": [
+          {
+            "SECURITY_CODE": "874445",
+            "DECLARE_ORG": "深圳市科金明电子股份有限公司",
+            "STATE": "注册",
+            "PREDICT_LISTING_MARKET": "北交所",
+            "REG_ADDRESS": "广东省 深圳市",
+            "CSRC_INDUSTRY": "计算机、通信和其他电子设备制造业",
+            "ACCEPT_DATE": "2025-06-25 00:00:00",
+            "UPDATE_DATE": "2026-12-11 00:00:00",
+            "RECOMMEND_ORG": "浙商证券股份有限公司",
+            "LAW_FIRM": "北京德恒律师事务所",
+            "ACCOUNT_FIRM": "华兴会计师事务所(特殊普通合伙)",
+            "IS_REGISTRATION": "0",
+            "INFO_CODE": "AN202607031826708324",
+            "ORG_CODE": "10702740"
+          },
+          {
+            "SECURITY_CODE": "873374",
+            "DECLARE_ORG": "广州尚航信息科技股份有限公司",
+            "STATE": "终止",
+            "PREDICT_LISTING_MARKET": "北交所",
+            "REG_ADDRESS": "广东省 广州市",
+            "CSRC_INDUSTRY": "软件和信息技术服务业",
+            "ACCEPT_DATE": "2024-12-23 00:00:00",
+            "UPDATE_DATE": "2026-12-11 00:00:00",
+            "RECOMMEND_ORG": "国泰海通证券股份有限公司",
+            "LAW_FIRM": "北京市中伦律师事务所",
+            "ACCOUNT_FIRM": "中兴华会计师事务所(特殊普通合伙)",
+            "IS_REGISTRATION": "0",
+            "INFO_CODE": "AN202412231641400548",
+            "ORG_CODE": "10499186"
+          }
+        ],
+        "count": 4407
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "89cbadd32d271d89f0718c3450d12417cf9f5711e5924f9a3ceaeac6fbdb4008"
+  },
+  "issuance_qualified": {
+    "query": {
+      "dataset": "qualified",
+      "market": "all"
+    },
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_KCB_IPO",
+        "columns": "ORG_NAME,SECURITY_CODE,SECURITY_NAME_ABBR,ORG_TYPE,BUSINESS_SCOPE,YEAR_1Y,OPERATE_INCOME_1Y,NETPROFIT_1Y,ACCUM_NETPROFIT_2Y,ACCUM_OPERATEINCOME_3Y,ACCUM_RESEARCH_3Y,RESEARCH_RATIO_3Y,ACCUM_CASHFLOW_3Y,ZSZ,LISTING_DATE,REVIEW_DATE,REVIEW_RESLUT,FOUND_DATE,LEGAL_PERSON,CHAIRMAN,AREA,LISTING_STATE,IS_MARGININFO,ORG_TYPE_CODE,ORG_CODE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "NOTICE_DATE,SECURITY_CODE",
+        "sortTypes": "-1,-1",
+        "filter": "(ORG_TYPE_CODE=\"03\")"
+      }
+    },
+    "response": {
+      "version": "6e4050c42f3d13fe2a2e838d7312b4c6",
+      "result": {
+        "pages": 107,
+        "data": [
+          {
+            "ORG_NAME": "自贡东新电碳股份有限公司",
+            "SECURITY_CODE": "875295",
+            "SECURITY_NAME_ABBR": "自贡东碳",
+            "ORG_TYPE": "三板达标企业",
+            "BUSINESS_SCOPE": "一般项目:石墨及碳素制品制造;石墨及碳素制品销售;密封件制造;密封件销售;高性能密封材料销售;石墨烯材料销售;通用零部件制造;机械设备销售;通用设备制造(不含特种设备制造);橡胶制品制造;橡胶制品销售;锻件及粉末冶金制品制造;锻件及粉末冶金制品销售;五金产品零售;建筑材料销售;化工产品销售(不含许可类化工产品);金属材料销售;机械电气设备销售;新材料技术研发;技术服务、技术开发、技术咨询、技术交流、技术转让、技术推广;货物进出口;技术进出口;非居住房地产租赁;土地使用权租赁。(除依法须经批准的项目外,凭营业执照依法自主开展经营活动)",
+            "YEAR_1Y": "2025",
+            "OPERATE_INCOME_1Y": 112131990.87,
+            "NETPROFIT_1Y": 24353700,
+            "ACCUM_NETPROFIT_2Y": 25395500,
+            "ACCUM_OPERATEINCOME_3Y": 203909089.11,
+            "ACCUM_RESEARCH_3Y": 12371100,
+            "RESEARCH_RATIO_3Y": 6.07,
+            "ACCUM_CASHFLOW_3Y": -65335329.91,
+            "ZSZ": 1063651008,
+            "LISTING_DATE": "2026-10-28 00:00:00",
+            "REVIEW_DATE": null,
+            "REVIEW_RESLUT": null,
+            "FOUND_DATE": "2003-11-03",
+            "LEGAL_PERSON": "吴德华",
+            "CHAIRMAN": "吴德华",
+            "AREA": "510000",
+            "LISTING_STATE": "0",
+            "IS_MARGININFO": "0",
+            "ORG_TYPE_CODE": "03",
+            "ORG_CODE": "10030543"
+          },
+          {
+            "ORG_NAME": "博创智能装备股份有限公司",
+            "SECURITY_CODE": "875282",
+            "SECURITY_NAME_ABBR": "博创智能",
+            "ORG_TYPE": "三板达标企业",
+            "BUSINESS_SCOPE": "塑料加工专用设备制造;塑料加工专用设备销售;日用化工专用设备制造;机械设备研发;机械设备销售;专用设备制造(不含许可类专业设备制造);模具销售;模具制造;建筑材料生产专用机械制造;工业自动控制系统装置制造;工业自动控制系统装置销售;工业机器人制造;物联网技术研发;大数据服务;数据处理和存储支持服务;信息系统集成服务;机械零件、零部件加工;电气设备销售;机械电气设备制造;包装专用设备制造;包装专用设备销售;铸造机械制造;铸造机械销售;有色金属铸造;黑色金属铸造;金属制日用品制造;金属制品销售;货物进出口;技术进出口。",
+            "YEAR_1Y": "2025",
+            "OPERATE_INCOME_1Y": 1114841273.51,
+            "NETPROFIT_1Y": 70445200,
+            "ACCUM_NETPROFIT_2Y": 123280100,
+            "ACCUM_OPERATEINCOME_3Y": 3342392733.64,
+            "ACCUM_RESEARCH_3Y": 174924566.93,
+            "RESEARCH_RATIO_3Y": 5.23,
+            "ACCUM_CASHFLOW_3Y": 55518985.26,
+            "ZSZ": 3298350000,
+            "LISTING_DATE": "2026-11-03 00:00:00",
+            "REVIEW_DATE": null,
+            "REVIEW_RESLUT": null,
+            "FOUND_DATE": "2002-12-26",
+            "LEGAL_PERSON": "朱康建",
+            "CHAIRMAN": "朱康建",
+            "AREA": "440000",
+            "LISTING_STATE": "0",
+            "IS_MARGININFO": "0",
+            "ORG_TYPE_CODE": "03",
+            "ORG_CODE": "10133903"
+          }
+        ],
+        "count": 213
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "93a6038f0a1496a349683cc8a8405756bfe819b01f35269bd5c74a75e18cb790"
+  },
+  "issuance_allotment": {
+    "query": {
+      "dataset": "allotment",
+      "market": "all"
+    },
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_IPO_ALLOTMENT",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,CORRECODE,CORRECODE_NAME_ABBR,PLACING_RATIO,ISSUE_PRICE,TOTAL_SHARES_BEFORE,ISSUE_NUM,TOTAL_SHARES_AFTER,EQUITY_RECORD_DATE,PAY_START_DATE,PAY_END_DATE,LISTING_DATE,EX_DIVIDEND_DATE,TOTAL_RAISE_FUNDS,NET_RAISE_FUNDS,UNDERWRITE_WAY,FIRST_NOTICE_DATE,CHANGE_RATE,ORG_CODE,FINANCE_CODE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "EQUITY_RECORD_DATE",
+        "sortTypes": "-1"
+      }
+    },
+    "response": {
+      "version": "16a4dd150a78dc0a6958ec16fe3f4720",
+      "result": {
+        "pages": 491,
+        "data": [
+          {
+            "SECURITY_CODE": "300176",
+            "SECURITY_NAME_ABBR": "鸿特科技",
+            "CORRECODE": "380176",
+            "CORRECODE_NAME_ABBR": "鸿特A1配",
+            "PLACING_RATIO": 4,
+            "ISSUE_PRICE": 3.36,
+            "TOTAL_SHARES_BEFORE": 387280800,
+            "ISSUE_NUM": 144173119,
+            "TOTAL_SHARES_AFTER": 531453919,
+            "EQUITY_RECORD_DATE": "2026-08-12 00:00:00",
+            "PAY_START_DATE": "2026-08-13 00:00:00",
+            "PAY_END_DATE": "2026-08-19 00:00:00",
+            "LISTING_DATE": "2026-09-02 00:00:00",
+            "EX_DIVIDEND_DATE": "2026-08-21 00:00:00",
+            "TOTAL_RAISE_FUNDS": 484421679.84,
+            "NET_RAISE_FUNDS": 475540531.83,
+            "UNDERWRITE_WAY": "代销",
+            "FIRST_NOTICE_DATE": "2026-08-10 00:00:00",
+            "CHANGE_RATE": 26.5356,
+            "ORG_CODE": "10157982",
+            "FINANCE_CODE": "44597"
+          },
+          {
+            "SECURITY_CODE": "000049",
+            "SECURITY_NAME_ABBR": "德赛电池",
+            "CORRECODE": "080049",
+            "CORRECODE_NAME_ABBR": "德赛A1配",
+            "PLACING_RATIO": 3,
+            "ISSUE_PRICE": 21.16,
+            "TOTAL_SHARES_BEFORE": 299386862,
+            "ISSUE_NUM": 85251672,
+            "TOTAL_SHARES_AFTER": 384638534,
+            "EQUITY_RECORD_DATE": "2023-11-29 00:00:00",
+            "PAY_START_DATE": "2023-11-30 00:00:00",
+            "PAY_END_DATE": "2023-12-06 00:00:00",
+            "LISTING_DATE": "2023-12-25 00:00:00",
+            "EX_DIVIDEND_DATE": "2023-12-08 00:00:00",
+            "TOTAL_RAISE_FUNDS": 1803925379.52,
+            "NET_RAISE_FUNDS": 1798339155.6,
+            "UNDERWRITE_WAY": "代销",
+            "FIRST_NOTICE_DATE": "2023-11-27 00:00:00",
+            "CHANGE_RATE": null,
+            "ORG_CODE": "10004132",
+            "FINANCE_CODE": "43263"
+          }
+        ],
+        "count": 982
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "5d36da556a13e6c0daa4af6676770c380e8474c2e15496b4086305725afcbb52"
+  },
+  "issuance_seasoned_issue": {
+    "query": {
+      "dataset": "seasoned_issue",
+      "market": "all"
+    },
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_SEO_DETAIL",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_MARKET,ISSUE_NUM,ISSUE_WAY,ISSUE_PRICE,PLACING_RATIO,ISSUE_SHARE_BEFORE,ISSUE_SHARE_AFTER,SEO_TYPE,TOTAL_RAISE_FUNDS,NET_RAISE_FUNDS,ISSUE_OBJECT,ISSUE_LISTING_DATE,EQUITY_RECORD_DATE,ONLINE_ISSUE_NUM,OFFLINE_PLACING_NUM,FROZEN_CAPITAL,ONLINE_ISSUE_LWR,BVPS_BEFORE,BVPS_AFTER,PRICE_PRINCIPLE,BALLOT_NUM,LEAD_UNDER_WRITER,ISSUE_DATE,LOCKIN_PERIOD,FINANCE_CODE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "ISSUE_DATE",
+        "sortTypes": "-1"
+      }
+    },
+    "response": {
+      "version": "1196812a2e39f2f14036b8c4cb32b90a",
+      "result": {
+        "pages": 2981,
+        "data": [
+          {
+            "SECURITY_CODE": "600529",
+            "SECURITY_NAME_ABBR": "山东药玻",
+            "TRADE_MARKET": "上交所主板",
+            "ISSUE_NUM": 199084233,
+            "ISSUE_WAY": "网下定价发行",
+            "ISSUE_PRICE": 14.29,
+            "PLACING_RATIO": null,
+            "ISSUE_SHARE_BEFORE": 663614113,
+            "ISSUE_SHARE_AFTER": 862698346,
+            "SEO_TYPE": "1",
+            "TOTAL_RAISE_FUNDS": 2844913689.57,
+            "NET_RAISE_FUNDS": 2837592934.85,
+            "ISSUE_OBJECT": "中国国际医药卫生有限公司,山东耀新健康产业有限公司",
+            "ISSUE_LISTING_DATE": "2026-12-11 00:00:00",
+            "EQUITY_RECORD_DATE": "2026-12-11 00:00:00",
+            "ONLINE_ISSUE_NUM": null,
+            "OFFLINE_PLACING_NUM": null,
+            "FROZEN_CAPITAL": null,
+            "ONLINE_ISSUE_LWR": null,
+            "BVPS_BEFORE": null,
+            "BVPS_AFTER": null,
+            "PRICE_PRINCIPLE": "发行价格不低于定价基准日前20个交易日股票交易均价(定价基准日前20个交易日公司股票交易均价=定价基准日前20个交易日股票交易总额/定价基准日前20个交易日股票交易总量)的80%。",
+            "BALLOT_NUM": null,
+            "LEAD_UNDER_WRITER": null,
+            "ISSUE_DATE": "2026-12-07 00:00:00",
+            "LOCKIN_PERIOD": "3年",
+            "FINANCE_CODE": "44785"
+          },
+          {
+            "SECURITY_CODE": "920113",
+            "SECURITY_NAME_ABBR": "邦泽创科",
+            "TRADE_MARKET": "北京证券交易所",
+            "ISSUE_NUM": 10000000,
+            "ISSUE_WAY": "战略配售,网上定价发行",
+            "ISSUE_PRICE": 32.52,
+            "PLACING_RATIO": null,
+            "ISSUE_SHARE_BEFORE": 52678571,
+            "ISSUE_SHARE_AFTER": 62678571,
+            "SEO_TYPE": "2",
+            "TOTAL_RAISE_FUNDS": null,
+            "NET_RAISE_FUNDS": null,
+            "ISSUE_OBJECT": null,
+            "ISSUE_LISTING_DATE": "2026-12-11 00:00:00",
+            "EQUITY_RECORD_DATE": null,
+            "ONLINE_ISSUE_NUM": 8500000,
+            "OFFLINE_PLACING_NUM": null,
+            "FROZEN_CAPITAL": null,
+            "ONLINE_ISSUE_LWR": 0.02697028,
+            "BVPS_BEFORE": null,
+            "BVPS_AFTER": null,
+            "PRICE_PRINCIPLE": null,
+            "BALLOT_NUM": null,
+            "LEAD_UNDER_WRITER": "东莞证券股份有限公司",
+            "ISSUE_DATE": "2026-12-02 00:00:00",
+            "LOCKIN_PERIOD": "0.5-1年",
+            "FINANCE_CODE": "44770"
+          }
+        ],
+        "count": 5961
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "c4f8ca414e25243d7e9588c8bd270b0f7cb7052d597db308c03a44959c4982a2"
+  },
+  "event_calendar": {
+    "query": {
+      "dataset": "calendar",
+      "date": "20261210",
+      "start_date": null,
+      "end_date": null
+    },
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_ORGOP_ALL",
+        "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME_ABBR,EVENT_TYPE,EVENT_CODE,EVENT_CONTENT",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "SECURITY_CODE",
+        "sortTypes": "1",
+        "filter": "(TRADE_DATE='2026-12-10')"
+      }
+    },
+    "response": {
+      "version": "ecfe055fda47c6c8c7394585343ba549",
+      "result": {
+        "pages": 63,
+        "data": [
+          {
+            "TRADE_DATE": "2026-12-10 00:00:00",
+            "SECURITY_CODE": "000032",
+            "SECURITY_NAME_ABBR": "深桑达A",
+            "EVENT_TYPE": "资产重组",
+            "EVENT_CODE": "01",
+            "EVENT_CONTENT": "为深入贯彻国务院国资委关于推动央企专业化整合的要求,坚定落实中国电子信息产业集团有限公司“1355”发展战略,公司计划实施专业化整合,以内部增资及内部协议转让相结合的方式整合内部资源,打造专业化子公司。本次专业化整合不涉及公司合并财务报表范围的变更,不涉及对外投资。本次专业化整合涉及洁净系统产品、水处理、智能工厂、海外业务四个方向,共包含八项事项。桑达国际工程(深圳)有限公司(曾用名:深圳中电桑飞智能照明科技有限公司,以下简称“桑达国际(深圳)”)为公司全资子公司,主要从事智能照明系统研发与系统集成、合同能源管理、节能技术评估与推广、智慧城市应用系统解决方案及相关产品的研发与销售、运营服务等。近年来已无增量业务,经营持续亏损。为盘活低效无效资产,优化业务布局,公司拟以非公开协议方式向桑达国际转让所持桑达国际(深圳)100%股权,转让价格7,135.06万元。"
+          },
+          {
+            "TRADE_DATE": "2026-12-10 00:00:00",
+            "SECURITY_CODE": "000032",
+            "SECURITY_NAME_ABBR": "深桑达A",
+            "EVENT_TYPE": "资产重组",
+            "EVENT_CODE": "01",
+            "EVENT_CONTENT": "为深入贯彻国务院国资委关于推动央企专业化整合的要求,坚定落实中国电子信息产业集团有限公司“1355”发展战略,公司计划实施专业化整合,以内部增资及内部协议转让相结合的方式整合内部资源,打造专业化子公司。本次专业化整合不涉及公司合并财务报表范围的变更,不涉及对外投资。本次专业化整合涉及洁净系统产品、水处理、智能工厂、海外业务四个方向,共包含八项事项。桑达国际有限公司为公司全资子公司,是公司国际业务统一运营平台。为加快海外市场拓展,建立合规、专业、高效的海外业务管理体系,加强风险管控并提升国际品牌影响力,公司拟以自有或自筹资金现金出资5,400万元人民币,对桑达国际进行增资。增资完成后,桑达国际的注册资本将从720万港币增至约7,080万港币(按实际出资配发新股时汇率折算,最终以香港公司注册处登记为准)。"
+          }
+        ],
+        "count": 125
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "42008bd5465b8ea8e190f147f02f9123a331042eaee52f766be9bff303a1123c"
+  },
+  "event_contract": {
+    "query": {
+      "dataset": "major_contract",
+      "date": null,
+      "start_date": "20261201",
+      "end_date": "20261211"
+    },
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPTA_WEB_ZDHT_LIST",
+        "columns": "SECURITYCODE,SECURITYSHORTNAME,CONTRACTNAME,CONTRACTTYPENAME,COUNTERPARTY,COUNTERPARTYRELNAME,SIGNATORY,SIGNATORYRELNAME,AMOUNTS,YEAR,SIGNDATE,DIM_RDATE,UPDATEDATE,CONTENTS,SIGNEFFECT,ISABOLISHED,REMARK,RCHANGE1DC,RCHANGE20DC,SNDYYSR,OPERATEREVE,ZSNDYYSRBL,DIM_SCODE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "DIM_RDATE",
+        "sortTypes": "-1",
+        "filter": "(DIM_RDATE>='2026-12-01')(DIM_RDATE<='2026-12-11')"
+      }
+    },
+    "response": {
+      "version": "435171b5d034e93bf786da8d9adc4976",
+      "result": {
+        "pages": 6,
+        "data": [
+          {
+            "SECURITYCODE": "688297",
+            "SECURITYSHORTNAME": "中无人机",
+            "CONTRACTNAME": "产品销售合同",
+            "CONTRACTTYPENAME": "销售合同",
+            "COUNTERPARTY": "中航技进出口有限责任公司",
+            "COUNTERPARTYRELNAME": "参股股东",
+            "SIGNATORY": "中航(成都)无人机系统股份有限公司",
+            "SIGNATORYRELNAME": "公司本身",
+            "AMOUNTS": 3700000000,
+            "YEAR": "2026",
+            "SIGNDATE": null,
+            "DIM_RDATE": "2026-12-10 00:00:00",
+            "UPDATEDATE": "2026-12-10 00:00:00",
+            "CONTENTS": "(一)合同金额:约37亿元人民币(含税)\r\n(二)履行期限:按照合同约定履行\r\n(三)合同生效条件:经双方盖章及授权代表签字并经公司股东会审议通过后生效\r\n(四)其他条款:对技术状态、交付验收要求、支付方式及支付进度安排、违约责任、合同纠纷的处理等条款做了明确的规定",
+            "SIGNEFFECT": "(一)本次交易属于公司日常经营活动相关合同,是基于公司正常生产、经营活动所必要的,对公司长远发展有着积极的影响,不会对公司持续经营能力、盈利能力及资产独立性等产生不利影响。(二)本次签订的合同金额约37亿元人民币(含税),约占公司最近一个会计年度经审计的营业收入的108.57%。若本销售合同顺利履行,将对合同履行年度的公司经营业绩产生积极影响,具体情况将根据合同履行情况以及企业会计准则、公司会计政策相关规定确认。",
+            "ISABOLISHED": null,
+            "REMARK": null,
+            "RCHANGE1DC": 1.347,
+            "RCHANGE20DC": null,
+            "SNDYYSR": null,
+            "OPERATEREVE": null,
+            "ZSNDYYSRBL": null,
+            "DIM_SCODE": "10259012"
+          },
+          {
+            "SECURITYCODE": "000590",
+            "SECURITYSHORTNAME": "古汉医药",
+            "CONTRACTNAME": "合作销售协议",
+            "CONTRACTTYPENAME": "合作协议",
+            "COUNTERPARTY": "湖南恒昌医药集团股份有限公司,恒昌医药(重庆)有限公司,恒昌医药(郑州)有限公司,天津和治恒昌医药有限公司",
+            "COUNTERPARTYRELNAME": "其它关联关系",
+            "SIGNATORY": "古汉中药有限公司",
+            "SIGNATORYRELNAME": "全资子公司",
+            "AMOUNTS": null,
+            "YEAR": "2026",
+            "SIGNDATE": null,
+            "DIM_RDATE": "2026-12-09 00:00:00",
+            "UPDATEDATE": "2026-12-09 00:00:00",
+            "CONTENTS": "(一)协议主体\r\n甲方(供应方):古汉中药有限公司\r\n乙方1(销售方):湖南恒昌医药集团股份有限公司\r\n乙方2(销售方):恒昌医药(重庆)有限公司\r\n乙方3(销售方):恒昌医药(郑州)有限公司\r\n乙方4(销售方):天津和治恒昌医药有限公司\r\n乙方1、乙方2、乙方3、乙方4,以下合称“乙方”。\r\n(二)交易内容\r\n中药公司根据日常生产经营需要,向乙方销售特定品规的合作产品。\r\n(三)合作产品、规格、含税结算价格、定价原则、销售区域及协议年度计算方式\r\n1、乙方经销甲方产品规格、含税及运费结算价格在协议中已确定(包含古汉养生精口服液和片剂、乌丹降脂颗粒、健肾壮腰丸、锁精丸等14个产品规格,下简称“合作产品”)。本协议中的甲方合作产品遵循市场导向定价原则,通过充分协商确定的供货价格,其中:省内销售特定品规的古汉养生精口服液的价格,甲方按成本加成法并参照给予其他经销商同等的结算价格和销售政策执行;省外销售特定品规的古汉养生精口服液及特定渠道品规的价格,甲方以实际成本(生产、运营成本)为基础,加上合理的推广利润(匹配新市场风险与行业水平)确定价格。重塑价格体系是为了拓展新市场创造条件,助力甲方产品打开全国市场,充分发挥双方的优势资源,实现双方的合作共赢。\r\n2、乙方独家代理甲方协议合作产品(特定规格)经销区域为:全国市场(不含线上市场),乙方对协议合作产品(特定规格)享有专营权。非独家代理部分产品以协议约定经销区域为准。\r\n3、本协议有效期从2027年1月1日至2029年12月31日止。协议中已列明首个合作年度内每一个独立品规的任务量。自第二个合作年度起,双方于上年度10月31日前,完成合作机制评估协商,并书面确认下一年度各品规年度任务量。双方就合作机制或年度任务量未能达成一致意见的,双方均有权解除本协议。\r\n4、促销及价格调整机制:因销售政策发生变化,或基于市场推广、渠道拓展等经营安排,甲方可依据其母公司关联交易管理制度等相关规定,单独履行内部审议程序;审议通过后甲方可就本协议项下产品开展相关活动。具体方案以双方另行签署的补充协议为准。\r\n5、结算方式:乙方支付100%预付款后甲方发货。\r\n(四)交易总金额\r\n双方根据生产经营实际需求约定了合作产品预计供货量,未来年度交易金额根据市场销售情况协商确定。",
+            "SIGNEFFECT": "恒昌医药作为国内医药流通领域的优秀企业,与优质的中小连锁药店、单体药店及基层医疗卫生机构形成了深入的合作关系,并建立了覆盖全国市场的营销网络。恒昌医药在院外医药零售渠道市场的覆盖广度与密度、终端配送效率、医药健康产品的销售能力与公司以湖南省为主要销售区域的营销网络结构形成互补,很好的弥补公司在销售渠道领域的短板,为双方后续的业务协同奠定良好基础,助力公司打开全国市场,提升公司营收规模。本次所审议的日常关联交易为公司的正常经营活动所需,在后续业务合作过程中,遵循平等、公允、自愿的市场原则,协议内容明确,不存在损害公司及股东特别是中小股东利益的情形",
+            "ISABOLISHED": null,
+            "REMARK": null,
+            "RCHANGE1DC": 2.071,
+            "RCHANGE20DC": null,
+            "SNDYYSR": null,
+            "OPERATEREVE": null,
+            "ZSNDYYSRBL": null,
+            "DIM_SCODE": "10005531"
+          }
+        ],
+        "count": 12
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "587d128b53d045a301438c7245f6adcce42c63ae6d137ade126881c05190804f"
+  },
+  "event_broker_monthly": {
+    "query": {
+      "dataset": "broker_monthly",
+      "date": "20200731",
+      "start_date": null,
+      "end_date": null
+    },
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_PERFORMANCE",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,END_DATE,NETPROFIT,NP_YOY,NP_QOQ,ACCUMPROFIT,ACCUMPROFIT_YOY,OPERATE_INCOME,OI_YOY,OI_QOQ,ACCUMOI,ACCUMOI_YOY,NET_ASSETS,NA_YOY",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "END_DATE,SECURITY_CODE",
+        "sortTypes": "-1,1",
+        "filter": "(END_DATE='2020-07-31')"
+      }
+    },
+    "response": {
+      "version": "ccb33f5c1874f6436f20451b7f7ce2dc",
+      "result": {
+        "pages": 19,
+        "data": [
+          {
+            "SECURITY_CODE": "000166",
+            "SECURITY_NAME_ABBR": "申万宏源",
+            "END_DATE": "2020-07-31 00:00:00",
+            "NETPROFIT": 83400,
+            "NP_YOY": 174.640234465,
+            "NP_QOQ": -11.039051083212,
+            "ACCUMPROFIT": 602126,
+            "ACCUMPROFIT_YOY": 87.9494078648,
+            "OPERATE_INCOME": 184727,
+            "OI_YOY": 133.3383859436,
+            "OI_QOQ": -0.414027332273,
+            "ACCUMOI": 1124689,
+            "ACCUMOI_YOY": 47.0993149162,
+            "NET_ASSETS": 8117332,
+            "NA_YOY": 5.5633800436
+          },
+          {
+            "SECURITY_CODE": "000686",
+            "SECURITY_NAME_ABBR": "东北证券",
+            "END_DATE": "2020-07-31 00:00:00",
+            "NETPROFIT": 20442.21,
+            "NP_YOY": 289.9785954657,
+            "NP_QOQ": 50.119076206569,
+            "ACCUMPROFIT": 92388.63,
+            "ACCUMPROFIT_YOY": 54.009182344,
+            "OPERATE_INCOME": 57457.74,
+            "OI_YOY": 149.2400828172,
+            "OI_QOQ": 32.640800770113,
+            "ACCUMOI": 246496.24,
+            "ACCUMOI_YOY": 30.0074682914,
+            "NET_ASSETS": 1630243.92,
+            "NA_YOY": 6.2625421555
+          }
+        ],
+        "count": 38
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "139869653eabc7dd245c26fd11d486f6ab91cddbafd6e6d52b1d20951f1f22aa"
+  }
+}

@@ -14,6 +14,10 @@ from typing import Any, TypeVar, cast
 
 from em.application import registry
 from em.application.pagination import PageRetryGuard
+from em.channels.eastmoney.ashare_issuance.stock_issuance.stock_issuance_em import (
+    ApplyMergeRequest,
+    merge_apply_pages,
+)
 from em.channels.eastmoney.ashare_shareholders.shareholder_behavior.shareholder_behavior_em import (
     ActionInConcertRequest,
 )
@@ -125,9 +129,17 @@ def _incomplete_reason(chunks: list[ReportChunk[T]], request: DatacenterRequest[
     expected_rows = min(total, request.max_items) if request.max_items > 0 else total
     if (request.max_items <= 0 and rows != expected_rows) or rows < expected_rows:
         return "返回条数与上游总数不一致"
-    identities = [identity for chunk in chunks for identity in chunk.identities]
-    if len(identities) != rows:
-        return "缺少记录身份"
+    if request.distinct:
+        # 已知会整行重复的报表先去重再校验身份；身份不同的真实记录仍不能重复。
+        distinct_identities: dict[str, str] = {}
+        for chunk in chunks:
+            for key, identity in zip(chunk.keys, chunk.identities, strict=True):
+                distinct_identities[key] = identity
+        identities = list(distinct_identities.values())
+    else:
+        identities = [identity for chunk in chunks for identity in chunk.identities]
+        if len(identities) != rows:
+            return "缺少记录身份"
     if len(set(identities)) != len(identities):
         return "记录身份重复，可能存在重复页或分页漂移"
     return ""
@@ -246,11 +258,26 @@ def _merge(chunks: list[ReportChunk[T]], distinct: bool) -> ReportPage[T]:
 
 def fetch_data_records(
     client: HttpClient,
-    request: DatacenterRequest[DataRecord] | FundMarketRequest | ActionInConcertRequest,
+    request: DatacenterRequest[DataRecord]
+    | FundMarketRequest
+    | ActionInConcertRequest
+    | ApplyMergeRequest,
 ) -> DataRecordPage:
     """取完一张宽字段数据中心报表并保留领域字段名。"""
     if isinstance(request, FundMarketRequest):
         return fetch_fund_market_data_records(client, request)
+    if isinstance(request, ApplyMergeRequest):
+        # 沪深与北交所报表互相独立；两张报表各自已有页级并发，外层只开 2 个任务。
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            primary_future = pool.submit(fetch_data_records, client, request.primary)
+            secondary_future = pool.submit(fetch_data_records, client, request.secondary)
+            primary_page = primary_future.result()
+            secondary_page = secondary_future.result()
+        return merge_apply_pages(
+            primary_page,
+            secondary_page,
+            primary_is_bj=request.primary_is_bj,
+        )
     datacenter_request = cast(DatacenterRequest[DataRecord], request)
     try:
         page = fetch_report(client, datacenter_request)

@@ -1,0 +1,603 @@
+{
+  "_provenance": {
+    "source": "EastMoney Data Center",
+    "transport": "emshare HttpClient and EastMoneySource",
+    "capture_tool": "tools/capture_live_company_analysis_samples.py",
+    "captured_at": "2026-12-13T03:26:52Z",
+    "sample_rule": "Actual upstream response captured live from the first page with pageSize=2; retained in original field order."
+  },
+  "goodwill_detail": {
+    "query": {
+      "dataset": "detail",
+      "report_date": "20260930"
+    },
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_GOODWILL_STOCKDETAILS",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_BOARD,ORG_CODE,LISTING_DATE,INDUSTRY_CFT,INDUSTRY_CFTCODE,REPORT_DATE,NOTICE_DATE,GOODWILL,GOODWILL_PRE,GOODWILL_CHANGE,SUMSHEQUITY,SUMSHEQUITY_RATIO,PARENTNETPROFIT,PNP_CHANGE_RATIO,PNP_YOY_RATIO",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "NOTICE_DATE,SECURITY_CODE",
+        "sortTypes": "-1,-1",
+        "filter": "(REPORT_DATE='2026-09-30')"
+      }
+    },
+    "response": {
+      "version": "31aa1b7ab3a21ed2f16cde523878e38d",
+      "result": {
+        "pages": 1384,
+        "data": [
+          {
+            "SECURITY_CODE": "301248",
+            "SECURITY_NAME_ABBR": "杰创智能",
+            "TRADE_BOARD": "cyb",
+            "ORG_CODE": "10455577",
+            "LISTING_DATE": "2022-04-20 00:00:00",
+            "INDUSTRY_CFT": "IT服务Ⅱ",
+            "INDUSTRY_CFTCODE": "1238",
+            "REPORT_DATE": "2026-09-30 00:00:00",
+            "NOTICE_DATE": "2026-12-11 00:00:00",
+            "GOODWILL": 10995964.1,
+            "GOODWILL_PRE": 10995964.1,
+            "GOODWILL_CHANGE": null,
+            "SUMSHEQUITY": 1541216124.72,
+            "SUMSHEQUITY_RATIO": 0.007134602295,
+            "PARENTNETPROFIT": 42717260.96,
+            "PNP_CHANGE_RATIO": null,
+            "PNP_YOY_RATIO": 0.875857839959
+          },
+          {
+            "SECURITY_CODE": "300665",
+            "SECURITY_NAME_ABBR": "飞鹿股份",
+            "TRADE_BOARD": "cyb",
+            "ORG_CODE": "10362225",
+            "LISTING_DATE": "2017-06-13 00:00:00",
+            "INDUSTRY_CFT": "化学制品",
+            "INDUSTRY_CFTCODE": "538",
+            "REPORT_DATE": "2026-09-30 00:00:00",
+            "NOTICE_DATE": "2026-12-02 00:00:00",
+            "GOODWILL": 7734657.26,
+            "GOODWILL_PRE": 7734657.26,
+            "GOODWILL_CHANGE": null,
+            "SUMSHEQUITY": 369098352.62,
+            "SUMSHEQUITY_RATIO": 0.020955545331,
+            "PARENTNETPROFIT": -53953041.36,
+            "PNP_CHANGE_RATIO": null,
+            "PNP_YOY_RATIO": 0.182133357396
+          }
+        ],
+        "count": 2768
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "aaefcd724ff9367c6d1f5a59c76d34e56f1bf2a0673fe44133323923a81c1d0b"
+  },
+  "goodwill_industry": {
+    "query": {
+      "dataset": "industry",
+      "report_date": "20260930"
+    },
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_GOODWILL_INDUSTATISTICS",
+        "columns": "REPORT_DATE,INDUSTRY_NAME,INDUSTRY_CODE,ORG_NUM,GOODWILL,GOODWILL_CHANGE,SUMSHEQUITY,SUMSHEQUITY_RATIO,PARENTNETPROFIT,PNP_CHANGE_RATIO",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "SUMSHEQUITY_RATIO",
+        "sortTypes": "-1",
+        "filter": "(REPORT_DATE='2026-09-30')"
+      }
+    },
+    "response": {
+      "version": "585e7ae049ab5e143cbb6bc1c5c2fd2d",
+      "result": {
+        "pages": 64,
+        "data": [
+          {
+            "REPORT_DATE": "2026-09-30 00:00:00",
+            "INDUSTRY_NAME": "酒店餐饮",
+            "INDUSTRY_CODE": "1271",
+            "ORG_NUM": 5,
+            "GOODWILL": 16060049336.6,
+            "GOODWILL_CHANGE": null,
+            "SUMSHEQUITY": 30346057017.88,
+            "SUMSHEQUITY_RATIO": 0.529230183913,
+            "PARENTNETPROFIT": 1892148173.84,
+            "PNP_CHANGE_RATIO": null
+          },
+          {
+            "REPORT_DATE": "2026-09-30 00:00:00",
+            "INDUSTRY_NAME": "数字媒体",
+            "INDUSTRY_CODE": "1221",
+            "ORG_NUM": 6,
+            "GOODWILL": 5748742186.42,
+            "GOODWILL_CHANGE": null,
+            "SUMSHEQUITY": 22552528970.92,
+            "SUMSHEQUITY_RATIO": 0.254904547239,
+            "PARENTNETPROFIT": -186436308.23,
+            "PNP_CHANGE_RATIO": null
+          }
+        ],
+        "count": 127
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "23541126f4db89e07f6ca25369c689a66dbaa38bba548cc78dcdc799c494874c"
+  },
+  "goodwill_market": {
+    "query": {
+      "dataset": "market",
+      "report_date": null
+    },
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_GOODWILL_MARKETSTATISTICS",
+        "columns": "TRADE_BOARD,REPORT_DATE,GOODWILL,GOODWILL_CHANGE,SUMSHEQUITY,SUMSHEQUITY_RATIO,SUMSHEQUITY_CHANGE_RATIO,PARENTNETPROFIT,PNP_CHANGE_RATIO,GOODWILL_STATE,IMPAIRMENT_STATE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "REPORT_DATE",
+        "sortTypes": "-1",
+        "filter": "((GOODWILL_STATE=\"1\")( | IMPAIRMENT_STATE=\"1\"))(TRADE_BOARD=\"all\")"
+      }
+    },
+    "response": {
+      "version": "5836e5d9f4210a8c3f5d91e2415b436c",
+      "result": {
+        "pages": 9,
+        "data": [
+          {
+            "TRADE_BOARD": "all",
+            "REPORT_DATE": "2026-09-30 00:00:00",
+            "GOODWILL": 1251893824513.33,
+            "GOODWILL_CHANGE": null,
+            "SUMSHEQUITY": 58194353265605.6,
+            "SUMSHEQUITY_RATIO": 0.021512290356,
+            "SUMSHEQUITY_CHANGE_RATIO": null,
+            "PARENTNETPROFIT": 3544913338799.45,
+            "PNP_CHANGE_RATIO": null,
+            "GOODWILL_STATE": "1",
+            "IMPAIRMENT_STATE": "0"
+          },
+          {
+            "TRADE_BOARD": "all",
+            "REPORT_DATE": "2026-06-30 00:00:00",
+            "GOODWILL": 1231331057032.08,
+            "GOODWILL_CHANGE": null,
+            "SUMSHEQUITY": 57020290198885.8,
+            "SUMSHEQUITY_RATIO": 0.021594612247,
+            "SUMSHEQUITY_CHANGE_RATIO": null,
+            "PARENTNETPROFIT": 2432362402019.87,
+            "PNP_CHANGE_RATIO": null,
+            "GOODWILL_STATE": "0",
+            "IMPAIRMENT_STATE": "1"
+          }
+        ],
+        "count": 18
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "5c3f804828990465a2ce5d1e21103f1972431c15cef5c76e9d60d57be2107678"
+  },
+  "goodwill_forecast": {
+    "query": {
+      "dataset": "forecast",
+      "report_date": "20260930"
+    },
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_GOODWILL_STOCKPREDICT",
+        "columns": "SECURITY_CODE,SECURITY_NAME_ABBR,ORG_CODE,TRADE_MARKET,INDUSTRY_NAME,NOTICE_DATE,REPORT_DATE,PREDICT_PERIOD,PE_REPORT_DATE,NEWEST_REPORT_DATE,PREDICT_NETPROFIT_LOWER,PREDICT_NETPROFIT_UPPER,PERFORM_CHANGE_UPPER,PERFORM_CHANGE_LOWER,PERFORM_CHANGE,PERFORM_CHANGE_EXPLAIN,PREDICT_TYPE,PE_SAMEREPORT_DATE,PE_SAMEREPORT_NETPROFIT,NETPROFIT,PE_GOODWILL,NEWEST_GOODWILL,INDUSTRY_CODE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "NOTICE_DATE,SECURITY_CODE",
+        "sortTypes": "-1,-1",
+        "filter": "(REPORT_DATE='2026-09-30')"
+      }
+    },
+    "response": {
+      "version": "f2fb9894021db9520ca1f8c93fef6145",
+      "result": {
+        "pages": 5,
+        "data": [
+          {
+            "SECURITY_CODE": "688106",
+            "SECURITY_NAME_ABBR": "金宏气体",
+            "ORG_CODE": "10184085",
+            "TRADE_MARKET": "kcb",
+            "INDUSTRY_NAME": "电子化学品Ⅱ",
+            "NOTICE_DATE": "2026-10-17 00:00:00",
+            "REPORT_DATE": "2026-09-30 00:00:00",
+            "PREDICT_PERIOD": "06",
+            "PE_REPORT_DATE": "2025-12-31 00:00:00",
+            "NEWEST_REPORT_DATE": "2026-09-30 00:00:00",
+            "PREDICT_NETPROFIT_LOWER": 15259600,
+            "PREDICT_NETPROFIT_UPPER": 18245200,
+            "PERFORM_CHANGE_UPPER": -84.27,
+            "PERFORM_CHANGE_LOWER": -86.84,
+            "PERFORM_CHANGE": "预计2026年1-9月归属于上市公司股东的净利润盈利:1,525.96万元至1,824.52万元,同比上年下降:84.27%至86.84%,同比上年降低9,772.29万元至10,070.85万元。",
+            "PERFORM_CHANGE_EXPLAIN": "1、报告期内,公司积极把握市场机遇,营业收入持续增长。2、报告期内,公司归属于母公司所有者的净利润同比下滑明显,主要系公司前期逆势布局的项目投资逐步完工导致折旧费用增加以及部分原材料涨价,对公司综合毛利率水平有一定的影响;前期收并购的项目中,湖南区域受当地行业周期性影响业绩爬坡较慢,基于谨慎性原则对湖南区域计提商誉减值损失及无形资产减值损失约7,000万元,导致公司本期归母净利润大幅减少;此外,报告期内公司实施限制性股票激励计划,确认股份支付费用超1,000万元,对本期归母净利润也产生了一定影响。3、报告期内,公司归属于母公司所有者的净利润同比下滑幅度明显小于归属于母公司所有者的扣除非经常性损益的净利润的下滑幅度,主要系本期电子大宗载气等项目以融资租赁业务模式增加了资产处置损益超过4,600万元,导致本期非经常性损益金额同比增加明显。",
+            "PREDICT_TYPE": "预减",
+            "PE_SAMEREPORT_DATE": "2025-09-30 00:00:00",
+            "PE_SAMEREPORT_NETPROFIT": 115968100,
+            "NETPROFIT": 15694630.83,
+            "PE_GOODWILL": 352667445.87,
+            "NEWEST_GOODWILL": 355308057.08,
+            "INDUSTRY_CODE": "016089"
+          },
+          {
+            "SECURITY_CODE": "688106",
+            "SECURITY_NAME_ABBR": "金宏气体",
+            "ORG_CODE": "10184085",
+            "TRADE_MARKET": "kcb",
+            "INDUSTRY_NAME": "电子化学品Ⅱ",
+            "NOTICE_DATE": "2026-10-17 00:00:00",
+            "REPORT_DATE": "2026-09-30 00:00:00",
+            "PREDICT_PERIOD": "06",
+            "PE_REPORT_DATE": "2025-12-31 00:00:00",
+            "NEWEST_REPORT_DATE": "2026-09-30 00:00:00",
+            "PREDICT_NETPROFIT_LOWER": 15259600,
+            "PREDICT_NETPROFIT_UPPER": 18245200,
+            "PERFORM_CHANGE_UPPER": -84.27,
+            "PERFORM_CHANGE_LOWER": -86.84,
+            "PERFORM_CHANGE": "预计2026年1-9月归属于上市公司股东的净利润盈利:1,525.96万元至1,824.52万元,同比上年下降:84.27%至86.84%,同比上年降低9,772.29万元至10,070.85万元。",
+            "PERFORM_CHANGE_EXPLAIN": "1、报告期内,公司积极把握市场机遇,营业收入持续增长。2、报告期内,公司归属于母公司所有者的净利润同比下滑明显,主要系公司前期逆势布局的项目投资逐步完工导致折旧费用增加以及部分原材料涨价,对公司综合毛利率水平有一定的影响;前期收并购的项目中,湖南区域受当地行业周期性影响业绩爬坡较慢,基于谨慎性原则对湖南区域计提商誉减值损失及无形资产减值损失约7,000万元,导致公司本期归母净利润大幅减少;此外,报告期内公司实施限制性股票激励计划,确认股份支付费用超1,000万元,对本期归母净利润也产生了一定影响。3、报告期内,公司归属于母公司所有者的净利润同比下滑幅度明显小于归属于母公司所有者的扣除非经常性损益的净利润的下滑幅度,主要系本期电子大宗载气等项目以融资租赁业务模式增加了资产处置损益超过4,600万元,导致本期非经常性损益金额同比增加明显。",
+            "PREDICT_TYPE": "预减",
+            "PE_SAMEREPORT_DATE": "2025-09-30 00:00:00",
+            "PE_SAMEREPORT_NETPROFIT": 115968100,
+            "NETPROFIT": 15694630.83,
+            "PE_GOODWILL": 352667445.87,
+            "NEWEST_GOODWILL": 355308057.08,
+            "INDUSTRY_CODE": "016217"
+          }
+        ],
+        "count": 9
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "554bca81ce019caf4e79d431201872edd7530799f149d2f2c37adf3498792851"
+  },
+  "peer_dupont": {
+    "query": {
+      "dataset": "dupont",
+      "code": "000895",
+      "market": "sz"
+    },
+    "request": {
+      "url": "https://datacenter.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_PCF10_INDUSTRY_DBFX",
+        "columns": "SECUCODE,CORRE_SECURITY_CODE,CORRE_SECURITY_NAME,ROEPJ_L3,ROEPJ_L2,ROEPJ_L1,ROE_AVG,XSJLL_L3,XSJLL_L2,XSJLL_L1,XSJLL_AVG,TOAZZL_L3,TOAZZL_L2,TOAZZL_L1,TOAZZL_AVG,QYCS_L3,QYCS_L2,QYCS_L1,QYCS_AVG,PAIMING,REPORT_DATE,TOTAL_COUNT,CORRE_SECUCODE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "PAIMING",
+        "sortTypes": "1",
+        "filter": "(SECUCODE=\"000895.SZ\")"
+      }
+    },
+    "response": {
+      "version": "60c3aa96f28a34e2a0ff2defe1fdad88",
+      "result": {
+        "pages": 4,
+        "data": [
+          {
+            "SECUCODE": "000895.SZ",
+            "CORRE_SECURITY_CODE": "行业平均",
+            "CORRE_SECURITY_NAME": "行业平均",
+            "ROEPJ_L3": 2.31,
+            "ROEPJ_L2": 5.6,
+            "ROEPJ_L1": -1.18,
+            "ROE_AVG": 2.24,
+            "XSJLL_L3": 0.74,
+            "XSJLL_L2": 3.15,
+            "XSJLL_L1": 2.64,
+            "XSJLL_AVG": 2.18,
+            "TOAZZL_L3": 100.69,
+            "TOAZZL_L2": 96.3,
+            "TOAZZL_L1": 93.19,
+            "TOAZZL_AVG": 96.73,
+            "QYCS_L3": 182.35,
+            "QYCS_L2": 180.28,
+            "QYCS_L1": 193.89,
+            "QYCS_AVG": 185.51,
+            "REPORT_DATE": "2025-12-31 00:00:00",
+            "TOTAL_COUNT": 28,
+            "CORRE_SECUCODE": "行业平均"
+          },
+          {
+            "SECUCODE": "000895.SZ",
+            "CORRE_SECURITY_CODE": "行业中值",
+            "CORRE_SECURITY_NAME": "行业中值",
+            "ROEPJ_L3": 7.11,
+            "ROEPJ_L2": 5.865,
+            "ROEPJ_L1": 3.885,
+            "ROE_AVG": 5.9,
+            "XSJLL_L3": 6.84,
+            "XSJLL_L2": 5.775,
+            "XSJLL_L1": 3.345,
+            "XSJLL_AVG": 5.435,
+            "TOAZZL_L3": 86.285,
+            "TOAZZL_L2": 85.97,
+            "TOAZZL_L1": 80.2,
+            "TOAZZL_AVG": 85.215,
+            "QYCS_L3": 161.035,
+            "QYCS_L2": 161.435,
+            "QYCS_L1": 173.255,
+            "QYCS_AVG": 164.465,
+            "REPORT_DATE": "2025-12-31 00:00:00",
+            "TOTAL_COUNT": 28,
+            "CORRE_SECUCODE": "行业中值"
+          }
+        ],
+        "count": 8
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "5218080adcaae6b478956bb75a1de89de8ff5dc46e0ad03e041bbe3e8126ecde"
+  },
+  "peer_growth": {
+    "query": {
+      "dataset": "growth",
+      "code": "000895",
+      "market": "sz"
+    },
+    "request": {
+      "url": "https://datacenter.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_PCF10_INDUSTRY_GROWTH",
+        "columns": "SECUCODE,CORRE_SECURITY_CODE,CORRE_SECURITY_NAME,YYSRTB,MGSYTB,JLRTB,JLR_3Y,YYSR_3Y,MGSY_3Y,YYSRTTM,MGSYTTM,JLRTTM,MGSY_1E,MGSY_2E,MGSY_3E,JLR_1E,JLR_2E,JLR_3E,YYSR_1E,YYSR_2E,YYSR_3E,PAIMING,REPORT_DATE,TOTAL_COUNT,CORRE_SECUCODE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "PAIMING",
+        "sortTypes": "1",
+        "filter": "(SECUCODE=\"000895.SZ\")"
+      }
+    },
+    "response": {
+      "version": "1e02488590e7994ac91a1e9c235205d2",
+      "result": {
+        "pages": 4,
+        "data": [
+          {
+            "SECUCODE": "000895.SZ",
+            "CORRE_SECURITY_CODE": "行业平均",
+            "CORRE_SECURITY_NAME": "行业平均",
+            "YYSRTB": 0.209642857143,
+            "MGSYTB": -1557.88857142857,
+            "JLRTB": -417.469642857143,
+            "JLR_3Y": -59.649285714286,
+            "YYSR_3Y": 1.192142857143,
+            "MGSY_3Y": -58.650357142857,
+            "YYSRTTM": -0.877142857143,
+            "MGSYTTM": -440.539642857143,
+            "JLRTTM": -71.938214285714,
+            "MGSY_1E": 21.642352941177,
+            "MGSY_2E": 13.480588235294,
+            "MGSY_3E": 25.087647058824,
+            "JLR_1E": 91.884117647059,
+            "JLR_2E": 12.551176470588,
+            "JLR_3E": 25.306470588235,
+            "YYSR_1E": 5.764117647059,
+            "YYSR_2E": 12.157058823529,
+            "YYSR_3E": 10.021176470588,
+            "PAIMING": null,
+            "REPORT_DATE": "2025-12-31 00:00:00",
+            "TOTAL_COUNT": 28,
+            "CORRE_SECUCODE": "行业平均"
+          },
+          {
+            "SECUCODE": "000895.SZ",
+            "CORRE_SECURITY_CODE": "行业中值",
+            "CORRE_SECURITY_NAME": "行业中值",
+            "YYSRTB": 0.125,
+            "MGSYTB": -22.675,
+            "JLRTB": -22.28,
+            "JLR_3Y": -15.74,
+            "YYSR_3Y": -1.935,
+            "MGSY_3Y": -17.5,
+            "YYSRTTM": 0.845,
+            "MGSYTTM": -13.14,
+            "JLRTTM": -9.13,
+            "MGSY_1E": 6.21,
+            "MGSY_2E": 21.55,
+            "MGSY_3E": 18.61,
+            "JLR_1E": 6.87,
+            "JLR_2E": 21.55,
+            "JLR_3E": 18.49,
+            "YYSR_1E": 4.04,
+            "YYSR_2E": 9.84,
+            "YYSR_3E": 9.79,
+            "PAIMING": null,
+            "REPORT_DATE": "2025-12-31 00:00:00",
+            "TOTAL_COUNT": 28,
+            "CORRE_SECUCODE": "行业中值"
+          }
+        ],
+        "count": 8
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "9566df5b0101e1abf845d6887c4899e10c6d7f1dc834a0e730bd0a2b811f6d23"
+  },
+  "peer_scale": {
+    "query": {
+      "dataset": "scale",
+      "code": "000895",
+      "market": "sz"
+    },
+    "request": {
+      "url": "https://datacenter.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_PCF10_INDUSTRY_MARKET",
+        "columns": "SECUCODE,SECURITY_CODE,SECURITY_NAME_ABBR,CORRE_SECUCODE,CORRE_SECURITY_CODE,CORRE_SECURITY_NAME,TOTAL_CAP,FREECAP,TOTAL_OPERATEINCOME,NETPROFIT,REPORT_TYPE,TOTAL_CAP_RANK,FREECAP_RANK,TOTAL_OPERATEINCOME_RANK,NETPROFIT_RANK",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "TOTAL_CAP",
+        "sortTypes": "-1",
+        "filter": "(SECUCODE=\"000895.SZ\")"
+      }
+    },
+    "response": {
+      "version": "51459168a41589512d8c9387891bca60",
+      "result": {
+        "pages": 15,
+        "data": [
+          {
+            "SECUCODE": "000895.SZ",
+            "SECURITY_CODE": "000895",
+            "SECURITY_NAME_ABBR": "双汇发展",
+            "CORRE_SECUCODE": "000895.SZ",
+            "CORRE_SECURITY_CODE": "000895",
+            "CORRE_SECURITY_NAME": "双汇发展",
+            "TOTAL_CAP": 92887567120.53,
+            "FREECAP": 928.76,
+            "TOTAL_OPERATEINCOME": 42954937045.78,
+            "NETPROFIT": 3670837922.83,
+            "REPORT_TYPE": "2026年三季报",
+            "TOTAL_CAP_RANK": 1,
+            "FREECAP_RANK": 1,
+            "TOTAL_OPERATEINCOME_RANK": 1,
+            "NETPROFIT_RANK": 1
+          },
+          {
+            "SECUCODE": "000895.SZ",
+            "SECURITY_CODE": "000895",
+            "SECURITY_NAME_ABBR": "双汇发展",
+            "CORRE_SECUCODE": "603345.SH",
+            "CORRE_SECURITY_CODE": "603345",
+            "CORRE_SECURITY_NAME": "安井食品",
+            "TOTAL_CAP": 32252369949.64,
+            "FREECAP": 283.82,
+            "TOTAL_OPERATEINCOME": 13461096413.37,
+            "NETPROFIT": 1152017640.69,
+            "REPORT_TYPE": "2026年三季报",
+            "TOTAL_CAP_RANK": 2,
+            "FREECAP_RANK": 2,
+            "TOTAL_OPERATEINCOME_RANK": 4,
+            "NETPROFIT_RANK": 2
+          }
+        ],
+        "count": 30
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "4e58bec72880f2ae5019196fdf9b1921b1b6fe4dfa0faf9617ac02b6d892180f"
+  },
+  "peer_valuation": {
+    "query": {
+      "dataset": "valuation",
+      "code": "000895",
+      "market": "sz"
+    },
+    "request": {
+      "url": "https://datacenter.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_PCF10_INDUSTRY_CVALUE",
+        "columns": "SECUCODE,CORRE_SECURITY_CODE,CORRE_SECURITY_NAME,PE,PE_TTM,PE_1Y,PE_2Y,PE_3Y,PS,PS_TTM,PS_1Y,PS_2Y,PS_3Y,PB,PB_MRQ,PCE_TTM,PCE,PCF_TTM,PCF,QYBS,PEG,PAIMING,REPORT_DATE,TOTAL_COUNT,CORRE_SECUCODE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "PAIMING",
+        "sortTypes": "1",
+        "filter": "(SECUCODE=\"000895.SZ\")"
+      }
+    },
+    "response": {
+      "version": "cd93d178f09f29522bcfb8e8023abdcf",
+      "result": {
+        "pages": 4,
+        "data": [
+          {
+            "SECUCODE": "000895.SZ",
+            "CORRE_SECURITY_CODE": "行业中值",
+            "CORRE_SECURITY_NAME": "行业中值",
+            "PE": 21.738655145,
+            "PE_TTM": 19.7607763,
+            "PE_1Y": 21.262959024151,
+            "PE_2Y": 17.866429528858,
+            "PE_3Y": 15.57914475466,
+            "PS": 1.560921237114,
+            "PS_TTM": 1.58101747,
+            "PS_1Y": 1.641346721796,
+            "PS_2Y": 1.545494994438,
+            "PS_3Y": 1.455151060597,
+            "PB": 2.056342807286,
+            "PB_MRQ": 1.88890413,
+            "PCE_TTM": 15.09603775,
+            "PCE": 13.526770175,
+            "PCF_TTM": 22.404164265,
+            "PCF": -13.235419925,
+            "QYBS": 23.021866485952,
+            "PEG": 0.625592499081,
+            "REPORT_DATE": "2025-12-31 00:00:00",
+            "TOTAL_COUNT": 28,
+            "CORRE_SECUCODE": "行业中值"
+          },
+          {
+            "SECUCODE": "000895.SZ",
+            "CORRE_SECURITY_CODE": "行业平均",
+            "CORRE_SECURITY_NAME": "行业平均",
+            "PE": 50.394334083929,
+            "PE_TTM": -13.069483504643,
+            "PE_1Y": 67.860996025853,
+            "PE_2Y": 51.865207028707,
+            "PE_3Y": 36.493549026644,
+            "PS": 2.914235067034,
+            "PS_TTM": 3.060317753929,
+            "PS_1Y": 2.996805012157,
+            "PS_2Y": 2.754676962287,
+            "PS_3Y": 2.559280391843,
+            "PB": 2.581974601662,
+            "PB_MRQ": 2.5623565775,
+            "PCE_TTM": 3033.56773244357,
+            "PCE": 11.024359476071,
+            "PCF_TTM": 100.773094295357,
+            "PCF": -815.578639688214,
+            "QYBS": 28.64541496364,
+            "PEG": 0.258420605519,
+            "REPORT_DATE": "2025-12-31 00:00:00",
+            "TOTAL_COUNT": 28,
+            "CORRE_SECUCODE": "行业平均"
+          }
+        ],
+        "count": 8
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "5731fabbaa8f358bdc5a5e4a237c2fd74c5899dcd21acf714e3745593ae0184b"
+  }
+}

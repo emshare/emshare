@@ -125,6 +125,15 @@ uv run python tools/capture_live_research_pagination.py --write --direct
 首页样例保存在 `tests/fixtures/eastmoney/research_reports_live.json`；完整分页证据保存在 `tests/fixtures/eastmoney/research_reports_pagination_probe.json.gz`，逐页保留请求、原始响应与哈希，回放测试逐页校验 SHA-256、请求参数、源响应总数与身份唯一性。
 
 
+发行与公司事件的 12 个 dataset 共用一份首页样本，逐案例保存查询、请求、完整响应与哈希：
+
+```bash
+uv run python tools/capture_live_issuance_event_samples.py --write --direct
+```
+
+样本写入 `tests/fixtures/eastmoney/stock_issuance_events.json`。覆盖 apply（沪深与北交所）、declare、review、tutor、register、qualified、allotment、seasoned_issue，以及 calendar、major_contract、broker_monthly；每个案例只取 pageSize=2 的首屏，不对全量历史作完整性承诺。
+
+
 五项资金流排行入口的首页证据保留在 `tests/fixtures/eastmoney/fund_flow_rankings_probe.json`，官网字段脚本依据保留在 `fund_flow_rankings_page_scripts.json`。追加采集写入新文件而不覆盖既有证据：
 
 ```bash

@@ -35,7 +35,8 @@ import re
 import subprocess
 import sys
 from contextlib import contextmanager
-from dataclasses import replace
+from dataclasses import MISSING, replace
+from dataclasses import fields as dataclass_fields
 from datetime import datetime, timedelta, timezone
 from functools import cache
 from pathlib import Path
@@ -57,21 +58,42 @@ from em.application.dataframe import (
     to_index_list_dataframe,
     to_kline_dataframe,
     to_limit_pool_dataframe,
+    to_shareholder_data_dataframe,
     to_stock_bid_ask_dataframe,
     to_stock_changes_dataframe,
+    to_stock_cyq_dataframe,
+    to_stock_hsgt_fund_min_dataframe,
     to_stock_info_dataframe,
+    to_stock_intraday_dataframe,
     to_stock_notices_dataframe,
     to_trend_dataframe,
 )
 from em.application.dataset_fields import DATASETS, Dataset
 from em.channels.eastmoney import config as em_config
+from em.channels.eastmoney.ashare_company_analysis.stock_goodwill.stock_goodwill_em import (
+    stock_goodwill_request,
+)
+from em.channels.eastmoney.ashare_company_analysis.stock_peer_comparison.stock_peer_comparison_em import (
+    stock_peer_comparison_request,
+)
+from em.channels.eastmoney.ashare_company_events.stock_company_event.stock_company_event_em import (
+    stock_company_event_request,
+)
 from em.channels.eastmoney.ashare_financial_statements.stock_business_composition.stock_business_composition_em import (
     parse_business_composition_page,
+)
+from em.channels.eastmoney.ashare_issuance.stock_issuance.stock_issuance_em import (
+    ApplyMergeRequest,
+    merge_apply_pages,
+    stock_issuance_request,
 )
 from em.channels.eastmoney.ashare_notices.stock_notice.stock_notice_em import stock_notice_request
 from em.channels.eastmoney.ashare_pledge.pledge_data.pledge_data_em import pledge_request
 from em.channels.eastmoney.ashare_shareholders.shareholder_data.shareholder_data_em import (
     shareholder_request,
+)
+from em.channels.eastmoney.ashare_stocks.stock_cyq.stock_cyq_em import (
+    calculate_chip_distribution,
 )
 from em.channels.eastmoney.datacenter import to_report_chunk
 from em.channels.eastmoney.fund_market.fund_holdings.fund_holdings_em import (
@@ -85,7 +107,9 @@ from em.channels.eastmoney.mapping import (
     to_fund_flow_series,
     to_fund_list_page,
     to_hk_stock_list_page,
+    to_hsgt_fund_min_series,
     to_index_list_page,
+    to_intraday_series,
     to_kline_series,
     to_limit_pool_page,
     to_quote_page,
@@ -99,8 +123,17 @@ from em.channels.eastmoney.stock_connect.stock_connect_em import stock_connect_r
 from em.core import errors as em_errors
 from em.core.errors import EmError
 from em.domain import queries as query_models
-from em.domain.models import DataRecordPage, ReportPage
-from em.domain.queries import PledgeQuery, ShareholderQuery, StockConnectQuery, StockNoticeQuery
+from em.domain.models import ChipDistributionSeries, DataRecordPage, ReportPage
+from em.domain.queries import (
+    PledgeQuery,
+    ShareholderQuery,
+    StockCompanyEventQuery,
+    StockConnectQuery,
+    StockGoodwillQuery,
+    StockIssuanceQuery,
+    StockNoticeQuery,
+    StockPeerComparisonQuery,
+)
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _DEFAULT_DRAFT_DIR = _REPO_ROOT / ".arts" / "interface_docs"
@@ -175,13 +208,41 @@ _DOC_REGISTRY = {
         "src/em/channels/eastmoney/ashare_shareholders/shareholder_data/shareholder_data_em.py",
         "docs/interfaces/eastmoney/ashare_shareholders/shareholder_data_em.md",
     ),
+    "stock_account_em": (
+        "src/em/channels/eastmoney/ashare_market/stock_account/stock_account_em.py",
+        "docs/interfaces/eastmoney/ashare_market/stock_account_em.md",
+    ),
     "pledge_data_em": (
         "src/em/channels/eastmoney/ashare_pledge/pledge_data/pledge_data_em.py",
         "docs/interfaces/eastmoney/ashare_pledge/pledge_data_em.md",
     ),
+    "stock_issuance_em": (
+        "src/em/channels/eastmoney/ashare_issuance/stock_issuance/stock_issuance_em.py",
+        "docs/interfaces/eastmoney/ashare_issuance/stock_issuance_em.md",
+    ),
+    "stock_company_event_em": (
+        "src/em/channels/eastmoney/ashare_company_events/stock_company_event/stock_company_event_em.py",
+        "docs/interfaces/eastmoney/ashare_company_events/stock_company_event_em.md",
+    ),
+    "stock_goodwill_em": (
+        "src/em/channels/eastmoney/ashare_company_analysis/stock_goodwill/stock_goodwill_em.py",
+        "docs/interfaces/eastmoney/ashare_company_analysis/stock_goodwill_em.md",
+    ),
+    "stock_peer_comparison_em": (
+        "src/em/channels/eastmoney/ashare_company_analysis/stock_peer_comparison/stock_peer_comparison_em.py",
+        "docs/interfaces/eastmoney/ashare_company_analysis/stock_peer_comparison_em.md",
+    ),
     "stock_connect_em": (
         "src/em/channels/eastmoney/stock_connect/stock_connect_em.py",
         "docs/interfaces/eastmoney/stock_connect/stock_connect_em.md",
+    ),
+    "stock_hsgt_fund_min_em": (
+        "src/em/channels/eastmoney/stock_connect/stock_hsgt_fund_min/stock_hsgt_fund_min_em.py",
+        "docs/interfaces/eastmoney/stock_connect/stock_hsgt_fund_min_em.md",
+    ),
+    "stock_hsgt_sh_hk_spot_em": (
+        "src/em/channels/eastmoney/stock_connect/stock_hsgt_sh_hk_spot/stock_hsgt_sh_hk_spot_em.py",
+        "docs/interfaces/eastmoney/stock_connect/stock_hsgt_sh_hk_spot_em.md",
     ),
     "stock_notices_em": (
         "src/em/channels/eastmoney/ashare_notices/stock_notice/stock_notice_em.py",
@@ -218,6 +279,18 @@ _DOC_REGISTRY = {
     "stock_trends_em": (
         "src/em/channels/eastmoney/ashare_stocks/stock_trends/stock_trends_em.py",
         "docs/interfaces/eastmoney/ashare_stocks/stock_trends_em.md",
+    ),
+    "stock_zh_a_hist_pre_min_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_zh_a_hist_pre_min/stock_zh_a_hist_pre_min_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_zh_a_hist_pre_min_em.md",
+    ),
+    "stock_intraday_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_intraday/stock_intraday_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_intraday_em.md",
+    ),
+    "stock_cyq_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_cyq/stock_cyq_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_cyq_em.md",
     ),
     "board_constituent_em": (
         "src/em/channels/eastmoney/ashare_boards/board_constituent/board_constituent_em.py",
@@ -495,12 +568,49 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
     "shareholder_data_em": (
         "replay",
         "unified_reports_comprehensive.json",
-        "shareholder_count_code",
-        1,
+        "shareholder_count,shareholder_count_history",
+        2,
+    ),
+    "stock_account_em": (
+        "live_report",
+        "stock_account_margin.json",
+        "account_stock,account_margin",
+        2,
     ),
     "pledge_data_em": ("replay", "unified_reports_comprehensive.json", "pledge_ratio_code", 1),
+    "stock_issuance_em": (
+        "live_report",
+        "stock_issuance_events.json",
+        "issuance_apply,issuance_apply_bj,issuance_declare,issuance_review,issuance_tutor,issuance_register,issuance_qualified,issuance_allotment,issuance_seasoned_issue",
+        2,
+    ),
+    "stock_company_event_em": (
+        "live_report",
+        "stock_issuance_events.json",
+        "event_calendar,event_contract,event_broker_monthly",
+        2,
+    ),
+    "stock_goodwill_em": (
+        "live_report",
+        "stock_goodwill_peer.json",
+        "goodwill_detail,goodwill_industry,goodwill_market,goodwill_forecast",
+        2,
+    ),
+    "stock_peer_comparison_em": (
+        "live_report",
+        "stock_goodwill_peer.json",
+        "peer_dupont,peer_growth,peer_scale,peer_valuation",
+        2,
+    ),
     "stock_connect_em": ("replay", "unified_reports_comprehensive.json", "connect_individual_a", 1),
-    "stock_notices_em": ("replay", "unified_reports_comprehensive.json", "notice_stock", 1),
+    "stock_hsgt_fund_min_em": ("live_report", "stock_hsgt_fund_min.json", "south", 2),
+    "stock_hsgt_sh_hk_spot_em": ("live_report", "stock_hsgt_hk_spot.json", "hsgt_hk_spot", 2),
+    "stock_notices_em": (
+        "replay",
+        "unified_reports_comprehensive.json",
+        "notice_stock,notice_kcb",
+        2,
+    ),
     "stock_info_em": ("stock_info", "stock_get.json", "1.600519", 1),
     "stock_bid_ask_em": ("stock_bid_ask", "stock_get.json", "0.000001", 1),
     "hk_stock_list_em": ("hk_list", "clist_hk_stock.json", "", 3),
@@ -508,6 +618,9 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
     "stock_kline_em": ("kline", "kline_daily.json", "day|qfq", 2),
     "board_kline_em": ("kline", "board_kline_daily.json", "day|none", 3),
     "stock_trends_em": ("trend", "trends_intraday.json", "1", 3),
+    "stock_zh_a_hist_pre_min_em": ("live_report", "stock_pre_min_trends.json", "pre_min", 2),
+    "stock_intraday_em": ("live_report", "stock_intraday_ticks.json", "intraday", 2),
+    "stock_cyq_em": ("live_report", "stock_cyq_kline.json", "cyq", 2),
     "stock_fund_flow_em": ("fund_flow", "fund_flow_daily.json", "sz", 3),
     "board_fund_flow_em": ("board_fund_flow", "board_fund_flow_daily.json", "", 3),
     "index_list_em": ("index_list", "clist_index.json", "", 3),
@@ -707,6 +820,14 @@ def _sample_request(name: str, query: dict[str, Any]):
         return shareholder_request(ShareholderQuery(**query))
     if name == "pledge_data_em":
         return pledge_request(PledgeQuery(**query))
+    if name == "stock_issuance_em":
+        return stock_issuance_request(StockIssuanceQuery(**query))
+    if name == "stock_company_event_em":
+        return stock_company_event_request(StockCompanyEventQuery(**query))
+    if name == "stock_goodwill_em":
+        return stock_goodwill_request(StockGoodwillQuery(**query))
+    if name == "stock_peer_comparison_em":
+        return stock_peer_comparison_request(StockPeerComparisonQuery(**query))
     if name == "stock_connect_em":
         return stock_connect_request(StockConnectQuery(**query))
     return stock_notice_request(StockNoticeQuery(**query))
@@ -754,7 +875,7 @@ def _query_name(info: dict[str, Any]) -> str:
     if match:
         return match.group(1)
     match = re.search(r"(\w+Query)\(", example)
-    return match.group(1) if match else "Query"
+    return match.group(1) if match else ""
 
 
 def render_targets(meta: dict[str, str]) -> list[str]:
@@ -873,6 +994,18 @@ _LIVE_QUERY_TYPES = {
     "stock_restricted_release_em": "StockRestrictedReleaseQuery",
     "stock_suspension_em": "StockSuspensionQuery",
     "block_trade_detail_em": "BlockTradeDetailQuery",
+    "stock_issuance_em": "StockIssuanceQuery",
+    "stock_company_event_em": "StockCompanyEventQuery",
+    "stock_goodwill_em": "StockGoodwillQuery",
+    "stock_peer_comparison_em": "StockPeerComparisonQuery",
+    "stock_account_em": "StockAccountQuery",
+    "stock_zh_a_hist_pre_min_em": "PreMinTrendQuery",
+    "stock_intraday_em": "IntradayQuery",
+    "stock_cyq_em": "ChipDistributionQuery",
+    "stock_hsgt_fund_min_em": "HsgtFundMinQuery",
+    "stock_hsgt_sh_hk_spot_em": "HsgtHkSpotQuery",
+    "shareholder_data_em": "ShareholderQuery",
+    "stock_notices_em": "StockNoticeQuery",
 }
 
 
@@ -891,6 +1024,8 @@ _SAMPLE_TITLES = {
     "shareholder_action_in_concert": "一致行动人（action_in_concert）",
     "shareholder_management_detail": "董监高持股变动明细（management_detail）",
     "shareholder_management_person": "人员持股变动明细（management_person）",
+    "shareholder_count": "全市场股东户数（count）",
+    "shareholder_count_history": "个股股东户数全历史（count_history）",
     "financial_indicator_report": "按报告期主要财务指标（report）",
     "financial_indicator_quarterly": "按单季度主要财务指标（quarterly）",
     "balance_report": "完整资产负债表（report）",
@@ -925,12 +1060,47 @@ _SAMPLE_TITLES = {
     "restricted_stockholders": "解禁股东（stockholders）",
     "suspension": "停复牌",
     "block_trade_detail": "大宗交易",
+    "issuance_apply": "新股申购与打新收益率（apply）",
+    "issuance_apply_bj": "北交所新股申购（apply，北交所分支）",
+    "issuance_declare": "首发申报企业（declare）",
+    "issuance_review": "新股上会信息（review）",
+    "issuance_tutor": "IPO 辅导信息（tutor）",
+    "issuance_register": "IPO 审核信息（register）",
+    "issuance_qualified": "注册制达标企业（qualified）",
+    "issuance_allotment": "配股（allotment）",
+    "issuance_seasoned_issue": "增发（seasoned_issue）",
+    "event_calendar": "公司动态（calendar）",
+    "event_contract": "重大合同（major_contract）",
+    "event_broker_monthly": "券商业绩月报（broker_monthly）",
+    "goodwill_detail": "个股商誉明细（detail）",
+    "goodwill_industry": "行业商誉（industry）",
+    "goodwill_market": "商誉市场概况（market）",
+    "goodwill_forecast": "商誉减值预期（forecast）",
+    "peer_dupont": "杜邦分析比较（dupont）",
+    "peer_growth": "成长性比较（growth）",
+    "peer_scale": "规模比较（scale）",
+    "peer_valuation": "估值比较（valuation）",
+    "notice_stock": "A 股公告（ann_type=A）",
+    "notice_kcb": "科创板公告（ann_type=KCB）",
+    "account_stock": "股票账户统计（stock_account）",
+    "account_margin": "两融账户统计（margin_account）",
+    "pre_min": "含盘前集合竞价分钟的当日分时（pre_min）",
+    "intraday": "当日逐笔成交（intraday）",
+    "cyq": "筹码分布（cyq）",
+    "south": "南向资金分时（south）",
+    "north": "北向资金分时（north）",
+    "hsgt_hk_spot": "港股通（沪>港）标的行情",
 }
 _SAMPLE_FRAME_WIDTH = 160  # pandas 分栏提示，保留全部字段，不作为字段数或行宽的验收上限。
 _MULTI_DATASET_SAMPLE_NAMES = {
     "institution_research_em",
     "fund_holdings_em",
     "shareholder_behavior_em",
+    "stock_issuance_em",
+    "stock_company_event_em",
+    "stock_goodwill_em",
+    "stock_peer_comparison_em",
+    "stock_account_em",
 }
 
 
@@ -973,19 +1143,41 @@ def _live_example(info: dict[str, Any], *, dataframe: bool) -> list[str] | None:
     """复用接口的默认输出，不让调用者为文档排版手写选列和改名。"""
     name = info["name"]
     spec = _SAMPLE_SPECS.get(name)
-    if spec is None or spec[0] not in {"live_report", "live_research", "live_fund_flow"}:
+    if spec is None:
+        return None
+    # replay 样例同样复用统一调用式，但只在多 dataset 时接管示例，单 dataset 继续用登记示例。
+    if spec[0] == "replay" and "," not in spec[2]:
+        return None
+    if spec[0] not in {"live_report", "live_research", "live_fund_flow", "replay"}:
         return None
     _, fixture, keys, rows = spec
     data = json.loads((_FIXTURE_DIR / fixture).read_text(encoding="utf-8"))
     query_type = _LIVE_QUERY_TYPES[name]
+    # replay 样例的 query 由采集脚本整份 asdict 记录，含与默认值相同的项；示例只保留非默认参数。
+    defaults = (
+        {
+            field.name: field.default
+            for field in dataclass_fields(getattr(query_models, query_type))
+            if field.default is not MISSING
+        }
+        if spec[0] == "replay"
+        else {}
+    )
     function = info["dataframe_variant"] if dataframe else name
     lines = [f"from em import {function}", f"from em.domain.queries import {query_type}"]
     multiple = "," in keys
     for index, key in enumerate(keys.split(",")):
-        sample = _sample_case(data, key, spec[0])
-        query = dict(sample["query"])
-        if name == "index_fund_flow_em" and isinstance(query.get("indices"), list):
-            query["indices"] = tuple(query["indices"])
+        if spec[0] == "replay":
+            query = {
+                field: value
+                for field, value in data["cases"][key]["query"].items()
+                if value is not None and value != defaults.get(field)
+            }
+        else:
+            sample = _sample_case(data, key, spec[0])
+            query = dict(sample["query"])
+            if name == "index_fund_flow_em" and isinstance(query.get("indices"), list):
+                query["indices"] = tuple(query["indices"])
         args = ", ".join(
             f"{param}={value!r}" for param, value in query.items() if value is not None
         )
@@ -995,7 +1187,34 @@ def _live_example(info: dict[str, Any], *, dataframe: bool) -> list[str] | None:
             if index:
                 lines.append("print()")
             lines.append(f"print({_sample_title(key)!r})")
+        if name in _SERIES_LIVE_NAMES:
+            if dataframe:
+                lines.extend(
+                    [
+                        f"df = {call}",
+                        f'print(df.head({rows}).to_string(na_rep="None", line_width={_SAMPLE_FRAME_WIDTH}))',
+                    ]
+                )
+            else:
+                total = "page.total" if name == "stock_hsgt_sh_hk_spot_em" else "len(page.items)"
+                lines.extend(
+                    [
+                        f"page = {call}",
+                        f'print(f"total: {{{total}}}")',
+                        f"for item in page.items[:{rows}]:",
+                        "    print(item)",
+                    ]
+                )
+            continue
         if dataframe:
+            if name == "stock_notices_em":
+                lines.extend(
+                    [
+                        f"df = {call}",
+                        f'print(df.head({rows}).to_string(na_rep="None", line_width={_SAMPLE_FRAME_WIDTH}))',
+                    ]
+                )
+                continue
             if name in _MULTI_DATASET_SAMPLE_NAMES:
                 lines.extend([f"df = {call}", 'print(df.to_string(na_rep="None"))'])
             elif spec[0] in {"live_research", "live_fund_flow"}:
@@ -1015,6 +1234,15 @@ def _live_example(info: dict[str, Any], *, dataframe: bool) -> list[str] | None:
                     ]
                 )
         else:
+            if name == "stock_notices_em":
+                lines.extend(
+                    [
+                        f"page = {call}",
+                        f"for notice in page.items[:{rows}]:",
+                        "    print(notice.notice_date, notice.title, notice.url)",
+                    ]
+                )
+                continue
             if name in _MULTI_DATASET_SAMPLE_NAMES:
                 items = "page.items"
             elif name == "index_fund_flow_em":
@@ -1063,7 +1291,7 @@ def render_dataframe_example(info: dict[str, Any]) -> list[str]:
         raise ValueError(f"接口 {name} 的示例调用括号不完整")
     lines = [f"from em import {variant}"]
     query = _query_name(info)
-    if "from em.domain.queries import" in example and query in call:
+    if "from em.domain.queries import" in example and query and query in call:
         lines.append(f"from em.domain.queries import {query}")
     lines.extend(["", *("df = " + variant + call[len(name) :]).split("\n")])
     return lines
@@ -1119,7 +1347,7 @@ def build_doc(info: dict[str, Any], module: Path) -> str:
         "",
         _paging_line(name) or meta["限量"],
         "",
-        f"## 输入参数 `{query}`",
+        f"## 输入参数 `{query}`" if query else "## 输入参数",
         "",
         *render_input_block(info),
         "",
@@ -1422,6 +1650,116 @@ def _live_sample_request(request_builder, query, sample, provenance, key):
     return request.on_day(resolved_date)
 
 
+_SERIES_LIVE_NAMES = {
+    "stock_zh_a_hist_pre_min_em",
+    "stock_intraday_em",
+    "stock_cyq_em",
+    "stock_hsgt_fund_min_em",
+    "stock_hsgt_sh_hk_spot_em",
+}
+
+
+def _live_series_sample(
+    name: str, data: dict[str, Any], keys: str, rows: int
+) -> tuple[list[str], list[str]]:
+    """行情 / 派生序列的在线样例：校验请求与哈希后走正式映射和转换器。"""
+    query_type = getattr(query_models, _LIVE_QUERY_TYPES[name])
+    request_builder = getattr(registry, f"{name.removesuffix('_em')}_request")
+    domain_lines: list[str] = []
+    frame_lines: list[str] = []
+    for key in keys.split(","):
+        sample = data.get(key)
+        if not isinstance(sample, dict):
+            raise ValueError(f"在线样例缺少案例 {key!r}")
+        query_data = sample.get("query")
+        response = sample.get("response")
+        request_data = sample.get("request")
+        if (
+            not isinstance(query_data, dict)
+            or not isinstance(response, dict)
+            or not isinstance(request_data, dict)
+            or not isinstance(request_data.get("params"), dict)
+        ):
+            raise ValueError(f"在线样例 {key!r} 缺少领域查询、上游请求或响应")
+        digest = hashlib.sha256(
+            json.dumps(response, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        if digest != sample.get("response_sha256"):
+            raise ValueError(f"在线样例 {key!r} 的响应哈希不匹配")
+        query = query_type(**query_data)
+        request = request_builder(query)
+        if request_data.get("url") != request.url() or request_data["params"] != request.params():
+            raise ValueError(f"在线样例 {key!r} 的查询条件与实际上游请求不一致")
+        if name == "stock_zh_a_hist_pre_min_em":
+            series = to_trend_series(response, 1)
+            to_frame = to_trend_dataframe
+        elif name == "stock_intraday_em":
+            series = to_intraday_series(response)
+            to_frame = to_stock_intraday_dataframe
+        elif name == "stock_cyq_em":
+            klines = to_kline_series(response, "day", query.adjust)
+            series = ChipDistributionSeries(
+                code=klines.code,
+                name=klines.name,
+                adjust=query.adjust,
+                items=calculate_chip_distribution(klines.items),
+            )
+            to_frame = to_stock_cyq_dataframe
+        elif name == "stock_hsgt_fund_min_em":
+            series = to_hsgt_fund_min_series(response, query.market)
+
+            def to_frame(value, market=query.market):
+                return to_stock_hsgt_fund_min_dataframe(value, market)
+        else:
+            page = to_hk_stock_list_page(response)
+            domain, frame = _page_sample(page, rows, to_hk_stock_list_dataframe)
+            heading = [_sample_title(key)] if "," in keys else []
+            domain_lines.extend([*heading, *domain, ""])
+            frame_lines.extend([*heading, *frame, ""])
+            continue
+        shown = series.items[:rows]
+        domain = [f"total: {len(series.items)}", *(repr(item) for item in shown)]
+        frame = to_frame(series).head(rows)
+        heading = [_sample_title(key)] if "," in keys else []
+        domain_lines.extend([*heading, *domain, ""])
+        frame_lines.extend(
+            [
+                *heading,
+                *(
+                    line.rstrip()
+                    for line in _frame_text(
+                        frame.reset_index(drop=True), max_cols=None, line_width=None
+                    ).splitlines()
+                ),
+                "",
+            ]
+        )
+    return domain_lines[:-1], frame_lines[:-1]
+
+
+def _merge_bj_sample(request: Any, sample: dict[str, Any], page: Any) -> Any:
+    """把沪深报表的北交所子集并入北交所样例页，与正式接口的字段并集一致。"""
+    if not isinstance(request, ApplyMergeRequest) or not request.primary_is_bj:
+        return page
+    merge = sample.get("merge")
+    if not isinstance(merge, dict) or not isinstance(merge.get("request"), dict):
+        raise ValueError("北交所样例缺少沪深报表合并证据")
+    secondary = replace(request.secondary, page_size=2)
+    if merge["request"] != {"url": secondary.url(), "params": secondary.params()}:
+        raise ValueError("北交所样例的沪深报表请求与实现不一致")
+    response = merge.get("response")
+    if not isinstance(response, dict):
+        raise ValueError("北交所样例缺少沪深报表响应")
+    digest = hashlib.sha256(
+        json.dumps(response, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    if digest != merge.get("response_sha256"):
+        raise ValueError("北交所样例的沪深报表响应哈希不匹配")
+    chunk = to_report_chunk(response, secondary.mapper, secondary.identity_columns)
+    secondary_page = DataRecordPage(secondary.result_fields, chunk.total, chunk.items)
+    return merge_apply_pages(page, secondary_page, primary_is_bj=True)
+
+
 def _live_report_sample(
     name: str, data: dict[str, Any], keys: str, rows: int
 ) -> tuple[list[str], list[str]]:
@@ -1440,7 +1778,13 @@ def _live_report_sample(
         not isinstance(provenance, dict)
         or provenance.get("source") != "EastMoney Data Center"
         or provenance.get("transport") != "emshare HttpClient and EastMoneySource"
-        or provenance.get("capture_tool") != "tools/capture_live_interface_samples.py"
+        or provenance.get("capture_tool")
+        not in {
+            "tools/capture_live_interface_samples.py",
+            "tools/capture_live_issuance_event_samples.py",
+            "tools/capture_live_company_analysis_samples.py",
+            "tools/capture_live_p2_market_samples.py",
+        }
         or not isinstance(provenance.get("sample_rule"), str)
         or "captured live" not in provenance["sample_rule"]
     ):
@@ -1449,6 +1793,9 @@ def _live_report_sample(
     if not isinstance(captured_at, str):
         raise ValueError("在线样例缺少采集时间")
     _sample_timestamp({}, provenance)
+
+    if name in _SERIES_LIVE_NAMES:
+        return _live_series_sample(name, data, keys, rows)
 
     query_type_name = _LIVE_QUERY_TYPES.get(name)
     if query_type_name is None:
@@ -1591,6 +1938,11 @@ def _live_report_sample(
                 page = ReportPage(chunk.total, chunk.items)
                 shown = list(page.items[:rows])
 
+        merged = _merge_bj_sample(request, sample, page)
+        if merged is not page:
+            page = merged
+            shown = [item.as_dict() for item in page.items[:rows]]
+
         title = _sample_title(key)
         heading = [title] if "," in keys else []
         domain_lines.extend([*heading, f"total: {page.total}", *(repr(item) for item in shown), ""])
@@ -1601,6 +1953,7 @@ def _live_report_sample(
             "shareholder_behavior_em",
             "stock_income_statement_em",
             "stock_cash_flow_statement_em",
+            "stock_account_em",
         }:
             frame = to_frame(page, query.dataset).head(rows).reset_index(drop=True)
         else:
@@ -1813,6 +2166,12 @@ def _live_fund_flow_sample(
     ]
 
 
+# 数据示例的来源说明之外，按接口补充读取说明：解释真实数据的时点差异，不改变展示排版。
+_SAMPLE_READING_NOTES = {
+    "stock_issuance_em": "示例取最新一批申购记录：单条记录尚未上市时，上市日期、首日均价、首日涨幅与每中一签获利等字段为空，上市后由上游回填。",
+}
+
+
 def render_sample_note(name: str) -> list[str]:
     """在输出之外用一处简短说明保留来源，不重复倾倒采集日志。"""
     spec = _SAMPLE_SPECS.get(name)
@@ -1835,11 +2194,15 @@ def render_sample_note(name: str) -> list[str]:
     doc_dir = (_REPO_ROOT / _DOC_REGISTRY[name][1]).parent
     fixture_link = Path(os.path.relpath(_FIXTURE_DIR / spec[1], doc_dir)).as_posix()
     direction = "末两条" if name == "index_fund_flow_em" else "前两条"
-    return [
+    note = [
         f"> 来源：{source}，采集于 {date}。[原始请求与响应]({fixture_link})。",
         "",
         f"以下取真实响应{direction}，不足两条按实际展示；`total` 是采集时的总数。DataFrame 使用接口默认中文列，宽表按列分栏显示全部字段。",
     ]
+    extra = _SAMPLE_READING_NOTES.get(name)
+    if extra:
+        note.extend(["", extra])
+    return note
 
 
 def _sync_sample_note(text: str, name: str) -> str:
@@ -1921,6 +2284,34 @@ def _generate_sample(name: str) -> tuple[list[str], list[str]]:
             f"pre_price={series.pre_price} ndays={series.ndays}"
         )
         return _series_sample(series, rows, to_trend_dataframe, label, unit="个分时点")
+    if kind == "intraday":
+        series = to_intraday_series(data)
+        label = f"code={series.code} pre_close={series.pre_close}"
+        return _series_sample(series, rows, to_stock_intraday_dataframe, label, unit="笔逐笔成交")
+    if kind == "hsgt_fund_min":
+        market = key or "south"
+        series = to_hsgt_fund_min_series(data, market)
+        label = f"market={series.market} date={series.date}"
+        return _series_sample(
+            series,
+            rows,
+            lambda value: to_stock_hsgt_fund_min_dataframe(value, market),
+            label,
+            unit="个分时点",
+        )
+    if kind == "cyq":
+        adjust = key or "none"
+        klines = to_kline_series(data, "day", adjust)
+        series = ChipDistributionSeries(
+            code=klines.code,
+            name=klines.name,
+            adjust=adjust,
+            items=calculate_chip_distribution(klines.items),
+        )
+        label = f"code={series.code} name={series.name} adjust={series.adjust}"
+        return _series_sample(
+            series, rows, to_stock_cyq_dataframe, label, unit="个交易日", tail=True
+        )
     if kind == "fund_flow":
         series = to_fund_flow_series(data, key or "sz")
         label = f"code={series.code} name={series.name} market={series.market}"
@@ -1943,23 +2334,47 @@ def _generate_sample(name: str) -> tuple[list[str], list[str]]:
         to_frame = getattr(dataframe_module, f"to_{name.removesuffix('_em')}_dataframe")
         return _page_sample(page, rows, to_frame)
 
-    case = data["cases"][key]
-    source = EastMoneySource(_ReplayClient(case))
-    request = replace(_sample_request(name, case["query"]), page_size=2)
-    if name == "stock_notices_em":
-        total, items = source.fetch_notice_page(request)
-        page = ReportPage(total, items)
-        domain = [repr(item) for item in items[:rows]]
-        frame = to_stock_notices_dataframe(page)
-        frame_text = _frame_text(frame.head(rows), max_cols=None, line_width=400)
-    else:
-        chunk = source.fetch_report_page(request)
-        page = DataRecordPage(request.result_fields, chunk.total, chunk.items)
-        domain = [f"{page.fields} {page.total}"]
-        domain.extend(repr(item.as_dict()) for item in page.items[:rows])
-        frame = to_data_record_dataframe(page)
-        frame_text = _frame_text(frame.head(rows), max_cols=8, line_width=240)
-    return domain, frame_text.split("\n")
+    cases = data["cases"]
+    keys = key.split(",")
+    multiple = len(keys) > 1
+    domain: list[str] = []
+    frame_lines: list[str] = []
+    for key in keys:
+        case = cases[key]
+        source = EastMoneySource(_ReplayClient(case))
+        request = _sample_request(name, case["query"])
+        request = replace(request, page_size=case.get("page_size", 2))
+        heading = [_sample_title(key)] if multiple else []
+        if name == "stock_notices_em":
+            total, items = source.fetch_notice_page(request)
+            page = ReportPage(total, items)
+            domain.extend([*heading, *(repr(item) for item in items[:rows]), ""])
+            frame_text = _frame_text(
+                to_stock_notices_dataframe(page).head(rows), max_cols=None, line_width=400
+            )
+        else:
+            chunk = source.fetch_report_page(request)
+            page = DataRecordPage(request.result_fields, chunk.total, chunk.items)
+            # 单 dataset 保留字段顺序行；多 dataset 每组只报 total，字段顺序见字段映射表。
+            lead = f"total: {page.total}" if multiple else f"{page.fields} {page.total}"
+            domain.extend(
+                [*heading, lead, *(repr(item.as_dict()) for item in page.items[:rows]), ""]
+            )
+            frame = (
+                to_shareholder_data_dataframe(page, case["query"]["dataset"])
+                if name == "shareholder_data_em"
+                else to_data_record_dataframe(page)
+            )
+            frame_text = _frame_text(
+                frame.head(rows),
+                max_cols=None if multiple else 8,
+                line_width=_SAMPLE_FRAME_WIDTH if multiple else 240,
+            )
+        lines = frame_text.split("\n")
+        if multiple:
+            lines = [line.rstrip() for line in lines]
+        frame_lines.extend([*heading, *lines, ""])
+    return domain[:-1], frame_lines[:-1]
 
 
 def _replace_data_example(text: str, kind: str, lines: list[str]) -> str:

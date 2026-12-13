@@ -38,12 +38,28 @@
 - 源码：`src/em/channels/eastmoney/ashare_stocks/stock_kline/stock_kline_em.py`
 
 
+### `当日逐笔成交`
+接口：`stock_intraday_em`, `df_stock_intraday_em`->（DataFrame版）
+描述：当日逐笔成交快照（details，一次返回采集时点前的当日全部逐笔）
+
+- 详情：[stock_intraday_em.md](./ashare_stocks/stock_intraday_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_intraday/stock_intraday_em.py`
+
+
 ### `分时行情`
 接口：`stock_trends_em`, `df_stock_trends_em`->（DataFrame版）
 描述：个股/指数分时行情（trends2，ndays 日分时）
 
 - 详情：[stock_trends_em.md](./ashare_stocks/stock_trends_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_stocks/stock_trends/stock_trends_em.py`
+
+
+### `含盘前分钟的当日分时`
+接口：`stock_zh_a_hist_pre_min_em`, `df_stock_zh_a_hist_pre_min_em`->（DataFrame版）
+描述：含 09:15 起盘前集合竞价分钟的当日分时行情（trends2，iscr=1）
+
+- 详情：[stock_zh_a_hist_pre_min_em.md](./ashare_stocks/stock_zh_a_hist_pre_min_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_zh_a_hist_pre_min/stock_zh_a_hist_pre_min_em.py`
 
 
 ### `板块成分股资金流`
@@ -406,6 +422,46 @@
 - 源码：`src/em/channels/eastmoney/ashare_corporate_actions/stock_suspension/stock_suspension_em.py`
 
 
+### `A 股发行与 IPO 审核数据`
+接口：`stock_issuance_em`, `df_stock_issuance_em`->（DataFrame版）
+描述：A 股新股发行与打新收益率、首发申报、上会、IPO 辅导、注册审核、注册制达标企业、配股与增发
+
+- 详情：[stock_issuance_em.md](./ashare_issuance/stock_issuance_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_issuance/stock_issuance/stock_issuance_em.py`
+
+
+### `公司动态、重大合同与券商业绩月报`
+接口：`stock_company_event_em`, `df_stock_company_event_em`->（DataFrame版）
+描述：公司动态、重大合同与券商业绩月报；由 dataset 选择报表，日期留空时取最新可用日期或最近一年
+
+- 详情：[stock_company_event_em.md](./ashare_company_events/stock_company_event_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_company_events/stock_company_event/stock_company_event_em.py`
+
+
+### `A 股商誉专题`
+接口：`stock_goodwill_em`, `df_stock_goodwill_em`->（DataFrame版）
+描述：A 股商誉专题：个股商誉明细、行业商誉、市场概况与减值预期
+
+- 详情：[stock_goodwill_em.md](./ashare_company_analysis/stock_goodwill_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_company_analysis/stock_goodwill/stock_goodwill_em.py`
+
+
+### `A 股同行比较`
+接口：`stock_peer_comparison_em`, `df_stock_peer_comparison_em`->（DataFrame版）
+描述：A 股同行比较：杜邦分析、成长性、规模与估值四类比较，包含行业平均/中值行
+
+- 详情：[stock_peer_comparison_em.md](./ashare_company_analysis/stock_peer_comparison_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_company_analysis/stock_peer_comparison/stock_peer_comparison_em.py`
+
+
+### `股票账户与两融账户统计`
+接口：`stock_account_em`, `df_stock_account_em`->（DataFrame版）
+描述：全市场股票账户与两融账户历史统计；由 dataset 选择月度股票账户或日度两融账户
+
+- 详情：[stock_account_em.md](./ashare_market/stock_account_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_market/stock_account/stock_account_em.py`
+
+
 ### `机构调研`
 接口：`institution_research_em`, `df_institution_research_em`->（DataFrame版）
 描述：机构调研明细或机构调研统计；调研明细按调研日期筛选，统计按公告日期筛选
@@ -478,9 +534,25 @@
 - 源码：`src/em/channels/eastmoney/stock_connect/stock_connect_em.py`
 
 
-### `A 股公告统一查询`
+### `沪深港通资金分时`
+接口：`stock_hsgt_fund_min_em`, `df_stock_hsgt_fund_min_em`->（DataFrame版）
+描述：北向/南向资金当日分时净流入（金额单位元；北向上游当前全为 0）
+
+- 详情：[stock_hsgt_fund_min_em.md](./stock_connect/stock_hsgt_fund_min_em.md)
+- 源码：`src/em/channels/eastmoney/stock_connect/stock_hsgt_fund_min/stock_hsgt_fund_min_em.py`
+
+
+### `港股通（沪>港）标的行情`
+接口：`stock_hsgt_sh_hk_spot_em`, `df_stock_hsgt_sh_hk_spot_em`->（DataFrame版）
+描述：港股通（沪>港）全部标的行情快照（价格港元、成交量股、成交额港元）
+
+- 详情：[stock_hsgt_sh_hk_spot_em.md](./stock_connect/stock_hsgt_sh_hk_spot_em.md)
+- 源码：`src/em/channels/eastmoney/stock_connect/stock_hsgt_sh_hk_spot/stock_hsgt_sh_hk_spot_em.py`
+
+
+### `A 股与科创板公告统一查询`
 接口：`stock_notices_em`, `df_stock_notices_em`->（DataFrame版）
-描述：沪深京 A 股公告索引，可按公告类型、代码和日期范围过滤并返回详情链接；日期留空取最近一个有公告的完整自然日（跳过今天）
+描述：沪深京 A 股及科创板公告索引，可按公告类型、代码和日期范围过滤并返回详情链接；日期留空取最近一个有公告的完整自然日（跳过今天）
 
 - 详情：[stock_notices_em.md](./ashare_notices/stock_notices_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_notices/stock_notice/stock_notice_em.py`
@@ -492,6 +564,14 @@
 
 - 详情：[stock_bid_ask_em.md](./ashare_stocks/stock_bid_ask_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_stocks/stock_bid_ask/stock_bid_ask_em.py`
+
+
+### `个股筹码分布`
+接口：`stock_cyq_em`, `df_stock_cyq_em`->（DataFrame版）
+描述：个股筹码分布（由最近 210 根日 K 在本地按上游算法计算，返回最后 90 个交易日）
+
+- 详情：[stock_cyq_em.md](./ashare_stocks/stock_cyq_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_cyq/stock_cyq_em.py`
 
 
 ### `个股基本信息`

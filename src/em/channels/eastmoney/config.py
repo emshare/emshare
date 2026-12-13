@@ -4,6 +4,20 @@ CLIST_PATH = "/api/qt/clist/get"
 KLINE_PATH = "/api/qt/stock/kline/get"
 TRENDS_PATH = "/api/qt/stock/trends2/get"
 FFLOW_PATH = "/api/qt/stock/fflow/daykline/get"
+# 当日逐笔成交快照（非 SSE）：一次返回采集时点前的当日全部逐笔
+INTRADAY_PATH = "/api/qt/stock/details/get"
+INTRADAY_FIELDS1 = "f1,f2,f3,f4"
+INTRADAY_FIELDS2 = "f51,f52,f53,f54,f55"
+INTRADAY_UT = "bd1d9ddb04089700cf9c27f6f7426281"
+# 沪深港通资金分时（kamtbs.rtmin）：s2n 北向 / n2s 南向
+HSGT_FUND_MIN_PATH = "/api/qt/kamtbs.rtmin/get"
+HSGT_FUND_MIN_FIELDS1 = "f1,f2,f3,f4"
+HSGT_FUND_MIN_FIELDS2 = "f51,f54,f52,f58,f53,f62,f56,f57,f60,f61"
+HSGT_FUND_MIN_UT = "b2884a393a59ad64002292a3e90d46a5"
+# 港股通（沪>港）标的行情：clist 游客接口，100 条/页
+HSGT_HK_SPOT_FS = "b:DLMK0144"
+HSGT_HK_SPOT_FIELDS = "f12,f13,f14,f19,f1,f2,f4,f3,f152,f17,f18,f15,f16,f5,f6"
+HSGT_HK_SPOT_PAGE_SIZE = 100
 
 # 三个上游主机：push2（板块/个股）、pushguest（游客全市场）、push2his（历史 K 线 / 分时 / 资金流）
 QUOTE_HOST = "https://push2.eastmoney.com"
@@ -161,6 +175,8 @@ NOTICE_HOST = "https://np-anotice-stock.eastmoney.com"
 EMWEB_HOST = "https://emweb.securities.eastmoney.com"
 NOTICE_PATH = "/api/security/ann"
 NOTICE_DETAIL_URL = "https://data.eastmoney.com/notices/detail/{code}/{art_code}.html"
+# 公告板块：A 股 / 科创板（ann_type 参数）
+NOTICE_ANN_TYPES = ("A", "KCB")
 # 公告类型 -> 上游 f_node
 NOTICE_TYPE_CODES = {
     "全部": "0",
@@ -175,6 +191,7 @@ NOTICE_TYPE_CODES = {
 
 # 数据中心（datacenter-web）报表接口：龙虎榜 / 大宗交易 / 业绩与财报等，按 reportName 区分报表
 DATACENTER_HOST = "https://datacenter-web.eastmoney.com"
+SECURITIES_DATACENTER_HOST = "https://datacenter.eastmoney.com"
 DATACENTER_PATH = "/api/data/v1/get"
 # 一致行动人兼容接口：旧 datacenter 主机与 /api/data/get 路径
 DATACENTER_LEGACY_HOST = "https://datacenter.eastmoney.com"

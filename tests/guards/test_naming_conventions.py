@@ -106,10 +106,15 @@ _GROUP_RULES = (
         "ashare_financial_statements",
     ),
     (r"^earnings_", "ashare_earnings"),
+    (r"^stock_issuance_", "ashare_issuance"),
+    (r"^stock_company_event_", "ashare_company_events"),
+    (r"^stock_goodwill_", "ashare_company_analysis"),
+    (r"^stock_peer_", "ashare_company_analysis"),
+    (r"^stock_account_", "ashare_market"),
     (r"^billboard_", "ashare_billboard"),
     (r"^block_trade_", "ashare_block_trade"),
     (r"research|profit_forecast", "ashare_research"),
-    (r"^stock_connect", "stock_connect"),
+    (r"^stock_connect|^stock_hsgt_", "stock_connect"),
 )
 
 

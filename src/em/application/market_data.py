@@ -54,16 +54,25 @@ from em.application.dataframe import (
     to_kline_dataframe,
     to_limit_pool_dataframe,
     to_shareholder_behavior_dataframe,
+    to_shareholder_data_dataframe,
+    to_stock_account_dataframe,
     to_stock_balance_sheet_dataframe,
     to_stock_bid_ask_dataframe,
     to_stock_business_composition_dataframe,
     to_stock_cash_flow_statement_dataframe,
     to_stock_changes_dataframe,
+    to_stock_company_event_dataframe,
+    to_stock_cyq_dataframe,
     to_stock_dividend_dataframe,
     to_stock_financial_indicator_dataframe,
+    to_stock_goodwill_dataframe,
+    to_stock_hsgt_fund_min_dataframe,
     to_stock_income_statement_dataframe,
     to_stock_info_dataframe,
+    to_stock_intraday_dataframe,
+    to_stock_issuance_dataframe,
     to_stock_notices_dataframe,
+    to_stock_peer_comparison_dataframe,
     to_stock_profit_forecast_dataframe,
     to_stock_repurchase_dataframe,
     to_stock_research_report_dataframe,
@@ -126,6 +135,9 @@ from em.channels.eastmoney.ashare_research.stock_profit_forecast.stock_profit_fo
 from em.channels.eastmoney.ashare_research.stock_research_report.stock_research_report_em import (
     fetch_research_report_page,
 )
+from em.channels.eastmoney.ashare_stocks.stock_cyq.stock_cyq_em import (
+    calculate_chip_distribution,
+)
 from em.channels.eastmoney.datacenter import date_span
 from em.channels.eastmoney.network import disconnect_may_be_limited
 from em.core import budget as budget_module
@@ -164,6 +176,7 @@ from em.domain.models import (
     BoardFundFlowSeries,
     BoardListPage,
     CashFlowStatement,
+    ChipDistributionSeries,
     DataRecordPage,
     EarningsExpress,
     EarningsForecast,
@@ -172,8 +185,10 @@ from em.domain.models import (
     FundFlowSeries,
     FundListPage,
     HkStockListPage,
+    HsgtFundMinSeries,
     IncomeStatement,
     IndexListPage,
+    IntradaySeries,
     KlineSeries,
     LimitPoolPage,
     Quote,
@@ -209,6 +224,7 @@ from em.domain.queries import (
     BoardListQuery,
     BoardQuery,
     CashFlowStatementQuery,
+    ChipDistributionQuery,
     EarningsExpressQuery,
     EarningsForecastQuery,
     EarningsReportQuery,
@@ -217,26 +233,35 @@ from em.domain.queries import (
     FundHoldingsQuery,
     FundListQuery,
     HkStockListQuery,
+    HsgtFundMinQuery,
+    HsgtHkSpotQuery,
     IncomeStatementQuery,
     IndexListQuery,
     InstitutionResearchQuery,
+    IntradayQuery,
     KlineQuery,
     LimitPoolQuery,
     MarketQuery,
     PledgeQuery,
+    PreMinTrendQuery,
     ShareholderBehaviorQuery,
     ShareholderQuery,
+    StockAccountQuery,
     StockBalanceSheetQuery,
     StockBidAskQuery,
     StockBusinessCompositionQuery,
     StockCashFlowStatementQuery,
     StockChangesQuery,
+    StockCompanyEventQuery,
     StockConnectQuery,
     StockDividendQuery,
     StockFinancialIndicatorQuery,
+    StockGoodwillQuery,
     StockIncomeStatementQuery,
     StockInfoQuery,
+    StockIssuanceQuery,
     StockNoticeQuery,
+    StockPeerComparisonQuery,
     StockProfitForecastQuery,
     StockRepurchaseQuery,
     StockResearchReportQuery,
@@ -774,6 +799,72 @@ def df_stock_trends_em(
 ) -> pd.DataFrame:
     """``stock_trends_em`` 的 DataFrame 版（中文列名）。"""
     return to_trend_dataframe(stock_trends_em(query, settings), columns)
+
+
+def stock_zh_a_hist_pre_min_em(
+    query: PreMinTrendQuery | None = None, settings: Settings | None = None
+) -> TrendSeries:
+    """抓取含 09:15 起盘前集合竞价分钟的当日分时，返回 ``TrendSeries``。"""
+    query = query or PreMinTrendQuery()
+    request = registry.stock_zh_a_hist_pre_min_request(query)
+    client = _build_client(settings or Settings.from_env())
+    source = registry.EastMoneySource(client)
+    return source.fetch_trends(request)
+
+
+def df_stock_zh_a_hist_pre_min_em(
+    query: PreMinTrendQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_zh_a_hist_pre_min_em`` 的 DataFrame 版（中文列名）。"""
+    return to_trend_dataframe(stock_zh_a_hist_pre_min_em(query, settings), columns)
+
+
+def stock_intraday_em(
+    query: IntradayQuery | None = None, settings: Settings | None = None
+) -> IntradaySeries:
+    """抓取采集时点前的当日全部逐笔成交，返回 ``IntradaySeries``。"""
+    query = query or IntradayQuery()
+    request = registry.stock_intraday_request(query)
+    client = _build_client(settings or Settings.from_env())
+    source = registry.EastMoneySource(client)
+    return source.fetch_intraday(request)
+
+
+def df_stock_intraday_em(
+    query: IntradayQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_intraday_em`` 的 DataFrame 版（中文列名）。"""
+    return to_stock_intraday_dataframe(stock_intraday_em(query, settings), columns)
+
+
+def stock_cyq_em(
+    query: ChipDistributionQuery | None = None, settings: Settings | None = None
+) -> ChipDistributionSeries:
+    """取最近 210 根日 K 并在本地计算筹码分布，返回 ``ChipDistributionSeries``。"""
+    query = query or ChipDistributionQuery()
+    request = registry.stock_cyq_request(query)
+    client = _build_client(settings or Settings.from_env())
+    source = registry.EastMoneySource(client)
+    series = source.fetch_kline(request)
+    return ChipDistributionSeries(
+        code=series.code,
+        name=series.name,
+        adjust=query.adjust,
+        items=calculate_chip_distribution(series.items),
+    )
+
+
+def df_stock_cyq_em(
+    query: ChipDistributionQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_cyq_em`` 的 DataFrame 版（中文列名）。"""
+    return to_stock_cyq_dataframe(stock_cyq_em(query, settings), columns)
 
 
 def stock_fund_flow_em(
@@ -1793,7 +1884,29 @@ def df_shareholder_data_em(
     columns: dict[str, str] | None = None,
 ) -> pd.DataFrame:
     """``shareholder_data_em`` 的 DataFrame 版。"""
-    return to_data_record_dataframe(shareholder_data_em(query, settings), columns)
+    query = query or ShareholderQuery()
+    return to_shareholder_data_dataframe(
+        shareholder_data_em(query, settings), query.dataset, columns
+    )
+
+
+def stock_account_em(
+    query: StockAccountQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询全市场股票账户或两融账户历史统计。"""
+    query = query or StockAccountQuery()
+    request = registry.stock_account_request(query)
+    return fetch_data_records(_build_client(settings or Settings.from_env()), request)
+
+
+def df_stock_account_em(
+    query: StockAccountQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_account_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
+    query = query or StockAccountQuery()
+    return to_stock_account_dataframe(stock_account_em(query, settings), query.dataset, columns)
 
 
 def institution_research_em(
@@ -1893,6 +2006,185 @@ def df_stock_connect_em(
 ) -> pd.DataFrame:
     """``stock_connect_em`` 的 DataFrame 版。"""
     return to_data_record_dataframe(stock_connect_em(query, settings), columns)
+
+
+def stock_hsgt_fund_min_em(
+    query: HsgtFundMinQuery | None = None, settings: Settings | None = None
+) -> HsgtFundMinSeries:
+    """抓取北向 / 南向资金当日分时（金额单位元），返回 ``HsgtFundMinSeries``。"""
+    query = query or HsgtFundMinQuery()
+    request = registry.stock_hsgt_fund_min_request(query)
+    client = _build_client(settings or Settings.from_env())
+    source = registry.EastMoneySource(client)
+    return source.fetch_hsgt_fund_min(request)
+
+
+def df_stock_hsgt_fund_min_em(
+    query: HsgtFundMinQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_hsgt_fund_min_em`` 的 DataFrame 版（北向 / 南向分别使用对应中文列）。"""
+    query = query or HsgtFundMinQuery()
+    return to_stock_hsgt_fund_min_dataframe(
+        stock_hsgt_fund_min_em(query, settings), query.market.strip().lower(), columns
+    )
+
+
+def stock_hsgt_sh_hk_spot_em(
+    query: HsgtHkSpotQuery | None = None, settings: Settings | None = None
+) -> HkStockListPage:
+    """抓取港股通（沪>港）全部标的行情快照，翻完全部页并校验代码唯一。"""
+    query = query or HsgtHkSpotQuery()
+    client = _build_client(settings or Settings.from_env())
+    source = registry.EastMoneySource(client)
+    page_size = em_config.HSGT_HK_SPOT_PAGE_SIZE
+    first_request = registry.stock_hsgt_sh_hk_spot_request(query, page=1)
+    first_url = first_request.url()
+    first = source.fetch_hk_stock_list(first_request)
+    total = first.total
+    pages = -(-total // page_size)
+    items = list(first.items)
+    codes = {item.code for item in items}
+    if len(codes) != len(items):
+        raise IncompleteSnapshotError(
+            HkStockListPage(total=total, items=tuple(items)),
+            len(items),
+            total,
+            subject="港股通标的快照",
+        )
+    expected_first = min(page_size, total)
+    if len(items) != expected_first:
+        raise IncompleteSnapshotError(
+            HkStockListPage(total=total, items=tuple(items)),
+            len(items),
+            total,
+            subject="港股通标的快照",
+        )
+    if pages > 1:
+        live_proxies = (
+            client.available_proxies(first_url) if hasattr(client, "available_proxies") else 0
+        )
+        workers = max(1, min(_effective_workers(_DEFAULT_FETCH_WORKERS, live_proxies), pages - 1))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            rest = list(
+                pool.map(
+                    lambda page_number: source.fetch_hk_stock_list(
+                        registry.stock_hsgt_sh_hk_spot_request(query, page=page_number)
+                    ),
+                    range(2, pages + 1),
+                )
+            )
+    else:
+        rest = []
+    for page_number, chunk in zip(range(2, pages + 1), rest, strict=True):
+        expected = min(page_size, total - (page_number - 1) * page_size)
+        if len(chunk.items) != expected:
+            raise IncompleteSnapshotError(
+                HkStockListPage(total=total, items=tuple(items)),
+                len(items),
+                total,
+                subject="港股通标的快照",
+            )
+        for item in chunk.items:
+            if item.code in codes:
+                raise IncompleteSnapshotError(
+                    HkStockListPage(total=total, items=tuple(items)),
+                    len(items),
+                    total,
+                    subject="港股通标的快照",
+                )
+            codes.add(item.code)
+            items.append(item)
+    if len(items) != total:
+        raise IncompleteSnapshotError(
+            HkStockListPage(total=total, items=tuple(items)),
+            len(items),
+            total,
+            subject="港股通标的快照",
+        )
+    return HkStockListPage(total=total, items=tuple(items))
+
+
+def df_stock_hsgt_sh_hk_spot_em(
+    query: HsgtHkSpotQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_hsgt_sh_hk_spot_em`` 的 DataFrame 版（中文列名）。"""
+    return to_hk_stock_list_dataframe(stock_hsgt_sh_hk_spot_em(query, settings), columns)
+
+
+def stock_issuance_em(
+    query: StockIssuanceQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询新股申购与打新收益率、首发申报、上会、辅导、注册审核、配股与增发。"""
+    query = query or StockIssuanceQuery()
+    request = registry.stock_issuance_request(query)
+    return fetch_data_records(_build_client(settings or Settings.from_env()), request)
+
+
+def df_stock_issuance_em(
+    query: StockIssuanceQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_issuance_em`` 的 DataFrame 版。"""
+    return to_stock_issuance_dataframe(stock_issuance_em(query, settings), columns)
+
+
+def stock_company_event_em(
+    query: StockCompanyEventQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询公司动态、重大合同与券商业绩月报。"""
+    query = query or StockCompanyEventQuery()
+    request = registry.stock_company_event_request(query)
+    return fetch_data_records(_build_client(settings or Settings.from_env()), request)
+
+
+def df_stock_company_event_em(
+    query: StockCompanyEventQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_company_event_em`` 的 DataFrame 版。"""
+    return to_stock_company_event_dataframe(stock_company_event_em(query, settings), columns)
+
+
+def stock_goodwill_em(
+    query: StockGoodwillQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询个股商誉明细、行业商誉、市场概况与减值预期。"""
+    query = query or StockGoodwillQuery()
+    request = registry.stock_goodwill_request(query)
+    return fetch_data_records(_build_client(settings or Settings.from_env()), request)
+
+
+def df_stock_goodwill_em(
+    query: StockGoodwillQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_goodwill_em`` 的 DataFrame 版。"""
+    return to_stock_goodwill_dataframe(stock_goodwill_em(query, settings), columns)
+
+
+def stock_peer_comparison_em(
+    query: StockPeerComparisonQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询杜邦、成长性、规模与估值四类同行比较。"""
+    query = query or StockPeerComparisonQuery()
+    request = registry.stock_peer_comparison_request(query)
+    return fetch_data_records(_build_client(settings or Settings.from_env()), request)
+
+
+def df_stock_peer_comparison_em(
+    query: StockPeerComparisonQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_peer_comparison_em`` 的 DataFrame 版。"""
+    return to_stock_peer_comparison_dataframe(stock_peer_comparison_em(query, settings), columns)
 
 
 def stock_notices_em(

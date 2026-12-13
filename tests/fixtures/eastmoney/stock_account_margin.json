@@ -1,0 +1,147 @@
+{
+  "_provenance": {
+    "source": "EastMoney Data Center",
+    "transport": "emshare HttpClient and EastMoneySource",
+    "capture_tool": "tools/capture_live_p2_market_samples.py",
+    "captured_at": "2026-12-13T03:26:28Z",
+    "sample_rule": "Actual upstream response captured live from the first page with pageSize=2; retained in original field order."
+  },
+  "account_stock": {
+    "query": {
+      "dataset": "stock_account"
+    },
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_STOCK_OPEN_DATA",
+        "columns": "STATISTICS_DATE,ADD_INVESTOR,ADD_INVESTOR_QOQ,ADD_INVESTOR_YOY,END_INVESTOR,END_INVESTOR_A,END_INVESTOR_B,CLOSE_PRICE,CHANGE_RATE,TOTAL_MARKET_CAP,AVERAGE_MARKET_CAP,STATISTICS_DATE_NY",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "STATISTICS_DATE",
+        "sortTypes": "-1"
+      }
+    },
+    "response": {
+      "version": "bafdaac4203f6987892485e5c927f8ec",
+      "result": {
+        "pages": 51,
+        "data": [
+          {
+            "STATISTICS_DATE": "2023-08",
+            "ADD_INVESTOR": 99.59,
+            "ADD_INVESTOR_QOQ": 0.094,
+            "ADD_INVESTOR_YOY": -0.2007,
+            "END_INVESTOR": 22141.58,
+            "END_INVESTOR_A": 22082.23,
+            "END_INVESTOR_B": 238.81,
+            "CLOSE_PRICE": 3119.8764,
+            "CHANGE_RATE": -5.2009,
+            "TOTAL_MARKET_CAP": 808664.768312443,
+            "AVERAGE_MARKET_CAP": 36.6206,
+            "STATISTICS_DATE_NY": "2023年08月"
+          },
+          {
+            "STATISTICS_DATE": "2023-07",
+            "ADD_INVESTOR": 91.03,
+            "ADD_INVESTOR_QOQ": -0.0724,
+            "ADD_INVESTOR_YOY": -0.1959,
+            "END_INVESTOR": 22042,
+            "END_INVESTOR_A": 21982.61,
+            "END_INVESTOR_B": 238.86,
+            "CLOSE_PRICE": 3291.0398,
+            "CHANGE_RATE": 2.7788,
+            "TOTAL_MARKET_CAP": 850616.505464203,
+            "AVERAGE_MARKET_CAP": 38.695,
+            "STATISTICS_DATE_NY": "2023年07月"
+          }
+        ],
+        "count": 101
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "5edfe23c94d101a3cf3141e9ae5522a4c650dedd1db76ea7f9f6d297ace88a38"
+  },
+  "account_margin": {
+    "query": {
+      "dataset": "margin_account"
+    },
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPTA_WEB_MARGIN_DAILYTRADE",
+        "columns": "STATISTICS_DATE,DATE_MARK,FIN_BALANCE,LOAN_BALANCE,MARGIN_BALANCE,BALANCE_RATIO,FIN_BUY_AMT,LOAN_SELL_AMT,MARGIN_TRADE_AMT,TRADE_AMT_RATIO,SECURITY_ORG_NUM,OPERATEDEPT_NUM,PERSONAL_INVESTOR_NUM,ORG_INVESTOR_NUM,INVESTOR_NUM,MARGINLIAB_INVESTOR_NUM,FUND_MARKET_CAP,TOTAL_GUARANTEE,AVG_GUARANTEE_RATIO,SCI_CLOSE_PRICE,SCI_CHANGE_RATE,SUBSITUTION__CAP",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "STATISTICS_DATE",
+        "sortTypes": "-1"
+      }
+    },
+    "response": {
+      "version": "41aca5ace5c6d6e912f93c7e2de11076",
+      "result": {
+        "pages": 1724,
+        "data": [
+          {
+            "STATISTICS_DATE": "2026-12-10 00:00:00",
+            "DATE_MARK": "1",
+            "FIN_BALANCE": 22059.68194387,
+            "LOAN_BALANCE": 302.06106195,
+            "MARGIN_BALANCE": 22361.74300581,
+            "BALANCE_RATIO": 2.4474,
+            "FIN_BUY_AMT": 1790.31194714,
+            "LOAN_SELL_AMT": 8.68790593,
+            "MARGIN_TRADE_AMT": 1798.99985308,
+            "TRADE_AMT_RATIO": 10.7169,
+            "SECURITY_ORG_NUM": 96,
+            "OPERATEDEPT_NUM": 11660,
+            "PERSONAL_INVESTOR_NUM": 849.9754,
+            "ORG_INVESTOR_NUM": 53638,
+            "INVESTOR_NUM": 402039,
+            "MARGINLIAB_INVESTOR_NUM": 1986157,
+            "FUND_MARKET_CAP": 4262.19527454,
+            "TOTAL_GUARANTEE": 67293.6412862,
+            "AVG_GUARANTEE_RATIO": 255.1025,
+            "SCI_CLOSE_PRICE": 3652.7078,
+            "SCI_CHANGE_RATE": 0.16118658245,
+            "SUBSITUTION__CAP": 63031.44601166
+          },
+          {
+            "STATISTICS_DATE": "2026-12-09 00:00:00",
+            "DATE_MARK": "1",
+            "FIN_BALANCE": 21972.44756397,
+            "LOAN_BALANCE": 306.18571475,
+            "MARGIN_BALANCE": 22278.63327872,
+            "BALANCE_RATIO": 2.456,
+            "FIN_BUY_AMT": 1357.36113903,
+            "LOAN_SELL_AMT": 8.74546215,
+            "MARGIN_TRADE_AMT": 1366.10660117,
+            "TRADE_AMT_RATIO": 9.5448,
+            "SECURITY_ORG_NUM": 96,
+            "OPERATEDEPT_NUM": 11660,
+            "PERSONAL_INVESTOR_NUM": 849.8558,
+            "ORG_INVESTOR_NUM": 53626,
+            "INVESTOR_NUM": 352957,
+            "MARGINLIAB_INVESTOR_NUM": 1985146,
+            "FUND_MARKET_CAP": 4271.93140152,
+            "TOTAL_GUARANTEE": 66455.42104546,
+            "AVG_GUARANTEE_RATIO": 252.7603,
+            "SCI_CLOSE_PRICE": 3635.0712,
+            "SCI_CHANGE_RATE": 0.137721793822,
+            "SUBSITUTION__CAP": 62183.48964394
+          }
+        ],
+        "count": 3447
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "689a321e33e00974f40eec210efbda4c7dce9a3a907e33edf73cce0cebf1e10c"
+  }
+}
