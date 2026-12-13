@@ -1,4 +1,4 @@
-"""校验发布元数据、包内资源与 sdist 的完整 fixture 集合。"""
+"""校验发布元数据、包内资源与 sdist 的分发内容。"""
 
 from __future__ import annotations
 
@@ -7,10 +7,27 @@ import hashlib
 import tarfile
 import zipfile
 from email.parser import BytesParser
+from fnmatch import fnmatch
 from pathlib import Path
 
 # PyPI 单文件上限 100 MB；发布前留 5 MB 余量，避免上传阶段才失败
 MAX_SDIST_BYTES = 95 * 1024 * 1024
+
+# 仅用于仓库内离线重放与语义复核的大型在线验收证据，不进入 sdist。
+# MANIFEST.in 必须同步排除这些路径，避免源码包重新逼近 PyPI 单文件上限。
+SDIST_EXCLUDED_FIXTURES = (
+    "tests/fixtures/eastmoney/research_holdings_behavior_full_validation",
+    "tests/fixtures/eastmoney/research_holdings_behavior_identity_probe",
+    "tests/fixtures/eastmoney/financial_indicators_field_evidence.json.gz",
+)
+# 本地预检记录同样只保留在仓库内，被 .gitignore 忽略但可能被本地构建收集。
+_LOCAL_PRECHECK_PATTERN = "tests/fixtures/eastmoney/*precheck*.json"
+
+
+def _is_sdist_excluded(name: str) -> bool:
+    return any(
+        name == item or name.startswith(f"{item}/") for item in SDIST_EXCLUDED_FIXTURES
+    ) or fnmatch(name, _LOCAL_PRECHECK_PATTERN)
 
 
 def check_distribution(directory: Path, version: str) -> None:
@@ -41,6 +58,13 @@ def check_distribution(directory: Path, version: str) -> None:
     with tarfile.open(sdist) as archive:
         prefix = f"emshare-{version}/"
         sdist_names = set(archive.getnames())
+        fixture_files = {
+            path.relative_to(root).as_posix()
+            for path in (root / "tests/fixtures").rglob("*")
+            if path.is_file()
+            and (path.suffix == ".json" or path.name.endswith(".json.gz"))
+            and not _is_sdist_excluded(path.relative_to(root).as_posix())
+        }
         required = {
             "LICENSE",
             "README.md",
@@ -51,14 +75,13 @@ def check_distribution(directory: Path, version: str) -> None:
             "tools/check_distribution.py",
             "tests/unit/test_corporate_actions_revalidation.py",
             *("src/" + name for name in package_files),
-            *(
-                path.relative_to(root).as_posix()
-                for path in (root / "tests/fixtures").rglob("*")
-                if path.is_file() and (path.suffix == ".json" or path.name.endswith(".json.gz"))
-            ),
+            *fixture_files,
         }
         missing = {prefix + name for name in required} - sdist_names
         assert not missing, f"Sdist missing: {sorted(missing)}"
+        distributed = {name.removeprefix(prefix) for name in sdist_names}
+        leaked_fixtures = sorted(name for name in distributed if _is_sdist_excluded(name))
+        assert not leaked_fixtures, f"Sdist contains local-only evidence: {leaked_fixtures}"
         local_only = {
             path.relative_to(root).as_posix()
             for pattern in (
