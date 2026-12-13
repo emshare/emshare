@@ -3,7 +3,7 @@
     "source": "EastMoney Data Center",
     "transport": "emshare HttpClient and EastMoneySource",
     "capture_tool": "tools/capture_live_p2_market_samples.py",
-    "captured_at": "2026-12-12T01:25:26Z",
+    "captured_at": "2026-12-13T03:26:43Z",
     "sample_rule": "Actual upstream responses captured live for every page."
   },
   "hsgt_hk_spot": {
@@ -28,7 +28,7 @@
     "response": {
       "rc": 0,
       "rt": 6,
-      "svr": 180606321,
+      "svr": 180606311,
       "lt": 1,
       "full": 1,
       "dlmkts": "",
@@ -1739,7 +1739,7 @@
         ]
       }
     },
-    "response_sha256": "edec59d33d3781e6ab0e2a35a504443855d6b983055961d5601cccd16a9736f7",
+    "response_sha256": "bba7387369c24e380e941a5a11717a302e2d5d10ad2c1eedf63a95647d451540",
     "pages": [
       {
         "request": {
@@ -1762,7 +1762,7 @@
         "response": {
           "rc": 0,
           "rt": 6,
-          "svr": 180606321,
+          "svr": 180606311,
           "lt": 1,
           "full": 1,
           "dlmkts": "",
@@ -3473,7 +3473,7 @@
             ]
           }
         },
-        "response_sha256": "edec59d33d3781e6ab0e2a35a504443855d6b983055961d5601cccd16a9736f7"
+        "response_sha256": "bba7387369c24e380e941a5a11717a302e2d5d10ad2c1eedf63a95647d451540"
       },
       {
         "request": {
@@ -3496,7 +3496,7 @@
         "response": {
           "rc": 0,
           "rt": 6,
-          "svr": 180606313,
+          "svr": 180606409,
           "lt": 1,
           "full": 1,
           "dlmkts": "",
@@ -5207,7 +5207,7 @@
             ]
           }
         },
-        "response_sha256": "522d1340e029e253d7a77eb753a3c8fb6a58b2bef87bb729d696c145c02ba878"
+        "response_sha256": "bf079cb64f2c0ab77a69d3b60e0220f5d0b6e633a5bc0a42cb312a60ac972882"
       },
       {
         "request": {
@@ -5230,7 +5230,7 @@
         "response": {
           "rc": 0,
           "rt": 6,
-          "svr": 181214693,
+          "svr": 180606392,
           "lt": 1,
           "full": 1,
           "dlmkts": "",
@@ -6941,7 +6941,7 @@
             ]
           }
         },
-        "response_sha256": "2d5a1c3d9caf23fa19b43339270cd4bc88f6fe58c413d8474d7c9b508608d644"
+        "response_sha256": "5f095db018b89582a7959edb7ef31309c6fe8482e5cdfe1d2617cec66277a3fd"
       },
       {
         "request": {
@@ -6964,7 +6964,7 @@
         "response": {
           "rc": 0,
           "rt": 6,
-          "svr": 180606314,
+          "svr": 181669462,
           "lt": 1,
           "full": 1,
           "dlmkts": "",
@@ -8675,7 +8675,7 @@
             ]
           }
         },
-        "response_sha256": "c794ba7321e23da6ef64399d4abe517f3e8c6ca81c34e94bb4f70c8fbbd51f76"
+        "response_sha256": "b1edc49e1797355ee7e813a7d44d7e3afa086a4b1c435b5ac5f5fb3d7b9f2bfa"
       },
       {
         "request": {
@@ -8698,7 +8698,7 @@
         "response": {
           "rc": 0,
           "rt": 6,
-          "svr": 180606404,
+          "svr": 181669411,
           "lt": 1,
           "full": 1,
           "dlmkts": "",
@@ -10409,7 +10409,7 @@
             ]
           }
         },
-        "response_sha256": "1a7210907ea1e1fddb316b284e5b184b870cea924bc772702cdd2af922aae466"
+        "response_sha256": "918b7bb126c4ef0b38bb79806b5d66944d08488b86a86fd62b4e2c2493ffd7f6"
       },
       {
         "request": {
@@ -10432,7 +10432,7 @@
         "response": {
           "rc": 0,
           "rt": 6,
-          "svr": 181669463,
+          "svr": 181735163,
           "lt": 1,
           "full": 1,
           "dlmkts": "",
@@ -12143,7 +12143,7 @@
             ]
           }
         },
-        "response_sha256": "13d5795fd528028c44fa0782fe68c74634200c10e3dea2fc0e2368d1df3bf461"
+        "response_sha256": "1d9390d8535f85e931a44d40700328988b60879bef6251b4d7bfb1d2987689d9"
       },
       {
         "request": {
@@ -12166,7 +12166,7 @@
         "response": {
           "rc": 0,
           "rt": 6,
-          "svr": 180606387,
+          "svr": 181669428,
           "lt": 1,
           "full": 1,
           "dlmkts": "",
@@ -13333,7 +13333,7 @@
             ]
           }
         },
-        "response_sha256": "2267148918cc1333232508a099a9b051f52829be17dcc53ef7064fb651bc4d8d"
+        "response_sha256": "5ae2c738f3fa551469b0e46c592c2abc2be8ed7c1420a273e48e748c2762bbb7"
       }
     ]
   }

@@ -3,7 +3,7 @@
     "source": "EastMoney Data Center",
     "transport": "emshare HttpClient and EastMoneySource",
     "capture_tool": "tools/capture_live_p2_market_samples.py",
-    "captured_at": "2026-12-12T01:05:03Z",
+    "captured_at": "2026-12-13T03:26:46Z",
     "sample_rule": "Actual upstream response captured live; full response and request retained."
   },
   "pre_min": {
@@ -26,7 +26,7 @@
     "response": {
       "rc": 0,
       "rt": 10,
-      "svr": 181734976,
+      "svr": 177617940,
       "lt": 1,
       "full": 1,
       "dlmkts": "",
@@ -311,6 +311,6 @@
         ]
       }
     },
-    "response_sha256": "63cc6d6dc43e0c3ce93993d1ae6f9cf70d6da737adaf48a4ab21763fa588eecb"
+    "response_sha256": "eebae4be11ca83bcc8002ed4a1d633fb45e1d3c9fcead1fc57001ad53d334f7b"
   }
 }

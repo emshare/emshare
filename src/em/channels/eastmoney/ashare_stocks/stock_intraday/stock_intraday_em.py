@@ -7,13 +7,14 @@
 """
 
 from em.channels.eastmoney import config
-from em.channels.eastmoney.datacenter import validate_required_text
+from em.channels.eastmoney.datacenter import validate_required_text, validate_text_query
 from em.channels.eastmoney.request import IntradayRequest
 from em.domain.queries import IntradayQuery
 
 
 def stock_intraday_request(query: IntradayQuery) -> IntradayRequest:
     """构造逐笔快照请求；``market`` 未知时回退深市，与分时接口一致。"""
+    validate_text_query(query)
     code = validate_required_text(query.code, "code").strip()
     if not code.isdigit() or len(code) != 6:
         raise ValueError(f"股票代码必须是 6 位数字：{query.code!r}")

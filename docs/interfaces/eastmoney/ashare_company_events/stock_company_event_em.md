@@ -152,7 +152,7 @@ for item in page.items:
 
 ## 数据示例（领域模型）
 
-> 来源：东方财富，采集于 2026-12-12。[原始请求与响应](../../../../tests/fixtures/eastmoney/stock_issuance_events.json)。
+> 来源：东方财富，采集于 2026-12-13。[原始请求与响应](../../../../tests/fixtures/eastmoney/stock_issuance_events.json)。
 
 以下取真实响应前两条，不足两条按实际展示；`total` 是采集时的总数。DataFrame 使用接口默认中文列，宽表按列分栏显示全部字段。
 

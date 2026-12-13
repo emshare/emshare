@@ -9,7 +9,7 @@
 import math
 
 from em.channels.eastmoney import config
-from em.channels.eastmoney.datacenter import validate_required_text
+from em.channels.eastmoney.datacenter import validate_required_text, validate_text_query
 from em.channels.eastmoney.request import KlineRequest
 from em.domain.models import ChipDistributionPoint, Kline
 from em.domain.queries import ChipDistributionQuery
@@ -25,6 +25,7 @@ _LOOKBACK_BARS = 210
 
 def stock_cyq_request(query: ChipDistributionQuery) -> KlineRequest:
     """构造筹码计算所需的最近 210 根日 K 请求。"""
+    validate_text_query(query)
     code = validate_required_text(query.code, "code").strip()
     if not code.isdigit() or len(code) != 6:
         raise ValueError(f"股票代码必须是 6 位数字：{query.code!r}")
@@ -47,8 +48,11 @@ def calculate_chip_distribution(klines: tuple[Kline, ...]) -> tuple[ChipDistribu
     只使用最近 210 根 K 线：上游页面固定该窗口，超出部分会同时改变筹码分布与计算耗时。
     """
     bars = list(klines)[-_LOOKBACK_BARS:]
-    points = tuple(_calculate_day(bars, index) for index in range(len(bars)))
-    return points[-_VISIBLE_DAYS:]
+    # 只计算最终会返回的最后 90 个交易日，避免为被丢弃的前 120 个点重复跑
+    # 150 档三角分布；每个点的计算仍使用该点之前的全部 K 线，结果不变。
+    start = max(0, len(bars) - _VISIBLE_DAYS)
+    points = tuple(_calculate_day(bars, index) for index in range(start, len(bars)))
+    return points
 
 
 def _calculate_day(bars: list[Kline], index: int) -> ChipDistributionPoint:

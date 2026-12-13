@@ -3372,7 +3372,7 @@ _INTERFACES: tuple[Interface, ...] = (
     Interface(
         name="stock_issuance_em",
         category="issuance",
-        desc="A 股新股申购与打新收益率、首发申报、上会、IPO 辅导、注册审核、注册制达标企业、配股与增发",
+        desc="A 股新股发行与打新收益率、首发申报、上会、IPO 辅导、注册审核、注册制达标企业、配股与增发",
         documented=True,
         inputs=(
             Param(

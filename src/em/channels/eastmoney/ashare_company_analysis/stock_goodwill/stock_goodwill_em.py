@@ -11,6 +11,7 @@ from __future__ import annotations
 from em.channels.eastmoney.datacenter import (
     Column,
     day,
+    integer,
     number,
     on,
     pct_of_ratio,
@@ -49,7 +50,7 @@ INDUSTRY_FIELDS = (
     Column("report_date", "REPORT_DATE", day),
     Column("industry_name", "INDUSTRY_NAME", required_text),
     Column("industry_code", "INDUSTRY_CODE", text),
-    Column("company_count", "ORG_NUM", number),
+    Column("company_count", "ORG_NUM", integer),
     Column("goodwill", "GOODWILL", number),
     Column("goodwill_change", "GOODWILL_CHANGE", number),
     Column("net_assets", "SUMSHEQUITY", number),
@@ -95,6 +96,8 @@ FORECAST_FIELDS = (
     Column("net_profit", "NETPROFIT", number),
     Column("goodwill", "PE_GOODWILL", number),
     Column("newest_goodwill", "NEWEST_GOODWILL", number),
+    # 同一公司可能按多个行业层级重复返回；保留行业代码便于区分真实记录。
+    Column("industry_code", "INDUSTRY_CODE", text),
 )
 
 _DATASETS = {"detail", "industry", "market", "forecast"}

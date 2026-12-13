@@ -1460,6 +1460,7 @@ DATASETS.update(
                         "org_code": ("—", "机构代码"),
                         "market": ("—", "板块代码"),
                         "industry": ("—", "所属行业"),
+                        "industry_code": ("—", "行业代码"),
                         "notice_date": ("—", "公告日期"),
                         "report_date": ("—", "报告期"),
                         "predict_period": ("—", "预测期间上游编码"),

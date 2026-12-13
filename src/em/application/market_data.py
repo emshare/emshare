@@ -2039,15 +2039,45 @@ def stock_hsgt_sh_hk_spot_em(
     client = _build_client(settings or Settings.from_env())
     source = registry.EastMoneySource(client)
     page_size = em_config.HSGT_HK_SPOT_PAGE_SIZE
-    first = source.fetch_hk_stock_list(registry.stock_hsgt_sh_hk_spot_request(query, page=1))
+    first_request = registry.stock_hsgt_sh_hk_spot_request(query, page=1)
+    first_url = first_request.url()
+    first = source.fetch_hk_stock_list(first_request)
     total = first.total
     pages = -(-total // page_size)
     items = list(first.items)
     codes = {item.code for item in items}
-    for page_number in range(2, pages + 1):
-        chunk = source.fetch_hk_stock_list(
-            registry.stock_hsgt_sh_hk_spot_request(query, page=page_number)
+    if len(codes) != len(items):
+        raise IncompleteSnapshotError(
+            HkStockListPage(total=total, items=tuple(items)),
+            len(items),
+            total,
+            subject="港股通标的快照",
         )
+    expected_first = min(page_size, total)
+    if len(items) != expected_first:
+        raise IncompleteSnapshotError(
+            HkStockListPage(total=total, items=tuple(items)),
+            len(items),
+            total,
+            subject="港股通标的快照",
+        )
+    if pages > 1:
+        live_proxies = (
+            client.available_proxies(first_url) if hasattr(client, "available_proxies") else 0
+        )
+        workers = max(1, min(_effective_workers(_DEFAULT_FETCH_WORKERS, live_proxies), pages - 1))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            rest = list(
+                pool.map(
+                    lambda page_number: source.fetch_hk_stock_list(
+                        registry.stock_hsgt_sh_hk_spot_request(query, page=page_number)
+                    ),
+                    range(2, pages + 1),
+                )
+            )
+    else:
+        rest = []
+    for page_number, chunk in zip(range(2, pages + 1), rest, strict=True):
         expected = min(page_size, total - (page_number - 1) * page_size)
         if len(chunk.items) != expected:
             raise IncompleteSnapshotError(

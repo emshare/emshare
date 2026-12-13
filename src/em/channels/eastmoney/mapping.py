@@ -191,7 +191,7 @@ def _to_hsgt_fund_min_point(line: Any, date: str) -> HsgtFundMinPoint:
 
     def amount(value: Any) -> float | None:
         f = as_float(value)
-        return None if f is None else f * YUAN_PER_WAN
+        return None if f is None else round(f * YUAN_PER_WAN, 4)
 
     return HsgtFundMinPoint(
         date=date,

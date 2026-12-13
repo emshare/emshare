@@ -198,11 +198,24 @@ class EastMoneySource:
         return to_kline_series(data, request.period, request.adjust)
 
     def fetch_trends(self, request: TrendsRequest) -> TrendSeries:
-        data = _fetch_json(self._client, request)
+        data = _fetch_json(self._client, request, validator=_is_valid_stock_get)
+        if is_security_not_found(data):
+            raise SecurityNotFoundError(
+                f"证券不存在：secid={request.secid}（上游 rc={data.get('rc')}）"
+            )
         return to_trend_series(data, request.ndays)
 
     def fetch_intraday(self, request: IntradayRequest) -> IntradaySeries:
-        data = _fetch_json(self._client, request)
+        data = _fetch_json(
+            self._client,
+            request,
+            config.KLINE_READ_TIMEOUT_SEC,
+            _is_valid_stock_get,
+        )
+        if is_security_not_found(data):
+            raise SecurityNotFoundError(
+                f"证券不存在：secid={request.secid}（上游 rc={data.get('rc')}）"
+            )
         return to_intraday_series(data)
 
     def fetch_hsgt_fund_min(self, request: HsgtFundMinRequest) -> HsgtFundMinSeries:

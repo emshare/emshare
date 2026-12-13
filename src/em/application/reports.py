@@ -267,9 +267,15 @@ def fetch_data_records(
     if isinstance(request, FundMarketRequest):
         return fetch_fund_market_data_records(client, request)
     if isinstance(request, ApplyMergeRequest):
+        # 沪深与北交所报表互相独立；两张报表各自已有页级并发，外层只开 2 个任务。
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            primary_future = pool.submit(fetch_data_records, client, request.primary)
+            secondary_future = pool.submit(fetch_data_records, client, request.secondary)
+            primary_page = primary_future.result()
+            secondary_page = secondary_future.result()
         return merge_apply_pages(
-            fetch_data_records(client, request.primary),
-            fetch_data_records(client, request.secondary),
+            primary_page,
+            secondary_page,
             primary_is_bj=request.primary_is_bj,
         )
     datacenter_request = cast(DatacenterRequest[DataRecord], request)

@@ -19,6 +19,7 @@ from em.channels.eastmoney.datacenter import (
     record_request,
     text,
     validate_required_text,
+    validate_text_query,
 )
 from em.channels.eastmoney.request import DatacenterRequest
 from em.domain.models import DataRecord
@@ -69,6 +70,7 @@ _MARGIN_ACCOUNT_FIELDS = (
 
 def stock_account_request(query: StockAccountQuery) -> DatacenterRequest[DataRecord]:
     """按 dataset 选择股票账户或两融账户报表；均为全市场历史序列，按统计日期降序。"""
+    validate_text_query(query)
     dataset = validate_required_text(query.dataset, "dataset")
     fields: tuple[Column, ...]
     if dataset == "stock_account":

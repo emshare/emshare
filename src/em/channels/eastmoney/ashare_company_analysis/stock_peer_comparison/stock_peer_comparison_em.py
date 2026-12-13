@@ -13,10 +13,12 @@ from em.channels.eastmoney.datacenter import (
     Column,
     day,
     from_yi,
+    integer,
     number,
     record_request,
     required_text,
     text,
+    validate_a_share_market,
     validate_required_text,
     validate_text_query,
 )
@@ -55,7 +57,7 @@ DUPONT_FIELDS = (
     # 行业平均/中值行上游省略 PAIMING 键，按可选列处理。
     Column("ranking", "PAIMING", number),
     Column("report_date", "REPORT_DATE", day),
-    Column("peer_count", "TOTAL_COUNT", number),
+    Column("peer_count", "TOTAL_COUNT", integer),
 )
 
 GROWTH_FIELDS = (
@@ -83,7 +85,7 @@ GROWTH_FIELDS = (
     Column("revenue_forecast_3y", "YYSR_3E", number),
     Column("ranking", "PAIMING", number),
     Column("report_date", "REPORT_DATE", day),
-    Column("peer_count", "TOTAL_COUNT", number),
+    Column("peer_count", "TOTAL_COUNT", integer),
 )
 
 SCALE_FIELDS = (
@@ -131,7 +133,7 @@ VALUATION_FIELDS = (
     # 行业平均/中值行上游省略 PAIMING 键，按可选列处理。
     Column("ranking", "PAIMING", number),
     Column("report_date", "REPORT_DATE", day),
-    Column("peer_count", "TOTAL_COUNT", number),
+    Column("peer_count", "TOTAL_COUNT", integer),
 )
 
 _REPORTS = {
@@ -162,6 +164,7 @@ def stock_peer_comparison_request(
     if not code.isdigit() or len(code) != 6:
         raise ValueError(f"股票代码必须是 6 位 A 股代码：{query.code!r}")
     market = query.market if query.market in {"sh", "sz", "bj"} else "sz"
+    validate_a_share_market(code, market)
     report, fields, sort_column = _REPORTS[dataset]
     secucode = f"{code}.{market.upper()}"
     identity = (
@@ -181,6 +184,6 @@ def stock_peer_comparison_request(
         page_size=500,
         strict_pagination=True,
         identity_columns=identity,
-        optional_columns=("PAIMING",) if dataset in {"dupont", "valuation"} else (),
+        optional_columns=("PAIMING",) if dataset in {"dupont", "growth", "valuation"} else (),
         host=config.SECURITIES_DATACENTER_HOST,
     )

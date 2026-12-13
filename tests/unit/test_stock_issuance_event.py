@@ -274,6 +274,12 @@ def test_apply_all_request_carries_bj_report() -> None:
     assert bj.secondary.filter == "(APPLY_DATE>'2010-01-01')(TRADE_MARKET_CODE=\"069001017\")"
 
 
+def test_review_identity_includes_review_date() -> None:
+    """同一机构可能多次上会，身份需包含上会日期与证券代码。"""
+    request = stock_issuance_request(StockIssuanceQuery(dataset="review"))
+    assert request.identity_columns == ("SECURITY_CODE", "ORG_CODE", "REVIEW_DATE")
+
+
 def test_merge_apply_pages_unions_bj_and_sh_fields() -> None:
     """北交所资金指标取北交所，沪深独有的网上有效申购/首日开盘溢价由沪深补。"""
     fields = tuple(column.field for column in APPLY_FIELDS)
@@ -324,6 +330,31 @@ def test_merge_apply_pages_unions_bj_and_sh_fields() -> None:
     assert bj["first_day_open_premium_pct"] == pytest.approx(-9.547738693467)
     # 沪深报表的 TOP_APPLY_MARKETCAP 在北交所行是顶格资金，不补到需配市值字段。
     assert bj["top_apply_market_cap"] is None
+
+
+def test_merge_apply_nulls_top_market_cap_for_sh_only_bj_row() -> None:
+    """北交所报表缺行时，沪深报表的北交所行也不能把顶格资金当需配市值输出。"""
+    fields = tuple(column.field for column in APPLY_FIELDS)
+    primary = _apply_page(
+        fields,
+        1,
+        [
+            {
+                "code": "920097",
+                "market": "bj",
+                "apply_date": "2026-12-09",
+                "top_apply_market_cap": 30_871_865.0,
+            }
+        ],
+    )
+    secondary = _apply_page(
+        fields,
+        1,
+        [{"code": "920113", "market": "bj", "apply_date": "2026-12-02"}],
+    )
+    merged = merge_apply_pages(primary, secondary, primary_is_bj=False)
+    row = next(item.as_dict() for item in merged.items if item.as_dict()["code"] == "920097")
+    assert row["top_apply_market_cap"] is None
 
 
 def test_merge_apply_pages_appends_rows_missing_from_primary() -> None:

@@ -4,7 +4,7 @@
 
 ## 接口名称
 
-`stock_issuance_em` / `df_stock_issuance_em`：新股申购与打新收益率、首发申报、上会、IPO 辅导、注册审核、注册制达标企业、配股与增发
+`stock_issuance_em` / `df_stock_issuance_em`：新股发行与打新收益率、首发申报、上会、IPO 辅导、注册审核、注册制达标企业、配股与增发
 
 `StockIssuanceQuery.dataset` 选择报表，返回 `DataRecordPage`。`fields` 是当前 dataset 的稳定领域字段顺序，DataFrame 版按该顺序输出列。
 
@@ -36,7 +36,7 @@
 
 ## 限量 / 参数规则
 
-数据中心单页最多 500 条，自动翻完全部页；`pageSize` 传更大值也只返回 500 条。`market` 未知值回退 `all`。`apply` 与北交所分支输出同一套 44 个字段：沪深提供发行、网上/网下申购、首日涨幅与每中一签获利，北交所提供申购资金/人数、稳获百股资金、每百股获利、年化收益与资金占用天数；两边报表没有的列一律为 `None`。`apply` 的 `all` 与 `bj` 都合并沪深报表与北交所报表，按代码取两边非空字段：`all` 以沪深报表为骨架（`total` 为沪深报表总数），`bj` 以北交所报表为骨架；北交所行的 `apply_fund_upper` 等取北交所报表，网上有效申购、首日开盘溢价、中签日期等取沪深报表。`top_apply_market_cap` 在北交所行仍为空：沪深报表该列是顶格资金，与“需配市值”口径不同。上会信息报表的北交所行拟融资额上游为万元，已换算为元。增发报表存在整行重复，接口按整行去重，`total` 为上游总数、`items` 可能少 2 条。增发报表的 `placing_ratio`、`offline_placing_shares`、`frozen_capital`、`ballot_num` 在抽样中上游为空；字段保留以兼容上游后续回填。发行总数与网上/网下有效申购股数统一为股，顶格需配市值统一为元；缺失值与 `-` 不转换为零。查无数据返回空 `items`，保留 `fields`。
+数据中心单页最多 500 条，自动翻完全部页；`pageSize` 传更大值也只返回 500 条。`market` 未知值回退 `all`。`apply` 与北交所分支输出同一套 52 个字段：沪深提供发行、网上/网下申购、首日涨幅与每中一签获利，北交所提供申购资金/人数、稳获百股资金、每百股获利、年化收益与资金占用天数；两边报表没有的列一律为 `None`。`apply` 的 `all` 与 `bj` 都合并沪深报表与北交所报表，按代码取两边非空字段：`all` 以沪深报表为骨架（`total` 为沪深报表总数），`bj` 以北交所报表为骨架；北交所行的 `apply_fund_upper` 等取北交所报表，网上有效申购、首日开盘溢价、中签日期等取沪深报表。`top_apply_market_cap` 在北交所行仍为空：沪深报表该列是顶格资金，与“需配市值”口径不同。上会信息报表的北交所行拟融资额上游为万元，已换算为元。增发报表存在整行重复，接口按整行去重，`total` 为上游总数、`items` 可能少 2 条。增发报表的 `placing_ratio`、`offline_placing_shares`、`frozen_capital`、`ballot_num` 在抽样中上游为空；字段保留以兼容上游后续回填。发行总数与网上/网下有效申购股数统一为股，顶格需配市值统一为元；缺失值与 `-` 不转换为零。查无数据返回空 `items`，保留 `fields`。
 
 ## 输入参数 `StockIssuanceQuery`
 
@@ -362,7 +362,7 @@ for item in page.items:
 
 ## 数据示例（领域模型）
 
-> 来源：东方财富，采集于 2026-12-12。[原始请求与响应](../../../../tests/fixtures/eastmoney/stock_issuance_events.json)。
+> 来源：东方财富，采集于 2026-12-13。[原始请求与响应](../../../../tests/fixtures/eastmoney/stock_issuance_events.json)。
 
 以下取真实响应前两条，不足两条按实际展示；`total` 是采集时的总数。DataFrame 使用接口默认中文列，宽表按列分栏显示全部字段。
 

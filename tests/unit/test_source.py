@@ -11,7 +11,7 @@ import pytest
 from em.application import registry
 from em.channels.eastmoney import config
 from em.channels.eastmoney.source import EastMoneySource, _is_valid_payload
-from em.core.errors import InvalidContentError
+from em.core.errors import InvalidContentError, SecurityNotFoundError
 from em.domain.queries import (
     BillboardDetailQuery,
     BoardChangesQuery,
@@ -21,6 +21,7 @@ from em.domain.queries import (
     FundListQuery,
     HkStockListQuery,
     IndexListQuery,
+    IntradayQuery,
     KlineQuery,
     LimitPoolQuery,
     MarketQuery,
@@ -112,6 +113,15 @@ def test_valid_payload_predicate() -> None:
     assert _is_valid_payload('{"rc":0,"data":{}}') is True
     assert _is_valid_payload('{"rc":1,"data":null}') is False
     assert _is_valid_payload("<html>bad gateway</html>") is False
+
+
+def test_trends_and_intraday_security_not_found_is_not_proxy_failure() -> None:
+    """查无此券（rc=100/102 且 data=null）应抛 SecurityNotFoundError，而非换 IP 重试。"""
+    source = EastMoneySource(FakeClient('{"rc":100,"data":null}'))
+    with pytest.raises(SecurityNotFoundError, match=r"secid=0\.000001"):
+        source.fetch_trends(registry.trends_request(TrendQuery()))
+    with pytest.raises(SecurityNotFoundError, match=r"secid=0\.000001"):
+        source.fetch_intraday(registry.stock_intraday_request(IntradayQuery()))
 
 
 def test_kline_declares_larger_read_budget() -> None:

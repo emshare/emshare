@@ -3,7 +3,7 @@
     "source": "EastMoney Data Center",
     "transport": "emshare HttpClient and EastMoneySource",
     "capture_tool": "tools/capture_live_company_analysis_samples.py",
-    "captured_at": "2026-12-12T10:32:44Z",
+    "captured_at": "2026-12-13T03:26:52Z",
     "sample_rule": "Actual upstream response captured live from the first page with pageSize=2; retained in original field order."
   },
   "goodwill_detail": {

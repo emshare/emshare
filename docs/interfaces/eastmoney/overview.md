@@ -424,7 +424,7 @@
 
 ### `A 股发行与 IPO 审核数据`
 接口：`stock_issuance_em`, `df_stock_issuance_em`->（DataFrame版）
-描述：A 股新股申购与打新收益率、首发申报、上会、IPO 辅导、注册审核、注册制达标企业、配股与增发
+描述：A 股新股发行与打新收益率、首发申报、上会、IPO 辅导、注册审核、注册制达标企业、配股与增发
 
 - 详情：[stock_issuance_em.md](./ashare_issuance/stock_issuance_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_issuance/stock_issuance/stock_issuance_em.py`

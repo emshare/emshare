@@ -513,6 +513,8 @@ def merge_apply_pages(
         raise ValueError("沪深与北交所申购报表的字段顺序不一致")
     fields = primary.fields
     code_index = fields.index("code")
+    market_index = fields.index("market")
+    top_apply_market_cap_index = fields.index("top_apply_market_cap")
     bj_page, sh_page = (primary, secondary) if primary_is_bj else (secondary, primary)
     bj_by_code = {item.values[code_index]: item for item in bj_page.items}
     sh_by_code = {item.values[code_index]: item for item in sh_page.items}
@@ -525,6 +527,12 @@ def merge_apply_pages(
         bj = bj_by_code.get(code)
         sh = sh_by_code.get(code)
         if bj is None or sh is None:
+            if not primary_is_bj and item.values[market_index] == "bj":
+                # 沪深报表的 TOP_APPLY_MARKETCAP 对北交所行是“顶格资金”，不能作为
+                # “顶格申购需配市值”输出；缺少北交所报表行时也要保持该字段为空。
+                modified_values = list(item.values)
+                modified_values[top_apply_market_cap_index] = None
+                item = DataRecord(fields, tuple(modified_values))
             items.append(item)
             continue
         values = tuple(
@@ -596,7 +604,7 @@ def stock_issuance_request(
             REVIEW_FIELDS,
             sort=(("REVIEW_DATE", -1), ("ORG_CODE", -1)),
             strict_pagination=True,
-            identity_columns=("ORG_CODE",),
+            identity_columns=("SECURITY_CODE", "ORG_CODE", "REVIEW_DATE"),
         )
     if dataset == "tutor":
         return record_request(

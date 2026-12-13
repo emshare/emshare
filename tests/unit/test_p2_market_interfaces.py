@@ -370,6 +370,14 @@ def test_hsgt_hk_spot_full_pagination_and_duplicate_guard(monkeypatch) -> None:
     with pytest.raises(IncompleteSnapshotError):
         market_data.stock_hsgt_sh_hk_spot_em(HsgtHkSpotQuery(), settings=object())
 
+    class FirstPageDuplicateSource(FakeSource):
+        def fetch_hk_stock_list(self, request):
+            return HkStockListPage(total=2, items=(quote(1), quote(1)))
+
+    monkeypatch.setattr(market_data.registry, "EastMoneySource", FirstPageDuplicateSource)
+    with pytest.raises(IncompleteSnapshotError):
+        market_data.stock_hsgt_sh_hk_spot_em(HsgtHkSpotQuery(), settings=object())
+
 
 def test_pre_min_request_and_real_points() -> None:
     request = registry.stock_zh_a_hist_pre_min_request(PreMinTrendQuery(code="000001"))
@@ -474,6 +482,7 @@ def test_peer_target_code_and_forecast_aux_fields() -> None:
     chunk = to_report_chunk(sample["response"], request.mapper, request.identity_columns)
     row = chunk.items[0].as_dict()
     assert row["org_code"] == "10184085"
+    assert row["industry_code"] == "016089"
     assert row["predict_period"] == "06"
     assert row["newest_report_date"] == "2026-09-30"
     assert row["same_period_report_date"] == "2025-09-30"
@@ -499,3 +508,15 @@ def test_new_quote_requests_reject_non_string_inputs() -> None:
         registry.stock_zh_a_hist_pre_min_request(PreMinTrendQuery(code=1))  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="必须是字符串"):
         registry.stock_hsgt_fund_min_request(HsgtFundMinQuery(market=None))  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="market 必须是字符串"):
+        registry.stock_cyq_request(ChipDistributionQuery(market=1))  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="market 必须是字符串"):
+        registry.stock_intraday_request(IntradayQuery(market=0))  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="market 必须是字符串"):
+        registry.stock_zh_a_hist_pre_min_request(PreMinTrendQuery(market=False))  # type: ignore[arg-type]
+
+
+def test_peer_comparison_rejects_market_mismatch() -> None:
+    """同行比较同样遵守 F10 代码-市场匹配守卫，避免静默请求错误 SECUCODE。"""
+    with pytest.raises(ValueError, match="属于 sh 市场"):
+        registry.stock_peer_comparison_request(StockPeerComparisonQuery(code="600519", market="sz"))
