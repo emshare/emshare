@@ -1,0 +1,367 @@
+{
+  "_provenance": {
+    "captured_at": "2026-12-13T07:22:43Z",
+    "source": "EastMoney Data Center",
+    "transport": "emshare HttpClient and EastMoneySource",
+    "capture_tool": "tools/capture_live_interface_samples.py",
+    "sample_rule": "Each response is a parsed upstream payload captured live with production request builders; response bodies are retained unchanged."
+  },
+  "market": {
+    "query": {
+      "dataset": "market",
+      "code": null
+    },
+    "captured_at": "2026-12-13T07:22:42Z",
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_DMSK_TS_STOCKNEW",
+        "columns": "SECURITY_INNER_CODE,SECURITY_CODE,SECUCODE,TRADE_DATE,SECURITY_NAME_ABBR,SUPERDEAL_INFLOW,SUPERDEAL_OUTFLOW,PRIME_INFLOW,CLOSE_PRICE,CHANGE_RATE,TRADE_MARKET_CODE,TURNOVERRATE,PRIME_COST,PE_DYNAMIC,PRIME_COST_20DAYS,PRIME_COST_60DAYS,ORG_PARTICIPATE,PARTICIPATE_TYPE,BIGDEAL_INFLOW,BIGDEAL_OUTFLOW,BUY_SUPERDEAL_RATIO,BUY_BIGDEAL_RATIO,RATIO,RATIO_3DAYS,RATIO_50DAYS,TOTALSCORE,RANK_UP,RANK,FOCUS,SECURITY_TYPE_CODE,LISTING_STATE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "SECURITY_CODE",
+        "sortTypes": "1",
+        "quoteColumns": "f2~01~SECURITY_CODE~CLOSE_PRICE,f8~01~SECURITY_CODE~TURNOVERRATE,f3~01~SECURITY_CODE~CHANGE_RATE,f9~01~SECURITY_CODE~PE_DYNAMIC"
+      }
+    },
+    "response": {
+      "version": "1fe1e2aadd96fa9db5ce9f7511d32599",
+      "result": {
+        "pages": 2606,
+        "data": [
+          {
+            "SECURITY_INNER_CODE": "1000001536",
+            "SECURITY_CODE": "000001",
+            "SECUCODE": "000001.SZ",
+            "TRADE_DATE": "2026-12-11 00:00:00",
+            "SECURITY_NAME_ABBR": "平安银行",
+            "SUPERDEAL_INFLOW": 321226544,
+            "SUPERDEAL_OUTFLOW": 528315392,
+            "PRIME_INFLOW": -207382912,
+            "CLOSE_PRICE": 12.1,
+            "CHANGE_RATE": 0.08,
+            "TRADE_MARKET_CODE": "069001002001",
+            "TURNOVERRATE": 0.9,
+            "PRIME_COST": 12.068966623621,
+            "PE_DYNAMIC": 4.49,
+            "PRIME_COST_20DAYS": 12.194244619603,
+            "PRIME_COST_60DAYS": 11.833581787456,
+            "ORG_PARTICIPATE": 0.4933468,
+            "PARTICIPATE_TYPE": "3",
+            "BIGDEAL_INFLOW": 728632880,
+            "BIGDEAL_OUTFLOW": 728926944,
+            "BUY_SUPERDEAL_RATIO": 0.1521,
+            "BUY_BIGDEAL_RATIO": 0.345,
+            "RATIO": 0.4971,
+            "RATIO_3DAYS": 0.5021,
+            "RATIO_50DAYS": 0.470834,
+            "TOTALSCORE": 70.39198488,
+            "RANK_UP": -141,
+            "RANK": 509,
+            "FOCUS": 90,
+            "SECURITY_TYPE_CODE": "058001001",
+            "LISTING_STATE": "0"
+          },
+          {
+            "SECURITY_INNER_CODE": "1000001543",
+            "SECURITY_CODE": "000002",
+            "SECUCODE": "000002.SZ",
+            "TRADE_DATE": "2026-12-11 00:00:00",
+            "SECURITY_NAME_ABBR": "万  科Ａ",
+            "SUPERDEAL_INFLOW": 154762519,
+            "SUPERDEAL_OUTFLOW": 421025888,
+            "PRIME_INFLOW": -362648889,
+            "CLOSE_PRICE": 3.03,
+            "CHANGE_RATE": -4.72,
+            "TRADE_MARKET_CODE": "069001002001",
+            "TURNOVERRATE": 5.37,
+            "PRIME_COST": 3.071538464877,
+            "PE_DYNAMIC": -1.13,
+            "PRIME_COST_20DAYS": 3.006399164228,
+            "PRIME_COST_60DAYS": 3.476310910089,
+            "ORG_PARTICIPATE": 0.3555648,
+            "PARTICIPATE_TYPE": "2",
+            "BIGDEAL_INFLOW": 342750064,
+            "BIGDEAL_OUTFLOW": 439135584,
+            "BUY_SUPERDEAL_RATIO": 0.0965,
+            "BUY_BIGDEAL_RATIO": 0.2137,
+            "RATIO": 0.3102,
+            "RATIO_3DAYS": 0.4039,
+            "RATIO_50DAYS": 0.396474,
+            "TOTALSCORE": 55.68563814,
+            "RANK_UP": -3298,
+            "RANK": 4323,
+            "FOCUS": 87.6,
+            "SECURITY_TYPE_CODE": "058001001",
+            "LISTING_STATE": "0"
+          }
+        ],
+        "count": 5212
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "756c0c2cd4308126bc3f4a025c89bb7cb033ecffe9e37acb368473e900136efe"
+  },
+  "desire": {
+    "query": {
+      "dataset": "desire",
+      "code": "600000"
+    },
+    "captured_at": "2026-12-13T07:22:42Z",
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_STOCK_PARTICIPATION",
+        "columns": "SECURITY_INNER_CODE,SECURITY_CODE,TRADE_DATE,PARTICIPATION_WISH,PARTICIPATION_WISH_5DAYS,PARTICIPATION_WISH_CHANGE,PARTICIPATION_WISH_5DAYSCHANGE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "TRADE_DATE",
+        "sortTypes": "-1",
+        "filter": "(SECURITY_CODE=\"600000\")"
+      }
+    },
+    "response": {
+      "version": "ed45bcce4224c053acf18ea631299b85",
+      "result": {
+        "pages": 3,
+        "data": [
+          {
+            "SECURITY_INNER_CODE": "1000002165",
+            "SECURITY_CODE": "600000",
+            "TRADE_DATE": "2026-12-11 00:00:00",
+            "PARTICIPATION_WISH": 50.15,
+            "PARTICIPATION_WISH_5DAYS": 51.21,
+            "PARTICIPATION_WISH_CHANGE": 1,
+            "PARTICIPATION_WISH_5DAYSCHANGE": 1
+          },
+          {
+            "SECURITY_INNER_CODE": "1000002165",
+            "SECURITY_CODE": "600000",
+            "TRADE_DATE": "2026-12-10 00:00:00",
+            "PARTICIPATION_WISH": 50.15,
+            "PARTICIPATION_WISH_5DAYS": 51.47,
+            "PARTICIPATION_WISH_CHANGE": -2.76,
+            "PARTICIPATION_WISH_5DAYSCHANGE": 1
+          }
+        ],
+        "count": 5
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "c304b6db2507f23d0f4f242d570cf0dad98f6dba37b553eea54de77d2663c1b6"
+  },
+  "focus": {
+    "query": {
+      "dataset": "focus",
+      "code": "600000"
+    },
+    "captured_at": "2026-12-13T07:22:43Z",
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_STOCK_MARKETFOCUS",
+        "columns": "SECUCODE,SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_DATE,MARKET_FOCUS,MARKET_FOCUS_RANK,TOTAL_MARKET,MARKET_FOCUS_CHANGE,CLOSE_PRICE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "TRADE_DATE",
+        "sortTypes": "-1",
+        "filter": "(SECURITY_CODE=\"600000\")"
+      }
+    },
+    "response": {
+      "version": "6a0a271ec056bfde2f6ca6b793d27c84",
+      "result": {
+        "pages": 15,
+        "data": [
+          {
+            "SECUCODE": "600000.SH",
+            "SECURITY_CODE": "600000",
+            "SECURITY_NAME_ABBR": "浦发银行",
+            "TRADE_DATE": "2026-12-11 00:00:00",
+            "MARKET_FOCUS": 90.8,
+            "MARKET_FOCUS_RANK": 139,
+            "TOTAL_MARKET": 5224,
+            "MARKET_FOCUS_CHANGE": -39,
+            "CLOSE_PRICE": 10.38
+          },
+          {
+            "SECUCODE": "600000.SH",
+            "SECURITY_CODE": "600000",
+            "SECURITY_NAME_ABBR": "浦发银行",
+            "TRADE_DATE": "2026-12-10 00:00:00",
+            "MARKET_FOCUS": 91.6,
+            "MARKET_FOCUS_RANK": 100,
+            "TOTAL_MARKET": 5225,
+            "MARKET_FOCUS_CHANGE": 30,
+            "CLOSE_PRICE": 10.27
+          }
+        ],
+        "count": 30
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "bf42f587170b5ed7c4d0a96a68dc18c7d84fbc6f3f90c1e4a2a7a0d27ab2d157"
+  },
+  "score": {
+    "query": {
+      "dataset": "score",
+      "code": "600000"
+    },
+    "captured_at": "2026-12-13T07:22:43Z",
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_STOCK_HISTORYMARK",
+        "columns": "SECUCODE,SECURITY_CODE,SECURITY_NAME_ABBR,DIAGNOSE_DATE,CLOSE,TOTAL_SCORE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "DIAGNOSE_DATE",
+        "sortTypes": "1",
+        "filter": "(SECURITY_CODE=\"600000\")"
+      }
+    },
+    "response": {
+      "version": "a6a4f8cfb1ed55fb0820b281eefec53a",
+      "result": {
+        "pages": 15,
+        "data": [
+          {
+            "SECUCODE": "600000.SH",
+            "SECURITY_CODE": "600000",
+            "SECURITY_NAME_ABBR": "浦发银行",
+            "DIAGNOSE_DATE": "2026-11-02 00:00:00",
+            "CLOSE": 10.06,
+            "TOTAL_SCORE": 69.17993256
+          },
+          {
+            "SECUCODE": "600000.SH",
+            "SECURITY_CODE": "600000",
+            "SECURITY_NAME_ABBR": "浦发银行",
+            "DIAGNOSE_DATE": "2026-11-03 00:00:00",
+            "CLOSE": 10.09,
+            "TOTAL_SCORE": 69.04954255
+          }
+        ],
+        "count": 30
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "71050ab7aa04e4dc1a2b6036bfceacfa18fc753b82ee32356680d1bb15c5f17e"
+  },
+  "institution": {
+    "query": {
+      "dataset": "institution",
+      "code": "600000"
+    },
+    "captured_at": "2026-12-13T07:22:43Z",
+    "request": {
+      "url": "https://datacenter-web.eastmoney.com/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_DMSK_TS_STOCKEVALUATE",
+        "columns": "SECURITY_INNER_CODE,SECURITY_CODE,SECUCODE,TRADE_DATE,SECURITY_NAME_ABBR,SUPERDEAL_INFLOW,SUPERDEAL_OUTFLOW,PRIME_INFLOW,CLOSE_PRICE,CHANGE_RATE,TRADE_MARKET_CODE,TURNOVERRATE,PRIME_COST,PE_DYNAMIC,PRIME_COST_20DAYS,PRIME_COST_60DAYS,ORG_PARTICIPATE,PARTICIPATE_TYPE,BIGDEAL_INFLOW,BIGDEAL_OUTFLOW,BUY_SUPERDEAL_RATIO,BUY_BIGDEAL_RATIO,RATIO,RATIO_3DAYS,RATIO_50DAYS,TOTALSCORE,RANK_UP,RANK,FOCUS,SECURITY_TYPE_CODE,PARTICIPATE_TYPE_CN",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "WEB",
+        "client": "WEB",
+        "sortColumns": "TRADE_DATE",
+        "sortTypes": "-1",
+        "filter": "(SECURITY_CODE=\"600000\")"
+      }
+    },
+    "response": {
+      "version": "a582ab3b0ec58b828444902e042edc7e",
+      "result": {
+        "pages": 22,
+        "data": [
+          {
+            "SECURITY_INNER_CODE": "1000002165",
+            "SECURITY_CODE": "600000",
+            "SECUCODE": "600000.SH",
+            "TRADE_DATE": "2026-12-11 00:00:00",
+            "SECURITY_NAME_ABBR": "浦发银行",
+            "SUPERDEAL_INFLOW": 92048838,
+            "SUPERDEAL_OUTFLOW": 56655725,
+            "PRIME_INFLOW": 42003831,
+            "CLOSE_PRICE": 10.38,
+            "CHANGE_RATE": 1.0711,
+            "TRADE_MARKET_CODE": "069001001001",
+            "TURNOVERRATE": 0.2,
+            "PRIME_COST": 10.356409818347,
+            "PE_DYNAMIC": 6.3907609,
+            "PRIME_COST_20DAYS": 10.496859580821,
+            "PRIME_COST_60DAYS": 9.91653424726,
+            "ORG_PARTICIPATE": 0.376114,
+            "PARTICIPATE_TYPE": "2",
+            "BIGDEAL_INFLOW": 172429372,
+            "BIGDEAL_OUTFLOW": 165818654,
+            "BUY_SUPERDEAL_RATIO": 0.1335,
+            "BUY_BIGDEAL_RATIO": 0.25,
+            "RATIO": 0.3835,
+            "RATIO_3DAYS": 0.382266666667,
+            "RATIO_50DAYS": 0.34842,
+            "TOTALSCORE": null,
+            "RANK_UP": null,
+            "RANK": null,
+            "FOCUS": null,
+            "SECURITY_TYPE_CODE": "058001001",
+            "PARTICIPATE_TYPE_CN": "中度控盘"
+          },
+          {
+            "SECURITY_INNER_CODE": "1000002165",
+            "SECURITY_CODE": "600000",
+            "SECUCODE": "600000.SH",
+            "TRADE_DATE": "2026-12-10 00:00:00",
+            "SECURITY_NAME_ABBR": "浦发银行",
+            "SUPERDEAL_INFLOW": 84141269,
+            "SUPERDEAL_OUTFLOW": 74618947,
+            "PRIME_INFLOW": 27135542,
+            "CLOSE_PRICE": 10.27,
+            "CHANGE_RATE": -0.4845,
+            "TRADE_MARKET_CODE": "069001001001",
+            "TURNOVERRATE": 0.1686,
+            "PRIME_COST": 10.281860877014,
+            "PE_DYNAMIC": 6.32303607,
+            "PRIME_COST_20DAYS": 10.494472187297,
+            "PRIME_COST_60DAYS": 9.901390398117,
+            "ORG_PARTICIPATE": 0.3892712,
+            "PARTICIPATE_TYPE": "2",
+            "BIGDEAL_INFLOW": 151711722,
+            "BIGDEAL_OUTFLOW": 134098502,
+            "BUY_SUPERDEAL_RATIO": 0.1457,
+            "BUY_BIGDEAL_RATIO": 0.2628,
+            "RATIO": 0.4085,
+            "RATIO_3DAYS": 0.383866666667,
+            "RATIO_50DAYS": 0.349306,
+            "TOTALSCORE": null,
+            "RANK_UP": null,
+            "RANK": null,
+            "FOCUS": null,
+            "SECURITY_TYPE_CODE": "058001001",
+            "PARTICIPATE_TYPE_CN": "中度控盘"
+          }
+        ],
+        "count": 44
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "1f279b86089c533119547f53e20d5848dc3dec50d20709ab9235fa0fe5549139"
+  }
+}

@@ -157,6 +157,9 @@ from em.channels.eastmoney.ashare_stocks.stock_bid_ask.stock_bid_ask_em import (
 from em.channels.eastmoney.ashare_stocks.stock_changes.stock_changes_em import (
     stock_changes_request,
 )
+from em.channels.eastmoney.ashare_stocks.stock_comment.stock_comment_em import (
+    stock_comment_request,
+)
 from em.channels.eastmoney.ashare_stocks.stock_cyq.stock_cyq_em import stock_cyq_request
 from em.channels.eastmoney.ashare_stocks.stock_fund_flow.stock_fund_flow_em import (
     fund_flow_request,
@@ -248,6 +251,7 @@ __all__ = [
     "stock_business_composition_request",
     "stock_cash_flow_statement_request",
     "stock_changes_request",
+    "stock_comment_request",
     "stock_company_event_request",
     "stock_connect_request",
     "stock_cyq_request",

@@ -253,7 +253,9 @@ from em import (
 | 港股通（沪>港）标的行情 | [stock_hsgt_sh_hk_spot_em.md](./stock_connect/stock_hsgt_sh_hk_spot_em.md) | `channels/eastmoney/stock_connect/stock_hsgt_sh_hk_spot/stock_hsgt_sh_hk_spot_em.py` | `stock_hsgt_sh_hk_spot_em` / `df_stock_hsgt_sh_hk_spot_em` |
 | A 股与科创板公告统一查询 | [stock_notices_em.md](./ashare_notices/stock_notices_em.md) | `channels/eastmoney/ashare_notices/stock_notice/stock_notice_em.py` | `stock_notices_em` / `df_stock_notices_em` |
 | 个股五档盘口 | [stock_bid_ask_em.md](./ashare_stocks/stock_bid_ask_em.md) | `channels/eastmoney/ashare_stocks/stock_bid_ask/stock_bid_ask_em.py` | `stock_bid_ask_em` / `df_stock_bid_ask_em` |
+| 千股千评 | [stock_comment_em.md](./ashare_stocks/stock_comment_em.md) | `channels/eastmoney/ashare_stocks/stock_comment/stock_comment_em.py` | `stock_comment_em` / `df_stock_comment_em` |
 | 个股筹码分布 | [stock_cyq_em.md](./ashare_stocks/stock_cyq_em.md) | `channels/eastmoney/ashare_stocks/stock_cyq/stock_cyq_em.py` | `stock_cyq_em` / `df_stock_cyq_em` |
+| 个股人气榜 | [stock_hot_rank_em.md](./ashare_stocks/stock_hot_rank_em.md) | `channels/eastmoney/ashare_stocks/stock_hot_rank/stock_hot_rank_em.py` | `stock_hot_rank_em` / `df_stock_hot_rank_em` |
 | 个股基本信息 | [stock_info_em.md](./ashare_stocks/stock_info_em.md) | `channels/eastmoney/ashare_stocks/stock_info/stock_info_em.py` | `stock_info_em` / `df_stock_info_em` |
 | 个股历史估值 | [stock_valuation_em.md](./ashare_stocks/stock_valuation_em.md) | `channels/eastmoney/ashare_stocks/stock_valuation/stock_valuation_em.py` | `stock_valuation_em` / `df_stock_valuation_em` |
 | 指数列表 | [index_list_em.md](./ashare_indices/index_list_em.md) | `channels/eastmoney/ashare_indices/index_list/index_list_em.py` | `index_list_em` / `df_index_list_em` |

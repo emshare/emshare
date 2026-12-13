@@ -2536,6 +2536,161 @@ def to_stock_account_dataframe(
     return _named_record_dataframe(page, defaults, columns)
 
 
+STOCK_COMMENT_MARKET_COLUMNS_ZH: dict[str, str] = {
+    "security_inner_code": "内部代码",
+    "code": "代码",
+    "secucode": "证券代码",
+    "trade_date": "交易日",
+    "name": "名称",
+    "superdeal_inflow": "超大单流入（元）",
+    "superdeal_outflow": "超大单流出（元）",
+    "prime_inflow": "主力净流入（元）",
+    "close": "最新价（元）",
+    "change_pct": "涨跌幅（%）",
+    "trade_market_code": "交易市场代码",
+    "turnover_rate": "换手率（%）",
+    "prime_cost": "主力成本（元）",
+    "pe_dynamic": "市盈率（动态）",
+    "prime_cost_20d": "20日主力成本（元）",
+    "prime_cost_60d": "60日主力成本（元）",
+    "institution_participation_pct": "机构参与度（%）",
+    "participation_type": "参与类型",
+    "bigdeal_inflow": "大单流入（元）",
+    "bigdeal_outflow": "大单流出（元）",
+    "buy_superdeal_ratio": "买入超大单占比",
+    "buy_bigdeal_ratio": "买入大单占比",
+    "ratio": "主买占比",
+    "ratio_3d": "3日主买占比",
+    "ratio_50d": "50日主买占比",
+    "total_score": "综合得分",
+    "rank_change": "排名较昨日变动",
+    "rank": "目前排名",
+    "focus": "关注指数",
+    "security_type_code": "证券类型代码",
+    "listing_state": "上市状态",
+}
+
+STOCK_COMMENT_INSTITUTION_COLUMNS_ZH = {
+    key: value for key, value in STOCK_COMMENT_MARKET_COLUMNS_ZH.items() if key != "listing_state"
+}
+STOCK_COMMENT_INSTITUTION_COLUMNS_ZH["participation_type_cn"] = "参与类型中文"
+
+STOCK_COMMENT_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "market": STOCK_COMMENT_MARKET_COLUMNS_ZH,
+    "desire": {
+        "security_inner_code": "内部代码",
+        "code": "代码",
+        "trade_date": "交易日",
+        "participation_wish": "参与意愿（%）",
+        "participation_wish_5d": "5日平均参与意愿（%）",
+        "participation_wish_change": "参与意愿变化（百分点）",
+        "participation_wish_5d_change": "5日平均变化（百分点）",
+    },
+    "focus": {
+        "secucode": "证券代码",
+        "code": "代码",
+        "name": "名称",
+        "trade_date": "交易日",
+        "market_focus": "关注指数",
+        "market_focus_rank": "关注指数排名",
+        "total_market": "全市场股票数",
+        "market_focus_change": "排名变化",
+        "close": "最新价（元）",
+    },
+    "score": {
+        "secucode": "证券代码",
+        "code": "代码",
+        "name": "名称",
+        "diagnose_date": "诊断日期",
+        "close": "收盘价（元）",
+        "total_score": "评分",
+    },
+    "institution": STOCK_COMMENT_INSTITUTION_COLUMNS_ZH,
+}
+
+
+def to_stock_comment_dataframe(
+    page: DataRecordPage,
+    dataset: str = "market",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """千股千评五个 dataset 的完整中文列；机构参与度统一为百分数。"""
+    defaults = STOCK_COMMENT_COLUMNS_ZH.get(dataset)
+    if defaults is None:
+        raise ValueError(f"未知千股千评数据集：{dataset}")
+    return _named_record_dataframe(page, defaults, columns)
+
+
+STOCK_HOT_RANK_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "rank": {
+        "rank": "当前排名",
+        "code": "代码",
+        "name": "名称",
+        "price": "最新价（元）",
+        "change_pct": "涨跌幅（%）",
+        "change_amount": "涨跌额（元）",
+    },
+    "up": {
+        "up_rank": "飙升排名",
+        "rank": "当前排名",
+        "rank_change": "排名较昨日变动",
+        "code": "代码",
+        "name": "名称",
+        "price": "最新价（元）",
+        "change_pct": "涨跌幅（%）",
+        "change_amount": "涨跌额（元）",
+    },
+    "history": {"calc_date": "日期", "rank": "排名", "code": "代码"},
+    "profile": {
+        "calc_time": "时间",
+        "code": "代码",
+        "fan_count": "粉丝数",
+        "new_fan_ratio_pct": "新晋粉丝占比（%）",
+        "new_fan_change_pct": "新晋粉丝变化（百分点）",
+        "loyal_fan_ratio_pct": "铁杆粉丝占比（%）",
+        "loyal_fan_change_pct": "铁杆粉丝变化（百分点）",
+    },
+    "realtime": {"calc_time": "时间", "rank": "排名"},
+    "latest": {
+        "market_type": "市场类型",
+        "market_all_count": "全市场股票数",
+        "calc_time": "计算时间",
+        "inner_code": "内部代码",
+        "code": "证券代码",
+        "rank": "当前排名",
+        "rank_change": "排名变化",
+        "history_rank_change": "历史排名变化",
+        "history_rank_change_rank": "历史排名变化名次",
+        "flag": "标记",
+    },
+    "relate": {
+        "calc_time": "计算时间",
+        "code": "股票代码",
+        "related_code": "相关股票代码",
+        "related_rate_pct": "相关度（%）",
+    },
+    "keyword": {
+        "calc_time": "计算时间",
+        "code": "股票代码",
+        "concept_name": "概念名称",
+        "concept_id": "概念代码",
+        "hit_count": "热度",
+    },
+}
+
+
+def to_stock_hot_rank_dataframe(
+    page: DataRecordPage,
+    dataset: str = "rank",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """个股人气榜八个 dataset 的完整中文列。"""
+    defaults = STOCK_HOT_RANK_COLUMNS_ZH.get(dataset)
+    if defaults is None:
+        raise ValueError(f"未知人气榜数据集：{dataset}")
+    return _named_record_dataframe(page, defaults, columns)
+
+
 STOCK_HSGT_FUND_MIN_COLUMNS_ZH: dict[str, dict[str, str]] = {
     "north": {
         "date": "日期",

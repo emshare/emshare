@@ -629,6 +629,7 @@ def test_new_examples_keep_native_complete_output(name: str) -> None:
         "stock_goodwill_em",
         "stock_peer_comparison_em",
         "stock_account_em",
+        "stock_comment_em",
     }:
         assert "for item in page.items:" in domain_code
         assert 'print(df.to_string(na_rep="None"))' in code

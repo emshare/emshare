@@ -78,11 +78,11 @@ kline_by_name("贵州茅台")  # 不知道代码时按名称取 K 线
 | 股权质押 | `pledge_data_em` 股权质押统一查询 |
 | 沪深港通 | `stock_connect_em` 沪深港通统一查询、`stock_hsgt_fund_min_em` 沪深港通资金分时、`stock_hsgt_sh_hk_spot_em` 港股通（沪>港）标的行情 |
 | 公告 | `stock_notices_em` A 股与科创板公告统一查询 |
-| 个股 | `stock_bid_ask_em` 个股五档盘口、`stock_cyq_em` 个股筹码分布、`stock_info_em` 个股基本信息、`stock_valuation_em` 个股历史估值 |
+| 个股 | `stock_bid_ask_em` 个股五档盘口、`stock_comment_em` 千股千评、`stock_cyq_em` 个股筹码分布、`stock_hot_rank_em` 个股人气榜、`stock_info_em` 个股基本信息、`stock_valuation_em` 个股历史估值 |
 | 指数 | `index_list_em` 指数列表 |
 | 港股 | `hk_stock_list_em` 港股列表 |
 
-共 75 个接口，各有对应的 `df_` 版本。不必记名字，包内自带离线检索：
+共 77 个接口，各有对应的 `df_` 版本。不必记名字，包内自带离线检索：
 
 ```python
 import em

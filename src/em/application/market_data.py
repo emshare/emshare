@@ -61,11 +61,13 @@ from em.application.dataframe import (
     to_stock_business_composition_dataframe,
     to_stock_cash_flow_statement_dataframe,
     to_stock_changes_dataframe,
+    to_stock_comment_dataframe,
     to_stock_company_event_dataframe,
     to_stock_cyq_dataframe,
     to_stock_dividend_dataframe,
     to_stock_financial_indicator_dataframe,
     to_stock_goodwill_dataframe,
+    to_stock_hot_rank_dataframe,
     to_stock_hsgt_fund_min_dataframe,
     to_stock_income_statement_dataframe,
     to_stock_info_dataframe,
@@ -137,6 +139,9 @@ from em.channels.eastmoney.ashare_research.stock_research_report.stock_research_
 )
 from em.channels.eastmoney.ashare_stocks.stock_cyq.stock_cyq_em import (
     calculate_chip_distribution,
+)
+from em.channels.eastmoney.ashare_stocks.stock_hot_rank.stock_hot_rank_em import (
+    fetch_hot_rank,
 )
 from em.channels.eastmoney.datacenter import date_span
 from em.channels.eastmoney.network import disconnect_may_be_limited
@@ -252,11 +257,13 @@ from em.domain.queries import (
     StockBusinessCompositionQuery,
     StockCashFlowStatementQuery,
     StockChangesQuery,
+    StockCommentQuery,
     StockCompanyEventQuery,
     StockConnectQuery,
     StockDividendQuery,
     StockFinancialIndicatorQuery,
     StockGoodwillQuery,
+    StockHotRankQuery,
     StockIncomeStatementQuery,
     StockInfoQuery,
     StockIssuanceQuery,
@@ -1907,6 +1914,43 @@ def df_stock_account_em(
     """``stock_account_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
     query = query or StockAccountQuery()
     return to_stock_account_dataframe(stock_account_em(query, settings), query.dataset, columns)
+
+
+def stock_comment_em(
+    query: StockCommentQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询千股千评市场横截面或个股参与意愿、关注指数、评分、机构参与度。"""
+    query = query or StockCommentQuery()
+    request = registry.stock_comment_request(query)
+    return fetch_data_records(_build_client(settings or Settings.from_env()), request)
+
+
+def df_stock_comment_em(
+    query: StockCommentQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_comment_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
+    query = query or StockCommentQuery()
+    return to_stock_comment_dataframe(stock_comment_em(query, settings), query.dataset, columns)
+
+
+def stock_hot_rank_em(
+    query: StockHotRankQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询个股人气榜、飙升榜、历史趋势、粉丝特征、实时、最新、相关股票或热词。"""
+    query = query or StockHotRankQuery()
+    return fetch_hot_rank(_build_client(settings or Settings.from_env()), query)
+
+
+def df_stock_hot_rank_em(
+    query: StockHotRankQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_hot_rank_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
+    query = query or StockHotRankQuery()
+    return to_stock_hot_rank_dataframe(stock_hot_rank_em(query, settings), query.dataset, columns)
 
 
 def institution_research_em(

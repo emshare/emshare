@@ -1,6 +1,7 @@
 """东财渠道配置：域名、请求头、公共参数与字段集。"""
 
 CLIST_PATH = "/api/qt/clist/get"
+ULIST_PATH = "/api/qt/ulist.np/get"
 KLINE_PATH = "/api/qt/stock/kline/get"
 TRENDS_PATH = "/api/qt/stock/trends2/get"
 FFLOW_PATH = "/api/qt/stock/fflow/daykline/get"
@@ -18,6 +19,19 @@ HSGT_FUND_MIN_UT = "b2884a393a59ad64002292a3e90d46a5"
 HSGT_HK_SPOT_FS = "b:DLMK0144"
 HSGT_HK_SPOT_FIELDS = "f12,f13,f14,f19,f1,f2,f4,f3,f152,f17,f18,f15,f16,f5,f6"
 HSGT_HK_SPOT_PAGE_SIZE = 100
+
+# 个股人气榜（股吧）与榜单补充行情
+EMAPPDATA_HOST = "https://emappdata.eastmoney.com"
+STOCK_RANK_ALL_CURRENT_PATH = "/stockrank/getAllCurrentList"
+STOCK_RANK_ALL_HIS_RC_PATH = "/stockrank/getAllHisRcList"
+STOCK_RANK_HISTORY_PATH = "/stockrank/getHisList"
+STOCK_RANK_HISTORY_PROFILE_PATH = "/stockrank/getHisProfileList"
+STOCK_RANK_CURRENT_PATH = "/stockrank/getCurrentList"
+STOCK_RANK_CURRENT_LATEST_PATH = "/stockrank/getCurrentLatest"
+STOCK_RANK_FOLLOW_PATH = "/stockrank/getFollowStockRankList"
+STOCK_RANK_KEYWORD_PATH = "/stockrank/getHotStockRankList"
+STOCK_RANK_APP_ID = "appId01"
+STOCK_RANK_GLOBAL_ID = "786e4c21-70dc-435a-93bb-38"
 
 # 三个上游主机：push2（板块/个股）、pushguest（游客全市场）、push2his（历史 K 线 / 分时 / 资金流）
 QUOTE_HOST = "https://push2.eastmoney.com"

@@ -35,6 +35,8 @@ _DOCS = {
     "stock_goodwill_em": "docs/interfaces/eastmoney/ashare_company_analysis/stock_goodwill_em.md",
     "stock_peer_comparison_em": "docs/interfaces/eastmoney/ashare_company_analysis/stock_peer_comparison_em.md",
     "stock_account_em": "docs/interfaces/eastmoney/ashare_market/stock_account_em.md",
+    "stock_comment_em": "docs/interfaces/eastmoney/ashare_stocks/stock_comment_em.md",
+    "stock_hot_rank_em": "docs/interfaces/eastmoney/ashare_stocks/stock_hot_rank_em.md",
 }
 
 

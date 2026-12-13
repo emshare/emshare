@@ -62,6 +62,21 @@ from em.channels.eastmoney.ashare_shareholders.shareholder_behavior.shareholder_
     _MANAGEMENT_FIELDS,
     _MEETING_FIELDS,
 )
+from em.channels.eastmoney.ashare_stocks.stock_comment.stock_comment_em import (
+    _DESIRE_FIELDS as _COMMENT_DESIRE_FIELDS,
+)
+from em.channels.eastmoney.ashare_stocks.stock_comment.stock_comment_em import (
+    _FOCUS_FIELDS as _COMMENT_FOCUS_FIELDS,
+)
+from em.channels.eastmoney.ashare_stocks.stock_comment.stock_comment_em import (
+    _INSTITUTION_FIELDS as _COMMENT_INSTITUTION_FIELDS,
+)
+from em.channels.eastmoney.ashare_stocks.stock_comment.stock_comment_em import (
+    _MARKET_FIELDS as _COMMENT_MARKET_FIELDS,
+)
+from em.channels.eastmoney.ashare_stocks.stock_comment.stock_comment_em import (
+    _SCORE_FIELDS as _COMMENT_SCORE_FIELDS,
+)
 from em.channels.eastmoney.datacenter import Column
 from em.channels.eastmoney.fund_market.fund_holdings.fund_holdings_em import (
     _FUND_DETAIL_FIELDS as _FUND_DETAIL_HOLDING_FIELDS,
@@ -111,6 +126,76 @@ def _reviewed_fields(
         raise ValueError("字段说明与正式请求列不一致")
     return tuple(result)
 
+
+_COMMENT_MARKET_FACTS = {
+    "security_inner_code": ("—", "内部代码"),
+    "code": ("—", "代码"),
+    "secucode": ("—", "证券代码"),
+    "trade_date": ("—", "交易日"),
+    "name": ("—", "名称"),
+    "superdeal_inflow": ("元", "超大单流入额"),
+    "superdeal_outflow": ("元", "超大单流出额"),
+    "prime_inflow": ("元", "主力净流入额"),
+    "close": ("元", "最新价"),
+    "change_pct": ("%", "涨跌幅"),
+    "trade_market_code": ("—", "交易市场代码"),
+    "turnover_rate": ("%", "换手率"),
+    "prime_cost": ("元", "主力成本"),
+    "pe_dynamic": ("倍", "动态市盈率"),
+    "prime_cost_20d": ("元", "20 日主力成本"),
+    "prime_cost_60d": ("元", "60 日主力成本"),
+    "institution_participation_pct": ("%", "东财专题机构参与度"),
+    "participation_type": ("—", "参与类型"),
+    "bigdeal_inflow": ("元", "大单流入额"),
+    "bigdeal_outflow": ("元", "大单流出额"),
+    "buy_superdeal_ratio": ("—", "买入超大单占比"),
+    "buy_bigdeal_ratio": ("—", "买入大单占比"),
+    "ratio": ("—", "主买占比"),
+    "ratio_3d": ("—", "3 日主买占比"),
+    "ratio_50d": ("—", "50 日主买占比"),
+    "total_score": ("分", "综合得分"),
+    "rank_change": ("名", "排名较昨日变动"),
+    "rank": ("名", "目前排名"),
+    "focus": ("分", "关注指数"),
+    "security_type_code": ("—", "证券类型代码"),
+    "listing_state": ("—", "上市状态"),
+}
+
+_COMMENT_INSTITUTION_FACTS = {
+    key: value for key, value in _COMMENT_MARKET_FACTS.items() if key != "listing_state"
+}
+_COMMENT_INSTITUTION_FACTS["participation_type_cn"] = ("—", "参与类型中文")
+
+_COMMENT_DESIRE_FACTS = {
+    "security_inner_code": ("—", "内部代码"),
+    "code": ("—", "代码"),
+    "trade_date": ("—", "交易日"),
+    "participation_wish": ("%", "参与意愿"),
+    "participation_wish_5d": ("%", "5 日平均参与意愿"),
+    "participation_wish_change": ("百分点", "参与意愿变化"),
+    "participation_wish_5d_change": ("百分点", "5 日平均变化"),
+}
+
+_COMMENT_FOCUS_FACTS = {
+    "secucode": ("—", "证券代码"),
+    "code": ("—", "代码"),
+    "name": ("—", "名称"),
+    "trade_date": ("—", "交易日"),
+    "market_focus": ("分", "关注指数"),
+    "market_focus_rank": ("名", "关注指数排名"),
+    "total_market": ("只", "全市场股票数"),
+    "market_focus_change": ("名", "排名变化"),
+    "close": ("元", "最新价"),
+}
+
+_COMMENT_SCORE_FACTS = {
+    "secucode": ("—", "证券代码"),
+    "code": ("—", "代码"),
+    "name": ("—", "名称"),
+    "diagnose_date": ("—", "诊断日期"),
+    "close": ("元", "收盘价"),
+    "total_score": ("分", "评分"),
+}
 
 DATASETS: dict[str, tuple[Dataset, ...]] = {
     "stock_financial_indicator_em": tuple(
@@ -370,6 +455,134 @@ DATASETS: dict[str, tuple[Dataset, ...]] = {
                 DatasetField("sci_close_price", "SCI_CLOSE_PRICE", "点", "上证指数收盘"),
                 DatasetField("sci_change_pct", "SCI_CHANGE_RATE", "%", "上证指数涨跌幅"),
                 DatasetField("substitution_cap", "SUBSITUTION__CAP", "元", "补充担保物市值"),
+            ),
+        ),
+    ),
+    "stock_comment_em": (
+        Dataset(
+            "market",
+            "RPT_DMSK_TS_STOCKNEW",
+            _reviewed_fields(_COMMENT_MARKET_FIELDS, _COMMENT_MARKET_FACTS),
+        ),
+        Dataset(
+            "desire",
+            "RPT_STOCK_PARTICIPATION",
+            _reviewed_fields(_COMMENT_DESIRE_FIELDS, _COMMENT_DESIRE_FACTS),
+        ),
+        Dataset(
+            "focus",
+            "RPT_STOCK_MARKETFOCUS",
+            _reviewed_fields(_COMMENT_FOCUS_FIELDS, _COMMENT_FOCUS_FACTS),
+        ),
+        Dataset(
+            "score",
+            "RPT_STOCK_HISTORYMARK",
+            _reviewed_fields(_COMMENT_SCORE_FIELDS, _COMMENT_SCORE_FACTS),
+        ),
+        Dataset(
+            "institution",
+            "RPT_DMSK_TS_STOCKEVALUATE",
+            _reviewed_fields(_COMMENT_INSTITUTION_FIELDS, _COMMENT_INSTITUTION_FACTS),
+        ),
+    ),
+    "stock_hot_rank_em": (
+        Dataset(
+            "rank",
+            None,
+            (
+                DatasetField("rank", "rk", "名", "当前人气排名"),
+                DatasetField("code", "sc", "—", "带市场前缀的证券代码"),
+                DatasetField("name", "f14", "—", "股票名称（榜单补充行情）"),
+                DatasetField("price", "f2", "元", "最新价（榜单补充行情）"),
+                DatasetField("change_pct", "f3", "%", "涨跌幅"),
+                DatasetField("change_amount", "f2 × f3", "元", "按最新价与涨跌幅换算"),
+            ),
+        ),
+        Dataset(
+            "up",
+            None,
+            (
+                DatasetField("up_rank", "hrcrk", "名", "飙升榜排名"),
+                DatasetField("rank", "rk", "名", "当前人气榜排名"),
+                DatasetField("rank_change", "hrc", "名", "排名较昨日变动"),
+                DatasetField("code", "sc", "—", "带市场前缀的证券代码"),
+                DatasetField("name", "f14", "—", "股票名称（榜单补充行情）"),
+                DatasetField("price", "f2", "元", "最新价（榜单补充行情）"),
+                DatasetField("change_pct", "f3", "%", "涨跌幅"),
+                DatasetField("change_amount", "f2 × f3", "元", "按最新价与涨跌幅换算"),
+            ),
+        ),
+        Dataset(
+            "history",
+            None,
+            (
+                DatasetField("calc_date", "calcTime", "—", "计算日期"),
+                DatasetField("rank", "rank", "名", "当日排名"),
+                DatasetField("code", "srcSecurityCode", "—", "带市场前缀的证券代码"),
+            ),
+        ),
+        Dataset(
+            "profile",
+            None,
+            (
+                DatasetField("calc_time", "calcTime", "—", "计算时间"),
+                DatasetField("code", "srcSecurityCode", "—", "带市场前缀的证券代码"),
+                DatasetField("fan_count", "uidCount", "户", "粉丝数"),
+                DatasetField("new_fan_ratio_pct", "newUidRate", "%", "新晋粉丝占比"),
+                DatasetField(
+                    "new_fan_change_pct", "newUidChangeRank", "百分点", "新晋粉丝占比变化"
+                ),
+                DatasetField("loyal_fan_ratio_pct", "oldUidRate", "%", "铁杆粉丝占比"),
+                DatasetField(
+                    "loyal_fan_change_pct", "oldUidChangeRank", "百分点", "铁杆粉丝占比变化"
+                ),
+            ),
+        ),
+        Dataset(
+            "realtime",
+            None,
+            (
+                DatasetField("calc_time", "calcTime", "—", "计算时间"),
+                DatasetField("rank", "rank", "名", "实时排名"),
+            ),
+        ),
+        Dataset(
+            "latest",
+            None,
+            (
+                DatasetField("market_type", "marketType", "—", "市场类型"),
+                DatasetField("market_all_count", "marketAllCount", "只", "全市场股票数"),
+                DatasetField("calc_time", "calcTime", "—", "计算时间"),
+                DatasetField("inner_code", "innerCode", "—", "内部代码"),
+                DatasetField("code", "srcSecurityCode", "—", "带市场前缀的证券代码"),
+                DatasetField("rank", "rank", "名", "当前排名"),
+                DatasetField("rank_change", "rankChange", "名", "排名变化"),
+                DatasetField("history_rank_change", "hisRankChange", "名", "历史排名变化"),
+                DatasetField(
+                    "history_rank_change_rank", "hisRankChange_rank", "名", "历史排名变化名次"
+                ),
+                DatasetField("flag", "flag", "—", "上游标记"),
+            ),
+        ),
+        Dataset(
+            "relate",
+            None,
+            (
+                DatasetField("calc_time", "calcTime", "—", "计算时间"),
+                DatasetField("code", "srcSecurityCode", "—", "带市场前缀的证券代码"),
+                DatasetField("related_code", "followSrcSecurityCode", "—", "相关股票代码"),
+                DatasetField("related_rate_pct", "rate", "%", "相关度（不是涨跌幅）"),
+            ),
+        ),
+        Dataset(
+            "keyword",
+            None,
+            (
+                DatasetField("calc_time", "calcTime", "—", "计算时间"),
+                DatasetField("code", "srcSecurityCode", "—", "带市场前缀的证券代码"),
+                DatasetField("concept_name", "conceptName", "—", "概念名称"),
+                DatasetField("concept_id", "conceptId", "—", "概念代码"),
+                DatasetField("hit_count", "hitCount", "次", "热度/命中次数"),
             ),
         ),
     ),

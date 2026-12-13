@@ -566,12 +566,28 @@
 - 源码：`src/em/channels/eastmoney/ashare_stocks/stock_bid_ask/stock_bid_ask_em.py`
 
 
+### `千股千评`
+接口：`stock_comment_em`, `df_stock_comment_em`->（DataFrame版）
+描述：千股千评：市场横截面、参与意愿、关注指数、历史评分与机构参与度；由 dataset 和 code 选择口径
+
+- 详情：[stock_comment_em.md](./ashare_stocks/stock_comment_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_comment/stock_comment_em.py`
+
+
 ### `个股筹码分布`
 接口：`stock_cyq_em`, `df_stock_cyq_em`->（DataFrame版）
 描述：个股筹码分布（由最近 210 根日 K 在本地按上游算法计算，返回最后 90 个交易日）
 
 - 详情：[stock_cyq_em.md](./ashare_stocks/stock_cyq_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_stocks/stock_cyq/stock_cyq_em.py`
+
+
+### `个股人气榜`
+接口：`stock_hot_rank_em`, `df_stock_hot_rank_em`->（DataFrame版）
+描述：个股人气榜：榜单、飙升、历史趋势、粉丝特征、实时、最新、相关股票与热词；由 dataset 和 code 选择口径
+
+- 详情：[stock_hot_rank_em.md](./ashare_stocks/stock_hot_rank_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_hot_rank/stock_hot_rank_em.py`
 
 
 ### `个股基本信息`

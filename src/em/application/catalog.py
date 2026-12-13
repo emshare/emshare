@@ -3628,6 +3628,70 @@ _INTERFACES: tuple[Interface, ...] = (
         dataframe_variant="df_stock_account_em",
     ),
     Interface(
+        name="stock_comment_em",
+        category="stock",
+        desc="千股千评：市场横截面、参与意愿、关注指数、历史评分与机构参与度；由 dataset 和 code 选择口径",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"market"',
+                "market 市场横截面（无需 code）/ desire 参与意愿 / focus 关注指数 / "
+                "score 历史评分 / institution 机构参与度",
+            ),
+            Param(
+                "code",
+                "str | None",
+                False,
+                "None",
+                "6 位 A 股代码；除 market 外必填",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_comment_em\n"
+            "from em.domain.queries import StockCommentQuery\n\n"
+            'page = stock_comment_em(StockCommentQuery(dataset="desire", code="600000"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_comment_em",
+    ),
+    Interface(
+        name="stock_hot_rank_em",
+        category="stock",
+        desc="个股人气榜：榜单、飙升、历史趋势、粉丝特征、实时、最新、相关股票与热词；由 dataset 和 code 选择口径",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"rank"',
+                "rank 人气榜 / up 飙升榜 / history 历史趋势 / profile 粉丝特征 / "
+                "realtime 实时变动 / latest 最新排名 / relate 相关股票 / keyword 热门关键词",
+            ),
+            Param(
+                "code",
+                "str",
+                False,
+                '"SZ000665"',
+                "SZ/SH/BJ 加 6 位代码；rank/up 不使用",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_hot_rank_em\n"
+            "from em.domain.queries import StockHotRankQuery\n\n"
+            'page = stock_hot_rank_em(StockHotRankQuery(dataset="rank"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_hot_rank_em",
+    ),
+    Interface(
         name="stock_financial_indicator_em",
         category="financial_statements",
         desc="单只 A 股主要财务指标；report 为报告期累计口径，quarterly 为上游单季度口径，保留原值",
@@ -4237,6 +4301,8 @@ _PAGING: dict[str, Paging] = {
     "stock_peer_comparison_em": _paging("single_call"),
     "stock_connect_em": _paging("per_dataset", 500, 1000, 2000),
     "stock_account_em": _paging("paginated", 500),
+    "stock_comment_em": _paging("per_dataset", 30, 500),
+    "stock_hot_rank_em": _paging("per_dataset", 100),
     "stock_cyq_em": _paging("single_call"),
     "stock_hsgt_fund_min_em": _paging("single_call"),
     "stock_hsgt_sh_hk_spot_em": _paging("paginated", 100, default=100),

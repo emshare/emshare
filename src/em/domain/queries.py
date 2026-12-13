@@ -595,6 +595,32 @@ class StockAccountQuery:
 
 
 @dataclass(frozen=True)
+class StockCommentQuery:
+    """千股千评查询（数据中心）。
+
+    ``dataset``：``market`` 市场横截面 / ``desire`` 参与意愿 / ``focus`` 关注指数 /
+    ``score`` 历史评分 / ``institution`` 机构参与度。除 ``market`` 外必须提供 6 位 A 股代码。
+    """
+
+    dataset: str = "market"
+    code: str | None = None
+
+
+@dataclass(frozen=True)
+class StockHotRankQuery:
+    """个股人气榜查询。
+
+    ``dataset``：``rank`` 人气榜 / ``up`` 飙升榜 / ``history`` 历史趋势 /
+    ``profile`` 粉丝特征 / ``realtime`` 实时变动 / ``latest`` 最新排名 /
+    ``relate`` 相关股票 / ``keyword`` 热门关键词。除 ``rank``/``up`` 外必须提供
+    ``SZ`` / ``SH`` / ``BJ`` 前缀加 6 位代码。
+    """
+
+    dataset: str = "rank"
+    code: str = "SZ000665"
+
+
+@dataclass(frozen=True)
 class PledgeQuery:
     """股权质押数据查询。
 
