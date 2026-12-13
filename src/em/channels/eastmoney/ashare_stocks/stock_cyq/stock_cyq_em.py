@@ -99,14 +99,16 @@ def _calculate_day(bars: list[Kline], index: int) -> ChipDistributionPoint:
     range_90 = _percent_range(chips, total, 0.9, min_price, accuracy)
     return ChipDistributionPoint(
         date=window[-1].date,
-        benefit_part=0.0 if total == 0 else below / total,
+        # 比例字段按 12 位有效数字输出，避免 Python 小版本间浮点末位差异导致
+        # 文档样例在 3.10/3.11/3.12/3.13 之间不一致。
+        benefit_part=_precision(0.0 if total == 0 else below / total),
         average_cost=_fixed2(_cost_by_chip(chips, total * 0.5, min_price, accuracy)),
         cost_90_low=_fixed2(range_90[0]),
         cost_90_high=_fixed2(range_90[1]),
-        concentration_90=range_90[2],
+        concentration_90=_precision(range_90[2]),
         cost_70_low=_fixed2(range_70[0]),
         cost_70_high=_fixed2(range_70[1]),
-        concentration_70=range_70[2],
+        concentration_70=_precision(range_70[2]),
     )
 
 

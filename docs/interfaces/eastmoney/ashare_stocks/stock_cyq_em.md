@@ -75,8 +75,8 @@ for item in page.items[:2]:
 
 ```text
 total: 90
-ChipDistributionPoint(date='2026-07-31', benefit_part=1.0, average_cost=10.95, cost_90_low=10.31, cost_90_high=11.45, concentration_90=0.052598143522373346, cost_70_low=10.58, cost_70_high=11.29, concentration_70=0.032205210027308126)
-ChipDistributionPoint(date='2026-08-03', benefit_part=0.9982666299107804, average_cost=10.95, cost_90_low=10.32, cost_90_high=11.47, concentration_90=0.05299316982399274, cost_70_low=10.58, cost_70_high=11.31, concentration_70=0.03327111282753887)
+ChipDistributionPoint(date='2026-07-31', benefit_part=1.0, average_cost=10.95, cost_90_low=10.31, cost_90_high=11.45, concentration_90=0.0525981435224, cost_70_low=10.58, cost_70_high=11.29, concentration_70=0.0322052100273)
+ChipDistributionPoint(date='2026-08-03', benefit_part=0.998266629911, average_cost=10.95, cost_90_low=10.32, cost_90_high=11.47, concentration_90=0.052993169824, cost_70_low=10.58, cost_70_high=11.31, concentration_70=0.0332711128275)
 ```
 
 ## 接口示例（DataFrame）
