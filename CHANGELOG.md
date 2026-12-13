@@ -2,6 +2,14 @@
 
 版本号遵循语义化版本。PyPI 发行名为 `emshare`，导入名为 `em`。
 
+## [0.1.10] - 2026-12-13
+
+- 新增 10 个接口：A 股新股发行与 IPO 审核（`stock_issuance_em`）、公司动态与重大合同（`stock_company_event_em`）、商誉明细与减值预期（`stock_goodwill_em`）、同行比较（`stock_peer_comparison_em`）、股票与两融账户统计（`stock_account_em`）、筹码分布（`stock_cyq_em`）、当日逐笔（`stock_intraday_em`）、盘前分时（`stock_zh_a_hist_pre_min_em`）、沪深港通资金分时（`stock_hsgt_fund_min_em`）、沪港通标的快照（`stock_hsgt_sh_hk_spot_em`）；均提供 `df_` 版本。
+- 股东户数历史与公告接口扩充 dataset / `ann_type` 选项。
+- 行情接口统一拒绝非字符串市场参数；同行比较增加代码与市场匹配校验。
+- 修复筹码分布计算性能、趋势与逐笔接口“查无此券”响应识别、港股通快照首屏完整性校验、申购合并顶格市值口径、上会信息身份列等问题。
+- 商誉减值预期补充行业代码，便于区分同一公司多行业层级记录。
+
 ## [0.1.9] - 2026-12-11
 
 - 资金流排行全量翻页改为按可用出口并发取回，缩短全市场拉取时间，并保持页序、总数与记录身份校验。
