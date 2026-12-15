@@ -109,7 +109,7 @@ def test_new_interfaces_require_live_samples_for_every_dataset() -> None:
     tool = _load_tool()
     for name in set(tool._DOC_REGISTRY) - _LEGACY_SAMPLE_INTERFACES:
         kind, fixture, keys, _ = tool._SAMPLE_SPECS[name]
-        assert kind in {"live_report", "live_research", "live_fund_flow", "live_hot"}, (
+        assert kind in {"live_report", "live_research", "live_fund_flow", "live_custom"}, (
             f"{name}: 新接口必须使用带来源校验的在线采集格式"
         )
         data = json.loads((tool._FIXTURE_DIR / fixture).read_text(encoding="utf-8"))

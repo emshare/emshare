@@ -37,6 +37,8 @@ _DOCS = {
     "stock_account_em": "docs/interfaces/eastmoney/ashare_market/stock_account_em.md",
     "stock_comment_em": "docs/interfaces/eastmoney/ashare_stocks/stock_comment_em.md",
     "stock_hot_rank_em": "docs/interfaces/eastmoney/ashare_stocks/stock_hot_rank_em.md",
+    "stock_news_em": "docs/interfaces/eastmoney/ashare_stocks/stock_news_em.md",
+    "stock_analyst_em": "docs/interfaces/eastmoney/ashare_stocks/stock_analyst_em.md",
 }
 
 

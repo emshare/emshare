@@ -470,6 +470,22 @@
 - 源码：`src/em/channels/eastmoney/ashare_research/institution_research/institution_research_em.py`
 
 
+### `东方财富分析师`
+接口：`stock_analyst_em`, `df_stock_analyst_em`->（DataFrame版）
+描述：东方财富分析师：年度排行、最新/历史跟踪成分股与历史指数；由 dataset、year 和 analyst_id 选择口径
+
+- 详情：[stock_analyst_em.md](./ashare_stocks/stock_analyst_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_analyst/stock_analyst_em.py`
+
+
+### `东方财富资讯`
+接口：`stock_news_em`, `df_stock_news_em`->（DataFrame版）
+描述：东方财富资讯：财经早餐、全球财经快讯与个股新闻搜索；由 dataset 和 keyword 选择来源
+
+- 详情：[stock_news_em.md](./ashare_stocks/stock_news_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_news/stock_news_em.py`
+
+
 ### `分析师盈利预测`
 接口：`stock_profit_forecast_em`, `df_stock_profit_forecast_em`->（DataFrame版）
 描述：东方财富分析师盈利预测汇总；自动翻页返回全量当前年度 EPS 与评级统计

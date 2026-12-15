@@ -3660,6 +3660,63 @@ _INTERFACES: tuple[Interface, ...] = (
         dataframe_variant="df_stock_comment_em",
     ),
     Interface(
+        name="stock_news_em",
+        category="research",
+        desc="东方财富资讯：财经早餐、全球财经快讯与个股新闻搜索；由 dataset 和 keyword 选择来源",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"breakfast"',
+                "breakfast 财经早餐 / global 全球财经快讯 / stock 个股新闻",
+            ),
+            Param(
+                "keyword",
+                "str | None",
+                False,
+                "None",
+                "个股新闻关键词；stock dataset 必填",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_news_em\n"
+            "from em.domain.queries import StockNewsQuery\n\n"
+            'page = stock_news_em(StockNewsQuery(dataset="breakfast"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_news_em",
+    ),
+    Interface(
+        name="stock_analyst_em",
+        category="research",
+        desc="东方财富分析师：年度排行、最新/历史跟踪成分股与历史指数；由 dataset、year 和 analyst_id 选择口径",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"rank"',
+                "rank 年度排行 / latest 最新跟踪成分股 / history 历史跟踪成分股 / index 历史指数",
+            ),
+            Param("year", "str", False, '"2024"', "rank 的年度"),
+            Param("analyst_id", "str", False, '"11000200926"', "详情 dataset 的分析师 ID"),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_analyst_em\n"
+            "from em.domain.queries import StockAnalystQuery\n\n"
+            'page = stock_analyst_em(StockAnalystQuery(dataset="rank", year="2024"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_analyst_em",
+    ),
+    Interface(
         name="stock_hot_rank_em",
         category="stock",
         desc="个股人气榜：榜单、飙升、历史趋势、粉丝特征、实时、最新、相关股票与热词；由 dataset 和 code 选择口径",
@@ -4303,6 +4360,8 @@ _PAGING: dict[str, Paging] = {
     "stock_account_em": _paging("paginated", 500),
     "stock_comment_em": _paging("per_dataset", 30, 500),
     "stock_hot_rank_em": _paging("per_dataset", 100),
+    "stock_news_em": _paging("per_dataset", 100, 200),
+    "stock_analyst_em": _paging("per_dataset", 50, 500),
     "stock_cyq_em": _paging("single_call"),
     "stock_hsgt_fund_min_em": _paging("single_call"),
     "stock_hsgt_sh_hk_spot_em": _paging("paginated", 100, default=100),

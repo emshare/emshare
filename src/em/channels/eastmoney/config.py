@@ -33,11 +33,25 @@ STOCK_RANK_KEYWORD_PATH = "/stockrank/getHotStockRankList"
 STOCK_RANK_APP_ID = "appId01"
 STOCK_RANK_GLOBAL_ID = "786e4c21-70dc-435a-93bb-38"
 
+# 资讯接口：财经早餐、全球快讯、个股新闻搜索
+NEWS_LIST_HOST = "https://np-listapi.eastmoney.com"
+NEWS_LIST_PATH = "/comm/web/getNewsByColumns"
+NEWS_GLOBAL_HOST = "https://np-weblist.eastmoney.com"
+NEWS_GLOBAL_PATH = "/comm/web/getFastNewsList"
+NEWS_SEARCH_HOST = "https://search-api-web.eastmoney.com"
+NEWS_SEARCH_PATH = "/search/jsonp"
+
 # 三个上游主机：push2（板块/个股）、pushguest（游客全市场）、push2his（历史 K 线 / 分时 / 资金流）
 QUOTE_HOST = "https://push2.eastmoney.com"
 GUEST_HOST = "https://pushguest.eastmoney.com"
 KLINE_HOST = "https://push2his.eastmoney.com"
 PUSH2EX_HOST = "https://push2ex.eastmoney.com"  # 涨跌停股池 / 盘口异动 / 板块异动
+# 分析师排行与 F10 详情
+ANALYST_RANK_HOST = "https://data.eastmoney.com"
+ANALYST_RANK_PATH = "/dataapi/invest/list"
+ANALYST_DETAIL_HOST = "https://datacenter.eastmoney.com"
+ANALYST_DETAIL_PATH = "/special/api/data/v1/get"
+
 # 研报接口（reportapi）与 data.eastmoney.com 的 dataapi：个股研报分页、机构投资者持仓汇总
 REPORT_API_HOST = "https://reportapi.eastmoney.com"
 REPORT_LIST_PATH = "/report/list"

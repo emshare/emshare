@@ -621,6 +621,31 @@ class StockHotRankQuery:
 
 
 @dataclass(frozen=True)
+class StockNewsQuery:
+    """东方财富资讯查询。
+
+    ``dataset``：``breakfast`` 财经早餐 / ``global`` 全球财经快讯 /
+    ``stock`` 个股新闻。``stock`` 必须提供 ``keyword``。
+    """
+
+    dataset: str = "breakfast"
+    keyword: str | None = None
+
+
+@dataclass(frozen=True)
+class StockAnalystQuery:
+    """东方财富分析师查询。
+
+    ``dataset``：``rank`` 年度排行 / ``latest`` 最新跟踪成分股 /
+    ``history`` 历史跟踪成分股 / ``index`` 历史指数。
+    """
+
+    dataset: str = "rank"
+    year: str = "2024"
+    analyst_id: str = "11000200926"
+
+
+@dataclass(frozen=True)
 class PledgeQuery:
     """股权质押数据查询。
 

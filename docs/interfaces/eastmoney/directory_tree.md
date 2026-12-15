@@ -28,6 +28,8 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 │   ├── stock_changes/          # 盘口异动      │   ├── stock_changes_em.md
 │   ├── stock_comment/          # 千股千评      │   ├── stock_comment_em.md
 │   ├── stock_hot_rank/         # 个股人气榜    │   ├── stock_hot_rank_em.md
+│   ├── stock_news/             # 资讯          │   ├── stock_news_em.md
+│   ├── stock_analyst/          # 分析师        │   ├── stock_analyst_em.md
 │   ├── stock_cyq/              # 筹码分布      │   ├── stock_cyq_em.md
 │   ├── stock_intraday/         # 当日逐笔      │   ├── stock_intraday_em.md
 │   └── stock_zh_a_hist_pre_min/ # 含盘前分钟分时│   └── stock_zh_a_hist_pre_min_em.md

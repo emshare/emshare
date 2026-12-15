@@ -241,6 +241,8 @@ from em import (
 | A 股同行比较 | [stock_peer_comparison_em.md](./ashare_company_analysis/stock_peer_comparison_em.md) | `channels/eastmoney/ashare_company_analysis/stock_peer_comparison/stock_peer_comparison_em.py` | `stock_peer_comparison_em` / `df_stock_peer_comparison_em` |
 | 股票账户与两融账户统计 | [stock_account_em.md](./ashare_market/stock_account_em.md) | `channels/eastmoney/ashare_market/stock_account/stock_account_em.py` | `stock_account_em` / `df_stock_account_em` |
 | 机构调研 | [institution_research_em.md](./ashare_research/institution_research_em.md) | `channels/eastmoney/ashare_research/institution_research/institution_research_em.py` | `institution_research_em` / `df_institution_research_em` |
+| 东方财富分析师 | [stock_analyst_em.md](./ashare_stocks/stock_analyst_em.md) | `channels/eastmoney/ashare_stocks/stock_analyst/stock_analyst_em.py` | `stock_analyst_em` / `df_stock_analyst_em` |
+| 东方财富资讯 | [stock_news_em.md](./ashare_stocks/stock_news_em.md) | `channels/eastmoney/ashare_stocks/stock_news/stock_news_em.py` | `stock_news_em` / `df_stock_news_em` |
 | 分析师盈利预测 | [stock_profit_forecast_em.md](./ashare_research/stock_profit_forecast_em.md) | `channels/eastmoney/ashare_research/stock_profit_forecast/stock_profit_forecast_em.py` | `stock_profit_forecast_em` / `df_stock_profit_forecast_em` |
 | 个股研报 | [stock_research_report_em.md](./ashare_research/stock_research_report_em.md) | `channels/eastmoney/ashare_research/stock_research_report/stock_research_report_em.py` | `stock_research_report_em` / `df_stock_research_report_em` |
 | 机构投资者与基金持仓 | [fund_holdings_em.md](./fund_market/fund_holdings_em.md) | `channels/eastmoney/fund_market/fund_holdings/fund_holdings_em.py` | `fund_holdings_em` / `df_fund_holdings_em` |

@@ -2691,6 +2691,122 @@ def to_stock_hot_rank_dataframe(
     return _named_record_dataframe(page, defaults, columns)
 
 
+STOCK_NEWS_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "breakfast": {
+        "code": "资讯代码",
+        "published_at": "发布时间",
+        "title": "标题",
+        "summary": "摘要",
+        "media_name": "媒体名称",
+        "url": "链接",
+    },
+    "global": {
+        "code": "资讯代码",
+        "published_at": "发布时间",
+        "title": "标题",
+        "summary": "摘要",
+        "stock_list": "关联证券",
+    },
+    "stock": {
+        "code": "资讯代码",
+        "published_at": "发布时间",
+        "title": "标题",
+        "content": "正文",
+        "media_name": "媒体名称",
+        "url": "链接",
+    },
+}
+
+
+def to_stock_news_dataframe(
+    page: DataRecordPage,
+    dataset: str = "breakfast",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """资讯三个 dataset 的完整中文列。"""
+    defaults = STOCK_NEWS_COLUMNS_ZH.get(dataset)
+    if defaults is None:
+        raise ValueError(f"未知资讯数据集：{dataset}")
+    return _named_record_dataframe(page, defaults, columns)
+
+
+STOCK_ANALYST_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "rank": {
+        "analyst_id": "分析师ID",
+        "analyst_name": "分析师名称",
+        "update_date": "更新日期",
+        "year": "年度",
+        "org_name": "机构名称",
+        "org_code": "机构代码",
+        "index_value": "指数值",
+        "year_yield": "年度收益率（%）",
+        "yield_3m": "3月收益率（%）",
+        "yield_6m": "6月收益率（%）",
+        "yield_12m": "12月收益率（%）",
+        "stock_count": "证券数量",
+        "latest_stock_name": "最新跟踪证券",
+        "secucode": "证券代码",
+        "latest_stock_code": "最新证券代码",
+        "newest_stock_rating": "最新评级",
+        "industry_code": "行业代码",
+        "industry_name": "行业名称",
+    },
+    "latest": {
+        "rating_date": "评级日期",
+        "trade_market_code": "交易市场代码",
+        "analyst_id": "分析师ID",
+        "analyst_name": "分析师名称",
+        "trade_date": "交易日",
+        "stock_code": "股票代码",
+        "secucode": "证券代码",
+        "stock_name": "股票名称",
+        "change_date": "变更日期",
+        "rating_name": "评级名称",
+        "close_forward_adjprice": "成交价格（前复权）",
+        "new_price": "最新价格",
+        "current_change_pct": "阶段涨跌幅（%）",
+    },
+    "history": {
+        "trade_market_code": "交易市场代码",
+        "analyst_id": "分析师ID",
+        "analyst_name": "分析师名称",
+        "stock_code": "股票代码",
+        "secucode": "证券代码",
+        "stock_name": "股票名称",
+        "change_date": "变更日期",
+        "bfchange_date": "变更前日期",
+        "rating_name": "评级名称",
+        "reason": "变更原因",
+        "change_rate": "变更涨跌幅（%）",
+    },
+    "index": {
+        "analyst_id": "分析师ID",
+        "analyst_name": "分析师名称",
+        "org_code": "机构代码",
+        "org_name": "机构名称",
+        "index_pvalue": "指数基准值",
+        "index_value": "指数值",
+        "trade_date": "交易日",
+        "update_date": "更新日期",
+        "index_hvalue": "指数高值",
+        "index_change": "指数变化",
+        "index_change_pct": "指数涨跌幅（%）",
+    },
+}
+
+
+def to_stock_analyst_dataframe(
+    page: DataRecordPage,
+    dataset: str = "rank",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """分析师四个 dataset 的完整中文列。"""
+    defaults = STOCK_ANALYST_COLUMNS_ZH.get(dataset)
+    if defaults is None:
+        raise ValueError(f"未知分析师数据集：{dataset}")
+    return _named_record_dataframe(page, defaults, columns)
+
+
 STOCK_HSGT_FUND_MIN_COLUMNS_ZH: dict[str, dict[str, str]] = {
     "north": {
         "date": "日期",

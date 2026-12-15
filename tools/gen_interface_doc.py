@@ -220,6 +220,14 @@ _DOC_REGISTRY = {
         "src/em/channels/eastmoney/ashare_stocks/stock_hot_rank/stock_hot_rank_em.py",
         "docs/interfaces/eastmoney/ashare_stocks/stock_hot_rank_em.md",
     ),
+    "stock_news_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_news/stock_news_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_news_em.md",
+    ),
+    "stock_analyst_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_analyst/stock_analyst_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_analyst_em.md",
+    ),
     "pledge_data_em": (
         "src/em/channels/eastmoney/ashare_pledge/pledge_data/pledge_data_em.py",
         "docs/interfaces/eastmoney/ashare_pledge/pledge_data_em.md",
@@ -592,9 +600,21 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
         2,
     ),
     "stock_hot_rank_em": (
-        "live_hot",
+        "live_custom",
         "stock_hot_rank_live.json",
         "rank,up,history,profile,realtime,latest,relate,keyword",
+        2,
+    ),
+    "stock_news_em": (
+        "live_custom",
+        "stock_news_live.json",
+        "news_breakfast,news_global,news_stock",
+        2,
+    ),
+    "stock_analyst_em": (
+        "live_custom",
+        "stock_analyst_live.json",
+        "analyst_rank,analyst_latest,analyst_history,analyst_index",
         2,
     ),
     "pledge_data_em": ("replay", "unified_reports_comprehensive.json", "pledge_ratio_code", 1),
@@ -1021,6 +1041,8 @@ _LIVE_QUERY_TYPES = {
     "stock_account_em": "StockAccountQuery",
     "stock_comment_em": "StockCommentQuery",
     "stock_hot_rank_em": "StockHotRankQuery",
+    "stock_news_em": "StockNewsQuery",
+    "stock_analyst_em": "StockAnalystQuery",
     "stock_zh_a_hist_pre_min_em": "PreMinTrendQuery",
     "stock_intraday_em": "IntradayQuery",
     "stock_cyq_em": "ChipDistributionQuery",
@@ -1125,6 +1147,13 @@ _SAMPLE_TITLES = {
     "latest": "最新排名（latest）",
     "relate": "相关股票（relate）",
     "keyword": "热门关键词（keyword）",
+    "news_breakfast": "财经早餐（breakfast）",
+    "news_global": "全球财经快讯（global）",
+    "news_stock": "个股新闻（stock）",
+    "analyst_rank": "分析师年度排行（rank）",
+    "analyst_latest": "最新跟踪成分股（latest）",
+    "analyst_history": "历史跟踪成分股（history）",
+    "analyst_index": "历史指数（index）",
 }
 _SAMPLE_FRAME_WIDTH = 160  # pandas 分栏提示，保留全部字段，不作为字段数或行宽的验收上限。
 _MULTI_DATASET_SAMPLE_NAMES = {
@@ -1138,6 +1167,8 @@ _MULTI_DATASET_SAMPLE_NAMES = {
     "stock_account_em",
     "stock_comment_em",
     "stock_hot_rank_em",
+    "stock_news_em",
+    "stock_analyst_em",
 }
 _MULTI_DATASET_PRINT_ALL_NAMES = {
     "institution_research_em",
@@ -2285,7 +2316,7 @@ def _sample_readability_errors(lines: list[str]) -> list[str]:
     return errors
 
 
-class _HotFixtureClient:
+class _CustomFixtureClient:
     """按 fixture 中记录的顺序回放 POST/GET 请求。"""
 
     def __init__(self, pending: list[dict[str, Any]], key: str) -> None:
@@ -2295,9 +2326,9 @@ class _HotFixtureClient:
     def post_text(self, url, json_body, headers, validator=None, read_timeout=None):
         record = self._pending.pop(0)
         if record.get("method") != "POST" or record.get("url") != url:
-            raise ValueError(f"人气榜样例 {self._key!r} 的 POST 请求不一致")
+            raise ValueError(f"在线样例 {self._key!r} 的 POST 请求不一致")
         if record.get("params") != json_body:
-            raise ValueError(f"人气榜样例 {self._key!r} 的 POST payload 不一致")
+            raise ValueError(f"在线样例 {self._key!r} 的 POST payload 不一致")
         text = json.dumps(record["response"], ensure_ascii=False)
         assert validator is None or validator(text)
         return text
@@ -2305,18 +2336,18 @@ class _HotFixtureClient:
     def get_text(self, url, params, headers, validator=None, read_timeout=None):
         record = self._pending.pop(0)
         if record.get("method") != "GET" or record.get("url") != url:
-            raise ValueError(f"人气榜样例 {self._key!r} 的 GET 请求不一致")
+            raise ValueError(f"在线样例 {self._key!r} 的 GET 请求不一致")
         if record.get("params") != dict(params):
-            raise ValueError(f"人气榜样例 {self._key!r} 的 GET 参数不一致")
+            raise ValueError(f"在线样例 {self._key!r} 的 GET 参数不一致")
         text = json.dumps(record["response"], ensure_ascii=False)
         assert validator is None or validator(text)
         return text
 
 
-def _live_hot_sample(
+def _live_custom_sample(
     name: str, data: dict[str, Any], keys: str, rows: int
 ) -> tuple[list[str], list[str]]:
-    """复用人气榜正式 fetch 逻辑回放 POST/GET 请求并生成文档样例。"""
+    """复用正式 fetch 逻辑回放 POST/GET 请求并生成文档样例。"""
     provenance = data.get("_provenance")
     if (
         not isinstance(provenance, dict)
@@ -2324,22 +2355,45 @@ def _live_hot_sample(
         or not isinstance(provenance.get("sample_rule"), str)
         or "captured live" not in provenance["sample_rule"]
     ):
-        raise ValueError("人气榜样例缺少可验证的上游来源记录")
+        raise ValueError("在线样例缺少可验证的上游来源记录")
+    from em.channels.eastmoney.ashare_stocks.stock_analyst.stock_analyst_em import (
+        fetch_analyst,
+    )
     from em.channels.eastmoney.ashare_stocks.stock_hot_rank.stock_hot_rank_em import (
         fetch_hot_rank,
     )
-    from em.domain.queries import StockHotRankQuery
+    from em.channels.eastmoney.ashare_stocks.stock_news.stock_news_em import fetch_news
+    from em.domain.queries import StockAnalystQuery, StockHotRankQuery, StockNewsQuery
+
+    if name == "stock_news_em":
+        fetch_impl, query_cls, frame_impl = (
+            fetch_news,
+            StockNewsQuery,
+            dataframe_module.to_stock_news_dataframe,
+        )
+    elif name == "stock_analyst_em":
+        fetch_impl, query_cls, frame_impl = (
+            fetch_analyst,
+            StockAnalystQuery,
+            dataframe_module.to_stock_analyst_dataframe,
+        )
+    else:
+        fetch_impl, query_cls, frame_impl = (
+            fetch_hot_rank,
+            StockHotRankQuery,
+            dataframe_module.to_stock_hot_rank_dataframe,
+        )
 
     domain_lines: list[str] = []
     frame_lines: list[str] = []
     for key in keys.split(","):
         sample = data.get(key)
         if not isinstance(sample, dict):
-            raise ValueError(f"人气榜样例缺少案例 {key!r}")
+            raise ValueError(f"在线样例缺少案例 {key!r}")
         query_data = sample.get("query")
         requests = sample.get("requests")
         if not isinstance(query_data, dict) or not isinstance(requests, list):
-            raise ValueError(f"人气榜样例 {key!r} 缺少查询或请求记录")
+            raise ValueError(f"在线样例 {key!r} 缺少查询或请求记录")
         pending = list(requests)
         for request in pending:
             response = request.get("response")
@@ -2347,16 +2401,16 @@ def _live_hot_sample(
                 json.dumps(response, ensure_ascii=False, separators=(",", ":")).encode()
             ).hexdigest()
             if digest != request.get("response_sha256"):
-                raise ValueError(f"人气榜样例 {key!r} 的响应哈希不匹配")
+                raise ValueError(f"在线样例 {key!r} 的响应哈希不匹配")
 
-        client = _HotFixtureClient(pending, key)
+        client = _CustomFixtureClient(pending, key)
 
-        query = StockHotRankQuery(**query_data)
-        page = fetch_hot_rank(client, query)  # type: ignore[arg-type]
+        query = query_cls(**query_data)
+        page = fetch_impl(client, query)  # type: ignore[arg-type]
         if pending:
-            raise ValueError(f"人气榜样例 {key!r} 存在未使用的请求")
+            raise ValueError(f"在线样例 {key!r} 存在未使用的请求")
         if not page.items:
-            raise ValueError(f"人气榜样例 {key!r} 映射后没有记录")
+            raise ValueError(f"在线样例 {key!r} 映射后没有记录")
         title = _sample_title(key)
         heading = [title] if "," in keys else []
         domain_lines.extend(
@@ -2367,14 +2421,11 @@ def _live_hot_sample(
                 "",
             ]
         )
-        frame = dataframe_module.to_stock_hot_rank_dataframe(page, query.dataset)
+        frame = frame_impl(page, query.dataset)
         if len(frame.columns) != len(page.fields):
             raise ValueError(f"{key}: 数据示例必须保留全部返回字段")
         rendered = _frame_text(
-            frame.head(rows).reset_index(drop=True),
-            max_cols=None,
-            max_colwidth=None,
-            line_width=_SAMPLE_FRAME_WIDTH,
+            frame.head(rows).reset_index(drop=True), max_cols=None, line_width=None
         )
         frame_lines.extend([title, *(line.rstrip() for line in rendered.splitlines()), ""])
     return domain_lines[:-1], frame_lines[:-1]
@@ -2390,8 +2441,8 @@ def _generate_sample(name: str) -> tuple[list[str], list[str]]:
         return _live_research_sample(name, data, key, rows)
     if kind == "live_fund_flow":
         return _live_fund_flow_sample(name, _sample_case(data, key, kind), rows)
-    if kind == "live_hot":
-        return _live_hot_sample(name, data, key, rows)
+    if kind == "live_custom":
+        return _live_custom_sample(name, data, key, rows)
     if kind == "stock_info":
         info = to_stock_info(data["info"][key], "sh")
         return [repr(info)], _frame_text(to_stock_info_dataframe(info)).split("\n")

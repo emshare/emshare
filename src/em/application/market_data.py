@@ -56,6 +56,7 @@ from em.application.dataframe import (
     to_shareholder_behavior_dataframe,
     to_shareholder_data_dataframe,
     to_stock_account_dataframe,
+    to_stock_analyst_dataframe,
     to_stock_balance_sheet_dataframe,
     to_stock_bid_ask_dataframe,
     to_stock_business_composition_dataframe,
@@ -73,6 +74,7 @@ from em.application.dataframe import (
     to_stock_info_dataframe,
     to_stock_intraday_dataframe,
     to_stock_issuance_dataframe,
+    to_stock_news_dataframe,
     to_stock_notices_dataframe,
     to_stock_peer_comparison_dataframe,
     to_stock_profit_forecast_dataframe,
@@ -137,12 +139,14 @@ from em.channels.eastmoney.ashare_research.stock_profit_forecast.stock_profit_fo
 from em.channels.eastmoney.ashare_research.stock_research_report.stock_research_report_em import (
     fetch_research_report_page,
 )
+from em.channels.eastmoney.ashare_stocks.stock_analyst.stock_analyst_em import fetch_analyst
 from em.channels.eastmoney.ashare_stocks.stock_cyq.stock_cyq_em import (
     calculate_chip_distribution,
 )
 from em.channels.eastmoney.ashare_stocks.stock_hot_rank.stock_hot_rank_em import (
     fetch_hot_rank,
 )
+from em.channels.eastmoney.ashare_stocks.stock_news.stock_news_em import fetch_news
 from em.channels.eastmoney.datacenter import date_span
 from em.channels.eastmoney.network import disconnect_may_be_limited
 from em.core import budget as budget_module
@@ -252,6 +256,7 @@ from em.domain.queries import (
     ShareholderBehaviorQuery,
     ShareholderQuery,
     StockAccountQuery,
+    StockAnalystQuery,
     StockBalanceSheetQuery,
     StockBidAskQuery,
     StockBusinessCompositionQuery,
@@ -267,6 +272,7 @@ from em.domain.queries import (
     StockIncomeStatementQuery,
     StockInfoQuery,
     StockIssuanceQuery,
+    StockNewsQuery,
     StockNoticeQuery,
     StockPeerComparisonQuery,
     StockProfitForecastQuery,
@@ -1951,6 +1957,42 @@ def df_stock_hot_rank_em(
     """``stock_hot_rank_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
     query = query or StockHotRankQuery()
     return to_stock_hot_rank_dataframe(stock_hot_rank_em(query, settings), query.dataset, columns)
+
+
+def stock_news_em(
+    query: StockNewsQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """抓取财经早餐、全球财经快讯或个股新闻。"""
+    query = query or StockNewsQuery()
+    return fetch_news(_build_client(settings or Settings.from_env()), query)
+
+
+def df_stock_news_em(
+    query: StockNewsQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_news_em`` 的 DataFrame 版。"""
+    query = query or StockNewsQuery()
+    return to_stock_news_dataframe(stock_news_em(query, settings), query.dataset, columns)
+
+
+def stock_analyst_em(
+    query: StockAnalystQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """抓取分析师年度排行、最新/历史跟踪成分股或历史指数。"""
+    query = query or StockAnalystQuery()
+    return fetch_analyst(_build_client(settings or Settings.from_env()), query)
+
+
+def df_stock_analyst_em(
+    query: StockAnalystQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_analyst_em`` 的 DataFrame 版。"""
+    query = query or StockAnalystQuery()
+    return to_stock_analyst_dataframe(stock_analyst_em(query, settings), query.dataset, columns)
 
 
 def institution_research_em(

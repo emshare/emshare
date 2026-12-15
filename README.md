@@ -72,7 +72,7 @@ kline_by_name("贵州茅台")  # 不知道代码时按名称取 K 线
 | 公司事件 | `stock_company_event_em` 公司动态、重大合同与券商业绩月报 |
 | 公司分析 | `stock_goodwill_em` A 股商誉专题、`stock_peer_comparison_em` A 股同行比较 |
 | 市场账户 | `stock_account_em` 股票账户与两融账户统计 |
-| 研报与预测 | `institution_research_em` 机构调研、`stock_profit_forecast_em` 分析师盈利预测、`stock_research_report_em` 个股研报 |
+| 研报与预测 | `institution_research_em` 机构调研、`stock_analyst_em` 东方财富分析师、`stock_news_em` 东方财富资讯、`stock_profit_forecast_em` 分析师盈利预测、`stock_research_report_em` 个股研报 |
 | 基金与机构持仓 | `fund_holdings_em` 机构投资者与基金持仓、`fund_list_em` 场内基金列表 |
 | 股东 | `shareholder_behavior_em` 股东行为与董监高持股变动、`shareholder_data_em` 股东数据统一查询 |
 | 股权质押 | `pledge_data_em` 股权质押统一查询 |
@@ -82,7 +82,7 @@ kline_by_name("贵州茅台")  # 不知道代码时按名称取 K 线
 | 指数 | `index_list_em` 指数列表 |
 | 港股 | `hk_stock_list_em` 港股列表 |
 
-共 77 个接口，各有对应的 `df_` 版本。不必记名字，包内自带离线检索：
+共 79 个接口，各有对应的 `df_` 版本。不必记名字，包内自带离线检索：
 
 ```python
 import em
