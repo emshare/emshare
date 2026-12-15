@@ -190,7 +190,7 @@ def _collect_hot_rank(recorder: Recorder) -> None:
         method="POST",
         url=url,
         json_body=payload,
-        note="AKShare 正式参数；返回 rk 排名与 sc 市场代码",
+        note="上游参考实现 正式参数；返回 rk 排名与 sc 市场代码",
     )
     if not rank:
         return
@@ -246,7 +246,7 @@ def _collect_hot_up(recorder: Recorder) -> None:
         method="POST",
         url=url,
         json_body=payload,
-        note="AKShare 正式参数；返回 rk 排名与 hrc 排名较昨日变动",
+        note="上游参考实现 正式参数；返回 rk 排名与 hrc 排名较昨日变动",
     )
     if not rank:
         return
@@ -397,7 +397,7 @@ def _collect_hot_detail(recorder: Recorder) -> None:
             "marketType": "",
             "srcSecurityCode": "SZ000665",
         },
-        note="AKShare 按 7 个原始列裁剪为 4 列，预检核对原始列含义",
+        note="上游参考实现 按 7 个原始列裁剪为 4 列，预检核对原始列含义",
     )
     if relate and isinstance(relate.get("data"), list):
         rows = relate["data"]
@@ -419,7 +419,7 @@ def _collect_hot_detail(recorder: Recorder) -> None:
             "marketType": "",
             "srcSecurityCode": "SZ000665",
         },
-        note="AKShare 删除 flag 列后重命名",
+        note="上游参考实现 删除 flag 列后重命名",
     )
     if keyword and isinstance(keyword.get("data"), list):
         rows = keyword["data"]
@@ -452,7 +452,7 @@ def _collect_comment(recorder: Recorder) -> None:
             "token": "894050c76af8597a853f5b408b759f5d",
         },
         headers=JSON_HEADERS,
-        note="AKShare 正式参数 pageSize=500；预检用小样本核对 pages 与字段",
+        note="上游参考实现 正式参数 pageSize=500；预检用小样本核对 pages 与字段",
     )
     payload = recorder.records[-1].get("response")
     if isinstance(payload, dict) and isinstance(payload.get("result"), dict):
@@ -602,7 +602,7 @@ def _collect_news(recorder: Recorder) -> None:
                 "req_trace": "1710314682980",
                 "fields": "code,showTime,title,mediaName,summary,image,url,uniqueUrl,Np_dst",
             },
-            note="AKShare 正式参数：page_size=200，固定取第 1、2 页",
+            note="上游参考实现 正式参数：page_size=200，固定取第 1、2 页",
         )
         payload = recorder.records[-1].get("response")
         if isinstance(payload, dict) and isinstance(payload.get("data"), dict):
@@ -634,7 +634,7 @@ def _collect_news(recorder: Recorder) -> None:
             "pageSize": "200",
             "req_trace": "1710315450384",
         },
-        note="AKShare 正式参数 pageSize=200；核对返回条数与 total",
+        note="上游参考实现 正式参数 pageSize=200；核对返回条数与 total",
     )
     payload = recorder.records[-1].get("response")
     if isinstance(payload, dict) and isinstance(payload.get("data"), dict):
@@ -783,11 +783,11 @@ def main() -> int:
             "captured_date": "2026-12-13",
             "transport": "ExplicitProxySession 直连，无代理",
             "sample_rule": (
-                "榜单/详情/新闻/分析师按 AKShare 固定提交 0aa4d480 的请求结构与参数采集；"
+                "榜单/详情/新闻/分析师按 上游参考实现 固定提交 0aa4d480 的请求结构与参数采集；"
                 "超大列表改用小 pageSize 探测并在 note 注明；响应原样保留"
             ),
             "sha256_rule": "对解析后的 JSON 按 UTF-8 无空白序列化计算 SHA-256；JSONP 另存原文哈希",
-            "baseline": "AKShare 1.20.74 @ 0aa4d480560b67493da1af3ef40055c1d0590beb",
+            "baseline": "上游参考实现 1.20.74 @ 0aa4d480560b67493da1af3ef40055c1d0590beb",
         },
         "checks": records,
     }

@@ -429,7 +429,7 @@ def _collect_comparisons(recorder: Recorder) -> None:
             recorder,
             key=f"hk_{name}_comparison_orig",
             interface=f"stock_hk_{name}_comparison_em",
-            branch="AKShare 原始过滤",
+            branch="上游参考实现 原始过滤",
             report_name=report,
             columns="ALL",
             filter_text='(SECUCODE="03900.HK")(CORRE_SECUCODE="03900.HK")',
@@ -529,7 +529,7 @@ def _collect_hk_financial(recorder: Recorder) -> None:
                     "filter": filter_text,
                 },
                 headers={"User-Agent": "Mozilla/5.0", "Accept": "*/*"},
-                note="AKShare pageSize=9；年度用 DATE_TYPE_CODE=001",
+                note="上游参考实现 pageSize=9；年度用 DATE_TYPE_CODE=001",
             )
             _analyze_rows(
                 recorder.records[-1],
@@ -625,7 +625,7 @@ def _collect_hk_quotes(recorder: Recorder, proxy: ProxyRecorder) -> None:
         branch="港股通成分第1页",
         url=url,
         params={**base, "fs": "b:DLMK0146,b:DLMK0144"},
-        note="AKShare fs=b:DLMK0146,b:DLMK0144；pz=100",
+        note="上游参考实现 fs=b:DLMK0146,b:DLMK0144；pz=100",
     )
     first_record = proxy.records[-1]
     all_rows: list[dict[str, Any]] = []
@@ -646,7 +646,7 @@ def _collect_hk_quotes(recorder: Recorder, proxy: ProxyRecorder) -> None:
                 branch=f"港股通成分第{page}页",
                 url=url,
                 params={**base, "pn": str(page), "fs": "b:DLMK0146,b:DLMK0144"},
-                note="AKShare 自动翻页范围",
+                note="上游参考实现 自动翻页范围",
             )
             if payload and isinstance(payload.get("data"), dict):
                 rows = _diff_rows(payload["data"])
@@ -719,7 +719,7 @@ def _collect_hk_quotes(recorder: Recorder, proxy: ProxyRecorder) -> None:
         branch="知名港股行情",
         url="https://69.push2.eastmoney.com/api/qt/clist/get",
         params=famous_params,
-        note="AKShare pz=50000；上游单页上限 100，需要翻页取全",
+        note="上游参考实现 pz=50000；上游单页上限 100，需要翻页取全",
     )
     if famous and isinstance(famous.get("data"), dict):
         data = famous["data"]
@@ -786,11 +786,11 @@ def main() -> int:
             "captured_date": "2026-12-13",
             "transport": "datacenter/emappdata 用 ExplicitProxySession 直连；push2 行情用项目 HttpClient 代理路由",
             "sample_rule": (
-                "资料/指标/比较接口按 AKShare 固定提交 0aa4d480 的请求参数采集；"
+                "资料/指标/比较接口按 上游参考实现 固定提交 0aa4d480 的请求参数采集；"
                 "三表第一页 5 条并登记 pages；行情列表自动翻页取全；响应原样保留"
             ),
             "sha256_rule": "对解析后的 JSON 按 UTF-8 无空白序列化计算 SHA-256",
-            "baseline": "AKShare 1.20.74 @ 0aa4d480560b67493da1af3ef40055c1d0590beb",
+            "baseline": "上游参考实现 1.20.74 @ 0aa4d480560b67493da1af3ef40055c1d0590beb",
         },
         "checks": records,
     }

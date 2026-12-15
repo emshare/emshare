@@ -84,7 +84,7 @@ def _kline_request(
             "end": end,
             "lmt": "1000000",
         },
-        note=f"预检窗口 {beg}–{end}；AKShare 原始参数为 end=20500000、lmt=1000000",
+        note=f"预检窗口 {beg}–{end}；上游参考实现 原始参数为 end=20500000、lmt=1000000",
     )
     if payload is not None:
         _analyze_kline(proxy.records[-1], payload)
@@ -177,7 +177,7 @@ def _collect_us_lists(recorder: Recorder, proxy: ProxyRecorder) -> None:
                     "f21,f23,f24,f25,f26,f22,f33,f11,f62,f128,f136,f115,f152"
                 ),
             },
-            note=f"AKShare category={name} → MK{code}",
+            note=f"上游参考实现 category={name} → MK{code}",
         )
         if payload and isinstance(payload.get("data"), dict):
             data = payload["data"]
@@ -318,7 +318,7 @@ def _collect_us_hist(proxy: ProxyRecorder) -> None:
             "ndays": "5",
             "secid": "105.TSLA",
         },
-        note="AKShare ndays=5；核对时间戳时区与窗口",
+        note="上游参考实现 ndays=5；核对时间戳时区与窗口",
     )
     if trends is not None:
         _analyze_trends(proxy.records[-1], trends)
@@ -539,11 +539,11 @@ def main() -> int:
             "captured_date": "2026-12-13",
             "transport": "datacenter 用 ExplicitProxySession 直连；push2/push2his 用项目 HttpClient 代理路由",
             "sample_rule": (
-                "行情列表第 1 页与末页；历史/分钟按 AKShare 参数加窗口；财务报告列表 pageSize=5000，"
+                "行情列表第 1 页与末页；历史/分钟按 上游参考实现 参数加窗口；财务报告列表 pageSize=5000，"
                 "三表每个期间取第一页 5 条并登记 pages；响应原样保留"
             ),
             "sha256_rule": "对解析后的 JSON 按 UTF-8 无空白序列化计算 SHA-256",
-            "baseline": "AKShare 1.20.74 @ 0aa4d480560b67493da1af3ef40055c1d0590beb",
+            "baseline": "上游参考实现 1.20.74 @ 0aa4d480560b67493da1af3ef40055c1d0590beb",
         },
         "checks": records,
     }

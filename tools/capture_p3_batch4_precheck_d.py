@@ -112,7 +112,7 @@ def _collect_ah(proxy: ProxyRecorder) -> None:
             "dect": "1",
             "wbp2u": "|0|0|0|web",
         },
-        note="AKShare fltt=1；H股价格 f2 需÷1000，A股 f186 需÷100，比价/溢价需÷100",
+        note="上游参考实现 fltt=1；H股价格 f2 需÷1000，A股 f186 需÷100，比价/溢价需÷100",
         transform=lambda rows: _add_price_views(
             rows,
             (
@@ -150,7 +150,7 @@ def _collect_ab(proxy: ProxyRecorder) -> None:
             "dect": "1",
             "wbp2u": "|0|0|0|web",
         },
-        note="AKShare fltt=1；B股价格 f2 与 A股价格 f196 均按函数注释÷100，比价 f199÷100",
+        note="上游参考实现 fltt=1；B股价格 f2 与 A股价格 f196 均按函数注释÷100，比价 f199÷100",
         transform=lambda rows: _add_price_views(
             rows,
             (
@@ -189,7 +189,7 @@ def _collect_b(proxy: ProxyRecorder) -> None:
             "fs": "m:0 t:7,m:1 t:3",
             "fields": fields,
         },
-        note="AKShare fltt=2；沪 B(900xxx)/深 B(200xxx) 币种不同",
+        note="上游参考实现 fltt=2；沪 B(900xxx)/深 B(200xxx) 币种不同",
     )
     if record:
         rows = record["analysis"].get("sample_rows") or []
@@ -197,7 +197,9 @@ def _collect_b(proxy: ProxyRecorder) -> None:
         record["analysis"]["f13_values_sample"] = sorted(
             {row.get("f13") for row in rows if isinstance(row, dict)}
         )
-        record["analysis"]["note"] = "沪 B 价格为美元、深 B 价格为港元；AKShare 未在字段中标注币种"
+        record["analysis"]["note"] = (
+            "沪 B 价格为美元、深 B 价格为港元；上游参考实现 未在字段中标注币种"
+        )
 
 
 def _collect_stop(proxy: ProxyRecorder) -> None:
@@ -223,7 +225,7 @@ def _collect_stop(proxy: ProxyRecorder) -> None:
             "fs": "m:0 s:3",
             "fields": fields,
         },
-        note="AKShare fltt=2；当前板块行情，不代表全部历史退市公司",
+        note="上游参考实现 fltt=2；当前板块行情，不代表全部历史退市公司",
     )
     if record:
         record["analysis"]["code_prefixes"] = record["analysis"].get("prefix_counts", {})
@@ -260,7 +262,7 @@ def main() -> int:
             "transport": "emshare HttpClient (ProxyRouter auto)",
             "sample_rule": "四个 clist 板块按 100 条/页自动翻页取全；响应原样保留",
             "sha256_rule": "对解析后的 JSON 按 UTF-8 无空白序列化计算 SHA-256",
-            "baseline": "AKShare 1.20.74 @ 0aa4d480560b67493da1af3ef40055c1d0590beb",
+            "baseline": "上游参考实现 1.20.74 @ 0aa4d480560b67493da1af3ef40055c1d0590beb",
         },
         "checks": records,
     }
