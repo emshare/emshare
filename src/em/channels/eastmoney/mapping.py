@@ -5,6 +5,7 @@ import re
 from typing import Any
 
 from em.channels.eastmoney import config
+from em.core.errors import InvalidContentError
 from em.domain.models import (
     Board,
     BoardChange,
@@ -116,8 +117,9 @@ def to_kline_series(data: dict[str, Any], period: str = "day", adjust: str = "qf
 
 
 def _to_kline(line: Any) -> Kline:
-    parts: list[str | None] = list(str(line).split(","))
-    parts += [None] * (11 - len(parts))
+    parts = str(line).split(",")
+    if len(parts) != 11:
+        raise InvalidContentError(f"K 线记录字段数错误：预期 11 个，收到 {len(parts)} 个")
     return Kline(
         date=str(parts[0] or ""),
         open=as_float(parts[1]),

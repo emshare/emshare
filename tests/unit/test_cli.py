@@ -177,6 +177,15 @@ def test_tail_zero_means_all() -> None:
     assert parts == [("末 5 条", items)]
 
 
+@pytest.mark.parametrize("option", ["--head", "--tail"])
+def test_cli_rejects_negative_display_counts(option: str, capsys) -> None:
+    with pytest.raises(SystemExit) as exc:
+        main(["--preset", "kline", option, "-1"])
+
+    assert exc.value.code == 2
+    assert "必须是非负整数" in capsys.readouterr().err
+
+
 def test_empty_items_default() -> None:
     parts = _select_klines((), head=None, tail=None)
     assert parts == [("末 20 条", ())]

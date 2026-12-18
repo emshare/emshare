@@ -1974,7 +1974,7 @@ _INTERFACES: tuple[Interface, ...] = (
         inputs=(
             Param("sort", "str", False, '"f3"', "排序字段（上游 f* 字段名）"),
             Param("page", "int", False, "1", "页码，从 1 起"),
-            Param("size", "int", False, "20", "每页条数，上游上限 50"),
+            Param("size", "int", False, "20", "每页条数，范围 1–100；上游上限 100"),
             Param(
                 "scope",
                 "str",

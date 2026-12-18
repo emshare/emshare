@@ -15,7 +15,7 @@ from em.channels.eastmoney.ashare_stocks.stock_kline.stock_kline_em import (
 )
 from em.channels.eastmoney.mapping import is_security_not_found, to_kline_series
 from em.channels.eastmoney.source import EastMoneySource, _is_valid_kline, _is_valid_payload
-from em.core.errors import SecurityNotFoundError
+from em.core.errors import InvalidContentError, SecurityNotFoundError
 from em.domain.queries import KlineQuery
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "eastmoney" / "kline_daily.json"
@@ -49,12 +49,23 @@ def test_to_kline_prices_are_not_scaled() -> None:
     assert last.turnover_rate == pytest.approx(0.46)
 
 
-def test_short_kline_line_pads_with_none() -> None:
+def test_short_kline_line_is_rejected_as_invalid_content() -> None:
     data = {"rc": 0, "data": {"code": "x", "name": "y", "klines": ["2024-01-02,1.0"]}}
-    kline = to_kline_series(data).items[0]
-    assert kline.open == pytest.approx(1.0)
-    assert kline.close is None
-    assert kline.turnover_rate is None
+    with pytest.raises(InvalidContentError, match="K 线记录字段数错误"):
+        to_kline_series(data)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "2024-01-02,1.0,1.1,1.2,0.9,100,110,1,1,0.1",
+        "2024-01-02,1.0,1.1,1.2,0.9,100,110,1,1,0.1,0.5,unexpected",
+    ],
+)
+def test_kline_line_with_wrong_field_count_is_rejected(line: str) -> None:
+    data = {"rc": 0, "data": {"code": "x", "name": "y", "klines": [line]}}
+    with pytest.raises(InvalidContentError, match="预期 11 个"):
+        to_kline_series(data)
 
 
 def test_empty_klines() -> None:

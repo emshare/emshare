@@ -124,6 +124,11 @@ _TREND_FIELD_ORDER = tuple(TRENDS_COLUMNS_ZH.keys())
 _FUND_FLOW_FIELD_ORDER = tuple(FUND_FLOW_COLUMNS_ZH.keys())
 
 
+def _column_names(defaults: dict[str, str], overrides: dict[str, str] | None) -> dict[str, str]:
+    """将自定义列名合并到完整的默认字段映射中。"""
+    return {**defaults, **(overrides or {})}
+
+
 def to_dataframe(
     page: QuotePage,
     columns: dict[str, str] | None = None,
@@ -139,7 +144,8 @@ def to_dataframe(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
 
-    naming = columns or COLUMNS_ZH
+    naming = _column_names(COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _FIELD_ORDER])
     ordered_cols = [naming[f] for f in _FIELD_ORDER]
     rows = [{naming[f]: getattr(q, f) for f in _FIELD_ORDER} for q in page.items]
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
@@ -160,7 +166,8 @@ def to_kline_dataframe(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
 
-    naming = columns or KLINES_COLUMNS_ZH
+    naming = _column_names(KLINES_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _KLINE_FIELD_ORDER])
     ordered_cols = [naming[f] for f in _KLINE_FIELD_ORDER]
     rows = [{naming[f]: getattr(k, f) for f in _KLINE_FIELD_ORDER} for k in series.items]
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
@@ -181,7 +188,8 @@ def to_trend_dataframe(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
 
-    naming = columns or TRENDS_COLUMNS_ZH
+    naming = _column_names(TRENDS_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _TREND_FIELD_ORDER])
     ordered_cols = [naming[f] for f in _TREND_FIELD_ORDER]
     rows = [{naming[f]: getattr(t, f) for f in _TREND_FIELD_ORDER} for t in series.items]
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
@@ -202,7 +210,8 @@ def to_fund_flow_dataframe(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
 
-    naming = columns or FUND_FLOW_COLUMNS_ZH
+    naming = _column_names(FUND_FLOW_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _FUND_FLOW_FIELD_ORDER])
     ordered_cols = [naming[f] for f in _FUND_FLOW_FIELD_ORDER]
     rows = [{naming[f]: getattr(x, f) for f in _FUND_FLOW_FIELD_ORDER} for x in series.items]
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
@@ -240,7 +249,8 @@ def to_board_fund_flow_dataframe(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
 
-    naming = columns or BOARD_FUND_FLOW_COLUMNS_ZH
+    naming = _column_names(BOARD_FUND_FLOW_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _BOARD_FUND_FLOW_FIELD_ORDER])
     ordered_cols = [naming[f] for f in _BOARD_FUND_FLOW_FIELD_ORDER]
     rows = [{naming[f]: getattr(x, f) for f in _BOARD_FUND_FLOW_FIELD_ORDER} for x in series.items]
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
@@ -282,7 +292,8 @@ def to_board_list_dataframe(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
 
-    naming = columns or BOARD_LIST_COLUMNS_ZH
+    naming = _column_names(BOARD_LIST_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _BOARD_LIST_FIELD_ORDER])
     ordered_cols = [naming[f] for f in _BOARD_LIST_FIELD_ORDER]
     rows = [{naming[f]: getattr(b, f) for f in _BOARD_LIST_FIELD_ORDER} for b in page.items]
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
@@ -324,7 +335,8 @@ def to_index_list_dataframe(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
 
-    naming = columns or INDEX_LIST_COLUMNS_ZH
+    naming = _column_names(INDEX_LIST_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _INDEX_LIST_FIELD_ORDER])
     ordered_cols = [naming[f] for f in _INDEX_LIST_FIELD_ORDER]
     rows = [{naming[f]: getattr(i, f) for f in _INDEX_LIST_FIELD_ORDER} for i in page.items]
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
@@ -363,7 +375,8 @@ def to_hk_stock_list_dataframe(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
 
-    naming = columns or HK_STOCK_LIST_COLUMNS_ZH
+    naming = _column_names(HK_STOCK_LIST_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _HK_STOCK_LIST_FIELD_ORDER])
     ordered_cols = [naming[f] for f in _HK_STOCK_LIST_FIELD_ORDER]
     rows = [{naming[f]: getattr(q, f) for f in _HK_STOCK_LIST_FIELD_ORDER} for q in page.items]
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
@@ -408,7 +421,8 @@ def to_fund_list_dataframe(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
 
-    naming = columns or FUND_LIST_COLUMNS_ZH
+    naming = _column_names(FUND_LIST_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _FUND_LIST_FIELD_ORDER])
     ordered_cols = [naming[f] for f in _FUND_LIST_FIELD_ORDER]
     rows = [{naming[f]: getattr(q, f) for f in _FUND_LIST_FIELD_ORDER} for q in page.items]
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
@@ -506,10 +520,14 @@ def to_limit_pool_dataframe(
         ) from exc
 
     fields = LIMIT_POOL_FIELDS_BY_TYPE.get(page.pool_type, LIMIT_POOL_FIELDS_BY_TYPE["limit_up"])
-    naming = columns or {
-        **LIMIT_POOL_COLUMNS_ZH,
-        **_LIMIT_POOL_LABEL_OVERRIDES.get(page.pool_type, {}),
-    }
+    naming = _column_names(
+        {
+            **LIMIT_POOL_COLUMNS_ZH,
+            **_LIMIT_POOL_LABEL_OVERRIDES.get(page.pool_type, {}),
+        },
+        columns,
+    )
+    _check_unique_columns([naming[field] for field in fields])
     ordered_cols = [naming[f] for f in fields]
     rows = [{naming[f]: getattr(s, f) for f in fields} for s in page.items]
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
@@ -655,7 +673,8 @@ def to_stock_changes_dataframe(
         ) from exc
 
     fields = stock_changes_fields(page.change_type)
-    naming = columns or STOCK_CHANGES_COLUMNS_ZH
+    naming = _column_names(STOCK_CHANGES_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in fields])
     rows = [
         {
             naming[f]: _change_label(c.change_type) if f == "change_type" else getattr(c, f)
@@ -694,7 +713,8 @@ def to_board_changes_dataframe(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
 
-    naming = columns or BOARD_CHANGES_COLUMNS_ZH
+    naming = _column_names(BOARD_CHANGES_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in BOARD_CHANGES_COLUMNS_ZH])
     rows: list[dict[str, object]] = []
     for b in page.items:
         row = {naming[f]: getattr(b, f) for f in BOARD_CHANGES_COLUMNS_ZH}
@@ -759,7 +779,7 @@ def to_billboard_detail_dataframe(
     page: ReportPage[BillboardEntry], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把龙虎榜详情转为 ``DataFrame``，列顺序与上游一致（另加“市场”）。"""
-    naming = columns or BILLBOARD_DETAIL_COLUMNS_ZH
+    naming = _column_names(BILLBOARD_DETAIL_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BILLBOARD_DETAIL_COLUMNS_ZH))
 
 
@@ -792,7 +812,7 @@ def to_billboard_stock_stats_dataframe(
     page: ReportPage[BillboardStockStats], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把个股上榜统计转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BILLBOARD_STOCK_STATS_COLUMNS_ZH
+    naming = _column_names(BILLBOARD_STOCK_STATS_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BILLBOARD_STOCK_STATS_COLUMNS_ZH))
 
 
@@ -826,7 +846,7 @@ def to_billboard_institution_dataframe(
     page: ReportPage[BillboardInstitutionTrade], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把机构买卖每日统计转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BILLBOARD_INSTITUTION_COLUMNS_ZH
+    naming = _column_names(BILLBOARD_INSTITUTION_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BILLBOARD_INSTITUTION_COLUMNS_ZH))
 
 
@@ -855,7 +875,7 @@ def to_billboard_institution_stats_dataframe(
     page: ReportPage[BillboardInstitutionStats], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把机构席位追踪转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BILLBOARD_INSTITUTION_STATS_COLUMNS_ZH
+    naming = _column_names(BILLBOARD_INSTITUTION_STATS_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BILLBOARD_INSTITUTION_STATS_COLUMNS_ZH))
 
 
@@ -879,7 +899,7 @@ def to_billboard_branch_active_dataframe(
     page: ReportPage[BillboardBranchActive], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把每日活跃营业部转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BILLBOARD_BRANCH_ACTIVE_COLUMNS_ZH
+    naming = _column_names(BILLBOARD_BRANCH_ACTIVE_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BILLBOARD_BRANCH_ACTIVE_COLUMNS_ZH))
 
 
@@ -909,7 +929,7 @@ def to_billboard_branch_rank_dataframe(
     page: ReportPage[BillboardBranchRank], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把营业部排行转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BILLBOARD_BRANCH_RANK_COLUMNS_ZH
+    naming = _column_names(BILLBOARD_BRANCH_RANK_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BILLBOARD_BRANCH_RANK_COLUMNS_ZH))
 
 
@@ -930,7 +950,7 @@ def to_billboard_branch_stats_dataframe(
     page: ReportPage[BillboardBranchStats], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把营业部统计转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BILLBOARD_BRANCH_STATS_COLUMNS_ZH
+    naming = _column_names(BILLBOARD_BRANCH_STATS_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BILLBOARD_BRANCH_STATS_COLUMNS_ZH))
 
 
@@ -962,7 +982,7 @@ def to_billboard_branch_trades_dataframe(
     page: ReportPage[BillboardBranchTrade], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把营业部详情转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BILLBOARD_BRANCH_TRADES_COLUMNS_ZH
+    naming = _column_names(BILLBOARD_BRANCH_TRADES_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BILLBOARD_BRANCH_TRADES_COLUMNS_ZH))
 
 
@@ -977,7 +997,7 @@ def to_billboard_stock_dates_dataframe(
     page: ReportPage[BillboardStockDate], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把个股上榜日期转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BILLBOARD_STOCK_DATES_COLUMNS_ZH
+    naming = _column_names(BILLBOARD_STOCK_DATES_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BILLBOARD_STOCK_DATES_COLUMNS_ZH))
 
 
@@ -1004,7 +1024,7 @@ def to_billboard_stock_dataframe(
     page: ReportPage[BillboardSeat], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把个股龙虎榜详情转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BILLBOARD_STOCK_COLUMNS_ZH
+    naming = _column_names(BILLBOARD_STOCK_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BILLBOARD_STOCK_COLUMNS_ZH))
 
 
@@ -1025,7 +1045,7 @@ def to_block_trade_market_daily_dataframe(
     page: ReportPage[BlockTradeMarketDaily], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把大宗交易市场统计转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BLOCK_TRADE_MARKET_DAILY_COLUMNS_ZH
+    naming = _column_names(BLOCK_TRADE_MARKET_DAILY_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BLOCK_TRADE_MARKET_DAILY_COLUMNS_ZH))
 
 
@@ -1058,7 +1078,7 @@ def to_block_trade_detail_dataframe(
     page: ReportPage[BlockTrade], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把大宗交易每日明细转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BLOCK_TRADE_DETAIL_COLUMNS_ZH
+    naming = _column_names(BLOCK_TRADE_DETAIL_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BLOCK_TRADE_DETAIL_COLUMNS_ZH))
 
 
@@ -1090,7 +1110,7 @@ def to_block_trade_stock_daily_dataframe(
     page: ReportPage[BlockTradeStockDaily], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把大宗交易每日统计转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BLOCK_TRADE_STOCK_DAILY_COLUMNS_ZH
+    naming = _column_names(BLOCK_TRADE_STOCK_DAILY_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BLOCK_TRADE_STOCK_DAILY_COLUMNS_ZH))
 
 
@@ -1120,7 +1140,7 @@ def to_block_trade_stock_stats_dataframe(
     page: ReportPage[BlockTradeStockStats], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把活跃 A 股统计转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BLOCK_TRADE_STOCK_STATS_COLUMNS_ZH
+    naming = _column_names(BLOCK_TRADE_STOCK_STATS_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BLOCK_TRADE_STOCK_STATS_COLUMNS_ZH))
 
 
@@ -1143,7 +1163,7 @@ def to_block_trade_branch_active_dataframe(
     page: ReportPage[BlockTradeBranchActive], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把活跃营业部统计转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BLOCK_TRADE_BRANCH_ACTIVE_COLUMNS_ZH
+    naming = _column_names(BLOCK_TRADE_BRANCH_ACTIVE_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BLOCK_TRADE_BRANCH_ACTIVE_COLUMNS_ZH))
 
 
@@ -1170,7 +1190,7 @@ def to_block_trade_branch_rank_dataframe(
     page: ReportPage[BlockTradeBranchRank], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把大宗交易营业部排行转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BLOCK_TRADE_BRANCH_RANK_COLUMNS_ZH
+    naming = _column_names(BLOCK_TRADE_BRANCH_RANK_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BLOCK_TRADE_BRANCH_RANK_COLUMNS_ZH))
 
 
@@ -1204,7 +1224,7 @@ def to_earnings_report_dataframe(
     page: ReportPage[EarningsReport], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把业绩报告转为 ``DataFrame``（中文列名）。"""
-    naming = columns or EARNINGS_REPORT_COLUMNS_ZH
+    naming = _column_names(EARNINGS_REPORT_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(EARNINGS_REPORT_COLUMNS_ZH))
 
 
@@ -1235,7 +1255,7 @@ def to_earnings_express_dataframe(
     page: ReportPage[EarningsExpress], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把业绩快报转为 ``DataFrame``（中文列名）。"""
-    naming = columns or EARNINGS_EXPRESS_COLUMNS_ZH
+    naming = _column_names(EARNINGS_EXPRESS_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(EARNINGS_EXPRESS_COLUMNS_ZH))
 
 
@@ -1264,7 +1284,7 @@ def to_earnings_forecast_dataframe(
     page: ReportPage[EarningsForecast], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把业绩预告转为 ``DataFrame``（中文列名）。"""
-    naming = columns or EARNINGS_FORECAST_COLUMNS_ZH
+    naming = _column_names(EARNINGS_FORECAST_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(EARNINGS_FORECAST_COLUMNS_ZH))
 
 
@@ -1287,7 +1307,7 @@ def to_earnings_schedule_dataframe(
     page: ReportPage[EarningsSchedule], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把预约披露时间转为 ``DataFrame``（中文列名）。"""
-    naming = columns or EARNINGS_SCHEDULE_COLUMNS_ZH
+    naming = _column_names(EARNINGS_SCHEDULE_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(EARNINGS_SCHEDULE_COLUMNS_ZH))
 
 
@@ -1349,7 +1369,7 @@ def to_balance_sheet_dataframe(
     page: ReportPage[BalanceSheet], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把资产负债表转为 ``DataFrame``（中文列名）。"""
-    naming = columns or BALANCE_SHEET_COLUMNS_ZH
+    naming = _column_names(BALANCE_SHEET_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BALANCE_SHEET_COLUMNS_ZH))
 
 
@@ -1398,7 +1418,7 @@ def to_income_statement_dataframe(
     page: ReportPage[IncomeStatement], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把利润表转为 ``DataFrame``（中文列名）。"""
-    naming = columns or INCOME_STATEMENT_COLUMNS_ZH
+    naming = _column_names(INCOME_STATEMENT_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(INCOME_STATEMENT_COLUMNS_ZH))
 
 
@@ -1451,7 +1471,7 @@ def to_cash_flow_statement_dataframe(
     page: ReportPage[CashFlowStatement], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把现金流量表转为 ``DataFrame``（中文列名）。"""
-    naming = columns or CASH_FLOW_STATEMENT_COLUMNS_ZH
+    naming = _column_names(CASH_FLOW_STATEMENT_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(CASH_FLOW_STATEMENT_COLUMNS_ZH))
 
 
@@ -1466,7 +1486,7 @@ def to_data_record_dataframe(
         raise ImportError(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
-    naming = columns or {}
+    naming = _column_names({}, columns)
     output_columns = [naming.get(field, field) for field in page.fields]
     _check_unique_columns(output_columns)
     rows = [

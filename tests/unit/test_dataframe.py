@@ -53,3 +53,16 @@ def test_custom_columns_override() -> None:
     df = to_dataframe(_sample(), columns=custom)
     assert list(df.columns) == [f.upper() for f in COLUMNS_ZH]
     assert df.iloc[0]["CODE"] == "600887"
+
+
+def test_partial_columns_override_preserves_default_labels() -> None:
+    df = to_dataframe(_sample(), columns={"code": "证券代码"})
+
+    assert list(df.columns) == ["证券代码", *list(COLUMNS_ZH.values())[1:]]
+    assert df.iloc[0]["证券代码"] == "600887"
+    assert df.iloc[0]["名称"] == "伊利股份"
+
+
+def test_partial_columns_override_rejects_collision_with_default_label() -> None:
+    with pytest.raises(ValueError, match="列名冲突"):
+        to_dataframe(_sample(), columns={"code": "名称"})
