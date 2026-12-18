@@ -229,6 +229,8 @@ NOTICE_TYPE_CODES = {
 # 数据中心（datacenter-web）报表接口：龙虎榜 / 大宗交易 / 业绩与财报等，按 reportName 区分报表
 DATACENTER_HOST = "https://datacenter-web.eastmoney.com"
 SECURITIES_DATACENTER_HOST = "https://datacenter.eastmoney.com"
+SECURITIES_DATACENTER_PATH = "/securities/api/data/v1/get"
+F10_DATACENTER_VERSION = "04748497219912483"
 DATACENTER_PATH = "/api/data/v1/get"
 # 一致行动人兼容接口：旧 datacenter 主机与 /api/data/get 路径
 DATACENTER_LEGACY_HOST = "https://datacenter.eastmoney.com"

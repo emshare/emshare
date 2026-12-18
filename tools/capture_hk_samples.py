@@ -12,9 +12,10 @@ from typing import Any
 
 from em.application.market_data import _build_client
 from em.channels.eastmoney.hk_market.hk_hot_rank.hk_hot_rank_em import fetch_hot_rank
+from em.channels.eastmoney.hk_market.hk_profile.hk_profile_em import fetch_hk_profile
 from em.channels.eastmoney.mapping import parse_jsonp
 from em.core.settings import Settings
-from em.domain.queries import HkHotRankQuery
+from em.domain.queries import HkHotRankQuery, HkProfileQuery
 
 _ROOT = Path(__file__).resolve().parents[1]
 _FIXTURE_DIR = _ROOT / "tests" / "fixtures" / "eastmoney"
@@ -98,8 +99,19 @@ def capture_hk_hot_rank(client: _RecordingClient) -> dict[str, Any]:
     return _live_custom_fixture(client, cases, fetch_hot_rank)
 
 
+def capture_hk_profile(client: _RecordingClient) -> dict[str, Any]:
+    cases = {
+        "security": HkProfileQuery(dataset="security", code="03900"),
+        "company": HkProfileQuery(dataset="company", code="03900"),
+        "dividend": HkProfileQuery(dataset="dividend", code="03900"),
+        "indicator": HkProfileQuery(dataset="indicator", code="03900"),
+    }
+    return _live_custom_fixture(client, cases, fetch_hk_profile)
+
+
 _CAPTURES = {
     "hk_hot_rank_em": ("hk_hot_rank_live.json", capture_hk_hot_rank),
+    "hk_profile_em": ("hk_profile_live.json", capture_hk_profile),
 }
 
 

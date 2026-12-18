@@ -241,6 +241,10 @@ def record_request(
     strict_pagination: bool = False,
     distinct: bool = False,
     host: str = config.DATACENTER_HOST,
+    path: str = config.DATACENTER_PATH,
+    source: str = "WEB",
+    client: str = "WEB",
+    version: str = "",
 ) -> DatacenterRequest[DataRecord]:
     """构造有序记录请求。
 
@@ -301,6 +305,10 @@ def record_request(
         strict_pagination=strict_pagination,
         distinct=distinct,
         host=host,
+        path=path,
+        source=source,
+        client=client,
+        version=version,
     )
 
 

@@ -1995,3 +1995,173 @@ DATASETS.update(
         ),
     }
 )
+
+DATASETS.update(
+    {
+        "hk_profile_em": (
+            Dataset(
+                "security",
+                "RPT_HKF10_INFO_SECURITYINFO",
+                (
+                    DatasetField("secucode", "SECUCODE", "—", "证券代码（带 .HK 后缀）"),
+                    DatasetField("code", "SECURITY_CODE", "—", "5 位证券代码"),
+                    DatasetField("name", "SECURITY_NAME_ABBR", "—", "证券简称"),
+                    DatasetField(
+                        "security_type", "SECURITY_TYPE", "—", "证券类型（如 H 股 / 非 H 股）"
+                    ),
+                    DatasetField("listing_date", "LISTING_DATE", "—", "上市日期"),
+                    DatasetField("isin_code", "ISIN_CODE", "—", "ISIN（国际证券识别编码）"),
+                    DatasetField("board", "BOARD", "—", "板块"),
+                    DatasetField("trade_unit", "TRADE_UNIT", "股", "每手股数"),
+                    DatasetField("trade_market", "TRADE_MARKET", "—", "交易所"),
+                    DatasetField("sh_connect", "GANGGUTONGBIAODISHEN", "—", "是否沪港通标的"),
+                    DatasetField("sz_connect", "GANGGUTONGBIAODIHU", "—", "是否深港通标的"),
+                    DatasetField("par_value", "PAR_VALUE", "—", "每股面值（带币种字符串原值）"),
+                    DatasetField("issue_price", "ISSUE_PRICE", "—", "发行价（上游未标注币种）"),
+                    DatasetField("issue_num", "ISSUE_NUM", "股", "发行量"),
+                    DatasetField("year_settle_day", "YEAR_SETTLE_DAY", "—", "年结日（MM-DD）"),
+                ),
+            ),
+            Dataset(
+                "company",
+                "RPT_HKF10_INFO_ORGPROFILE",
+                (
+                    DatasetField("secucode", "SECUCODE", "—", "证券代码（带 .HK 后缀）"),
+                    DatasetField("code", "SECURITY_CODE", "—", "5 位证券代码"),
+                    DatasetField("org_name", "ORG_NAME", "—", "公司名称"),
+                    DatasetField("org_en_abbr", "ORG_EN_ABBR", "—", "英文名称"),
+                    DatasetField("belong_industry", "BELONG_INDUSTRY", "—", "所属行业"),
+                    DatasetField("found_date", "FOUND_DATE", "—", "公司成立日期"),
+                    DatasetField("chairman", "CHAIRMAN", "—", "董事长"),
+                    DatasetField("secretary", "SECRETARY", "—", "公司秘书"),
+                    DatasetField("account_firm", "ACCOUNT_FIRM", "—", "核数师"),
+                    DatasetField("reg_address", "REG_ADDRESS", "—", "注册地址"),
+                    DatasetField("address", "ADDRESS", "—", "办公地址"),
+                    DatasetField("year_settle_day", "YEAR_SETTLE_DAY", "—", "年结日（MM-DD）"),
+                    DatasetField("emp_num", "EMP_NUM", "人", "员工人数"),
+                    DatasetField("org_tel", "ORG_TEL", "—", "联系电话"),
+                    DatasetField("org_fax", "ORG_FAX", "—", "传真"),
+                    DatasetField("org_email", "ORG_EMAIL", "—", "E-MAIL"),
+                    DatasetField("org_web", "ORG_WEB", "—", "公司网址"),
+                    DatasetField("org_profile", "ORG_PROFILE", "—", "公司介绍（上游长文本）"),
+                    DatasetField("reg_place", "REG_PLACE", "—", "注册地"),
+                ),
+            ),
+            Dataset(
+                "dividend",
+                "RPT_HKF10_MAIN_DIVBASIC",
+                (
+                    DatasetField("code", "SECURITY_CODE", "—", "5 位证券代码"),
+                    DatasetField("update_date", "UPDATE_DATE", "—", "最新公告日期"),
+                    DatasetField("report_type", "REPORT_TYPE", "—", "分配类型（如年度分配）"),
+                    DatasetField("year", "YEAR", "—", "财政年度"),
+                    DatasetField(
+                        "plan_explain",
+                        "PLAN_EXPLAIN",
+                        "—",
+                        "分红方案原文（文本，不按每 10 股解析）",
+                    ),
+                    DatasetField("ex_dividend_date", "EX_DIVIDEND_DATE", "—", "除净日"),
+                    DatasetField(
+                        "transfer_end_date",
+                        "TRANSFER_END_DATE",
+                        "—",
+                        "截至过户日（区间文本，末端以 ~ 分隔）",
+                    ),
+                    DatasetField("dividend_date", "DIVIDEND_DATE", "—", "发放日"),
+                ),
+            ),
+            Dataset(
+                "indicator",
+                "RPT_CUSTOM_HKF10_FN_MAININDICATORMAX",
+                (
+                    DatasetField("org_code", "ORG_CODE", "—", "机构代码"),
+                    DatasetField("secucode", "SECUCODE", "—", "证券代码（带 .HK 后缀）"),
+                    DatasetField("code", "SECURITY_CODE", "—", "5 位证券代码"),
+                    DatasetField("name", "SECURITY_NAME_ABBR", "—", "股票简称"),
+                    DatasetField("security_inner_code", "SECURITY_INNER_CODE", "—", "证券内部代码"),
+                    DatasetField("report_date", "REPORT_DATE", "—", "报告期"),
+                    DatasetField("basic_eps", "BASIC_EPS", "元/股", "基本每股收益"),
+                    DatasetField(
+                        "per_netcash_operate", "PER_NETCASH_OPERATE", "元/股", "每股经营现金流"
+                    ),
+                    DatasetField("bps", "BPS", "元/股", "每股净资产"),
+                    DatasetField("bps_nediluted", "BPS_NEDILUTED", "元/股", "每股净资产（摊薄）"),
+                    DatasetField(
+                        "authorized_shares", "COMMON_ACS", "股", "法定股本（上游列 COMMON_ACS）"
+                    ),
+                    DatasetField("per_shares", "PER_SHARES", "股", "每手股数（上游字符串转数值）"),
+                    DatasetField(
+                        "issued_common_shares", "ISSUED_COMMON_SHARES", "股", "已发行股本"
+                    ),
+                    DatasetField("hk_common_shares", "HK_COMMON_SHARES", "股", "已发行股本-H 股"),
+                    DatasetField("total_market_cap", "TOTAL_MARKET_CAP", "港元", "总市值"),
+                    DatasetField("hk_market_cap", "HKSK_MARKET_CAP", "港元", "港股市值"),
+                    DatasetField(
+                        "operate_income", "OPERATE_INCOME", "元", "营业总收入（财报币种）"
+                    ),
+                    DatasetField(
+                        "operate_income_sq",
+                        "OPERATE_INCOME_SQ",
+                        "元",
+                        "营业总收入单季值（上游 SQ）",
+                    ),
+                    DatasetField(
+                        "operate_income_qoq", "OPERATE_INCOME_QOQ", "%", "营业总收入滚动环比增长"
+                    ),
+                    DatasetField(
+                        "operate_income_qoq_sq",
+                        "OPERATE_INCOME_QOQ_SQ",
+                        "%",
+                        "营业总收入单季滚动环比增长（上游 SQ）",
+                    ),
+                    DatasetField("holder_profit", "HOLDER_PROFIT", "元", "净利润（财报币种）"),
+                    DatasetField(
+                        "holder_profit_sq", "HOLDER_PROFIT_SQ", "元", "净利润单季值（上游 SQ）"
+                    ),
+                    DatasetField(
+                        "holder_profit_qoq", "HOLDER_PROFIT_QOQ", "%", "净利润滚动环比增长"
+                    ),
+                    DatasetField(
+                        "holder_profit_qoq_sq",
+                        "HOLDER_PROFIT_QOQ_SQ",
+                        "%",
+                        "净利润单季滚动环比增长（上游 SQ）",
+                    ),
+                    DatasetField("pe_ttm", "PE_TTM", "倍", "市盈率 TTM"),
+                    DatasetField("pe_ttm_sq", "PE_TTM_SQ", "倍", "市盈率 TTM 单季值（上游 SQ）"),
+                    DatasetField("pb_ttm", "PB_TTM", "倍", "市净率 TTM"),
+                    DatasetField("pb_ttm_sq", "PB_TTM_SQ", "倍", "市净率 TTM 单季值（上游 SQ）"),
+                    DatasetField(
+                        "net_profit_ratio", "NET_PROFIT_RATIO", "%", "销售净利率（上游已是百分数）"
+                    ),
+                    DatasetField(
+                        "net_profit_ratio_sq",
+                        "NET_PROFIT_RATIO_SQ",
+                        "%",
+                        "销售净利率单季值（上游 SQ）",
+                    ),
+                    DatasetField("roe_avg", "ROE_AVG", "%", "股东权益回报率（上游已是百分数）"),
+                    DatasetField(
+                        "roe_avg_sq", "ROE_AVG_SQ", "%", "股东权益回报率单季值（上游 SQ）"
+                    ),
+                    DatasetField("roa", "ROA", "%", "总资产回报率（上游已是百分数）"),
+                    DatasetField("roa_sq", "ROA_SQ", "%", "总资产回报率单季值（上游 SQ）"),
+                    DatasetField("dividend_ttm", "DIVIDEND_TTM", "港元", "每股股息 TTM"),
+                    DatasetField("dividend_lfy", "DIVIDEND_LFY", "港元", "每股股息 LFY"),
+                    DatasetField("divi_ratio", "DIVI_RATIO", "%", "派息比率"),
+                    DatasetField("dividend_rate", "DIVIDEND_RATE", "%", "股息率 TTM"),
+                    DatasetField(
+                        "is_cny_code", "IS_CNY_CODE", "—", "上游币种标记原值（不能作为币种）"
+                    ),
+                    DatasetField(
+                        "currency",
+                        "CURRENCY",
+                        "—",
+                        "同报告期财报摘要币种（覆盖主表冲突的 CURRENCY）",
+                    ),
+                ),
+            ),
+        ),
+    }
+)

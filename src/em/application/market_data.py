@@ -48,6 +48,7 @@ from em.application.dataframe import (
     to_fund_holdings_dataframe,
     to_fund_list_dataframe,
     to_hk_hot_rank_dataframe,
+    to_hk_profile_dataframe,
     to_hk_stock_list_dataframe,
     to_income_statement_dataframe,
     to_index_list_dataframe,
@@ -152,6 +153,7 @@ from em.channels.eastmoney.datacenter import date_span
 from em.channels.eastmoney.hk_market.hk_hot_rank.hk_hot_rank_em import (
     fetch_hot_rank as fetch_hk_hot_rank,
 )
+from em.channels.eastmoney.hk_market.hk_profile.hk_profile_em import fetch_hk_profile
 from em.channels.eastmoney.network import disconnect_may_be_limited
 from em.core import budget as budget_module
 from em.core.errors import (
@@ -246,6 +248,7 @@ from em.domain.queries import (
     FundHoldingsQuery,
     FundListQuery,
     HkHotRankQuery,
+    HkProfileQuery,
     HkStockListQuery,
     HsgtFundMinQuery,
     HsgtHkSpotQuery,
@@ -1980,6 +1983,24 @@ def df_hk_hot_rank_em(
     """``hk_hot_rank_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
     query = query or HkHotRankQuery()
     return to_hk_hot_rank_dataframe(hk_hot_rank_em(query, settings), query.dataset, columns)
+
+
+def hk_profile_em(
+    query: HkProfileQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询港股证券资料、公司资料、分红派息或最新指标。"""
+    query = query or HkProfileQuery()
+    return fetch_hk_profile(_build_client(settings or Settings.from_env()), query)
+
+
+def df_hk_profile_em(
+    query: HkProfileQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``hk_profile_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
+    query = query or HkProfileQuery()
+    return to_hk_profile_dataframe(hk_profile_em(query, settings), query.dataset, columns)
 
 
 def stock_news_em(

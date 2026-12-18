@@ -2749,6 +2749,112 @@ def to_hk_hot_rank_dataframe(
     return _named_record_dataframe(page, defaults, columns)
 
 
+HK_PROFILE_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "security": {
+        "secucode": "证券代码",
+        "code": "代码",
+        "name": "名称",
+        "security_type": "证券类型",
+        "listing_date": "上市日期",
+        "isin_code": "ISIN",
+        "board": "板块",
+        "trade_unit": "每手股数",
+        "trade_market": "交易所",
+        "sh_connect": "是否沪港通标的",
+        "sz_connect": "是否深港通标的",
+        "par_value": "每股面值",
+        "issue_price": "发行价",
+        "issue_num": "发行量（股）",
+        "year_settle_day": "年结日",
+    },
+    "company": {
+        "secucode": "证券代码",
+        "code": "代码",
+        "org_name": "公司名称",
+        "org_en_abbr": "英文名称",
+        "belong_industry": "所属行业",
+        "found_date": "成立日期",
+        "chairman": "董事长",
+        "secretary": "公司秘书",
+        "account_firm": "核数师",
+        "reg_address": "注册地址",
+        "address": "办公地址",
+        "year_settle_day": "年结日",
+        "emp_num": "员工人数",
+        "org_tel": "联系电话",
+        "org_fax": "传真",
+        "org_email": "E-MAIL",
+        "org_web": "公司网址",
+        "org_profile": "公司介绍",
+        "reg_place": "注册地",
+    },
+    "dividend": {
+        "code": "代码",
+        "update_date": "最新公告日期",
+        "report_type": "分配类型",
+        "year": "财政年度",
+        "plan_explain": "分红方案",
+        "ex_dividend_date": "除净日",
+        "transfer_end_date": "截至过户日",
+        "dividend_date": "发放日",
+    },
+    "indicator": {
+        "org_code": "机构代码",
+        "secucode": "证券代码",
+        "code": "代码",
+        "name": "名称",
+        "security_inner_code": "内部代码",
+        "report_date": "报告期",
+        "basic_eps": "基本每股收益（元）",
+        "per_netcash_operate": "每股经营现金流（元）",
+        "bps": "每股净资产（元）",
+        "bps_nediluted": "每股净资产（摊薄，元）",
+        "authorized_shares": "法定股本（股）",
+        "per_shares": "每手股数",
+        "issued_common_shares": "已发行股本（股）",
+        "hk_common_shares": "已发行股本-H股（股）",
+        "total_market_cap": "总市值（港元）",
+        "hk_market_cap": "港股市值（港元）",
+        "operate_income": "营业总收入",
+        "operate_income_sq": "营业总收入（单季）",
+        "operate_income_qoq": "营业总收入滚动环比（%）",
+        "operate_income_qoq_sq": "营业总收入单季滚动环比（%）",
+        "holder_profit": "净利润",
+        "holder_profit_sq": "净利润（单季）",
+        "holder_profit_qoq": "净利润滚动环比（%）",
+        "holder_profit_qoq_sq": "净利润单季滚动环比（%）",
+        "pe_ttm": "市盈率TTM",
+        "pe_ttm_sq": "市盈率TTM（单季）",
+        "pb_ttm": "市净率TTM",
+        "pb_ttm_sq": "市净率TTM（单季）",
+        "net_profit_ratio": "销售净利率（%）",
+        "net_profit_ratio_sq": "销售净利率（单季，%）",
+        "roe_avg": "股东权益回报率（%）",
+        "roe_avg_sq": "股东权益回报率（单季，%）",
+        "roa": "总资产回报率（%）",
+        "roa_sq": "总资产回报率（单季，%）",
+        "dividend_ttm": "每股股息TTM（港元）",
+        "dividend_lfy": "每股股息LFY（港元）",
+        "divi_ratio": "派息比率（%）",
+        "dividend_rate": "股息率TTM（%）",
+        "is_cny_code": "上游币种标记",
+        "currency": "财报币种",
+    },
+}
+
+
+def to_hk_profile_dataframe(
+    page: DataRecordPage,
+    dataset: str = "security",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """港股资料与最新指标四个 dataset 的完整中文列。"""
+    defaults = HK_PROFILE_COLUMNS_ZH.get(dataset)
+    if defaults is None:
+        raise ValueError(f"未知港股资料数据集：{dataset}")
+    return _named_record_dataframe(page, defaults, columns)
+
+
 STOCK_NEWS_COLUMNS_ZH: dict[str, dict[str, str]] = {
     "breakfast": {
         "code": "资讯代码",

@@ -224,6 +224,10 @@ _DOC_REGISTRY = {
         "src/em/channels/eastmoney/hk_market/hk_hot_rank/hk_hot_rank_em.py",
         "docs/interfaces/eastmoney/hk_market/hk_hot_rank_em.md",
     ),
+    "hk_profile_em": (
+        "src/em/channels/eastmoney/hk_market/hk_profile/hk_profile_em.py",
+        "docs/interfaces/eastmoney/hk_market/hk_profile_em.md",
+    ),
     "stock_news_em": (
         "src/em/channels/eastmoney/ashare_stocks/stock_news/stock_news_em.py",
         "docs/interfaces/eastmoney/ashare_stocks/stock_news_em.md",
@@ -613,6 +617,12 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
         "live_custom",
         "hk_hot_rank_live.json",
         "rank,history,realtime,latest",
+        2,
+    ),
+    "hk_profile_em": (
+        "live_custom",
+        "hk_profile_live.json",
+        "security,company,dividend,indicator",
         2,
     ),
     "stock_news_em": (
@@ -1052,6 +1062,7 @@ _LIVE_QUERY_TYPES = {
     "stock_comment_em": "StockCommentQuery",
     "stock_hot_rank_em": "StockHotRankQuery",
     "hk_hot_rank_em": "HkHotRankQuery",
+    "hk_profile_em": "HkProfileQuery",
     "stock_news_em": "StockNewsQuery",
     "stock_analyst_em": "StockAnalystQuery",
     "stock_zh_a_hist_pre_min_em": "PreMinTrendQuery",
@@ -1153,6 +1164,10 @@ _SAMPLE_TITLES = {
     "rank": "人气榜（rank）",
     "up": "飙升榜（up）",
     "history": "历史趋势（history）",
+    "security": "证券资料（security）",
+    "company": "公司资料（company）",
+    "dividend": "分红派息（dividend）",
+    "indicator": "最新指标（indicator）",
     "profile": "粉丝特征（profile）",
     "realtime": "实时变动（realtime）",
     "latest": "最新排名（latest）",
@@ -1181,6 +1196,7 @@ _MULTI_DATASET_SAMPLE_NAMES = {
     "stock_news_em",
     "stock_analyst_em",
     "hk_hot_rank_em",
+    "hk_profile_em",
 }
 _MULTI_DATASET_PRINT_ALL_NAMES = {
     "institution_research_em",
@@ -2378,6 +2394,7 @@ def _live_custom_sample(
     from em.channels.eastmoney.ashare_stocks.stock_news.stock_news_em import fetch_news
     from em.domain.queries import (
         HkHotRankQuery,
+        HkProfileQuery,
         StockAnalystQuery,
         StockHotRankQuery,
         StockNewsQuery,
@@ -2404,6 +2421,16 @@ def _live_custom_sample(
             fetch_hk_hot_rank,
             HkHotRankQuery,
             dataframe_module.to_hk_hot_rank_dataframe,
+        )
+    elif name == "hk_profile_em":
+        from em.channels.eastmoney.hk_market.hk_profile.hk_profile_em import (
+            fetch_hk_profile,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_hk_profile,
+            HkProfileQuery,
+            dataframe_module.to_hk_profile_dataframe,
         )
     else:
         fetch_impl, query_cls, frame_impl = (

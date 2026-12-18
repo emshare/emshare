@@ -308,9 +308,13 @@ class DatacenterRequest(Generic[T]):
     identity_columns: tuple[str, ...] = ()
     optional_columns: tuple[str, ...] = ()
     strict_pagination: bool = False
+    path: str = config.DATACENTER_PATH
+    source: str = "WEB"
+    client: str = "WEB"
+    version: str = ""
 
     def url(self) -> str:
-        return f"{self.host}{config.DATACENTER_PATH}"
+        return f"{self.host}{self.path}"
 
     def params(self) -> dict[str, Any]:
         params: dict[str, Any] = {
@@ -318,8 +322,8 @@ class DatacenterRequest(Generic[T]):
             "columns": ",".join(self.columns),
             "pageNumber": str(self.page),
             "pageSize": str(self.page_size),
-            "source": "WEB",
-            "client": "WEB",
+            "source": self.source,
+            "client": self.client,
         }
         if self.computed_columns:
             params["columns"] += ";" + ",".join(self.computed_columns)
@@ -330,6 +334,10 @@ class DatacenterRequest(Generic[T]):
             params["filter"] = self.filter
         if self.quote_columns:
             params["quoteColumns"] = self.quote_columns
+        elif self.version:
+            params["quoteColumns"] = ""
+        if self.version:
+            params["v"] = self.version
         return params
 
     def with_page(self, page: int) -> "DatacenterRequest[T]":

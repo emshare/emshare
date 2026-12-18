@@ -634,6 +634,18 @@ class HkHotRankQuery:
 
 
 @dataclass(frozen=True)
+class HkProfileQuery:
+    """港股资料与最新指标查询。
+
+    ``dataset``：``security`` 证券资料 / ``company`` 公司资料 / ``dividend`` 分红派息 /
+    ``indicator`` 最新指标。必须提供 5 位港股代码（保留前导零）。
+    """
+
+    dataset: str = "security"
+    code: str = "03900"
+
+
+@dataclass(frozen=True)
 class StockNewsQuery:
     """东方财富资讯查询。
 

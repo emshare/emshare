@@ -2343,6 +2343,37 @@ _INTERFACES: tuple[Interface, ...] = (
         dataframe_variant="df_hk_hot_rank_em",
     ),
     Interface(
+        name="hk_profile_em",
+        category="hk",
+        desc="港股资料与最新指标：证券资料、公司资料、分红派息与最新指标；由 dataset 和 code 选择口径",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"security"',
+                "security 证券资料 / company 公司资料 / dividend 分红派息 / indicator 最新指标",
+            ),
+            Param(
+                "code",
+                "str",
+                False,
+                '"03900"',
+                "5 位港股代码（保留前导零）",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import hk_profile_em\n"
+            "from em.domain.queries import HkProfileQuery\n\n"
+            'page = hk_profile_em(HkProfileQuery(dataset="security", code="03900"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_hk_profile_em",
+    ),
+    Interface(
         name="hk_stock_list_em",
         category="hk",
         desc="港股列表（主板/创业板，价格与成交额单位为港元，不含 ETF 与债券）",
@@ -4375,6 +4406,7 @@ _PAGING: dict[str, Paging] = {
     "fund_holdings_em": _paging("paginated", 500),
     "fund_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
     "hk_hot_rank_em": _paging("per_dataset", 100),
+    "hk_profile_em": _paging("per_dataset", 500),
     "hk_stock_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
     "income_statement_em": _paging("paginated", 500),
     "index_fund_flow_em": _paging("single_call"),

@@ -638,6 +638,14 @@
 - 源码：`src/em/channels/eastmoney/hk_market/hk_hot_rank/hk_hot_rank_em.py`
 
 
+### `港股资料与最新指标`
+接口：`hk_profile_em`, `df_hk_profile_em`->（DataFrame版）
+描述：港股资料与最新指标：证券资料、公司资料、分红派息与最新指标；由 dataset 和 code 选择口径
+
+- 详情：[hk_profile_em.md](./hk_market/hk_profile_em.md)
+- 源码：`src/em/channels/eastmoney/hk_market/hk_profile/hk_profile_em.py`
+
+
 ### `港股列表`
 接口：`hk_stock_list_em`, `df_hk_stock_list_em`->（DataFrame版）
 描述：港股列表（主板/创业板，价格与成交额单位为港元，不含 ETF 与债券）
