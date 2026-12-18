@@ -151,6 +151,18 @@ from em.channels.eastmoney.ashare_shareholders.shareholder_behavior.shareholder_
 from em.channels.eastmoney.ashare_shareholders.shareholder_data.shareholder_data_em import (
     shareholder_request,
 )
+from em.channels.eastmoney.ashare_stocks.stock_a_stop.stock_a_stop_em import (
+    stock_a_stop_request,
+)
+from em.channels.eastmoney.ashare_stocks.stock_ab_comparison.stock_ab_comparison_em import (
+    stock_ab_comparison_request,
+)
+from em.channels.eastmoney.ashare_stocks.stock_ah_spot.stock_ah_spot_em import (
+    stock_ah_spot_request,
+)
+from em.channels.eastmoney.ashare_stocks.stock_b_spot.stock_b_spot_em import (
+    stock_b_spot_request,
+)
 from em.channels.eastmoney.ashare_stocks.stock_bid_ask.stock_bid_ask_em import (
     stock_bid_ask_request,
 )
@@ -253,7 +265,11 @@ __all__ = [
     "pledge_request",
     "shareholder_behavior_request",
     "shareholder_request",
+    "stock_a_stop_request",
+    "stock_ab_comparison_request",
     "stock_account_request",
+    "stock_ah_spot_request",
+    "stock_b_spot_request",
     "stock_balance_sheet_request",
     "stock_bid_ask_request",
     "stock_business_composition_request",

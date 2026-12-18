@@ -30,7 +30,32 @@ HSGT_HK_SPOT_FIELDS = (
 HSGT_HK_SPOT_PAGE_SIZE = 100
 # 港股通行情使用 33.push2 子域与 fltt=2（价格已是港元原值，不走 fltt=1 缩放）
 HK_GGT_SPOT_HOST = "https://33.push2.eastmoney.com"
-HSGT_HK_SPOT_UT = "bd1d9ddb04089700cf9c27f6f7426281"
+CLIST_GUEST_UT = "bd1d9ddb04089700cf9c27f6f7426281"
+HSGT_HK_SPOT_UT = CLIST_GUEST_UT
+
+# AB/AH 比价、B 股与两网及退市行情（clist 快照；每页 100 条自动翻完）
+PUSH2_DELAY_HOST = "https://push2delay.eastmoney.com"
+B_SPOT_HOST = "https://28.push2.eastmoney.com"
+A_STOP_HOST = "https://40.push2.eastmoney.com"
+STOCK_AB_COMPARISON_FS = "m:1+b:BK0498,m:0+b:BK0498"
+STOCK_AB_COMPARISON_FIELDS = "f201,f202,f203,f196,f200,f197,f152,f12,f13,f14,f1,f2,f4,f3,f199"
+STOCK_AB_COMPARISON_FID = "f199"
+STOCK_AH_SPOT_FS = "b:DLMK0101"
+STOCK_AH_SPOT_FIELDS = "f193,f191,f192,f12,f13,f14,f1,f2,f4,f3,f152,f186,f190,f187,f189,f188"
+STOCK_AH_SPOT_FID = "f3"
+STOCK_B_SPOT_FS = "m:0 t:7,m:1 t:3"
+STOCK_B_SPOT_FIELDS = (
+    "f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f12,f13,f14,f15,f16,f17,f18,f20,f21,f23,"
+    "f24,f25,f22,f11,f62,f128,f136,f115,f152"
+)
+STOCK_B_SPOT_FID = "f12"
+STOCK_A_STOP_FS = "m:0 s:3"
+STOCK_A_STOP_FIELDS = (
+    "f2,f3,f4,f5,f6,f7,f8,f9,f10,f12,f13,f14,f15,f16,f17,f18,f20,f21,f23,f24,"
+    "f25,f22,f11,f62,f128,f136,f115,f152"
+)
+STOCK_A_STOP_FID = "f3"
+STOCK_LIST_PAGE_SIZE = 100
 # 知名港股行情（push2 子域，单页上限 100）
 HK_QUOTE_HOST = "https://69.push2.eastmoney.com"
 HK_FAMOUS_HOST = HK_QUOTE_HOST

@@ -574,6 +574,38 @@
 - 源码：`src/em/channels/eastmoney/ashare_notices/stock_notice/stock_notice_em.py`
 
 
+### `两网及退市行情`
+接口：`stock_a_stop_em`, `df_stock_a_stop_em`->（DataFrame版）
+描述：两网及退市当前板块行情：非全部历史退市名录，价格与成交额人民币、成交量手
+
+- 详情：[stock_a_stop_em.md](./ashare_stocks/stock_a_stop_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_a_stop/stock_a_stop_em.py`
+
+
+### `AB 股比价`
+接口：`stock_ab_comparison_em`, `df_stock_ab_comparison_em`->（DataFrame版）
+描述：AB 股比价：全部 AB 股成对行情；A 股人民币、B 股沪市美元/深市港元，比价取源站值
+
+- 详情：[stock_ab_comparison_em.md](./ashare_stocks/stock_ab_comparison_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_ab_comparison/stock_ab_comparison_em.py`
+
+
+### `AH 股比价`
+接口：`stock_ah_spot_em`, `df_stock_ah_spot_em`->（DataFrame版）
+描述：AH 股比价实时行情：A 股人民币、H 股港元，延迟约 15 分钟；含比价与溢价
+
+- 详情：[stock_ah_spot_em.md](./ashare_stocks/stock_ah_spot_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_ah_spot/stock_ah_spot_em.py`
+
+
+### `B 股实时行情`
+接口：`stock_b_spot_em`, `df_stock_b_spot_em`->（DataFrame版）
+描述：B 股实时行情：沪 B 美元/深 B 港元，成交量手、成交额本地币种；停牌无成交为空
+
+- 详情：[stock_b_spot_em.md](./ashare_stocks/stock_b_spot_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_b_spot/stock_b_spot_em.py`
+
+
 ### `个股五档盘口`
 接口：`stock_bid_ask_em`, `df_stock_bid_ask_em`->（DataFrame版）
 描述：个股五档盘口与行情快照（买卖五档、均价、涨跌停价、外盘、量比）

@@ -248,6 +248,22 @@ _DOC_REGISTRY = {
         "src/em/channels/eastmoney/ashare_stocks/stock_news/stock_news_em.py",
         "docs/interfaces/eastmoney/ashare_stocks/stock_news_em.md",
     ),
+    "stock_ab_comparison_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_ab_comparison/stock_ab_comparison_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_ab_comparison_em.md",
+    ),
+    "stock_ah_spot_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_ah_spot/stock_ah_spot_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_ah_spot_em.md",
+    ),
+    "stock_b_spot_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_b_spot/stock_b_spot_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_b_spot_em.md",
+    ),
+    "stock_a_stop_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_a_stop/stock_a_stop_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_a_stop_em.md",
+    ),
     "stock_analyst_em": (
         "src/em/channels/eastmoney/ashare_stocks/stock_analyst/stock_analyst_em.py",
         "docs/interfaces/eastmoney/ashare_stocks/stock_analyst_em.md",
@@ -663,6 +679,30 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
         "live_custom",
         "hk_famous_spot_live.json",
         "famous",
+        2,
+    ),
+    "stock_ab_comparison_em": (
+        "live_custom",
+        "stock_ab_comparison_live.json",
+        "ab_comparison",
+        2,
+    ),
+    "stock_ah_spot_em": (
+        "live_custom",
+        "stock_ah_spot_live.json",
+        "ah_spot",
+        2,
+    ),
+    "stock_b_spot_em": (
+        "live_custom",
+        "stock_b_spot_live.json",
+        "b_spot",
+        2,
+    ),
+    "stock_a_stop_em": (
+        "live_custom",
+        "stock_a_stop_live.json",
+        "a_stop",
         2,
     ),
     "stock_news_em": (
@@ -1100,6 +1140,10 @@ _LIVE_QUERY_TYPES = {
     "stock_peer_comparison_em": "StockPeerComparisonQuery",
     "stock_account_em": "StockAccountQuery",
     "stock_comment_em": "StockCommentQuery",
+    "stock_ab_comparison_em": "StockAbComparisonQuery",
+    "stock_ah_spot_em": "StockAhSpotQuery",
+    "stock_b_spot_em": "StockBSpotQuery",
+    "stock_a_stop_em": "StockAStopQuery",
     "stock_hot_rank_em": "StockHotRankQuery",
     "hk_hot_rank_em": "HkHotRankQuery",
     "hk_profile_em": "HkProfileQuery",
@@ -1224,6 +1268,10 @@ _SAMPLE_TITLES = {
     "cashflow_annual": "现金流量表-年度（cashflow_annual）",
     "cashflow_period": "现金流量表-报告期（cashflow_period）",
     "famous": "知名港股（famous）",
+    "ab_comparison": "全部 AB 股比价（ab_comparison）",
+    "ah_spot": "全部 AH 股比价（ah_spot）",
+    "b_spot": "全部沪深 B 股行情（b_spot）",
+    "a_stop": "两网及退市当前板块行情（a_stop）",
     "profile": "粉丝特征（profile）",
     "realtime": "实时变动（realtime）",
     "latest": "最新排名（latest）",
@@ -2440,7 +2488,11 @@ def _live_custom_sample(
     if (
         not isinstance(provenance, dict)
         or provenance.get("capture_tool")
-        not in {"tools/capture_live_interface_samples.py", "tools/capture_hk_samples.py"}
+        not in {
+            "tools/capture_live_interface_samples.py",
+            "tools/capture_hk_samples.py",
+            "tools/capture_p3_batch4_precheck_d.py",
+        }
         or not isinstance(provenance.get("sample_rule"), str)
         or "captured live" not in provenance["sample_rule"]
     ):
@@ -2457,7 +2509,11 @@ def _live_custom_sample(
         HkFinancialIndicatorQuery,
         HkHotRankQuery,
         HkProfileQuery,
+        StockAbComparisonQuery,
+        StockAhSpotQuery,
         StockAnalystQuery,
+        StockAStopQuery,
+        StockBSpotQuery,
         StockHotRankQuery,
         StockNewsQuery,
     )
@@ -2513,6 +2569,46 @@ def _live_custom_sample(
             fetch_hk_famous_spot,
             HkFamousSpotQuery,
             dataframe_module.to_hk_stock_list_dataframe,
+        )
+    elif name == "stock_ab_comparison_em":
+        from em.channels.eastmoney.ashare_stocks.stock_ab_comparison.stock_ab_comparison_em import (
+            fetch_stock_ab_comparison,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_stock_ab_comparison,
+            StockAbComparisonQuery,
+            dataframe_module.to_stock_ab_comparison_dataframe,
+        )
+    elif name == "stock_ah_spot_em":
+        from em.channels.eastmoney.ashare_stocks.stock_ah_spot.stock_ah_spot_em import (
+            fetch_stock_ah_spot,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_stock_ah_spot,
+            StockAhSpotQuery,
+            dataframe_module.to_stock_ah_spot_dataframe,
+        )
+    elif name == "stock_b_spot_em":
+        from em.channels.eastmoney.ashare_stocks.stock_b_spot.stock_b_spot_em import (
+            fetch_stock_b_spot,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_stock_b_spot,
+            StockBSpotQuery,
+            dataframe_module.to_stock_b_spot_dataframe,
+        )
+    elif name == "stock_a_stop_em":
+        from em.channels.eastmoney.ashare_stocks.stock_a_stop.stock_a_stop_em import (
+            fetch_stock_a_stop,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_stock_a_stop,
+            StockAStopQuery,
+            dataframe_module.to_stock_a_stop_dataframe,
         )
     else:
         fetch_impl, query_cls, frame_impl = (

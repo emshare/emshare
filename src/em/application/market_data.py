@@ -60,8 +60,12 @@ from em.application.dataframe import (
     to_limit_pool_dataframe,
     to_shareholder_behavior_dataframe,
     to_shareholder_data_dataframe,
+    to_stock_a_stop_dataframe,
+    to_stock_ab_comparison_dataframe,
     to_stock_account_dataframe,
+    to_stock_ah_spot_dataframe,
     to_stock_analyst_dataframe,
+    to_stock_b_spot_dataframe,
     to_stock_balance_sheet_dataframe,
     to_stock_bid_ask_dataframe,
     to_stock_business_composition_dataframe,
@@ -144,7 +148,19 @@ from em.channels.eastmoney.ashare_research.stock_profit_forecast.stock_profit_fo
 from em.channels.eastmoney.ashare_research.stock_research_report.stock_research_report_em import (
     fetch_research_report_page,
 )
+from em.channels.eastmoney.ashare_stocks.stock_a_stop.stock_a_stop_em import (
+    fetch_stock_a_stop,
+)
+from em.channels.eastmoney.ashare_stocks.stock_ab_comparison.stock_ab_comparison_em import (
+    fetch_stock_ab_comparison,
+)
+from em.channels.eastmoney.ashare_stocks.stock_ah_spot.stock_ah_spot_em import (
+    fetch_stock_ah_spot,
+)
 from em.channels.eastmoney.ashare_stocks.stock_analyst.stock_analyst_em import fetch_analyst
+from em.channels.eastmoney.ashare_stocks.stock_b_spot.stock_b_spot_em import (
+    fetch_stock_b_spot,
+)
 from em.channels.eastmoney.ashare_stocks.stock_cyq.stock_cyq_em import (
     calculate_chip_distribution,
 )
@@ -276,10 +292,14 @@ from em.domain.queries import (
     PreMinTrendQuery,
     ShareholderBehaviorQuery,
     ShareholderQuery,
+    StockAbComparisonQuery,
     StockAccountQuery,
+    StockAhSpotQuery,
     StockAnalystQuery,
+    StockAStopQuery,
     StockBalanceSheetQuery,
     StockBidAskQuery,
+    StockBSpotQuery,
     StockBusinessCompositionQuery,
     StockCashFlowStatementQuery,
     StockChangesQuery,
@@ -1941,6 +1961,80 @@ def df_stock_account_em(
     """``stock_account_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
     query = query or StockAccountQuery()
     return to_stock_account_dataframe(stock_account_em(query, settings), query.dataset, columns)
+
+
+def stock_ab_comparison_em(
+    query: StockAbComparisonQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询全部 AB 股比价快照（A 股人民币、B 股按市场美元/港元）。"""
+    query = query or StockAbComparisonQuery()
+    return fetch_stock_ab_comparison(_build_client(settings or Settings.from_env()), query)
+
+
+def df_stock_ab_comparison_em(
+    query: StockAbComparisonQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_ab_comparison_em`` 的 DataFrame 版，输出完整中文列。"""
+    query = query or StockAbComparisonQuery()
+    return to_stock_ab_comparison_dataframe(
+        stock_ab_comparison_em(query, settings), query.dataset, columns
+    )
+
+
+def stock_ah_spot_em(
+    query: StockAhSpotQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询全部 AH 股比价实时行情（约 15 分钟延迟）。"""
+    query = query or StockAhSpotQuery()
+    return fetch_stock_ah_spot(_build_client(settings or Settings.from_env()), query)
+
+
+def df_stock_ah_spot_em(
+    query: StockAhSpotQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_ah_spot_em`` 的 DataFrame 版，输出完整中文列。"""
+    query = query or StockAhSpotQuery()
+    return to_stock_ah_spot_dataframe(stock_ah_spot_em(query, settings), query.dataset, columns)
+
+
+def stock_b_spot_em(
+    query: StockBSpotQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询沪深 B 股实时行情（沪 B 美元、深 B 港元）。"""
+    query = query or StockBSpotQuery()
+    return fetch_stock_b_spot(_build_client(settings or Settings.from_env()), query)
+
+
+def df_stock_b_spot_em(
+    query: StockBSpotQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_b_spot_em`` 的 DataFrame 版，输出完整中文列。"""
+    query = query or StockBSpotQuery()
+    return to_stock_b_spot_dataframe(stock_b_spot_em(query, settings), query.dataset, columns)
+
+
+def stock_a_stop_em(
+    query: StockAStopQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询两网及退市当前板块行情（非全部历史退市名录）。"""
+    query = query or StockAStopQuery()
+    return fetch_stock_a_stop(_build_client(settings or Settings.from_env()), query)
+
+
+def df_stock_a_stop_em(
+    query: StockAStopQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_a_stop_em`` 的 DataFrame 版，输出完整中文列。"""
+    query = query or StockAStopQuery()
+    return to_stock_a_stop_dataframe(stock_a_stop_em(query, settings), query.dataset, columns)
 
 
 def stock_comment_em(

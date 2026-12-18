@@ -3229,3 +3229,126 @@ def to_stock_cyq_dataframe(
     """筹码分布的完整中文列，空结果保留列头。"""
     naming = {**STOCK_CYQ_COLUMNS_ZH, **(columns or {})}
     return _records_frame(series.items, naming, _CYQ_FIELDS)
+
+
+STOCK_AB_COMPARISON_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "序号",
+    "b_code": "B股代码",
+    "b_name": "B股名称",
+    "b_price": "最新价B",
+    "b_change_pct": "涨跌幅B（%）",
+    "a_code": "A股代码",
+    "a_name": "A股名称",
+    "a_price": "最新价A（元）",
+    "a_change_pct": "涨跌幅A（%）",
+    "a_change": "涨跌额A（元）",
+    "ratio": "比价",
+}
+
+
+def to_stock_ab_comparison_dataframe(
+    page: DataRecordPage,
+    dataset: str = "all",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """全部 AB 股比价完整中文列；B 股最新价币种随沪/深 B 变化。"""
+    if dataset != "all":
+        raise ValueError(f"未知 AB 股比价数据集：{dataset!r}")
+    return _named_record_dataframe(page, STOCK_AB_COMPARISON_COLUMNS_ZH, columns)
+
+
+STOCK_AH_SPOT_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "序号",
+    "h_name": "H股名称",
+    "h_code": "H股代码",
+    "h_price_hkd": "最新价-HKD",
+    "h_change_pct": "H股-涨跌幅（%）",
+    "h_change_hkd": "H股-涨跌额（HKD）",
+    "a_code": "A股代码",
+    "a_name": "A股名称",
+    "a_price_rmb": "最新价-RMB",
+    "a_change_pct": "A股-涨跌幅（%）",
+    "ratio": "比价",
+    "premium_pct": "溢价（%）",
+}
+
+
+def to_stock_ah_spot_dataframe(
+    page: DataRecordPage,
+    dataset: str = "all",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """全部 AH 股比价完整中文列；H 股港元、A 股人民币。"""
+    if dataset != "all":
+        raise ValueError(f"未知 AH 股比价数据集：{dataset!r}")
+    return _named_record_dataframe(page, STOCK_AH_SPOT_COLUMNS_ZH, columns)
+
+
+STOCK_B_SPOT_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "序号",
+    "code": "代码",
+    "name": "名称",
+    "price": "最新价",
+    "change_pct": "涨跌幅（%）",
+    "change": "涨跌额",
+    "volume": "成交量（手）",
+    "turnover": "成交额",
+    "amplitude": "振幅（%）",
+    "high": "最高",
+    "low": "最低",
+    "open": "今开",
+    "pre_close": "昨收",
+    "volume_ratio": "量比",
+    "turnover_rate": "换手率（%）",
+    "pe_dynamic": "市盈率-动态",
+    "pb": "市净率",
+    "total_market_cap": "总市值",
+    "float_market_cap": "流通市值",
+    "change_speed": "涨速（%）",
+    "change_5m": "5分钟涨跌（%）",
+    "change_60d": "60日涨跌幅（%）",
+    "change_ytd": "年初至今涨跌幅（%）",
+}
+
+
+def to_stock_b_spot_dataframe(
+    page: DataRecordPage,
+    dataset: str = "all",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """沪深 B 股实时行情完整中文列；价格类币种随沪/深 B 变化。"""
+    if dataset != "all":
+        raise ValueError(f"未知 B 股行情数据集：{dataset!r}")
+    return _named_record_dataframe(page, STOCK_B_SPOT_COLUMNS_ZH, columns)
+
+
+STOCK_A_STOP_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "序号",
+    "code": "代码",
+    "name": "名称",
+    "price": "最新价",
+    "change_pct": "涨跌幅（%）",
+    "change": "涨跌额",
+    "volume": "成交量（手）",
+    "turnover": "成交额",
+    "amplitude": "振幅（%）",
+    "high": "最高",
+    "low": "最低",
+    "open": "今开",
+    "pre_close": "昨收",
+    "volume_ratio": "量比",
+    "turnover_rate": "换手率（%）",
+    "pe_dynamic": "市盈率-动态",
+    "pb": "市净率",
+}
+
+
+def to_stock_a_stop_dataframe(
+    page: DataRecordPage,
+    dataset: str = "all",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """两网及退市当前板块行情完整中文列。"""
+    if dataset != "all":
+        raise ValueError(f"未知两网及退市行情数据集：{dataset!r}")
+    return _named_record_dataframe(page, STOCK_A_STOP_COLUMNS_ZH, columns)

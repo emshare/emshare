@@ -254,6 +254,10 @@ from em import (
 | 沪深港通资金分时 | [stock_hsgt_fund_min_em.md](./stock_connect/stock_hsgt_fund_min_em.md) | `channels/eastmoney/stock_connect/stock_hsgt_fund_min/stock_hsgt_fund_min_em.py` | `stock_hsgt_fund_min_em` / `df_stock_hsgt_fund_min_em` |
 | 港股通标的行情 | [stock_hsgt_sh_hk_spot_em.md](./stock_connect/stock_hsgt_sh_hk_spot_em.md) | `channels/eastmoney/stock_connect/stock_hsgt_sh_hk_spot/stock_hsgt_sh_hk_spot_em.py` | `stock_hsgt_sh_hk_spot_em` / `df_stock_hsgt_sh_hk_spot_em` |
 | A 股与科创板公告统一查询 | [stock_notices_em.md](./ashare_notices/stock_notices_em.md) | `channels/eastmoney/ashare_notices/stock_notice/stock_notice_em.py` | `stock_notices_em` / `df_stock_notices_em` |
+| 两网及退市行情 | [stock_a_stop_em.md](./ashare_stocks/stock_a_stop_em.md) | `channels/eastmoney/ashare_stocks/stock_a_stop/stock_a_stop_em.py` | `stock_a_stop_em` / `df_stock_a_stop_em` |
+| AB 股比价 | [stock_ab_comparison_em.md](./ashare_stocks/stock_ab_comparison_em.md) | `channels/eastmoney/ashare_stocks/stock_ab_comparison/stock_ab_comparison_em.py` | `stock_ab_comparison_em` / `df_stock_ab_comparison_em` |
+| AH 股比价 | [stock_ah_spot_em.md](./ashare_stocks/stock_ah_spot_em.md) | `channels/eastmoney/ashare_stocks/stock_ah_spot/stock_ah_spot_em.py` | `stock_ah_spot_em` / `df_stock_ah_spot_em` |
+| B 股实时行情 | [stock_b_spot_em.md](./ashare_stocks/stock_b_spot_em.md) | `channels/eastmoney/ashare_stocks/stock_b_spot/stock_b_spot_em.py` | `stock_b_spot_em` / `df_stock_b_spot_em` |
 | 个股五档盘口 | [stock_bid_ask_em.md](./ashare_stocks/stock_bid_ask_em.md) | `channels/eastmoney/ashare_stocks/stock_bid_ask/stock_bid_ask_em.py` | `stock_bid_ask_em` / `df_stock_bid_ask_em` |
 | 千股千评 | [stock_comment_em.md](./ashare_stocks/stock_comment_em.md) | `channels/eastmoney/ashare_stocks/stock_comment/stock_comment_em.py` | `stock_comment_em` / `df_stock_comment_em` |
 | 个股筹码分布 | [stock_cyq_em.md](./ashare_stocks/stock_cyq_em.md) | `channels/eastmoney/ashare_stocks/stock_cyq/stock_cyq_em.py` | `stock_cyq_em` / `df_stock_cyq_em` |

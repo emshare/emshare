@@ -32,7 +32,11 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 │   ├── stock_analyst/          # 分析师        │   ├── stock_analyst_em.md
 │   ├── stock_cyq/              # 筹码分布      │   ├── stock_cyq_em.md
 │   ├── stock_intraday/         # 当日逐笔      │   ├── stock_intraday_em.md
-│   └── stock_zh_a_hist_pre_min/ # 含盘前分钟分时│   └── stock_zh_a_hist_pre_min_em.md
+│   ├── stock_zh_a_hist_pre_min/ # 含盘前分钟分时│   ├── stock_zh_a_hist_pre_min_em.md
+│   ├── stock_ab_comparison/    # AB 股比价      │   ├── stock_ab_comparison_em.md
+│   ├── stock_ah_spot/          # AH 股比价      │   ├── stock_ah_spot_em.md
+│   ├── stock_b_spot/           # B 股行情       │   ├── stock_b_spot_em.md
+│   └── stock_a_stop/           # 两网及退市行情 │   └── stock_a_stop_em.md
 ├── ashare_corporate_actions/   # 公司行动      ├── ashare_corporate_actions/
 │   ├── stock_dividend/         # 分红送配      │   ├── stock_dividend_em.md
 │   ├── stock_repurchase/       # 股票回购      │   ├── stock_repurchase_em.md

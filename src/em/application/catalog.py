@@ -3812,6 +3812,70 @@ _INTERFACES: tuple[Interface, ...] = (
         dataframe_variant="df_stock_account_em",
     ),
     Interface(
+        name="stock_ab_comparison_em",
+        category="stock",
+        desc="AB 股比价：全部 AB 股成对行情；A 股人民币、B 股沪市美元/深市港元，比价取源站值",
+        documented=True,
+        inputs=(Param("dataset", "str", False, '"all"', "all 全部 AB 股比价"),),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_ab_comparison_em\n"
+            "from em.domain.queries import StockAbComparisonQuery\n\n"
+            'page = stock_ab_comparison_em(StockAbComparisonQuery(dataset="all"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_ab_comparison_em",
+    ),
+    Interface(
+        name="stock_ah_spot_em",
+        category="stock",
+        desc="AH 股比价实时行情：A 股人民币、H 股港元，延迟约 15 分钟；含比价与溢价",
+        documented=True,
+        inputs=(Param("dataset", "str", False, '"all"', "all 全部 AH 股比价"),),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_ah_spot_em\n"
+            "from em.domain.queries import StockAhSpotQuery\n\n"
+            'page = stock_ah_spot_em(StockAhSpotQuery(dataset="all"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_ah_spot_em",
+    ),
+    Interface(
+        name="stock_b_spot_em",
+        category="stock",
+        desc="B 股实时行情：沪 B 美元/深 B 港元，成交量手、成交额本地币种；停牌无成交为空",
+        documented=True,
+        inputs=(Param("dataset", "str", False, '"all"', "all 全部沪深 B 股"),),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_b_spot_em\n"
+            "from em.domain.queries import StockBSpotQuery\n\n"
+            'page = stock_b_spot_em(StockBSpotQuery(dataset="all"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_b_spot_em",
+    ),
+    Interface(
+        name="stock_a_stop_em",
+        category="stock",
+        desc="两网及退市当前板块行情：非全部历史退市名录，价格与成交额人民币、成交量手",
+        documented=True,
+        inputs=(Param("dataset", "str", False, '"all"', "all 两网及退市当前板块"),),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_a_stop_em\n"
+            "from em.domain.queries import StockAStopQuery\n\n"
+            'page = stock_a_stop_em(StockAStopQuery(dataset="all"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_a_stop_em",
+    ),
+    Interface(
         name="stock_comment_em",
         category="stock",
         desc="千股千评：市场横截面、参与意愿、关注指数、历史评分与机构参与度；由 dataset 和 code 选择口径",
@@ -4548,6 +4612,10 @@ _PAGING: dict[str, Paging] = {
     "stock_peer_comparison_em": _paging("single_call"),
     "stock_connect_em": _paging("per_dataset", 500, 1000, 2000),
     "stock_account_em": _paging("paginated", 500),
+    "stock_a_stop_em": _paging("paginated", 100, default=100),
+    "stock_ab_comparison_em": _paging("paginated", 100, default=100),
+    "stock_ah_spot_em": _paging("paginated", 100, default=100),
+    "stock_b_spot_em": _paging("paginated", 100, default=100),
     "stock_comment_em": _paging("per_dataset", 30, 500),
     "stock_hot_rank_em": _paging("per_dataset", 100),
     "stock_news_em": _paging("per_dataset", 100, 200),

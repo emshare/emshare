@@ -693,6 +693,34 @@ class HkFinancialReportQuery:
 
 
 @dataclass(frozen=True)
+class StockAbComparisonQuery:
+    """AB 股比价快照查询（全部 AB 股比价，当前仅 all 一个数据集）。"""
+
+    dataset: str = "all"
+
+
+@dataclass(frozen=True)
+class StockAhSpotQuery:
+    """AH 股比价实时行情查询（全部 A+H，延迟约 15 分钟，当前仅 all 一个数据集）。"""
+
+    dataset: str = "all"
+
+
+@dataclass(frozen=True)
+class StockBSpotQuery:
+    """沪深 B 股实时行情查询（当前仅 all 一个数据集）。"""
+
+    dataset: str = "all"
+
+
+@dataclass(frozen=True)
+class StockAStopQuery:
+    """两网及退市当前板块行情查询（非全部历史退市名录，当前仅 all 一个数据集）。"""
+
+    dataset: str = "all"
+
+
+@dataclass(frozen=True)
 class StockNewsQuery:
     """东方财富资讯查询。
 

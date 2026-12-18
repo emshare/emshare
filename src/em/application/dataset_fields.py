@@ -2372,3 +2372,97 @@ DATASETS.update(
         ),
     }
 )
+
+_STOCK_AB_COMPARISON_FIELDS = (
+    DatasetField("sequence", "index", "—", "按 f3 降序排序后的序号（1 起）"),
+    DatasetField("b_code", "f201", "—", "B 股代码（沪 B 900xxx / 深 B 200xxx、201xxx）"),
+    DatasetField("b_name", "f203", "—", "B 股名称"),
+    DatasetField(
+        "b_price",
+        "f196",
+        "依市场",
+        "B 股最新价（深 B 200/201xxx 港元，沪 B 900xxx 美元）",
+    ),
+    DatasetField("b_change_pct", "f197", "%", "B 股涨跌幅"),
+    DatasetField("a_code", "f12", "—", "A 股代码"),
+    DatasetField("a_name", "f14", "—", "A 股名称"),
+    DatasetField("a_price", "f2", "元", "A 股最新价（人民币）"),
+    DatasetField("a_change_pct", "f3", "%", "A 股涨跌幅"),
+    DatasetField("a_change", "f4", "元", "A 股涨跌额（人民币）"),
+    DatasetField(
+        "ratio",
+        "f199",
+        "—",
+        "源站比价（已含汇率换算；不能用两边原价直接相除）",
+    ),
+)
+
+_STOCK_AH_SPOT_FIELDS = (
+    DatasetField("sequence", "index", "—", "按 f3 降序排序后的序号（1 起）"),
+    DatasetField("h_name", "f14", "—", "H 股名称"),
+    DatasetField("h_code", "f12", "—", "H 股代码（5 位）"),
+    DatasetField("h_price_hkd", "f2", "港元", "H 股最新价（港元）"),
+    DatasetField("h_change_pct", "f3", "%", "H 股涨跌幅"),
+    DatasetField("h_change_hkd", "f4", "港元", "H 股涨跌额（港元）"),
+    DatasetField("a_code", "f191", "—", "A 股代码（6 位）"),
+    DatasetField("a_name", "f193", "—", "A 股名称"),
+    DatasetField("a_price_rmb", "f186", "元", "A 股最新价（人民币）"),
+    DatasetField("a_change_pct", "f187", "%", "A 股涨跌幅"),
+    DatasetField("ratio", "f189", "—", "源站比价（A/H 换算口径，不用原价直接相除）"),
+    DatasetField("premium_pct", "f188", "%", "源站 A 股溢价率（约 15 分钟延迟）"),
+)
+
+_STOCK_B_SPOT_FIELDS = (
+    DatasetField("sequence", "index", "—", "按 f3 降序排序后的序号（1 起）"),
+    DatasetField("code", "f12", "—", "B 股代码（900/200/201 开头）"),
+    DatasetField("name", "f14", "—", "证券简称"),
+    DatasetField("price", "f2", "依市场", "最新价（沪 B 900xxx 美元 / 深 B 200、201xxx 港元）"),
+    DatasetField("change_pct", "f3", "%", "涨跌幅"),
+    DatasetField("change", "f4", "依市场", "涨跌额（与最新价同币种）"),
+    DatasetField("volume", "f5", "手", "成交量（1 手 = 100 股）"),
+    DatasetField("turnover", "f6", "依市场", "成交额（沪 B 美元 / 深 B 港元）"),
+    DatasetField("amplitude", "f7", "%", "振幅"),
+    DatasetField("high", "f15", "依市场", "最高价（与最新价同币种）"),
+    DatasetField("low", "f16", "依市场", "最低价（与最新价同币种）"),
+    DatasetField("open", "f17", "依市场", "今开（与最新价同币种）"),
+    DatasetField("pre_close", "f18", "依市场", "昨收（与最新价同币种）"),
+    DatasetField("volume_ratio", "f10", "倍", "量比"),
+    DatasetField("turnover_rate", "f8", "%", "换手率"),
+    DatasetField("pe_dynamic", "f9", "倍", "市盈率-动态"),
+    DatasetField("pb", "f23", "倍", "市净率"),
+    DatasetField("total_market_cap", "f20", "依市场", "总市值（沪 B 美元 / 深 B 港元）"),
+    DatasetField("float_market_cap", "f21", "依市场", "流通市值（沪 B 美元 / 深 B 港元）"),
+    DatasetField("change_speed", "f22", "%", "涨速"),
+    DatasetField("change_5m", "f11", "%", "5 分钟涨跌幅"),
+    DatasetField("change_60d", "f24", "%", "60 日涨跌幅"),
+    DatasetField("change_ytd", "f25", "%", "年初至今涨跌幅"),
+)
+
+_STOCK_A_STOP_FIELDS = (
+    DatasetField("sequence", "index", "—", "按 f3 降序排序后的序号（1 起）"),
+    DatasetField("code", "f12", "—", "证券代码（两网及退市当前板块）"),
+    DatasetField("name", "f14", "—", "证券简称"),
+    DatasetField("price", "f2", "元", "最新价（人民币）"),
+    DatasetField("change_pct", "f3", "%", "涨跌幅"),
+    DatasetField("change", "f4", "元", "涨跌额（人民币）"),
+    DatasetField("volume", "f5", "手", "成交量（1 手 = 100 股）"),
+    DatasetField("turnover", "f6", "元", "成交额（人民币）"),
+    DatasetField("amplitude", "f7", "%", "振幅"),
+    DatasetField("high", "f15", "元", "最高价（人民币）"),
+    DatasetField("low", "f16", "元", "最低价（人民币）"),
+    DatasetField("open", "f17", "元", "今开（人民币）"),
+    DatasetField("pre_close", "f18", "元", "昨收（人民币）"),
+    DatasetField("volume_ratio", "f10", "倍", "量比"),
+    DatasetField("turnover_rate", "f8", "%", "换手率"),
+    DatasetField("pe_dynamic", "f9", "倍", "市盈率-动态"),
+    DatasetField("pb", "f23", "倍", "市净率"),
+)
+
+DATASETS.update(
+    {
+        "stock_ab_comparison_em": (Dataset("all", None, _STOCK_AB_COMPARISON_FIELDS),),
+        "stock_ah_spot_em": (Dataset("all", None, _STOCK_AH_SPOT_FIELDS),),
+        "stock_b_spot_em": (Dataset("all", None, _STOCK_B_SPOT_FIELDS),),
+        "stock_a_stop_em": (Dataset("all", None, _STOCK_A_STOP_FIELDS),),
+    }
+)

@@ -47,7 +47,12 @@ em/                                          # 东方财富行情抓取
 │   │   │   ├── stock_analyst/               # 分析师（stock_analyst_em.py，GET）
 │   │   │   ├── stock_cyq/                   # 筹码分布（stock_cyq_em.py，本地算法）
 │   │   │   ├── stock_intraday/              # 当日逐笔成交（stock_intraday_em.py，details/get）
-│   │   │   └── stock_zh_a_hist_pre_min/     # 含盘前分钟的当日分时（stock_zh_a_hist_pre_min_em.py）
+│   │   │   ├── stock_zh_a_hist_pre_min/     # 含盘前分钟的当日分时（stock_zh_a_hist_pre_min_em.py）
+│   │   │   ├── stock_ab_comparison/         # AB 股比价（stock_ab_comparison_em.py）
+│   │   │   ├── stock_ah_spot/               # AH 股比价（stock_ah_spot_em.py）
+│   │   │   ├── stock_b_spot/                # B 股行情（stock_b_spot_em.py）
+│   │   │   ├── stock_a_stop/                # 两网及退市行情（stock_a_stop_em.py）
+│   │   │   └── clist_snapshot.py            # clist 板块快照通用翻页与完整性校验
 │   │   ├── ashare_corporate_actions/        # 公司行动
 │   │   │   ├── stock_dividend/              # 分红送配（stock_dividend_em.py）
 │   │   │   ├── stock_repurchase/            # 股票回购（stock_repurchase_em.py）
