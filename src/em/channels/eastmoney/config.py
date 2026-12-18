@@ -33,6 +33,15 @@ STOCK_RANK_KEYWORD_PATH = "/stockrank/getHotStockRankList"
 STOCK_RANK_APP_ID = "appId01"
 STOCK_RANK_GLOBAL_ID = "786e4c21-70dc-435a-93bb-38"
 
+# 港股人气榜（股吧）与榜单行情补充
+HK_STOCK_RANK_MARKET_TYPE = "000003"
+STOCK_HK_RANK_ALL_CURRENT_PATH = "/stockrank/getAllCurrHkUsList"
+STOCK_HK_RANK_HISTORY_PATH = "/stockrank/getHisHkUsList"
+STOCK_HK_RANK_CURRENT_PATH = "/stockrank/getCurrentHkUsList"
+STOCK_HK_RANK_CURRENT_LATEST_PATH = "/stockrank/getCurrentHkUsLatest"
+# 港股在 push2 行情接口的 secid 市场前缀
+HK_MARKET_ID = "116"
+
 # 资讯接口：财经早餐、全球快讯、个股新闻搜索
 NEWS_LIST_HOST = "https://np-listapi.eastmoney.com"
 NEWS_LIST_PATH = "/comm/web/getNewsByColumns"

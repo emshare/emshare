@@ -1,0 +1,231 @@
+"""东方财富港股个股人气榜：榜单、历史趋势、实时变动与最新排名。
+
+目标地址：https://guba.eastmoney.com/rank/
+字段样本：tests/fixtures/eastmoney/hk_hot_rank_live.json（四个 dataset 案例）
+限量：榜单单次返回前 100 名（另补一次行情请求）；其余按单只港股返回上游当前窗口
+最近人工校验：2026-12-18
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from em.channels.eastmoney import config
+from em.channels.eastmoney.mapping import parse_jsonp
+from em.core.errors import InvalidContentError
+from em.core.transport import HttpClient
+from em.domain.models import DataRecord, DataRecordPage
+from em.domain.queries import HkHotRankQuery
+
+_DATASETS = {"rank", "history", "realtime", "latest"}
+_CODE_RE = re.compile(r"^\d{5}$")
+
+_RANK_FIELDS = ("rank", "code", "name", "price", "change_pct", "change_amount")
+_HISTORY_FIELDS = ("calc_date", "rank", "code")
+_REALTIME_FIELDS = ("calc_time", "rank")
+_LATEST_FIELDS = (
+    "market_type",
+    "market_all_count",
+    "calc_time",
+    "inner_code",
+    "code",
+    "rank",
+    "rank_change",
+    "history_rank_change",
+    "history_rank_change_rank",
+    "flag",
+)
+
+
+def _is_hot_payload(text: str) -> bool:
+    payload = parse_jsonp(text)
+    return isinstance(payload, dict) and payload.get("code") == 0
+
+
+def _is_quote_payload(text: str) -> bool:
+    payload = parse_jsonp(text)
+    return isinstance(payload, dict) and payload.get("rc") == 0
+
+
+def _number(value: Any) -> float | None:
+    if value in (None, "-", ""):
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _hk_code(value: Any) -> str:
+    """上游 ``HK|00700`` / ``00700.HK`` → 5 位港股代码；保持前导零。"""
+    s = str(value or "").strip()
+    if s.startswith("HK|"):
+        s = s[3:]
+    if s.endswith(".HK"):
+        s = s[:-3]
+    return s
+
+
+def _post(client: HttpClient, path: str, payload: dict[str, Any]) -> dict[str, Any]:
+    text = client.post_text(
+        f"{config.EMAPPDATA_HOST}{path}",
+        payload,
+        config.HEADERS,
+        validator=_is_hot_payload,
+    )
+    data = parse_jsonp(text)
+    if not isinstance(data, dict) or data.get("code") != 0:
+        raise InvalidContentError(f"港股人气榜响应失败：{str(data)[:120]}")
+    return data
+
+
+def _rank_payload(code: str | None = None, *, page_size: int = 100) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "appId": config.STOCK_RANK_APP_ID,
+        "globalId": config.STOCK_RANK_GLOBAL_ID,
+        "marketType": config.HK_STOCK_RANK_MARKET_TYPE,
+        "pageNo": 1,
+        "pageSize": page_size,
+    }
+    if code is not None:
+        payload["srcSecurityCode"] = f"HK|{code}"
+    return payload
+
+
+def _quote_map(client: HttpClient, rows: list[Any]) -> dict[str, dict[str, Any]]:
+    secids: list[str] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        code = _hk_code(row.get("sc"))
+        if not _CODE_RE.fullmatch(code):
+            continue
+        secids.append(f"{config.HK_MARKET_ID}.{code}")
+    if not secids:
+        return {}
+    text = client.get_text(
+        f"{config.QUOTE_HOST}{config.ULIST_PATH}",
+        {
+            "ut": "f057cbcbce2a86e2866ab8877db1d059",
+            "fltt": "2",
+            "invt": "2",
+            "fields": "f14,f3,f12,f2",
+            "secids": ",".join(secids),
+        },
+        config.HEADERS,
+        validator=_is_quote_payload,
+    )
+    payload = parse_jsonp(text) or {}
+    rows_out = (payload.get("data") or {}).get("diff") or []
+    return {
+        str(item.get("f12")): item
+        for item in rows_out
+        if isinstance(item, dict) and item.get("f12") is not None
+    }
+
+
+def _record(fields: tuple[str, ...], values: tuple[Any, ...]) -> DataRecord:
+    return DataRecord(fields, values)
+
+
+def _page(fields: tuple[str, ...], items: list[DataRecord]) -> DataRecordPage:
+    return DataRecordPage(fields, len(items), tuple(items))
+
+
+def _rank_items(client: HttpClient, rows: list[Any]) -> list[DataRecord]:
+    quotes = _quote_map(client, rows)
+    items: list[DataRecord] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        code = _hk_code(row.get("sc"))
+        quote = quotes.get(code, {})
+        price = _number(quote.get("f2"))
+        change_pct = _number(quote.get("f3"))
+        change_amount = (
+            round(price * change_pct / 100, 6)
+            if price is not None and change_pct is not None
+            else None
+        )
+        items.append(
+            _record(
+                _RANK_FIELDS,
+                (
+                    row.get("rk"),
+                    code,
+                    quote.get("f14"),
+                    price,
+                    change_pct,
+                    change_amount,
+                ),
+            )
+        )
+    return items
+
+
+def fetch_hot_rank(client: HttpClient, query: HkHotRankQuery) -> DataRecordPage:
+    """按 dataset 取港股人气榜数据；榜单会补一次 ``push2`` 行情请求。"""
+    dataset = query.dataset
+    if not isinstance(dataset, str) or dataset not in _DATASETS:
+        raise ValueError(f"未知港股人气榜数据集：{dataset!r}")
+    code = query.code
+    if dataset != "rank" and (not isinstance(code, str) or not _CODE_RE.fullmatch(code)):
+        raise ValueError(f"{dataset} 的 code 必须是 5 位港股代码（保留前导零），收到 {code!r}")
+
+    if dataset == "rank":
+        payload = _post(client, config.STOCK_HK_RANK_ALL_CURRENT_PATH, _rank_payload())
+        rows = payload.get("data") or []
+        return _page(_RANK_FIELDS, _rank_items(client, rows))
+
+    if dataset == "history":
+        payload = _post(client, config.STOCK_HK_RANK_HISTORY_PATH, _rank_payload(code))
+        rows = payload.get("data") or []
+        return _page(
+            _HISTORY_FIELDS,
+            [
+                _record(_HISTORY_FIELDS, (row.get("calcTime"), row.get("rank"), code))
+                for row in rows
+                if isinstance(row, dict)
+            ],
+        )
+
+    if dataset == "realtime":
+        payload = _post(client, config.STOCK_HK_RANK_CURRENT_PATH, _rank_payload(code))
+        rows = payload.get("data") or []
+        return _page(
+            _REALTIME_FIELDS,
+            [
+                _record(_REALTIME_FIELDS, (row.get("calcTime"), row.get("rank")))
+                for row in rows
+                if isinstance(row, dict)
+            ],
+        )
+
+    payload = _post(client, config.STOCK_HK_RANK_CURRENT_LATEST_PATH, _rank_payload(code))
+    row = payload.get("data") or {}
+    if not isinstance(row, dict) or not row:
+        return _page(_LATEST_FIELDS, [])
+    return _page(
+        _LATEST_FIELDS,
+        [
+            _record(
+                _LATEST_FIELDS,
+                (
+                    row.get("marketType"),
+                    row.get("marketAllCount"),
+                    row.get("calcTime"),
+                    row.get("innerCode"),
+                    _hk_code(row.get("srcSecurityCode")),
+                    row.get("rank"),
+                    row.get("rankChange"),
+                    row.get("hisRankChange"),
+                    row.get("hisRankChange_rank"),
+                    row.get("flag"),
+                ),
+            )
+        ],
+    )
+
+
+__all__ = ["fetch_hot_rank"]

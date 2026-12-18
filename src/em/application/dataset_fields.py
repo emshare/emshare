@@ -1941,3 +1941,57 @@ DATASETS.update(
         ),
     }
 )
+
+DATASETS.update(
+    {
+        "hk_hot_rank_em": (
+            Dataset(
+                "rank",
+                None,
+                (
+                    DatasetField("rank", "rk", "名", "当前港股人气排名"),
+                    DatasetField("code", "sc", "—", "5 位港股代码（上游带 HK 前缀，已去除）"),
+                    DatasetField("name", "f14", "—", "股票名称（榜单补充行情）"),
+                    DatasetField("price", "f2", "港元", "最新价（榜单补充行情）"),
+                    DatasetField("change_pct", "f3", "%", "涨跌幅"),
+                    DatasetField("change_amount", "f2 × f3", "港元", "按最新价与涨跌幅换算"),
+                ),
+            ),
+            Dataset(
+                "history",
+                None,
+                (
+                    DatasetField("calc_date", "calcTime", "—", "计算日期"),
+                    DatasetField("rank", "rank", "名", "当日排名"),
+                    DatasetField("code", "srcSecurityCode", "—", "5 位港股代码（请求参数）"),
+                ),
+            ),
+            Dataset(
+                "realtime",
+                None,
+                (
+                    DatasetField("calc_time", "calcTime", "—", "计算时间"),
+                    DatasetField("rank", "rank", "名", "实时排名"),
+                ),
+            ),
+            Dataset(
+                "latest",
+                None,
+                (
+                    DatasetField("market_type", "marketType", "—", "市场类型"),
+                    DatasetField("market_all_count", "marketAllCount", "只", "全市场股票数"),
+                    DatasetField("calc_time", "calcTime", "—", "计算时间"),
+                    DatasetField("inner_code", "innerCode", "—", "内部代码"),
+                    DatasetField("code", "srcSecurityCode", "—", "5 位港股代码"),
+                    DatasetField("rank", "rank", "名", "当前排名"),
+                    DatasetField("rank_change", "rankChange", "名", "排名变化"),
+                    DatasetField("history_rank_change", "hisRankChange", "名", "历史排名变化"),
+                    DatasetField(
+                        "history_rank_change_rank", "hisRankChange_rank", "名", "历史排名变化名次"
+                    ),
+                    DatasetField("flag", "flag", "—", "上游标记"),
+                ),
+            ),
+        ),
+    }
+)

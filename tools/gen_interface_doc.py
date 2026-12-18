@@ -220,6 +220,10 @@ _DOC_REGISTRY = {
         "src/em/channels/eastmoney/ashare_stocks/stock_hot_rank/stock_hot_rank_em.py",
         "docs/interfaces/eastmoney/ashare_stocks/stock_hot_rank_em.md",
     ),
+    "hk_hot_rank_em": (
+        "src/em/channels/eastmoney/hk_market/hk_hot_rank/hk_hot_rank_em.py",
+        "docs/interfaces/eastmoney/hk_market/hk_hot_rank_em.md",
+    ),
     "stock_news_em": (
         "src/em/channels/eastmoney/ashare_stocks/stock_news/stock_news_em.py",
         "docs/interfaces/eastmoney/ashare_stocks/stock_news_em.md",
@@ -603,6 +607,12 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
         "live_custom",
         "stock_hot_rank_live.json",
         "rank,up,history,profile,realtime,latest,relate,keyword",
+        2,
+    ),
+    "hk_hot_rank_em": (
+        "live_custom",
+        "hk_hot_rank_live.json",
+        "rank,history,realtime,latest",
         2,
     ),
     "stock_news_em": (
@@ -1041,6 +1051,7 @@ _LIVE_QUERY_TYPES = {
     "stock_account_em": "StockAccountQuery",
     "stock_comment_em": "StockCommentQuery",
     "stock_hot_rank_em": "StockHotRankQuery",
+    "hk_hot_rank_em": "HkHotRankQuery",
     "stock_news_em": "StockNewsQuery",
     "stock_analyst_em": "StockAnalystQuery",
     "stock_zh_a_hist_pre_min_em": "PreMinTrendQuery",
@@ -1169,6 +1180,7 @@ _MULTI_DATASET_SAMPLE_NAMES = {
     "stock_hot_rank_em",
     "stock_news_em",
     "stock_analyst_em",
+    "hk_hot_rank_em",
 }
 _MULTI_DATASET_PRINT_ALL_NAMES = {
     "institution_research_em",
@@ -2351,7 +2363,8 @@ def _live_custom_sample(
     provenance = data.get("_provenance")
     if (
         not isinstance(provenance, dict)
-        or provenance.get("capture_tool") != "tools/capture_live_interface_samples.py"
+        or provenance.get("capture_tool")
+        not in {"tools/capture_live_interface_samples.py", "tools/capture_hk_samples.py"}
         or not isinstance(provenance.get("sample_rule"), str)
         or "captured live" not in provenance["sample_rule"]
     ):
@@ -2363,7 +2376,12 @@ def _live_custom_sample(
         fetch_hot_rank,
     )
     from em.channels.eastmoney.ashare_stocks.stock_news.stock_news_em import fetch_news
-    from em.domain.queries import StockAnalystQuery, StockHotRankQuery, StockNewsQuery
+    from em.domain.queries import (
+        HkHotRankQuery,
+        StockAnalystQuery,
+        StockHotRankQuery,
+        StockNewsQuery,
+    )
 
     if name == "stock_news_em":
         fetch_impl, query_cls, frame_impl = (
@@ -2376,6 +2394,16 @@ def _live_custom_sample(
             fetch_analyst,
             StockAnalystQuery,
             dataframe_module.to_stock_analyst_dataframe,
+        )
+    elif name == "hk_hot_rank_em":
+        from em.channels.eastmoney.hk_market.hk_hot_rank.hk_hot_rank_em import (
+            fetch_hot_rank as fetch_hk_hot_rank,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_hk_hot_rank,
+            HkHotRankQuery,
+            dataframe_module.to_hk_hot_rank_dataframe,
         )
     else:
         fetch_impl, query_cls, frame_impl = (

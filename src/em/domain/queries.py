@@ -621,6 +621,19 @@ class StockHotRankQuery:
 
 
 @dataclass(frozen=True)
+class HkHotRankQuery:
+    """港股个股人气榜查询。
+
+    ``dataset``：``rank`` 人气榜前 100 名 / ``history`` 历史趋势 /
+    ``realtime`` 实时变动 / ``latest`` 最新排名。除 ``rank`` 外必须提供
+    5 位港股代码（保留前导零）。
+    """
+
+    dataset: str = "rank"
+    code: str = "00700"
+
+
+@dataclass(frozen=True)
 class StockNewsQuery:
     """东方财富资讯查询。
 

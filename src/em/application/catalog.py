@@ -2312,6 +2312,37 @@ _INTERFACES: tuple[Interface, ...] = (
         dataframe_variant="df_index_list_em",
     ),
     Interface(
+        name="hk_hot_rank_em",
+        category="hk",
+        desc="港股个股人气榜：榜单、历史趋势、实时变动与最新排名；由 dataset 和 code 选择口径",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"rank"',
+                "rank 人气榜前 100 名 / history 历史趋势 / realtime 实时变动 / latest 最新排名",
+            ),
+            Param(
+                "code",
+                "str",
+                False,
+                '"00700"',
+                "5 位港股代码（保留前导零）；rank 不使用",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import hk_hot_rank_em\n"
+            "from em.domain.queries import HkHotRankQuery\n\n"
+            'page = hk_hot_rank_em(HkHotRankQuery(dataset="rank"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_hk_hot_rank_em",
+    ),
+    Interface(
         name="hk_stock_list_em",
         category="hk",
         desc="港股列表（主板/创业板，价格与成交额单位为港元，不含 ETF 与债券）",
@@ -4343,6 +4374,7 @@ _PAGING: dict[str, Paging] = {
     "earnings_schedule_em": _paging("paginated", 500),
     "fund_holdings_em": _paging("paginated", 500),
     "fund_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
+    "hk_hot_rank_em": _paging("per_dataset", 100),
     "hk_stock_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
     "income_statement_em": _paging("paginated", 500),
     "index_fund_flow_em": _paging("single_call"),

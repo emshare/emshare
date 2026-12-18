@@ -95,7 +95,8 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 │   ├── index_list/             # 指数列表      │   ├── index_list_em.md
 │   └── index_fund_flow/        # 大盘指数资金流│   └── index_fund_flow_em.md
 ├── hk_market/                  # 港股市场      ├── hk_market/
-│   └── hk_stock_list/          # 港股列表      │   └── hk_stock_list_em.md
+│   ├── hk_stock_list/          # 港股列表      │   ├── hk_stock_list_em.md
+│   └── hk_hot_rank/            # 港股人气榜    │   └── hk_hot_rank_em.md
 ├── us_market/.gitkeep          # 美股市场      ├── us_market/.gitkeep
 ├── fund_market/                # 基金市场      ├── fund_market/
 │   ├── fund_list/              # 场内基金列表  │   ├── fund_list_em.md

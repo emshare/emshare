@@ -39,6 +39,7 @@ _DOCS = {
     "stock_hot_rank_em": "docs/interfaces/eastmoney/ashare_stocks/stock_hot_rank_em.md",
     "stock_news_em": "docs/interfaces/eastmoney/ashare_stocks/stock_news_em.md",
     "stock_analyst_em": "docs/interfaces/eastmoney/ashare_stocks/stock_analyst_em.md",
+    "hk_hot_rank_em": "docs/interfaces/eastmoney/hk_market/hk_hot_rank_em.md",
 }
 
 

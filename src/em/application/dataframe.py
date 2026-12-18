@@ -2711,6 +2711,44 @@ def to_stock_hot_rank_dataframe(
     return _named_record_dataframe(page, defaults, columns)
 
 
+HK_HOT_RANK_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "rank": {
+        "rank": "当前排名",
+        "code": "代码",
+        "name": "名称",
+        "price": "最新价（港元）",
+        "change_pct": "涨跌幅（%）",
+        "change_amount": "涨跌额（港元）",
+    },
+    "history": {"calc_date": "日期", "rank": "排名", "code": "代码"},
+    "realtime": {"calc_time": "时间", "rank": "排名"},
+    "latest": {
+        "market_type": "市场类型",
+        "market_all_count": "全市场股票数",
+        "calc_time": "计算时间",
+        "inner_code": "内部代码",
+        "code": "证券代码",
+        "rank": "当前排名",
+        "rank_change": "排名变化",
+        "history_rank_change": "历史排名变化",
+        "history_rank_change_rank": "历史排名变化名次",
+        "flag": "标记",
+    },
+}
+
+
+def to_hk_hot_rank_dataframe(
+    page: DataRecordPage,
+    dataset: str = "rank",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """港股人气榜四个 dataset 的完整中文列。"""
+    defaults = HK_HOT_RANK_COLUMNS_ZH.get(dataset)
+    if defaults is None:
+        raise ValueError(f"未知港股人气榜数据集：{dataset}")
+    return _named_record_dataframe(page, defaults, columns)
+
+
 STOCK_NEWS_COLUMNS_ZH: dict[str, dict[str, str]] = {
     "breakfast": {
         "code": "资讯代码",

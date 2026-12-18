@@ -47,6 +47,7 @@ from em.application.dataframe import (
     to_fund_flow_dataframe,
     to_fund_holdings_dataframe,
     to_fund_list_dataframe,
+    to_hk_hot_rank_dataframe,
     to_hk_stock_list_dataframe,
     to_income_statement_dataframe,
     to_index_list_dataframe,
@@ -148,6 +149,9 @@ from em.channels.eastmoney.ashare_stocks.stock_hot_rank.stock_hot_rank_em import
 )
 from em.channels.eastmoney.ashare_stocks.stock_news.stock_news_em import fetch_news
 from em.channels.eastmoney.datacenter import date_span
+from em.channels.eastmoney.hk_market.hk_hot_rank.hk_hot_rank_em import (
+    fetch_hot_rank as fetch_hk_hot_rank,
+)
 from em.channels.eastmoney.network import disconnect_may_be_limited
 from em.core import budget as budget_module
 from em.core.errors import (
@@ -241,6 +245,7 @@ from em.domain.queries import (
     FundFlowQuery,
     FundHoldingsQuery,
     FundListQuery,
+    HkHotRankQuery,
     HkStockListQuery,
     HsgtFundMinQuery,
     HsgtHkSpotQuery,
@@ -1957,6 +1962,24 @@ def df_stock_hot_rank_em(
     """``stock_hot_rank_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
     query = query or StockHotRankQuery()
     return to_stock_hot_rank_dataframe(stock_hot_rank_em(query, settings), query.dataset, columns)
+
+
+def hk_hot_rank_em(
+    query: HkHotRankQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询港股人气榜、历史趋势、实时变动或最新排名。"""
+    query = query or HkHotRankQuery()
+    return fetch_hk_hot_rank(_build_client(settings or Settings.from_env()), query)
+
+
+def df_hk_hot_rank_em(
+    query: HkHotRankQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``hk_hot_rank_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
+    query = query or HkHotRankQuery()
+    return to_hk_hot_rank_dataframe(hk_hot_rank_em(query, settings), query.dataset, columns)
 
 
 def stock_news_em(
