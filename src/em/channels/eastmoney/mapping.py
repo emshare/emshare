@@ -39,6 +39,10 @@ from em.domain.models import (
     StockInfo,
     Trend,
     TrendSeries,
+    UsKline,
+    UsKlineSeries,
+    UsMinutePoint,
+    UsMinuteSeries,
 )
 from em.domain.units import YUAN_PER_WAN, as_float, scaled
 
@@ -165,6 +169,83 @@ def _to_trend(line: Any) -> Trend:
         volume=as_float(parts[5]),
         amount=as_float(parts[6]),
         avg_price2=as_float(parts[7]),
+    )
+
+
+def _market_int(value: Any) -> int | None:
+    number = as_float(value)
+    return int(number) if number is not None else None
+
+
+def to_us_kline_series(
+    data: dict[str, Any], period: str = "day", adjust: str = "none"
+) -> UsKlineSeries:
+    """把美股 kline 响应映射为 ``UsKlineSeries``（美元价格、成交量股）。
+
+    ``klines`` 每项仍为逗号分隔的 11 列：日期、开、收、高、低、成交量、成交额、
+    振幅、涨跌幅、涨跌额、换手率；不做 100 倍缩放，复权差异由上游 ``fqt`` 生效。
+    """
+    block = data.get("data") or {}
+    items = tuple(_to_us_kline(line) for line in (block.get("klines") or []))
+    return UsKlineSeries(
+        code=str(block.get("code", "")),
+        name=str(block.get("name", "")),
+        market=_market_int(block.get("market")),
+        period=period,
+        adjust=adjust,
+        items=items,
+    )
+
+
+def _to_us_kline(line: Any) -> UsKline:
+    parts = str(line).split(",")
+    if len(parts) != 11:
+        raise InvalidContentError(f"美股 K 线记录字段数错误：预期 11 个，收到 {len(parts)} 个")
+    return UsKline(
+        date=str(parts[0] or ""),
+        open=as_float(parts[1]),
+        close=as_float(parts[2]),
+        high=as_float(parts[3]),
+        low=as_float(parts[4]),
+        volume=as_float(parts[5]),
+        amount=as_float(parts[6]),
+        amplitude=as_float(parts[7]),
+        change_pct=as_float(parts[8]),
+        change=as_float(parts[9]),
+        turnover_rate=as_float(parts[10]),
+    )
+
+
+def to_us_minute_series(data: dict[str, Any]) -> UsMinuteSeries:
+    """把美股 trends2 响应映射为 ``UsMinuteSeries``。
+
+    每行依次为 ``时间,开盘,收盘,最高,最低,成交量,成交额,最新价``，时间为北京时间；
+    价格为美元、成交量为股，不沿用 A 股分时的均价/手数语义。
+    """
+    block = data.get("data") or {}
+    items = tuple(_to_us_minute_point(line) for line in (block.get("trends") or []))
+    return UsMinuteSeries(
+        code=str(block.get("code", "")),
+        name=str(block.get("name", "")),
+        market=_market_int(block.get("market")),
+        pre_close=as_float(block.get("preClose")),
+        items=items,
+    )
+
+
+def _to_us_minute_point(line: Any) -> UsMinutePoint:
+    parts = list(str(line).split(","))
+    if len(parts) != 8:
+        raise InvalidContentError(f"美股分钟记录字段数错误：预期 8 个，收到 {len(parts)} 个")
+    return UsMinutePoint(
+        time=str(parts[0] or ""),
+        open=as_float(parts[1]),
+        close=as_float(parts[2]),
+        high=as_float(parts[3]),
+        low=as_float(parts[4]),
+        volume=as_float(parts[5]),
+        amount=as_float(parts[6]),
+        price=as_float(parts[7]),
     )
 
 

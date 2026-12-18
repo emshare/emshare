@@ -125,7 +125,9 @@ em/                                          # 东方财富行情抓取
 │   │   │   ├── hk_financial_indicator/      # 港股历史主要指标（hk_financial_indicator_em.py，F10）
 │   │   │   ├── hk_financial_report/         # 港股三表（hk_financial_report_em.py，F10）
 │   │   │   └── hk_famous_spot/              # 知名港股行情（hk_famous_spot_em.py，push2）
-│   │   ├── us_market/.gitkeep               # 美股市场（占位）
+│   │   ├── us_market/                       # 美股市场
+│   │   │   ├── us_stock_kline/              # 美股历史 K 线（us_stock_kline_em.py）
+│   │   │   └── us_stock_min/                # 美股最近窗口分钟（us_stock_min_em.py）
 │   │   ├── fund_market/                     # 基金市场
 │   │   │   ├── fund_list/                   # 场内基金列表（fund_list_em.py）
 │   │   │   └── fund_holdings/               # 机构投资者持仓（fund_holdings_em.py）
@@ -213,5 +215,5 @@ em/                                          # 东方财富行情抓取
 └── .env                                     # 环境变量（不入库，含代理 API 凭证；模板在 src/em/env.example）
 ```
 
-> - `us_market/`、`bond_market/`、`global_indices/`、`forex_market/`、`gold_market/`、`option_market/`、`futures_market/`、`special_quotes/` 仍为空占位；其余已登记目录均有对应实现与接口文档。
+> - `bond_market/`、`global_indices/`、`forex_market/`、`gold_market/`、`option_market/`、`futures_market/`、`special_quotes/` 仍为空占位；其余已登记目录均有对应实现与接口文档。
 > - `.env`、`uv.lock`、`123.txt` 不纳入接口文档视野，仅在此标注存在。

@@ -56,6 +56,17 @@ STOCK_A_STOP_FIELDS = (
 )
 STOCK_A_STOP_FID = "f3"
 STOCK_LIST_PAGE_SIZE = 100
+
+# 美股 K 线（push2his 子域；美元计价、成交量为股）
+US_KLINE_HOST = "https://63.push2his.eastmoney.com"
+US_KLINE_FIELDS1 = "f1,f2,f3,f4,f5,f6"
+US_KLINE_FIELDS2 = "f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61"
+US_KLINE_LMT = "1000000"
+# 美股分钟（trends2，仅最近 5 个交易日；时间戳为北京时间）
+US_MIN_HOST = "https://push2his.eastmoney.com"
+US_MIN_FIELDS1 = "f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13"
+US_MIN_FIELDS2 = "f51,f52,f53,f54,f55,f56,f57,f58"
+US_MIN_NDAYS = 5
 # 知名港股行情（push2 子域，单页上限 100）
 HK_QUOTE_HOST = "https://69.push2.eastmoney.com"
 HK_FAMOUS_HOST = HK_QUOTE_HOST

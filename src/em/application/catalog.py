@@ -1088,6 +1088,44 @@ _TREND_SERIES_FIELDS = (
     ("ndays", "int", "—", "分时天数"),
     ("items", "tuple[Trend, ...]", "—", "分时点序列，按时间升序"),
 )
+_US_KLINE_FIELDS = (
+    ("date", "str", "—", "交易日期 YYYY-MM-DD"),
+    ("open", "float | None", "美元", "开盘价"),
+    ("close", "float | None", "美元", "收盘价"),
+    ("high", "float | None", "美元", "最高价"),
+    ("low", "float | None", "美元", "最低价"),
+    ("volume", "float | None", "股", "成交量（股，不是手）"),
+    ("amount", "float | None", "美元", "成交额"),
+    ("amplitude", "float | None", "%", "振幅"),
+    ("change_pct", "float | None", "%", "涨跌幅"),
+    ("change", "float | None", "美元", "涨跌额"),
+    ("turnover_rate", "float | None", "%", "换手率"),
+)
+_US_KLINE_SERIES_FIELDS = (
+    ("code", "str", "—", "股票代码（ticker，如 NVDA）"),
+    ("name", "str", "—", "证券简称"),
+    ("market", "int | None", "—", "行情市场号 f13（如 105）"),
+    ("period", "str", "—", "实际生效周期 day / week / month"),
+    ("adjust", "str", "—", "实际生效复权 none / qfq / hfq"),
+    ("items", "tuple[UsKline, ...]", "—", "K 线序列，按日期升序"),
+)
+_US_MIN_FIELDS = (
+    ("time", "str", "—", "时间（北京时间，YYYY-MM-DD HH:MM）"),
+    ("open", "float | None", "美元", "该分钟开盘"),
+    ("close", "float | None", "美元", "该分钟收盘"),
+    ("high", "float | None", "美元", "该分钟最高"),
+    ("low", "float | None", "美元", "该分钟最低"),
+    ("volume", "float | None", "股", "成交量（股，不是手）"),
+    ("amount", "float | None", "美元", "成交额"),
+    ("price", "float | None", "美元", "最新价"),
+)
+_US_MIN_SERIES_FIELDS = (
+    ("code", "str", "—", "股票代码（ticker，如 TSLA）"),
+    ("name", "str", "—", "证券简称"),
+    ("market", "int | None", "—", "行情市场号 f13（如 105）"),
+    ("pre_close", "float | None", "美元", "昨收"),
+    ("items", "tuple[UsMinutePoint, ...]", "—", "最近窗口分钟点，按时间升序"),
+)
 _INDEX_LIST_PAGE_FIELDS = (
     ("total", "int", "—", "该系列指数总数"),
     ("items", "tuple[IndexQuote, ...]", "—", "本页指数"),
@@ -2028,6 +2066,65 @@ _INTERFACES: tuple[Interface, ...] = (
             "assert [q.code for q in page.items] == sorted(q.code for q in page.items)"
         ),
         dataframe_variant="df_stock_list_all_em",
+    ),
+    Interface(
+        name="us_stock_kline_em",
+        category="kline",
+        desc="美股历史 K 线（显式 secid，日/周/月，前/后/不复权；美元价格、成交量股）",
+        documented=True,
+        inputs=(
+            Param("secid", "str", False, '"105.NVDA"', "美股代码 f13.f12，如 105.NVDA / 105.BRK_A"),
+            Param("period", "str", False, '"day"', "周期：day 日 / week 周 / month 月，非法值报错"),
+            Param(
+                "adjust",
+                "str",
+                False,
+                '"none"',
+                "复权：none 不复权 / qfq 前复权 / hfq 后复权，非法值报错",
+            ),
+            Param("beg", "str", False, '"19700101"', "起始日期 YYYYMMDD，0 表示不限"),
+            Param("end", "str", False, '"22220101"', "结束日期 YYYYMMDD"),
+        ),
+        outputs=tuple(Field(*f) for f in _US_KLINE_FIELDS),
+        container_fields=tuple(Field(*f) for f in _US_KLINE_SERIES_FIELDS),
+        example=(
+            "from em import us_stock_kline_em\n"
+            "from em.domain.queries import UsKlineQuery\n\n"
+            "query = UsKlineQuery(\n"
+            '    secid="105.NVDA", period="day", adjust="qfq", beg="20240601", end="20240620"\n'
+            ")\n"
+            "series = us_stock_kline_em(query)\n"
+            "print(series.code, series.name, len(series.items))\n"
+            "for k in series.items[:2]:\n"
+            "    print(k.date, k.open, k.close, k.change_pct)"
+        ),
+        dataframe_variant="df_us_stock_kline_em",
+    ),
+    Interface(
+        name="us_stock_min_em",
+        category="trends",
+        desc="美股最近窗口分钟行情（北京时间，仅最近 5 个交易日；美元价格、成交量股）",
+        documented=True,
+        inputs=(
+            Param("secid", "str", False, '"105.TSLA"', "美股代码 f13.f12，如 105.TSLA"),
+            Param(
+                "start_date", "str | None", False, "None", "本地筛选开始时间 YYYY-MM-DD HH:MM[:SS]"
+            ),
+            Param(
+                "end_date", "str | None", False, "None", "本地筛选结束时间 YYYY-MM-DD HH:MM[:SS]"
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _US_MIN_FIELDS),
+        container_fields=tuple(Field(*f) for f in _US_MIN_SERIES_FIELDS),
+        example=(
+            "from em import us_stock_min_em\n"
+            "from em.domain.queries import UsMinuteQuery\n\n"
+            'series = us_stock_min_em(UsMinuteQuery(secid="105.TSLA"))\n'
+            "print(series.code, series.name, len(series.items))\n"
+            "for t in series.items[:2]:\n"
+            "    print(t.time, t.open, t.close, t.price)"
+        ),
+        dataframe_variant="df_us_stock_min_em",
     ),
     Interface(
         name="stock_kline_em",
@@ -4637,6 +4734,8 @@ _PAGING: dict[str, Paging] = {
     "stock_info_em": _paging("single_call"),
     "stock_issuance_em": _paging("paginated", 500),
     "stock_kline_em": _paging("single_call"),
+    "us_stock_kline_em": _paging("single_call"),
+    "us_stock_min_em": _paging("single_call"),
     "stock_limit_pool_em": _paging("single_call"),
     "stock_list_all_em": _paging("paginated", 100, default=100),
     "stock_list_em": _paging("paginated", 20, 100, default=20, automatic=False),

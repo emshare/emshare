@@ -106,7 +106,9 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 │   ├── hk_financial_indicator/ # 港股历史指标  │   ├── hk_financial_indicator_em.md
 │   ├── hk_financial_report/    # 港股三表      │   ├── hk_financial_report_em.md
 │   └── hk_famous_spot/         # 知名港股      │   └── hk_famous_spot_em.md
-├── us_market/.gitkeep          # 美股市场      ├── us_market/.gitkeep
+├── us_market/                  # 美股市场      ├── us_market/
+│   ├── us_stock_kline/         # 美股历史 K 线  │   ├── us_stock_kline_em.md
+│   └── us_stock_min/           # 美股分钟      │   └── us_stock_min_em.md
 ├── fund_market/                # 基金市场      ├── fund_market/
 │   ├── fund_list/              # 场内基金列表  │   ├── fund_list_em.md
 │   └── fund_holdings/          # 机构投资者持仓│   └── fund_holdings_em.md
@@ -131,4 +133,4 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 └── __init__.py
 ```
 
-> `us_market/`、`bond_market/`、`global_indices/`、`forex_market/`、`gold_market/`、`option_market/`、`futures_market/`、`special_quotes/` 仍为空占位；其余已登记目录均有对应实现与接口文档。
+> `bond_market/`、`global_indices/`、`forex_market/`、`gold_market/`、`option_market/`、`futures_market/`、`special_quotes/` 仍为空占位；其余已登记目录均有对应实现与接口文档。

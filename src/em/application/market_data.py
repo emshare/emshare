@@ -94,6 +94,8 @@ from em.application.dataframe import (
     to_stock_suspension_dataframe,
     to_stock_valuation_dataframe,
     to_trend_dataframe,
+    to_us_stock_kline_dataframe,
+    to_us_stock_min_dataframe,
 )
 from em.application.fund_flows import (
     board_fund_flow_component_em as board_fund_flow_component_em,
@@ -180,6 +182,12 @@ from em.channels.eastmoney.hk_market.hk_hot_rank.hk_hot_rank_em import (
 )
 from em.channels.eastmoney.hk_market.hk_profile.hk_profile_em import fetch_hk_profile
 from em.channels.eastmoney.network import disconnect_may_be_limited
+from em.channels.eastmoney.us_market.us_stock_kline.us_stock_kline_em import (
+    fetch_us_stock_kline,
+)
+from em.channels.eastmoney.us_market.us_stock_min.us_stock_min_em import (
+    fetch_us_stock_min,
+)
 from em.core import budget as budget_module
 from em.core.errors import (
     EgressRetryStopped,
@@ -239,6 +247,8 @@ from em.domain.models import (
     StockInfo,
     StockNotice,
     TrendSeries,
+    UsKlineSeries,
+    UsMinuteSeries,
 )
 from em.domain.queries import (
     BalanceSheetQuery,
@@ -324,6 +334,8 @@ from em.domain.queries import (
     StockSuspensionQuery,
     StockValuationQuery,
     TrendQuery,
+    UsKlineQuery,
+    UsMinuteQuery,
 )
 
 if TYPE_CHECKING:
@@ -834,6 +846,40 @@ def df_stock_kline_em(
 ) -> pd.DataFrame:
     """``stock_kline_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_kline_dataframe(stock_kline_em(query, settings), columns)
+
+
+def us_stock_kline_em(
+    query: UsKlineQuery | None = None, settings: Settings | None = None
+) -> UsKlineSeries:
+    """抓取美股历史 K 线，返回美元/股口径的 ``UsKlineSeries``。"""
+    query = query or UsKlineQuery()
+    return fetch_us_stock_kline(_build_client(settings or Settings.from_env()), query)
+
+
+def df_us_stock_kline_em(
+    query: UsKlineQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``us_stock_kline_em`` 的 DataFrame 版（美元/股中文列名）。"""
+    return to_us_stock_kline_dataframe(us_stock_kline_em(query, settings), columns)
+
+
+def us_stock_min_em(
+    query: UsMinuteQuery | None = None, settings: Settings | None = None
+) -> UsMinuteSeries:
+    """抓取美股最近窗口分钟，返回美元/股且时间为北京时间的 ``UsMinuteSeries``。"""
+    query = query or UsMinuteQuery()
+    return fetch_us_stock_min(_build_client(settings or Settings.from_env()), query)
+
+
+def df_us_stock_min_em(
+    query: UsMinuteQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``us_stock_min_em`` 的 DataFrame 版（美元/股中文列名）。"""
+    return to_us_stock_min_dataframe(us_stock_min_em(query, settings), columns)
 
 
 def stock_trends_em(

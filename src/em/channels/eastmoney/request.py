@@ -116,6 +116,57 @@ class KlineRequest:
 
 
 @dataclass(frozen=True)
+class UsKlineRequest:
+    """美股 K 线请求句柄：secid 显式形如 ``105.NVDA``，美元计价。"""
+
+    secid: str
+    klt: int
+    fqt: int
+    beg: str
+    end: str
+    period: str = "day"
+    adjust: str = "none"
+    lmt: str = config.US_KLINE_LMT
+    host: str = config.US_KLINE_HOST
+
+    def url(self) -> str:
+        return f"{self.host}{config.KLINE_PATH}"
+
+    def params(self) -> dict[str, Any]:
+        return {
+            "secid": self.secid,
+            "fields1": config.US_KLINE_FIELDS1,
+            "fields2": config.US_KLINE_FIELDS2,
+            "klt": str(self.klt),
+            "fqt": str(self.fqt),
+            "beg": self.beg,
+            "end": self.end,
+            "lmt": self.lmt,
+        }
+
+
+@dataclass(frozen=True)
+class UsMinuteRequest:
+    """美股最近窗口分钟请求句柄：secid 显式形如 ``105.TSLA``。"""
+
+    secid: str
+    ndays: int = config.US_MIN_NDAYS
+    host: str = config.US_MIN_HOST
+
+    def url(self) -> str:
+        return f"{self.host}{config.TRENDS_PATH}"
+
+    def params(self) -> dict[str, Any]:
+        return {
+            "fields1": config.US_MIN_FIELDS1,
+            "fields2": config.US_MIN_FIELDS2,
+            "iscr": "0",
+            "ndays": str(self.ndays),
+            "secid": self.secid,
+        }
+
+
+@dataclass(frozen=True)
 class TrendsRequest:
     """trends2 接口请求句柄：host/secid/ndays。"""
 

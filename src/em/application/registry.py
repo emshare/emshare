@@ -216,6 +216,12 @@ from em.channels.eastmoney.stock_connect.stock_hsgt_fund_min.stock_hsgt_fund_min
 from em.channels.eastmoney.stock_connect.stock_hsgt_sh_hk_spot.stock_hsgt_sh_hk_spot_em import (
     stock_hsgt_sh_hk_spot_request,
 )
+from em.channels.eastmoney.us_market.us_stock_kline.us_stock_kline_em import (
+    us_stock_kline_request,
+)
+from em.channels.eastmoney.us_market.us_stock_min.us_stock_min_em import (
+    us_stock_min_request,
+)
 
 __all__ = [
     "FINANCIAL_INDICATOR_SCHEMAS",
@@ -303,4 +309,6 @@ __all__ = [
     "stock_valuation_request",
     "stock_zh_a_hist_pre_min_request",
     "trends_request",
+    "us_stock_kline_request",
+    "us_stock_min_request",
 ]

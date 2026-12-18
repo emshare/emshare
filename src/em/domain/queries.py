@@ -39,6 +39,32 @@ class KlineQuery:
 
 
 @dataclass(frozen=True)
+class UsKlineQuery:
+    """美股历史 K 线查询（显式 secid，日/周/月，前/后/不复权）。
+
+    ``secid`` 必须是 ``f13.f12`` 形式（如 ``105.NVDA``）；美元计价、成交量为股。
+    """
+
+    secid: str = "105.NVDA"
+    period: str = "day"  # day / week / month
+    adjust: str = "none"  # none / qfq / hfq
+    beg: str = "19700101"
+    end: str = "22220101"
+
+
+@dataclass(frozen=True)
+class UsMinuteQuery:
+    """美股最近窗口分钟查询（secid 形如 ``105.TSLA``，仅最近 5 个交易日）。
+
+    ``start_date`` / ``end_date`` 只对返回的最近窗口做本地筛选，不扩大窗口。
+    """
+
+    secid: str = "105.TSLA"
+    start_date: str | None = None
+    end_date: str | None = None
+
+
+@dataclass(frozen=True)
 class TrendQuery:
     """分时行情（trends2，ndays 日分时）。"""
 

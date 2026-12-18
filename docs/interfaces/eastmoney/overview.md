@@ -38,6 +38,14 @@
 - 源码：`src/em/channels/eastmoney/ashare_stocks/stock_kline/stock_kline_em.py`
 
 
+### `美股历史 K 线`
+接口：`us_stock_kline_em`, `df_us_stock_kline_em`->（DataFrame版）
+描述：美股历史 K 线（显式 secid，日/周/月，前/后/不复权；美元价格、成交量股）
+
+- 详情：[us_stock_kline_em.md](./us_market/us_stock_kline_em.md)
+- 源码：`src/em/channels/eastmoney/us_market/us_stock_kline/us_stock_kline_em.py`
+
+
 ### `当日逐笔成交`
 接口：`stock_intraday_em`, `df_stock_intraday_em`->（DataFrame版）
 描述：当日逐笔成交快照（details，一次返回采集时点前的当日全部逐笔）
@@ -60,6 +68,14 @@
 
 - 详情：[stock_zh_a_hist_pre_min_em.md](./ashare_stocks/stock_zh_a_hist_pre_min_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_stocks/stock_zh_a_hist_pre_min/stock_zh_a_hist_pre_min_em.py`
+
+
+### `美股历史分钟`
+接口：`us_stock_min_em`, `df_us_stock_min_em`->（DataFrame版）
+描述：美股最近窗口分钟行情（北京时间，仅最近 5 个交易日；美元价格、成交量股）
+
+- 详情：[us_stock_min_em.md](./us_market/us_stock_min_em.md)
+- 源码：`src/em/channels/eastmoney/us_market/us_stock_min/us_stock_min_em.py`
 
 
 ### `板块成分股资金流`

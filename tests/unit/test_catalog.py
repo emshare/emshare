@@ -328,7 +328,7 @@ def test_list_categories() -> None:
         {"类目": "hk", "接口数": 7},
         {"类目": "index", "接口数": 1},
         {"类目": "issuance", "接口数": 1},
-        {"类目": "kline", "接口数": 2},
+        {"类目": "kline", "接口数": 3},
         {"类目": "market", "接口数": 2},
         {"类目": "notice", "接口数": 1},
         {"类目": "pledge", "接口数": 1},
@@ -337,7 +337,7 @@ def test_list_categories() -> None:
         {"类目": "shareholder", "接口数": 2},
         {"类目": "stock", "接口数": 10},
         {"类目": "stock_connect", "接口数": 3},
-        {"类目": "trends", "接口数": 3},
+        {"类目": "trends", "接口数": 4},
     ]
 
 

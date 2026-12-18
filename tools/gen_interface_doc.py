@@ -364,6 +364,14 @@ _DOC_REGISTRY = {
         "src/em/channels/eastmoney/ashare_stocks/stock_kline/stock_kline_em.py",
         "docs/interfaces/eastmoney/ashare_stocks/stock_kline_em.md",
     ),
+    "us_stock_kline_em": (
+        "src/em/channels/eastmoney/us_market/us_stock_kline/us_stock_kline_em.py",
+        "docs/interfaces/eastmoney/us_market/us_stock_kline_em.md",
+    ),
+    "us_stock_min_em": (
+        "src/em/channels/eastmoney/us_market/us_stock_min/us_stock_min_em.py",
+        "docs/interfaces/eastmoney/us_market/us_stock_min_em.md",
+    ),
     "board_kline_em": (
         "src/em/channels/eastmoney/ashare_boards/board_kline/board_kline_em.py",
         "docs/interfaces/eastmoney/ashare_boards/board_kline_em.md",
@@ -703,6 +711,18 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
         "live_custom",
         "stock_a_stop_live.json",
         "a_stop",
+        2,
+    ),
+    "us_stock_kline_em": (
+        "live_custom",
+        "us_stock_kline_live.json",
+        "nvda_daily_qfq",
+        2,
+    ),
+    "us_stock_min_em": (
+        "live_custom",
+        "us_stock_min_live.json",
+        "tsla_5d",
         2,
     ),
     "stock_news_em": (
@@ -1144,6 +1164,8 @@ _LIVE_QUERY_TYPES = {
     "stock_ah_spot_em": "StockAhSpotQuery",
     "stock_b_spot_em": "StockBSpotQuery",
     "stock_a_stop_em": "StockAStopQuery",
+    "us_stock_kline_em": "UsKlineQuery",
+    "us_stock_min_em": "UsMinuteQuery",
     "stock_hot_rank_em": "StockHotRankQuery",
     "hk_hot_rank_em": "HkHotRankQuery",
     "hk_profile_em": "HkProfileQuery",
@@ -1272,6 +1294,8 @@ _SAMPLE_TITLES = {
     "ah_spot": "全部 AH 股比价（ah_spot）",
     "b_spot": "全部沪深 B 股行情（b_spot）",
     "a_stop": "两网及退市当前板块行情（a_stop）",
+    "nvda_daily_qfq": "NVDA 日线前复权窗口（nvda_daily_qfq）",
+    "tsla_5d": "TSLA 最近 5 个交易日分钟（tsla_5d）",
     "profile": "粉丝特征（profile）",
     "realtime": "实时变动（realtime）",
     "latest": "最新排名（latest）",
@@ -2492,6 +2516,7 @@ def _live_custom_sample(
             "tools/capture_live_interface_samples.py",
             "tools/capture_hk_samples.py",
             "tools/capture_p3_batch4_precheck_d.py",
+            "tools/capture_p3_batch4_precheck_c.py",
         }
         or not isinstance(provenance.get("sample_rule"), str)
         or "captured live" not in provenance["sample_rule"]
@@ -2516,6 +2541,8 @@ def _live_custom_sample(
         StockBSpotQuery,
         StockHotRankQuery,
         StockNewsQuery,
+        UsKlineQuery,
+        UsMinuteQuery,
     )
 
     if name == "stock_news_em":
@@ -2610,6 +2637,26 @@ def _live_custom_sample(
             StockAStopQuery,
             dataframe_module.to_stock_a_stop_dataframe,
         )
+    elif name == "us_stock_kline_em":
+        from em.channels.eastmoney.us_market.us_stock_kline.us_stock_kline_em import (
+            fetch_us_stock_kline,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_us_stock_kline,
+            UsKlineQuery,
+            dataframe_module.to_us_stock_kline_dataframe,
+        )
+    elif name == "us_stock_min_em":
+        from em.channels.eastmoney.us_market.us_stock_min.us_stock_min_em import (
+            fetch_us_stock_min,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_us_stock_min,
+            UsMinuteQuery,
+            dataframe_module.to_us_stock_min_dataframe,
+        )
     else:
         fetch_impl, query_cls, frame_impl = (
             fetch_hot_rank,
@@ -2652,10 +2699,13 @@ def _live_custom_sample(
         else:
             page_fields = tuple(page.items[0].__dataclass_fields__) if page.items else ()
             item_lines = [repr(item) for item in page.items[:rows]]
+        total_line = (
+            f"total: {page.total}" if hasattr(page, "total") else f"共 {len(page.items)} 条"
+        )
         domain_lines.extend(
             [
                 *heading,
-                f"total: {page.total}",
+                total_line,
                 *item_lines,
                 "",
             ]

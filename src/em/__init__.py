@@ -85,6 +85,8 @@ from em.application.dataframe import (
     to_stock_profit_forecast_dataframe,
     to_stock_research_report_dataframe,
     to_trend_dataframe,
+    to_us_stock_kline_dataframe,
+    to_us_stock_min_dataframe,
 )
 from em.application.market_data import (
     balance_sheet_em,
@@ -201,6 +203,8 @@ from em.application.market_data import (
     df_stock_trends_em,
     df_stock_valuation_em,
     df_stock_zh_a_hist_pre_min_em,
+    df_us_stock_kline_em,
+    df_us_stock_min_em,
     earnings_express_em,
     earnings_forecast_em,
     earnings_report_em,
@@ -265,6 +269,8 @@ from em.application.market_data import (
     stock_trends_em,
     stock_valuation_em,
     stock_zh_a_hist_pre_min_em,
+    us_stock_kline_em,
+    us_stock_min_em,
 )
 from em.application.resolve import (
     BoardRef,
@@ -443,6 +449,8 @@ __all__ = [
     "df_stock_trends_em",
     "df_stock_valuation_em",
     "df_stock_zh_a_hist_pre_min_em",
+    "df_us_stock_kline_em",
+    "df_us_stock_min_em",
     "earnings_express_em",
     "earnings_forecast_em",
     "earnings_report_em",
@@ -568,5 +576,9 @@ __all__ = [
     "to_stock_profit_forecast_dataframe",
     "to_stock_research_report_dataframe",
     "to_trend_dataframe",
+    "to_us_stock_kline_dataframe",
+    "to_us_stock_min_dataframe",
     "trends_by_name",
+    "us_stock_kline_em",
+    "us_stock_min_em",
 ]

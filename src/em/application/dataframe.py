@@ -57,6 +57,8 @@ from em.domain.models import (
     StockInfo,
     StockNotice,
     TrendSeries,
+    UsKlineSeries,
+    UsMinuteSeries,
 )
 
 if TYPE_CHECKING:
@@ -3352,3 +3354,50 @@ def to_stock_a_stop_dataframe(
     if dataset != "all":
         raise ValueError(f"未知两网及退市行情数据集：{dataset!r}")
     return _named_record_dataframe(page, STOCK_A_STOP_COLUMNS_ZH, columns)
+
+
+US_STOCK_KLINE_COLUMNS_ZH: dict[str, str] = {
+    "date": "日期",
+    "open": "开盘（美元）",
+    "close": "收盘（美元）",
+    "high": "最高（美元）",
+    "low": "最低（美元）",
+    "volume": "成交量（股）",
+    "amount": "成交额（美元）",
+    "amplitude": "振幅（%）",
+    "change_pct": "涨跌幅（%）",
+    "change": "涨跌额（美元）",
+    "turnover_rate": "换手率（%）",
+}
+_US_STOCK_KLINE_ORDER = tuple(US_STOCK_KLINE_COLUMNS_ZH)
+
+
+def to_us_stock_kline_dataframe(
+    series: UsKlineSeries,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """美股 K 线完整中文列（美元/股口径），空序列保留列头。"""
+    naming = _column_names(US_STOCK_KLINE_COLUMNS_ZH, columns)
+    return _records_frame(series.items, naming, _US_STOCK_KLINE_ORDER)
+
+
+US_STOCK_MIN_COLUMNS_ZH: dict[str, str] = {
+    "time": "时间（北京时间）",
+    "open": "开盘（美元）",
+    "close": "收盘（美元）",
+    "high": "最高（美元）",
+    "low": "最低（美元）",
+    "volume": "成交量（股）",
+    "amount": "成交额（美元）",
+    "price": "最新价（美元）",
+}
+_US_STOCK_MIN_ORDER = tuple(US_STOCK_MIN_COLUMNS_ZH)
+
+
+def to_us_stock_min_dataframe(
+    series: UsMinuteSeries,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """美股最近窗口分钟完整中文列（北京时间、美元、股），空序列保留列头。"""
+    naming = _column_names(US_STOCK_MIN_COLUMNS_ZH, columns)
+    return _records_frame(series.items, naming, _US_STOCK_MIN_ORDER)

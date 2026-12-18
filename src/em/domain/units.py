@@ -15,6 +15,7 @@ Pct = Annotated[float | None, "unit:%"]
 Lot = Annotated[float | None, "unit:手"]
 Point = Annotated[float | None, "unit:点"]  # 指数点位
 Hkd = Annotated[float | None, "unit:港元"]
+Usd = Annotated[float | None, "unit:美元"]
 Shares = Annotated[float | None, "unit:股"]
 
 
