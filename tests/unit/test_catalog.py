@@ -325,7 +325,7 @@ def test_list_categories() -> None:
         {"类目": "financial_statements", "接口数": 9},
         {"类目": "fund", "接口数": 2},
         {"类目": "fund_flow", "接口数": 7},
-        {"类目": "hk", "接口数": 1},
+        {"类目": "hk", "接口数": 7},
         {"类目": "index", "接口数": 1},
         {"类目": "issuance", "接口数": 1},
         {"类目": "kline", "接口数": 2},
@@ -361,7 +361,16 @@ def test_interface_info_index_list() -> None:
 
 def test_search_hk_stock_list_by_keyword() -> None:
     rows = search("港股")
-    assert rows and rows[0]["接口名"] == "hk_stock_list_em"
+    names = [row["接口名"] for row in rows]
+    assert "hk_stock_list_em" in names
+    assert {
+        "hk_hot_rank_em",
+        "hk_profile_em",
+        "hk_comparison_em",
+        "hk_financial_indicator_em",
+        "hk_financial_report_em",
+        "hk_famous_spot_em",
+    } <= set(names)
 
 
 def test_interface_info_hk_stock_list() -> None:
@@ -713,7 +722,7 @@ def test_interface_info_financials_cover_model_fields(
     assert [f["name"] for f in info["outputs"]] == [f.name for f in fields(getattr(models, model))]
     assert all(f["unit"] in ("元", "%", "—") and f["desc"] for f in info["outputs"])
     assert f"{name}(" in info["example"]
-    assert search(keyword)[0]["接口名"] == name
+    assert name in [row["接口名"] for row in search(keyword)]
 
 
 def test_financials_scope_param_lists_every_value() -> None:
