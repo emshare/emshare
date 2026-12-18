@@ -2374,6 +2374,34 @@ _INTERFACES: tuple[Interface, ...] = (
         dataframe_variant="df_hk_comparison_em",
     ),
     Interface(
+        name="hk_famous_spot_em",
+        category="hk",
+        desc="知名港股实时行情快照（价格与成交额港元、成交量股，单页上限 100 条自动翻完）",
+        documented=True,
+        inputs=(
+            Param(
+                "query",
+                "HkFamousSpotQuery | None",
+                False,
+                "None",
+                "无业务筛选参数，仅用于统一查询签名",
+            ),
+            Param("settings", "Settings | None", False, "None", "留空从环境变量读取"),
+        ),
+        outputs=tuple(Field(*f) for f in _HK_STOCK_LIST_FIELDS),
+        container_fields=tuple(Field(*f) for f in _HK_STOCK_PAGE_FIELDS),
+        example=(
+            "from em import hk_famous_spot_em\n"
+            "from em.domain.queries import HkFamousSpotQuery\n"
+            "\n"
+            "page = hk_famous_spot_em(HkFamousSpotQuery())\n"
+            "print(page.total, len(page.items))\n"
+            "for q in page.items[:3]:\n"
+            "    print(q.code, q.name, q.price, q.change_pct)"
+        ),
+        dataframe_variant="df_hk_famous_spot_em",
+    ),
+    Interface(
         name="hk_financial_indicator_em",
         category="hk",
         desc="港股历史主要指标：年度或全部报告期；由 dataset 和 code 选择口径，币种取同报告期摘要",
@@ -3733,7 +3761,7 @@ _INTERFACES: tuple[Interface, ...] = (
     Interface(
         name="stock_hsgt_sh_hk_spot_em",
         category="stock_connect",
-        desc="港股通（沪>港）全部标的行情快照（价格港元、成交量股、成交额港元）",
+        desc="港股通全部标的行情快照（支持沪港通/深港通/合并，价格港元、成交量股、成交额港元）",
         documented=True,
         inputs=(
             Param(
@@ -3741,7 +3769,7 @@ _INTERFACES: tuple[Interface, ...] = (
                 "HsgtHkSpotQuery | None",
                 False,
                 "None",
-                "无业务筛选参数，仅用于统一查询签名",
+                "market：sh 沪港通（默认）/ sz 深港通 / all 合并；仅用于统一签名",
             ),
             Param("settings", "Settings | None", False, "None", "留空从环境变量读取"),
         ),
@@ -4500,6 +4528,7 @@ _PAGING: dict[str, Paging] = {
     "fund_holdings_em": _paging("paginated", 500),
     "fund_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
     "hk_comparison_em": _paging("paginated", 500),
+    "hk_famous_spot_em": _paging("paginated", 100, default=100),
     "hk_financial_indicator_em": _paging("per_dataset", 500),
     "hk_financial_report_em": _paging("paginated", 500),
     "hk_hot_rank_em": _paging("per_dataset", 100),

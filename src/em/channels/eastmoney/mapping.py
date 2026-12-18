@@ -388,30 +388,47 @@ def _price_factor(item: dict[str, Any], decimals_key: str = "f1") -> float:
     return 10.0 ** (config.DEFAULT_PRICE_DECIMALS if decimals is None else decimals)
 
 
-def to_hk_stock_list_page(data: dict[str, Any]) -> HkStockListPage:
+def to_hk_stock_list_page(data: dict[str, Any], fltt: str = "1") -> HkStockListPage:
     """把 clist 港股列表响应映射为 ``HkStockListPage``。
 
-    港股价格有 3 位小数（f1=3），价格类字段按 ``10 ** f1`` 还原，不能套用 A 股的 100 倍；
-    涨跌幅仍放大 100 倍。成交量（f5，单位股）与成交额（f6，港元）为原值。
+    ``fltt=1``（默认）时港股价格有 3 位小数（f1=3），价格类字段按 ``10 ** f1`` 还原，
+    不能套用 A 股的 100 倍，涨跌幅仍放大 100 倍；``fltt=2`` 时价格与涨跌幅已是原值，
+    直接读取。成交量（f5，单位股）与成交额（f6，港元）为原值。
     停牌或无成交的股票上游返回 ``"-"``，映射为 ``None``。
     """
     block = data.get("data") or {}
-    items = tuple(_to_hk_quote(it) for it in (block.get("diff") or []))
+    items = tuple(_to_hk_quote(it, fltt) for it in (block.get("diff") or []))
     return HkStockListPage(total=int(block.get("total") or 0), items=items)
 
 
-def _to_hk_quote(item: dict[str, Any]) -> HkQuote:
-    factor = _price_factor(item)
+def _to_hk_quote(item: dict[str, Any], fltt: str = "1") -> HkQuote:
+    if fltt == "2":
+        price = as_float(item.get("f2"))
+        change_pct = as_float(item.get("f3"))
+        change = as_float(item.get("f4"))
+        open_price = as_float(item.get("f17"))
+        high = as_float(item.get("f15"))
+        low = as_float(item.get("f16"))
+        pre_close = as_float(item.get("f18"))
+    else:
+        factor = _price_factor(item)
+        price = scaled(item.get("f2"), factor)
+        change_pct = scaled(item.get("f3"))
+        change = scaled(item.get("f4"), factor)
+        open_price = scaled(item.get("f17"), factor)
+        high = scaled(item.get("f15"), factor)
+        low = scaled(item.get("f16"), factor)
+        pre_close = scaled(item.get("f18"), factor)
     return HkQuote(
         code=str(item.get("f12", "")),
         name=str(item.get("f14", "")),
-        price=scaled(item.get("f2"), factor),
-        change_pct=scaled(item.get("f3")),
-        change=scaled(item.get("f4"), factor),
-        open=scaled(item.get("f17"), factor),
-        high=scaled(item.get("f15"), factor),
-        low=scaled(item.get("f16"), factor),
-        pre_close=scaled(item.get("f18"), factor),
+        price=price,
+        change_pct=change_pct,
+        change=change,
+        open=open_price,
+        high=high,
+        low=low,
+        pre_close=pre_close,
         volume=as_float(item.get("f5")),
         turnover=as_float(item.get("f6")),
     )

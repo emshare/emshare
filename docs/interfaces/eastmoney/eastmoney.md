@@ -252,7 +252,7 @@ from em import (
 | 股权质押统一查询 | [pledge_data_em.md](./ashare_pledge/pledge_data_em.md) | `channels/eastmoney/ashare_pledge/pledge_data/pledge_data_em.py` | `pledge_data_em` / `df_pledge_data_em` |
 | 沪深港通统一查询 | [stock_connect_em.md](./stock_connect/stock_connect_em.md) | `channels/eastmoney/stock_connect/stock_connect_em.py` | `stock_connect_em` / `df_stock_connect_em` |
 | 沪深港通资金分时 | [stock_hsgt_fund_min_em.md](./stock_connect/stock_hsgt_fund_min_em.md) | `channels/eastmoney/stock_connect/stock_hsgt_fund_min/stock_hsgt_fund_min_em.py` | `stock_hsgt_fund_min_em` / `df_stock_hsgt_fund_min_em` |
-| 港股通（沪>港）标的行情 | [stock_hsgt_sh_hk_spot_em.md](./stock_connect/stock_hsgt_sh_hk_spot_em.md) | `channels/eastmoney/stock_connect/stock_hsgt_sh_hk_spot/stock_hsgt_sh_hk_spot_em.py` | `stock_hsgt_sh_hk_spot_em` / `df_stock_hsgt_sh_hk_spot_em` |
+| 港股通标的行情 | [stock_hsgt_sh_hk_spot_em.md](./stock_connect/stock_hsgt_sh_hk_spot_em.md) | `channels/eastmoney/stock_connect/stock_hsgt_sh_hk_spot/stock_hsgt_sh_hk_spot_em.py` | `stock_hsgt_sh_hk_spot_em` / `df_stock_hsgt_sh_hk_spot_em` |
 | A 股与科创板公告统一查询 | [stock_notices_em.md](./ashare_notices/stock_notices_em.md) | `channels/eastmoney/ashare_notices/stock_notice/stock_notice_em.py` | `stock_notices_em` / `df_stock_notices_em` |
 | 个股五档盘口 | [stock_bid_ask_em.md](./ashare_stocks/stock_bid_ask_em.md) | `channels/eastmoney/ashare_stocks/stock_bid_ask/stock_bid_ask_em.py` | `stock_bid_ask_em` / `df_stock_bid_ask_em` |
 | 千股千评 | [stock_comment_em.md](./ashare_stocks/stock_comment_em.md) | `channels/eastmoney/ashare_stocks/stock_comment/stock_comment_em.py` | `stock_comment_em` / `df_stock_comment_em` |
@@ -262,6 +262,7 @@ from em import (
 | 个股历史估值 | [stock_valuation_em.md](./ashare_stocks/stock_valuation_em.md) | `channels/eastmoney/ashare_stocks/stock_valuation/stock_valuation_em.py` | `stock_valuation_em` / `df_stock_valuation_em` |
 | 指数列表 | [index_list_em.md](./ashare_indices/index_list_em.md) | `channels/eastmoney/ashare_indices/index_list/index_list_em.py` | `index_list_em` / `df_index_list_em` |
 | 港股同行比较 | [hk_comparison_em.md](./hk_market/hk_comparison_em.md) | `channels/eastmoney/hk_market/hk_comparison/hk_comparison_em.py` | `hk_comparison_em` / `df_hk_comparison_em` |
+| 知名港股行情 | [hk_famous_spot_em.md](./hk_market/hk_famous_spot_em.md) | `channels/eastmoney/hk_market/hk_famous_spot/hk_famous_spot_em.py` | `hk_famous_spot_em` / `df_hk_famous_spot_em` |
 | 港股历史主要指标 | [hk_financial_indicator_em.md](./hk_market/hk_financial_indicator_em.md) | `channels/eastmoney/hk_market/hk_financial_indicator/hk_financial_indicator_em.py` | `hk_financial_indicator_em` / `df_hk_financial_indicator_em` |
 | 港股三表 | [hk_financial_report_em.md](./hk_market/hk_financial_report_em.md) | `channels/eastmoney/hk_market/hk_financial_report/hk_financial_report_em.py` | `hk_financial_report_em` / `df_hk_financial_report_em` |
 | 港股个股人气榜 | [hk_hot_rank_em.md](./hk_market/hk_hot_rank_em.md) | `channels/eastmoney/hk_market/hk_hot_rank/hk_hot_rank_em.py` | `hk_hot_rank_em` / `df_hk_hot_rank_em` |

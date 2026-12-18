@@ -15,10 +15,28 @@ HSGT_FUND_MIN_PATH = "/api/qt/kamtbs.rtmin/get"
 HSGT_FUND_MIN_FIELDS1 = "f1,f2,f3,f4"
 HSGT_FUND_MIN_FIELDS2 = "f51,f54,f52,f58,f53,f62,f56,f57,f60,f61"
 HSGT_FUND_MIN_UT = "b2884a393a59ad64002292a3e90d46a5"
-# 港股通（沪>港）标的行情：clist 游客接口，100 条/页
+# 港股通标的行情：clist 游客接口，100 条/页；沪/深/合并范围
 HSGT_HK_SPOT_FS = "b:DLMK0144"
-HSGT_HK_SPOT_FIELDS = "f12,f13,f14,f19,f1,f2,f4,f3,f152,f17,f18,f15,f16,f5,f6"
+HSGT_HK_SPOT_MARKETS = {
+    "sh": "b:DLMK0144",
+    "sz": "b:DLMK0146",
+    "all": "b:DLMK0146,b:DLMK0144",
+}
+# 与上游港股通成分相同的扩展字段集（响应额外带回 f140/f141）
+HSGT_HK_SPOT_FIELDS = (
+    "f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f12,f13,f14,f15,f16,f17,f18,f19,f20,f21,"
+    "f23,f24,f25,f26,f22,f33,f11,f62,f128,f136,f115,f152"
+)
 HSGT_HK_SPOT_PAGE_SIZE = 100
+# 港股通行情使用 33.push2 子域与 fltt=2（价格已是港元原值，不走 fltt=1 缩放）
+HK_GGT_SPOT_HOST = "https://33.push2.eastmoney.com"
+HSGT_HK_SPOT_UT = "bd1d9ddb04089700cf9c27f6f7426281"
+# 知名港股行情（push2 子域，单页上限 100）
+HK_QUOTE_HOST = "https://69.push2.eastmoney.com"
+HK_FAMOUS_HOST = HK_QUOTE_HOST
+HK_FAMOUS_FS = "b:DLMK0106"
+HK_FAMOUS_FIELDS = HSGT_HK_SPOT_FIELDS
+HK_FAMOUS_PAGE_SIZE = 100
 
 # 个股人气榜（股吧）与榜单补充行情
 EMAPPDATA_HOST = "https://emappdata.eastmoney.com"

@@ -375,8 +375,9 @@ def test_printed_examples_match_displayed_samples(
         query = getattr(tool.query_models, tool._LIVE_QUERY_TYPES[name])(**sample["query"])
         request = getattr(tool.registry, f"{name.removesuffix('_em')}_request")(query)
         if name == "stock_hsgt_sh_hk_spot_em":
+            fltt = str(sample["request"]["params"].get("fltt", "1"))
             pages = {
-                index + 1: tool.to_hk_stock_list_page(page["response"])
+                index + 1: tool.to_hk_stock_list_page(page["response"], fltt)
                 for index, page in enumerate(sample["pages"])
             }
 

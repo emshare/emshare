@@ -14,6 +14,9 @@ from em.application.market_data import _build_client
 from em.channels.eastmoney.hk_market.hk_comparison.hk_comparison_em import (
     hk_comparison_request,
 )
+from em.channels.eastmoney.hk_market.hk_famous_spot.hk_famous_spot_em import (
+    fetch_hk_famous_spot,
+)
 from em.channels.eastmoney.hk_market.hk_financial_indicator.hk_financial_indicator_em import (
     fetch_hk_financial_indicator,
 )
@@ -27,6 +30,7 @@ from em.channels.eastmoney.source import EastMoneySource
 from em.core.settings import Settings
 from em.domain.queries import (
     HkComparisonQuery,
+    HkFamousSpotQuery,
     HkFinancialIndicatorQuery,
     HkFinancialReportQuery,
     HkHotRankQuery,
@@ -183,6 +187,11 @@ def capture_hk_financial_report(client: _RecordingClient) -> dict[str, Any]:
     return _live_report_fixture(client, cases, hk_financial_report_request)
 
 
+def capture_hk_famous_spot(client: _RecordingClient) -> dict[str, Any]:
+    cases = {"famous": HkFamousSpotQuery()}
+    return _live_custom_fixture(client, cases, fetch_hk_famous_spot)
+
+
 _CAPTURES = {
     "hk_hot_rank_em": ("hk_hot_rank_live.json", capture_hk_hot_rank),
     "hk_profile_em": ("hk_profile_live.json", capture_hk_profile),
@@ -192,6 +201,7 @@ _CAPTURES = {
         capture_hk_financial_indicator,
     ),
     "hk_financial_report_em": ("hk_financial_report_live.json", capture_hk_financial_report),
+    "hk_famous_spot_em": ("hk_famous_spot_live.json", capture_hk_famous_spot),
 }
 _REPORT_CAPTURES = {"hk_comparison_em", "hk_financial_report_em"}
 

@@ -558,9 +558,9 @@
 - 源码：`src/em/channels/eastmoney/stock_connect/stock_hsgt_fund_min/stock_hsgt_fund_min_em.py`
 
 
-### `港股通（沪>港）标的行情`
+### `港股通标的行情`
 接口：`stock_hsgt_sh_hk_spot_em`, `df_stock_hsgt_sh_hk_spot_em`->（DataFrame版）
-描述：港股通（沪>港）全部标的行情快照（价格港元、成交量股、成交额港元）
+描述：港股通全部标的行情快照（支持沪港通/深港通/合并，价格港元、成交量股、成交额港元）
 
 - 详情：[stock_hsgt_sh_hk_spot_em.md](./stock_connect/stock_hsgt_sh_hk_spot_em.md)
 - 源码：`src/em/channels/eastmoney/stock_connect/stock_hsgt_sh_hk_spot/stock_hsgt_sh_hk_spot_em.py`
@@ -636,6 +636,14 @@
 
 - 详情：[hk_comparison_em.md](./hk_market/hk_comparison_em.md)
 - 源码：`src/em/channels/eastmoney/hk_market/hk_comparison/hk_comparison_em.py`
+
+
+### `知名港股行情`
+接口：`hk_famous_spot_em`, `df_hk_famous_spot_em`->（DataFrame版）
+描述：知名港股实时行情快照（价格与成交额港元、成交量股，单页上限 100 条自动翻完）
+
+- 详情：[hk_famous_spot_em.md](./hk_market/hk_famous_spot_em.md)
+- 源码：`src/em/channels/eastmoney/hk_market/hk_famous_spot/hk_famous_spot_em.py`
 
 
 ### `港股历史主要指标`

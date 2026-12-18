@@ -14,7 +14,11 @@ T = TypeVar("T")
 
 @dataclass(frozen=True)
 class ClistRequest:
-    """clist 接口请求句柄：host/fs/fields/fid/分页。"""
+    """clist 接口请求句柄：host/fs/fields/fid/分页。
+
+    ``fltt`` 默认 1（价格放大）；港股通成分扩展字段使用 ``fltt="2"``（价格已是原值）。
+    ``compact`` 为 True 时使用上游同类接口的 8 参数形态（不含 invt/dect/wbp2u）。
+    """
 
     host: str
     fs: str
@@ -22,6 +26,9 @@ class ClistRequest:
     fid: str = "f3"
     page: int = 1
     page_size: int = 20
+    fltt: str = "1"
+    ut: str = config.UT
+    compact: bool = False
 
     def __post_init__(self) -> None:
         positive_int(self.page, "page")
@@ -31,9 +38,21 @@ class ClistRequest:
         return f"{self.host}{config.CLIST_PATH}"
 
     def params(self) -> dict[str, Any]:
+        if self.compact:
+            return {
+                "pn": str(self.page),
+                "pz": str(self.page_size),
+                "po": "1",
+                "np": "1",
+                "ut": self.ut,
+                "fltt": self.fltt,
+                "fid": self.fid,
+                "fields": self.fields,
+                "fs": self.fs,
+            }
         return {
             "np": "1",
-            "fltt": "1",
+            "fltt": self.fltt,
             "invt": "2",
             "fs": self.fs,
             "fields": self.fields,
@@ -42,7 +61,7 @@ class ClistRequest:
             "pz": str(self.page_size),
             "po": "1",
             "dect": "1",
-            "ut": config.UT,
+            "ut": self.ut,
             "wbp2u": "|0|0|0|web",
         }
 

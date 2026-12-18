@@ -175,7 +175,7 @@ def _series_page(name: str, query, response: dict[str, object]):
     if name == "stock_hsgt_fund_min_em":
         return to_hsgt_fund_min_series(response, query.market)
     if name == "stock_hsgt_sh_hk_spot_em":
-        return to_hk_stock_list_page(response)
+        return to_hk_stock_list_page(response, "2")
     klines = to_kline_series(response, "day", query.adjust)
     return ChipDistributionSeries(
         code=klines.code,
@@ -210,7 +210,7 @@ def test_new_series_public_dataframe_contract(name, key, monkeypatch) -> None:
     expected_page = _series_page(name, query, sample["response"])
     if name == "stock_hsgt_sh_hk_spot_em":
         pages = {
-            index + 1: to_hk_stock_list_page(page["response"])
+            index + 1: to_hk_stock_list_page(page["response"], "2")
             for index, page in enumerate(sample["pages"])
         }
         expected_page = replace(

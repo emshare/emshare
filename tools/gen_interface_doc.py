@@ -240,6 +240,10 @@ _DOC_REGISTRY = {
         "src/em/channels/eastmoney/hk_market/hk_financial_report/hk_financial_report_em.py",
         "docs/interfaces/eastmoney/hk_market/hk_financial_report_em.md",
     ),
+    "hk_famous_spot_em": (
+        "src/em/channels/eastmoney/hk_market/hk_famous_spot/hk_famous_spot_em.py",
+        "docs/interfaces/eastmoney/hk_market/hk_famous_spot_em.md",
+    ),
     "stock_news_em": (
         "src/em/channels/eastmoney/ashare_stocks/stock_news/stock_news_em.py",
         "docs/interfaces/eastmoney/ashare_stocks/stock_news_em.md",
@@ -653,6 +657,12 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
         "live_report",
         "hk_financial_report_live.json",
         "balance_annual,balance_period,income_annual,income_period,cashflow_annual,cashflow_period",
+        2,
+    ),
+    "hk_famous_spot_em": (
+        "live_custom",
+        "hk_famous_spot_live.json",
+        "famous",
         2,
     ),
     "stock_news_em": (
@@ -1096,6 +1106,7 @@ _LIVE_QUERY_TYPES = {
     "hk_comparison_em": "HkComparisonQuery",
     "hk_financial_indicator_em": "HkFinancialIndicatorQuery",
     "hk_financial_report_em": "HkFinancialReportQuery",
+    "hk_famous_spot_em": "HkFamousSpotQuery",
     "stock_news_em": "StockNewsQuery",
     "stock_analyst_em": "StockAnalystQuery",
     "stock_zh_a_hist_pre_min_em": "PreMinTrendQuery",
@@ -1212,6 +1223,7 @@ _SAMPLE_TITLES = {
     "income_period": "利润表-报告期（income_period）",
     "cashflow_annual": "现金流量表-年度（cashflow_annual）",
     "cashflow_period": "现金流量表-报告期（cashflow_period）",
+    "famous": "知名港股（famous）",
     "profile": "粉丝特征（profile）",
     "realtime": "实时变动（realtime）",
     "latest": "最新排名（latest）",
@@ -1870,7 +1882,7 @@ def _live_series_sample(
             def to_frame(value, market=query.market):
                 return to_stock_hsgt_fund_min_dataframe(value, market)
         else:
-            page = to_hk_stock_list_page(response)
+            page = to_hk_stock_list_page(response, request.params().get("fltt", "1"))
             domain, frame = _page_sample(page, rows, to_hk_stock_list_dataframe)
             heading = [_sample_title(key)] if "," in keys else []
             domain_lines.extend([*heading, *domain, ""])
@@ -1944,6 +1956,7 @@ def _live_report_sample(
             "tools/capture_live_company_analysis_samples.py",
             "tools/capture_live_p2_market_samples.py",
             "tools/capture_hk_samples.py",
+            "tools/capture_p3_batch4_precheck_b.py",
         }
         or not isinstance(provenance.get("sample_rule"), str)
         or "captured live" not in provenance["sample_rule"]
@@ -2440,6 +2453,7 @@ def _live_custom_sample(
     )
     from em.channels.eastmoney.ashare_stocks.stock_news.stock_news_em import fetch_news
     from em.domain.queries import (
+        HkFamousSpotQuery,
         HkFinancialIndicatorQuery,
         HkHotRankQuery,
         HkProfileQuery,
@@ -2490,6 +2504,16 @@ def _live_custom_sample(
             HkFinancialIndicatorQuery,
             dataframe_module.to_hk_financial_indicator_dataframe,
         )
+    elif name == "hk_famous_spot_em":
+        from em.channels.eastmoney.hk_market.hk_famous_spot.hk_famous_spot_em import (
+            fetch_hk_famous_spot,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_hk_famous_spot,
+            HkFamousSpotQuery,
+            dataframe_module.to_hk_stock_list_dataframe,
+        )
     else:
         fetch_impl, query_cls, frame_impl = (
             fetch_hot_rank,
@@ -2525,17 +2549,26 @@ def _live_custom_sample(
         if not page.items:
             raise ValueError(f"在线样例 {key!r} 映射后没有记录")
         title = _sample_title(key)
-        heading = [title] if "," in keys else []
+        heading = [title]
+        if hasattr(page, "fields"):
+            page_fields = page.fields
+            item_lines = [repr(item.as_dict()) for item in page.items[:rows]]
+        else:
+            page_fields = tuple(page.items[0].__dataclass_fields__) if page.items else ()
+            item_lines = [repr(item) for item in page.items[:rows]]
         domain_lines.extend(
             [
                 *heading,
                 f"total: {page.total}",
-                *(repr(item.as_dict()) for item in page.items[:rows]),
+                *item_lines,
                 "",
             ]
         )
-        frame = frame_impl(page, query.dataset)
-        if len(frame.columns) != len(page.fields):
+        if hasattr(query, "dataset"):
+            frame = frame_impl(page, query.dataset)
+        else:
+            frame = frame_impl(page)
+        if len(frame.columns) != len(page_fields):
             raise ValueError(f"{key}: 数据示例必须保留全部返回字段")
         rendered = _frame_text(
             frame.head(rows).reset_index(drop=True), max_cols=None, line_width=None

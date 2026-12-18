@@ -240,7 +240,7 @@ class EastMoneySource:
 
     def fetch_hk_stock_list(self, request: ClistRequest) -> HkStockListPage:
         data = _fetch_json(self._client, request)
-        return to_hk_stock_list_page(data)
+        return to_hk_stock_list_page(data, request.fltt)
 
     def fetch_fund_list(self, request: ClistRequest) -> FundListPage:
         data = _fetch_json(self._client, request)

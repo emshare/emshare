@@ -326,7 +326,7 @@ def test_hsgt_fund_min_units_and_north_zeros() -> None:
 
 def test_hsgt_hk_spot_parse_real_page() -> None:
     sample = _sample("stock_hsgt_hk_spot.json", "hsgt_hk_spot")
-    page = to_hk_stock_list_page(sample["response"])
+    page = to_hk_stock_list_page(sample["response"], "2")
     assert page.total == 668
     assert len(page.items) == 100
     first = page.items[0]

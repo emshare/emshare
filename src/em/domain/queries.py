@@ -83,7 +83,17 @@ class HsgtFundMinQuery:
 
 @dataclass(frozen=True)
 class HsgtHkSpotQuery:
-    """港股通（沪>港）标的行情快照；无业务筛选参数，保留查询句柄以统一签名。"""
+    """港股通标的行情快照。
+
+    ``market``：``sh`` 沪港通（默认，保留既有行为）/ ``sz`` 深港通 / ``all`` 合并。
+    """
+
+    market: str = "sh"
+
+
+@dataclass(frozen=True)
+class HkFamousSpotQuery:
+    """知名港股实时行情快照；无业务筛选参数，保留查询句柄以统一签名。"""
 
 
 @dataclass(frozen=True)

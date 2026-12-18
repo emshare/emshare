@@ -153,6 +153,9 @@ from em.channels.eastmoney.ashare_stocks.stock_hot_rank.stock_hot_rank_em import
 )
 from em.channels.eastmoney.ashare_stocks.stock_news.stock_news_em import fetch_news
 from em.channels.eastmoney.datacenter import date_span
+from em.channels.eastmoney.hk_market.hk_famous_spot.hk_famous_spot_em import (
+    fetch_hk_famous_spot,
+)
 from em.channels.eastmoney.hk_market.hk_financial_indicator.hk_financial_indicator_em import (
     fetch_hk_financial_indicator,
 )
@@ -254,6 +257,7 @@ from em.domain.queries import (
     FundHoldingsQuery,
     FundListQuery,
     HkComparisonQuery,
+    HkFamousSpotQuery,
     HkFinancialIndicatorQuery,
     HkFinancialReportQuery,
     HkHotRankQuery,
@@ -2070,6 +2074,23 @@ def df_hk_financial_report_em(
     return to_hk_financial_report_dataframe(
         hk_financial_report_em(query, settings), query.dataset, columns
     )
+
+
+def hk_famous_spot_em(
+    query: HkFamousSpotQuery | None = None, settings: Settings | None = None
+) -> HkStockListPage:
+    """抓取知名港股实时行情快照，翻完全部页并校验代码唯一。"""
+    query = query or HkFamousSpotQuery()
+    return fetch_hk_famous_spot(_build_client(settings or Settings.from_env()), query)
+
+
+def df_hk_famous_spot_em(
+    query: HkFamousSpotQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``hk_famous_spot_em`` 的 DataFrame 版（中文列名）。"""
+    return to_hk_stock_list_dataframe(hk_famous_spot_em(query, settings), columns)
 
 
 def stock_news_em(
