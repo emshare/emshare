@@ -2939,6 +2939,113 @@ def to_hk_comparison_dataframe(
     return _named_record_dataframe(page, defaults, columns)
 
 
+_HK_FINANCIAL_INDICATOR_COLUMNS_ZH: dict[str, str] = {
+    "secucode": "证券代码",
+    "code": "股票代码",
+    "name": "股票简称",
+    "org_code": "机构代码",
+    "report_date": "报告期",
+    "date_type_code": "报告期类型代码",
+    "per_netcash_operate": "每股经营现金流（元）",
+    "per_oi": "每股营业收入（元）",
+    "bps": "每股净资产（元）",
+    "basic_eps": "基本每股收益（元）",
+    "diluted_eps": "稀释每股收益（元）",
+    "operate_income": "营业总收入",
+    "operate_income_yoy": "营业总收入同比增长（%）",
+    "gross_profit": "毛利润",
+    "gross_profit_yoy": "毛利润同比增长（%）",
+    "holder_profit": "归母净利润",
+    "holder_profit_yoy": "归母净利润同比增长（%）",
+    "gross_profit_ratio": "毛利率（%）",
+    "eps_ttm": "每股收益TTM（元）",
+    "operate_income_qoq": "营业总收入滚动环比（%）",
+    "net_profit_ratio": "销售净利率（%）",
+    "roe_avg": "平均净资产收益率（%）",
+    "gross_profit_qoq": "毛利润滚动环比（%）",
+    "roa": "总资产净利率（%）",
+    "holder_profit_qoq": "归母净利润滚动环比（%）",
+    "roe_yearly": "年化净资产收益率（%）",
+    "roic_yearly": "年化投资回报率（%）",
+    "tax_ebt": "所得税/利润总额（%）",
+    "ocf_sales": "经营现金流/营业收入（%）",
+    "debt_asset_ratio": "资产负债率（%）",
+    "current_ratio": "流动比率（倍）",
+    "currentdebt_debt": "流动负债/总负债（%）",
+    "start_date": "报告开始日期",
+    "fiscal_year": "财年截止日",
+    "currency": "财报币种",
+    "is_cny_code": "上游币种标记",
+}
+
+HK_FINANCIAL_INDICATOR_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "annual": _HK_FINANCIAL_INDICATOR_COLUMNS_ZH,
+    "period": _HK_FINANCIAL_INDICATOR_COLUMNS_ZH,
+}
+
+
+def to_hk_financial_indicator_dataframe(
+    page: DataRecordPage,
+    dataset: str = "annual",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """港股历史主要指标年度 / 报告期 dataset 的完整中文列。"""
+    defaults = HK_FINANCIAL_INDICATOR_COLUMNS_ZH.get(dataset)
+    if defaults is None:
+        raise ValueError(f"未知港股历史指标数据集：{dataset}")
+    return _named_record_dataframe(page, defaults, columns)
+
+
+_HK_BALANCE_COLUMNS_ZH: dict[str, str] = {
+    "secucode": "证券代码",
+    "code": "股票代码",
+    "name": "股票简称",
+    "org_code": "机构代码",
+    "report_date": "报告期",
+    "date_type_code": "报告期类型代码",
+    "fiscal_year": "财年截止日",
+    "std_item_code": "项目代码",
+    "std_item_name": "项目名称",
+    "amount": "金额",
+    "std_report_date": "标准报告期",
+}
+
+_HK_FLOW_COLUMNS_ZH: dict[str, str] = {
+    "secucode": "证券代码",
+    "code": "股票代码",
+    "name": "股票简称",
+    "org_code": "机构代码",
+    "report_date": "报告期",
+    "date_type_code": "报告期类型代码",
+    "fiscal_year": "财年截止日",
+    "start_date": "报告开始日期",
+    "std_item_code": "项目代码",
+    "std_item_name": "项目名称",
+    "amount": "金额",
+}
+
+HK_FINANCIAL_REPORT_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "balance_annual": _HK_BALANCE_COLUMNS_ZH,
+    "balance_period": _HK_BALANCE_COLUMNS_ZH,
+    "income_annual": _HK_FLOW_COLUMNS_ZH,
+    "income_period": _HK_FLOW_COLUMNS_ZH,
+    "cashflow_annual": _HK_FLOW_COLUMNS_ZH,
+    "cashflow_period": _HK_FLOW_COLUMNS_ZH,
+}
+
+
+def to_hk_financial_report_dataframe(
+    page: DataRecordPage,
+    dataset: str = "balance_annual",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """港股三表六个 dataset 的完整中文列。"""
+    defaults = HK_FINANCIAL_REPORT_COLUMNS_ZH.get(dataset)
+    if defaults is None:
+        raise ValueError(f"未知港股三表数据集：{dataset}")
+    return _named_record_dataframe(page, defaults, columns)
+
+
 STOCK_NEWS_COLUMNS_ZH: dict[str, dict[str, str]] = {
     "breakfast": {
         "code": "资讯代码",

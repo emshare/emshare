@@ -232,6 +232,14 @@ _DOC_REGISTRY = {
         "src/em/channels/eastmoney/hk_market/hk_comparison/hk_comparison_em.py",
         "docs/interfaces/eastmoney/hk_market/hk_comparison_em.md",
     ),
+    "hk_financial_indicator_em": (
+        "src/em/channels/eastmoney/hk_market/hk_financial_indicator/hk_financial_indicator_em.py",
+        "docs/interfaces/eastmoney/hk_market/hk_financial_indicator_em.md",
+    ),
+    "hk_financial_report_em": (
+        "src/em/channels/eastmoney/hk_market/hk_financial_report/hk_financial_report_em.py",
+        "docs/interfaces/eastmoney/hk_market/hk_financial_report_em.md",
+    ),
     "stock_news_em": (
         "src/em/channels/eastmoney/ashare_stocks/stock_news/stock_news_em.py",
         "docs/interfaces/eastmoney/ashare_stocks/stock_news_em.md",
@@ -633,6 +641,18 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
         "live_report",
         "hk_comparison_live.json",
         "compare_growth,compare_valuation,compare_scale",
+        2,
+    ),
+    "hk_financial_indicator_em": (
+        "live_custom",
+        "hk_financial_indicator_live.json",
+        "annual,period",
+        2,
+    ),
+    "hk_financial_report_em": (
+        "live_report",
+        "hk_financial_report_live.json",
+        "balance_annual,balance_period,income_annual,income_period,cashflow_annual,cashflow_period",
         2,
     ),
     "stock_news_em": (
@@ -1074,6 +1094,8 @@ _LIVE_QUERY_TYPES = {
     "hk_hot_rank_em": "HkHotRankQuery",
     "hk_profile_em": "HkProfileQuery",
     "hk_comparison_em": "HkComparisonQuery",
+    "hk_financial_indicator_em": "HkFinancialIndicatorQuery",
+    "hk_financial_report_em": "HkFinancialReportQuery",
     "stock_news_em": "StockNewsQuery",
     "stock_analyst_em": "StockAnalystQuery",
     "stock_zh_a_hist_pre_min_em": "PreMinTrendQuery",
@@ -1182,6 +1204,14 @@ _SAMPLE_TITLES = {
     "compare_growth": "成长性比较（growth）",
     "compare_valuation": "估值比较（valuation）",
     "compare_scale": "规模比较（scale）",
+    "annual": "年度指标（annual）",
+    "period": "全部报告期指标（period）",
+    "balance_annual": "资产负债表-年度（balance_annual）",
+    "balance_period": "资产负债表-报告期（balance_period）",
+    "income_annual": "利润表-年度（income_annual）",
+    "income_period": "利润表-报告期（income_period）",
+    "cashflow_annual": "现金流量表-年度（cashflow_annual）",
+    "cashflow_period": "现金流量表-报告期（cashflow_period）",
     "profile": "粉丝特征（profile）",
     "realtime": "实时变动（realtime）",
     "latest": "最新排名（latest）",
@@ -2086,6 +2116,7 @@ def _live_report_sample(
             "stock_account_em",
             "stock_comment_em",
             "hk_comparison_em",
+            "hk_financial_report_em",
         }:
             frame = to_frame(page, query.dataset).head(rows).reset_index(drop=True)
         else:
@@ -2409,6 +2440,7 @@ def _live_custom_sample(
     )
     from em.channels.eastmoney.ashare_stocks.stock_news.stock_news_em import fetch_news
     from em.domain.queries import (
+        HkFinancialIndicatorQuery,
         HkHotRankQuery,
         HkProfileQuery,
         StockAnalystQuery,
@@ -2447,6 +2479,16 @@ def _live_custom_sample(
             fetch_hk_profile,
             HkProfileQuery,
             dataframe_module.to_hk_profile_dataframe,
+        )
+    elif name == "hk_financial_indicator_em":
+        from em.channels.eastmoney.hk_market.hk_financial_indicator.hk_financial_indicator_em import (
+            fetch_hk_financial_indicator,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_hk_financial_indicator,
+            HkFinancialIndicatorQuery,
+            dataframe_module.to_hk_financial_indicator_dataframe,
         )
     else:
         fetch_impl, query_cls, frame_impl = (

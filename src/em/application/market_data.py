@@ -48,6 +48,8 @@ from em.application.dataframe import (
     to_fund_holdings_dataframe,
     to_fund_list_dataframe,
     to_hk_comparison_dataframe,
+    to_hk_financial_indicator_dataframe,
+    to_hk_financial_report_dataframe,
     to_hk_hot_rank_dataframe,
     to_hk_profile_dataframe,
     to_hk_stock_list_dataframe,
@@ -151,6 +153,9 @@ from em.channels.eastmoney.ashare_stocks.stock_hot_rank.stock_hot_rank_em import
 )
 from em.channels.eastmoney.ashare_stocks.stock_news.stock_news_em import fetch_news
 from em.channels.eastmoney.datacenter import date_span
+from em.channels.eastmoney.hk_market.hk_financial_indicator.hk_financial_indicator_em import (
+    fetch_hk_financial_indicator,
+)
 from em.channels.eastmoney.hk_market.hk_hot_rank.hk_hot_rank_em import (
     fetch_hot_rank as fetch_hk_hot_rank,
 )
@@ -249,6 +254,8 @@ from em.domain.queries import (
     FundHoldingsQuery,
     FundListQuery,
     HkComparisonQuery,
+    HkFinancialIndicatorQuery,
+    HkFinancialReportQuery,
     HkHotRankQuery,
     HkProfileQuery,
     HkStockListQuery,
@@ -2022,6 +2029,47 @@ def df_hk_comparison_em(
     """``hk_comparison_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
     query = query or HkComparisonQuery()
     return to_hk_comparison_dataframe(hk_comparison_em(query, settings), query.dataset, columns)
+
+
+def hk_financial_indicator_em(
+    query: HkFinancialIndicatorQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询港股历史主要指标（年度或全部报告期，币种来自同报告期摘要）。"""
+    query = query or HkFinancialIndicatorQuery()
+    return fetch_hk_financial_indicator(_build_client(settings or Settings.from_env()), query)
+
+
+def df_hk_financial_indicator_em(
+    query: HkFinancialIndicatorQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``hk_financial_indicator_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
+    query = query or HkFinancialIndicatorQuery()
+    return to_hk_financial_indicator_dataframe(
+        hk_financial_indicator_em(query, settings), query.dataset, columns
+    )
+
+
+def hk_financial_report_em(
+    query: HkFinancialReportQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询港股资产负债表、利润表或现金流量表（年度或全部报告期）。"""
+    query = query or HkFinancialReportQuery()
+    request = registry.hk_financial_report_request(query)
+    return fetch_data_records(_build_client(settings or Settings.from_env()), request)
+
+
+def df_hk_financial_report_em(
+    query: HkFinancialReportQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``hk_financial_report_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
+    query = query or HkFinancialReportQuery()
+    return to_hk_financial_report_dataframe(
+        hk_financial_report_em(query, settings), query.dataset, columns
+    )
 
 
 def stock_news_em(

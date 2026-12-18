@@ -1,0 +1,381 @@
+{
+  "_provenance": {
+    "source": "EastMoney Data Center",
+    "transport": "emshare HttpClient and EastMoneySource",
+    "capture_tool": "tools/capture_hk_samples.py",
+    "captured_at": "2026-12-18T02:28:11Z",
+    "sample_rule": "Each dataset case is captured live from the first page with pageSize=2; responses retained unchanged."
+  },
+  "balance_annual": {
+    "query": {
+      "dataset": "balance_annual",
+      "code": "00700"
+    },
+    "captured_at": "2026-12-18T02:28:11Z",
+    "request": {
+      "url": "https://datacenter.eastmoney.com/securities/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_HKF10_FN_BALANCE_PC",
+        "columns": "SECUCODE,SECURITY_CODE,SECURITY_NAME_ABBR,ORG_CODE,REPORT_DATE,DATE_TYPE_CODE,FISCAL_YEAR,STD_ITEM_CODE,STD_ITEM_NAME,AMOUNT,STD_REPORT_DATE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "F10",
+        "client": "PC",
+        "sortColumns": "REPORT_DATE,STD_ITEM_CODE",
+        "sortTypes": "-1,1",
+        "filter": "(SECUCODE=\"00700.HK\")(DATE_TYPE_CODE=\"001\")",
+        "quoteColumns": "",
+        "v": "04748497219912483"
+      }
+    },
+    "response": {
+      "version": "12417edd14a661769421e09aa846d0cf",
+      "result": {
+        "pages": 562,
+        "data": [
+          {
+            "SECUCODE": "00700.HK",
+            "SECURITY_CODE": "00700",
+            "SECURITY_NAME_ABBR": "腾讯控股",
+            "ORG_CODE": "10009066",
+            "REPORT_DATE": "2025-12-31 00:00:00",
+            "DATE_TYPE_CODE": "001",
+            "FISCAL_YEAR": "12-31",
+            "STD_ITEM_CODE": "004001002",
+            "STD_ITEM_NAME": "物业厂房及设备",
+            "AMOUNT": 149905000000,
+            "STD_REPORT_DATE": "2025-12-31 00:00:00"
+          },
+          {
+            "SECUCODE": "00700.HK",
+            "SECURITY_CODE": "00700",
+            "SECURITY_NAME_ABBR": "腾讯控股",
+            "ORG_CODE": "10009066",
+            "REPORT_DATE": "2025-12-31 00:00:00",
+            "DATE_TYPE_CODE": "001",
+            "FISCAL_YEAR": "12-31",
+            "STD_ITEM_CODE": "004001003",
+            "STD_ITEM_NAME": "投资物业",
+            "AMOUNT": 950000000,
+            "STD_REPORT_DATE": "2025-12-31 00:00:00"
+          }
+        ],
+        "count": 1124
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "a11a911916063914e0dd1272912ddee113db434ac482a7ce04c71c65d968bf26"
+  },
+  "balance_period": {
+    "query": {
+      "dataset": "balance_period",
+      "code": "00700"
+    },
+    "captured_at": "2026-12-18T02:28:11Z",
+    "request": {
+      "url": "https://datacenter.eastmoney.com/securities/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_HKF10_FN_BALANCE_PC",
+        "columns": "SECUCODE,SECURITY_CODE,SECURITY_NAME_ABBR,ORG_CODE,REPORT_DATE,DATE_TYPE_CODE,FISCAL_YEAR,STD_ITEM_CODE,STD_ITEM_NAME,AMOUNT,STD_REPORT_DATE",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "F10",
+        "client": "PC",
+        "sortColumns": "REPORT_DATE,STD_ITEM_CODE",
+        "sortTypes": "-1,1",
+        "filter": "(SECUCODE=\"00700.HK\")",
+        "quoteColumns": "",
+        "v": "04748497219912483"
+      }
+    },
+    "response": {
+      "version": "861723c9a64a0a3594d44a6dda5a0682",
+      "result": {
+        "pages": 2172,
+        "data": [
+          {
+            "SECUCODE": "00700.HK",
+            "SECURITY_CODE": "00700",
+            "SECURITY_NAME_ABBR": "腾讯控股",
+            "ORG_CODE": "10009066",
+            "REPORT_DATE": "2026-09-30 00:00:00",
+            "DATE_TYPE_CODE": "004",
+            "FISCAL_YEAR": "12-31",
+            "STD_ITEM_CODE": "004001002",
+            "STD_ITEM_NAME": "物业厂房及设备",
+            "AMOUNT": 242500000000,
+            "STD_REPORT_DATE": "2026-09-30 00:00:00"
+          },
+          {
+            "SECUCODE": "00700.HK",
+            "SECURITY_CODE": "00700",
+            "SECURITY_NAME_ABBR": "腾讯控股",
+            "ORG_CODE": "10009066",
+            "REPORT_DATE": "2026-09-30 00:00:00",
+            "DATE_TYPE_CODE": "004",
+            "FISCAL_YEAR": "12-31",
+            "STD_ITEM_CODE": "004001003",
+            "STD_ITEM_NAME": "投资物业",
+            "AMOUNT": 958000000,
+            "STD_REPORT_DATE": "2026-09-30 00:00:00"
+          }
+        ],
+        "count": 4343
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "f79994faa78b8671b6775aa859e0aae649f59aa0526928a861fcf3173e3f0dbb"
+  },
+  "income_annual": {
+    "query": {
+      "dataset": "income_annual",
+      "code": "00700"
+    },
+    "captured_at": "2026-12-18T02:28:11Z",
+    "request": {
+      "url": "https://datacenter.eastmoney.com/securities/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_HKF10_FN_INCOME_PC",
+        "columns": "SECUCODE,SECURITY_CODE,SECURITY_NAME_ABBR,ORG_CODE,REPORT_DATE,DATE_TYPE_CODE,FISCAL_YEAR,START_DATE,STD_ITEM_CODE,STD_ITEM_NAME,AMOUNT",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "F10",
+        "client": "PC",
+        "sortColumns": "REPORT_DATE,STD_ITEM_CODE",
+        "sortTypes": "-1,1",
+        "filter": "(SECUCODE=\"00700.HK\")(DATE_TYPE_CODE=\"001\")",
+        "quoteColumns": "",
+        "v": "04748497219912483"
+      }
+    },
+    "response": {
+      "version": "35e05a2707a9853dc7bd774326f9c7c8",
+      "result": {
+        "pages": 293,
+        "data": [
+          {
+            "SECUCODE": "00700.HK",
+            "SECURITY_CODE": "00700",
+            "SECURITY_NAME_ABBR": "腾讯控股",
+            "ORG_CODE": "10009066",
+            "REPORT_DATE": "2025-12-31 00:00:00",
+            "DATE_TYPE_CODE": "001",
+            "FISCAL_YEAR": "12-31",
+            "START_DATE": "2025-01-01 00:00:00",
+            "STD_ITEM_CODE": "004001001",
+            "STD_ITEM_NAME": "营业额",
+            "AMOUNT": 743689000000
+          },
+          {
+            "SECUCODE": "00700.HK",
+            "SECURITY_CODE": "00700",
+            "SECURITY_NAME_ABBR": "腾讯控股",
+            "ORG_CODE": "10009066",
+            "REPORT_DATE": "2025-12-31 00:00:00",
+            "DATE_TYPE_CODE": "001",
+            "FISCAL_YEAR": "12-31",
+            "START_DATE": "2025-01-01 00:00:00",
+            "STD_ITEM_CODE": "004001002",
+            "STD_ITEM_NAME": "其他营业收入",
+            "AMOUNT": 8077000000
+          }
+        ],
+        "count": 585
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "56922af20291770f60ba2d730c6d910f7c367f67c77d9fa41893e8c2991ec0c5"
+  },
+  "income_period": {
+    "query": {
+      "dataset": "income_period",
+      "code": "00700"
+    },
+    "captured_at": "2026-12-18T02:28:11Z",
+    "request": {
+      "url": "https://datacenter.eastmoney.com/securities/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_HKF10_FN_INCOME_PC",
+        "columns": "SECUCODE,SECURITY_CODE,SECURITY_NAME_ABBR,ORG_CODE,REPORT_DATE,DATE_TYPE_CODE,FISCAL_YEAR,START_DATE,STD_ITEM_CODE,STD_ITEM_NAME,AMOUNT",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "F10",
+        "client": "PC",
+        "sortColumns": "REPORT_DATE,STD_ITEM_CODE",
+        "sortTypes": "-1,1",
+        "filter": "(SECUCODE=\"00700.HK\")",
+        "quoteColumns": "",
+        "v": "04748497219912483"
+      }
+    },
+    "response": {
+      "version": "3e934c64521c665e7b7a0d364b5cbf3c",
+      "result": {
+        "pages": 1134,
+        "data": [
+          {
+            "SECUCODE": "00700.HK",
+            "SECURITY_CODE": "00700",
+            "SECURITY_NAME_ABBR": "腾讯控股",
+            "ORG_CODE": "10009066",
+            "REPORT_DATE": "2026-09-30 00:00:00",
+            "DATE_TYPE_CODE": "004",
+            "FISCAL_YEAR": "12-31",
+            "START_DATE": "2026-01-01 00:00:00",
+            "STD_ITEM_CODE": "004001001",
+            "STD_ITEM_NAME": "营业额",
+            "AMOUNT": 601461000000
+          },
+          {
+            "SECUCODE": "00700.HK",
+            "SECURITY_CODE": "00700",
+            "SECURITY_NAME_ABBR": "腾讯控股",
+            "ORG_CODE": "10009066",
+            "REPORT_DATE": "2026-09-30 00:00:00",
+            "DATE_TYPE_CODE": "004",
+            "FISCAL_YEAR": "12-31",
+            "START_DATE": "2026-01-01 00:00:00",
+            "STD_ITEM_CODE": "004001002",
+            "STD_ITEM_NAME": "其他营业收入",
+            "AMOUNT": 7118000000
+          }
+        ],
+        "count": 2268
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "a68f54ca169ab3bd6a87a7fb2035184819d6c0dd1e3e3239d6f44f1e90b7f09a"
+  },
+  "cashflow_annual": {
+    "query": {
+      "dataset": "cashflow_annual",
+      "code": "00700"
+    },
+    "captured_at": "2026-12-18T02:28:11Z",
+    "request": {
+      "url": "https://datacenter.eastmoney.com/securities/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_HKF10_FN_CASHFLOW_PC",
+        "columns": "SECUCODE,SECURITY_CODE,SECURITY_NAME_ABBR,ORG_CODE,REPORT_DATE,DATE_TYPE_CODE,FISCAL_YEAR,START_DATE,STD_ITEM_CODE,STD_ITEM_NAME,AMOUNT",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "F10",
+        "client": "PC",
+        "sortColumns": "REPORT_DATE,STD_ITEM_CODE",
+        "sortTypes": "-1,1",
+        "filter": "(SECUCODE=\"00700.HK\")(DATE_TYPE_CODE=\"001\")",
+        "quoteColumns": "",
+        "v": "04748497219912483"
+      }
+    },
+    "response": {
+      "version": "527f30844180188b633d100afe22809a",
+      "result": {
+        "pages": 482,
+        "data": [
+          {
+            "SECUCODE": "00700.HK",
+            "SECURITY_CODE": "00700",
+            "SECURITY_NAME_ABBR": "腾讯控股",
+            "ORG_CODE": "10009066",
+            "REPORT_DATE": "2025-12-31 00:00:00",
+            "DATE_TYPE_CODE": "001",
+            "FISCAL_YEAR": "12-31",
+            "START_DATE": "2025-01-01 00:00:00",
+            "STD_ITEM_CODE": "001001",
+            "STD_ITEM_NAME": "除税前溢利(业务利润)",
+            "AMOUNT": 277249000000
+          },
+          {
+            "SECUCODE": "00700.HK",
+            "SECURITY_CODE": "00700",
+            "SECURITY_NAME_ABBR": "腾讯控股",
+            "ORG_CODE": "10009066",
+            "REPORT_DATE": "2025-12-31 00:00:00",
+            "DATE_TYPE_CODE": "001",
+            "FISCAL_YEAR": "12-31",
+            "START_DATE": "2025-01-01 00:00:00",
+            "STD_ITEM_CODE": "001002",
+            "STD_ITEM_NAME": "减:利息收入",
+            "AMOUNT": -16909000000
+          }
+        ],
+        "count": 963
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "3462d793d4fcbf08d5ed72d10ae3c4bfe64f094bc4f5c3082859b29b4fbf2b49"
+  },
+  "cashflow_period": {
+    "query": {
+      "dataset": "cashflow_period",
+      "code": "00700"
+    },
+    "captured_at": "2026-12-18T02:28:11Z",
+    "request": {
+      "url": "https://datacenter.eastmoney.com/securities/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_HKF10_FN_CASHFLOW_PC",
+        "columns": "SECUCODE,SECURITY_CODE,SECURITY_NAME_ABBR,ORG_CODE,REPORT_DATE,DATE_TYPE_CODE,FISCAL_YEAR,START_DATE,STD_ITEM_CODE,STD_ITEM_NAME,AMOUNT",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "F10",
+        "client": "PC",
+        "sortColumns": "REPORT_DATE,STD_ITEM_CODE",
+        "sortTypes": "-1,1",
+        "filter": "(SECUCODE=\"00700.HK\")",
+        "quoteColumns": "",
+        "v": "04748497219912483"
+      }
+    },
+    "response": {
+      "version": "15c80a7211a9efb26209ea18466a4a68",
+      "result": {
+        "pages": 908,
+        "data": [
+          {
+            "SECUCODE": "00700.HK",
+            "SECURITY_CODE": "00700",
+            "SECURITY_NAME_ABBR": "腾讯控股",
+            "ORG_CODE": "10009066",
+            "REPORT_DATE": "2026-09-30 00:00:00",
+            "DATE_TYPE_CODE": "004",
+            "FISCAL_YEAR": "12-31",
+            "START_DATE": "2026-01-01 00:00:00",
+            "STD_ITEM_CODE": "003999",
+            "STD_ITEM_NAME": "经营业务现金净额",
+            "AMOUNT": 156713000000
+          },
+          {
+            "SECUCODE": "00700.HK",
+            "SECURITY_CODE": "00700",
+            "SECURITY_NAME_ABBR": "腾讯控股",
+            "ORG_CODE": "10009066",
+            "REPORT_DATE": "2026-09-30 00:00:00",
+            "DATE_TYPE_CODE": "004",
+            "FISCAL_YEAR": "12-31",
+            "START_DATE": "2026-01-01 00:00:00",
+            "STD_ITEM_CODE": "005999",
+            "STD_ITEM_NAME": "投资业务现金净额",
+            "AMOUNT": -122357000000
+          }
+        ],
+        "count": 1816
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "380fa7e50c471ee9f6a40956e793bac365dc9131655f42360da1546e1142155c"
+  }
+}

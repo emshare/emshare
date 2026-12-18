@@ -14,12 +14,24 @@ from em.application.market_data import _build_client
 from em.channels.eastmoney.hk_market.hk_comparison.hk_comparison_em import (
     hk_comparison_request,
 )
+from em.channels.eastmoney.hk_market.hk_financial_indicator.hk_financial_indicator_em import (
+    fetch_hk_financial_indicator,
+)
+from em.channels.eastmoney.hk_market.hk_financial_report.hk_financial_report_em import (
+    hk_financial_report_request,
+)
 from em.channels.eastmoney.hk_market.hk_hot_rank.hk_hot_rank_em import fetch_hot_rank
 from em.channels.eastmoney.hk_market.hk_profile.hk_profile_em import fetch_hk_profile
 from em.channels.eastmoney.mapping import parse_jsonp
 from em.channels.eastmoney.source import EastMoneySource
 from em.core.settings import Settings
-from em.domain.queries import HkComparisonQuery, HkHotRankQuery, HkProfileQuery
+from em.domain.queries import (
+    HkComparisonQuery,
+    HkFinancialIndicatorQuery,
+    HkFinancialReportQuery,
+    HkHotRankQuery,
+    HkProfileQuery,
+)
 
 _ROOT = Path(__file__).resolve().parents[1]
 _FIXTURE_DIR = _ROOT / "tests" / "fixtures" / "eastmoney"
@@ -151,12 +163,37 @@ def capture_hk_comparison(client: _RecordingClient) -> dict[str, Any]:
     return _live_report_fixture(client, cases, hk_comparison_request)
 
 
+def capture_hk_financial_indicator(client: _RecordingClient) -> dict[str, Any]:
+    cases = {
+        "annual": HkFinancialIndicatorQuery(dataset="annual", code="00700"),
+        "period": HkFinancialIndicatorQuery(dataset="period", code="00700"),
+    }
+    return _live_custom_fixture(client, cases, fetch_hk_financial_indicator)
+
+
+def capture_hk_financial_report(client: _RecordingClient) -> dict[str, Any]:
+    cases = {
+        "balance_annual": HkFinancialReportQuery(dataset="balance_annual", code="00700"),
+        "balance_period": HkFinancialReportQuery(dataset="balance_period", code="00700"),
+        "income_annual": HkFinancialReportQuery(dataset="income_annual", code="00700"),
+        "income_period": HkFinancialReportQuery(dataset="income_period", code="00700"),
+        "cashflow_annual": HkFinancialReportQuery(dataset="cashflow_annual", code="00700"),
+        "cashflow_period": HkFinancialReportQuery(dataset="cashflow_period", code="00700"),
+    }
+    return _live_report_fixture(client, cases, hk_financial_report_request)
+
+
 _CAPTURES = {
     "hk_hot_rank_em": ("hk_hot_rank_live.json", capture_hk_hot_rank),
     "hk_profile_em": ("hk_profile_live.json", capture_hk_profile),
     "hk_comparison_em": ("hk_comparison_live.json", capture_hk_comparison),
+    "hk_financial_indicator_em": (
+        "hk_financial_indicator_live.json",
+        capture_hk_financial_indicator,
+    ),
+    "hk_financial_report_em": ("hk_financial_report_live.json", capture_hk_financial_report),
 }
-_REPORT_CAPTURES = {"hk_comparison_em"}
+_REPORT_CAPTURES = {"hk_comparison_em", "hk_financial_report_em"}
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -658,6 +658,31 @@ class HkComparisonQuery:
 
 
 @dataclass(frozen=True)
+class HkFinancialIndicatorQuery:
+    """港股历史主要指标查询。
+
+    ``dataset``：``annual`` 年度（DATE_TYPE_CODE=001）/ ``period`` 全部报告期。
+    必须提供 5 位港股代码（保留前导零）。
+    """
+
+    dataset: str = "annual"
+    code: str = "00700"
+
+
+@dataclass(frozen=True)
+class HkFinancialReportQuery:
+    """港股三表查询。
+
+    ``dataset``：``balance`` 资产负债表 / ``income`` 利润表 / ``cashflow`` 现金流量表，
+    后缀 ``_annual`` 年度（DATE_TYPE_CODE=001）或 ``_period`` 全部报告期。
+    必须提供 5 位港股代码（保留前导零）。
+    """
+
+    dataset: str = "balance_annual"
+    code: str = "00700"
+
+
+@dataclass(frozen=True)
 class StockNewsQuery:
     """东方财富资讯查询。
 

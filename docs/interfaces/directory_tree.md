@@ -116,7 +116,9 @@ em/                                          # 东方财富行情抓取
 │   │   │   ├── hk_stock_list/               # 港股列表（hk_stock_list_em.py）
 │   │   │   ├── hk_hot_rank/                 # 港股人气榜（hk_hot_rank_em.py，POST）
 │   │   │   ├── hk_profile/                  # 港股资料与最新指标（hk_profile_em.py，F10）
-│   │   │   └── hk_comparison/               # 港股同行比较（hk_comparison_em.py，F10）
+│   │   │   ├── hk_comparison/               # 港股同行比较（hk_comparison_em.py，F10）
+│   │   │   ├── hk_financial_indicator/      # 港股历史主要指标（hk_financial_indicator_em.py，F10）
+│   │   │   └── hk_financial_report/         # 港股三表（hk_financial_report_em.py，F10）
 │   │   ├── us_market/.gitkeep               # 美股市场（占位）
 │   │   ├── fund_market/                     # 基金市场
 │   │   │   ├── fund_list/                   # 场内基金列表（fund_list_em.py）

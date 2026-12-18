@@ -638,6 +638,22 @@
 - 源码：`src/em/channels/eastmoney/hk_market/hk_comparison/hk_comparison_em.py`
 
 
+### `港股历史主要指标`
+接口：`hk_financial_indicator_em`, `df_hk_financial_indicator_em`->（DataFrame版）
+描述：港股历史主要指标：年度或全部报告期；由 dataset 和 code 选择口径，币种取同报告期摘要
+
+- 详情：[hk_financial_indicator_em.md](./hk_market/hk_financial_indicator_em.md)
+- 源码：`src/em/channels/eastmoney/hk_market/hk_financial_indicator/hk_financial_indicator_em.py`
+
+
+### `港股三表`
+接口：`hk_financial_report_em`, `df_hk_financial_report_em`->（DataFrame版）
+描述：港股三表：资产负债表、利润表与现金流量表；按报表类型与年度/报告期选择
+
+- 详情：[hk_financial_report_em.md](./hk_market/hk_financial_report_em.md)
+- 源码：`src/em/channels/eastmoney/hk_market/hk_financial_report/hk_financial_report_em.py`
+
+
 ### `港股个股人气榜`
 接口：`hk_hot_rank_em`, `df_hk_hot_rank_em`->（DataFrame版）
 描述：港股个股人气榜：榜单、历史趋势、实时变动与最新排名；由 dataset 和 code 选择口径

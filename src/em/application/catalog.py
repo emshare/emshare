@@ -2374,6 +2374,69 @@ _INTERFACES: tuple[Interface, ...] = (
         dataframe_variant="df_hk_comparison_em",
     ),
     Interface(
+        name="hk_financial_indicator_em",
+        category="hk",
+        desc="港股历史主要指标：年度或全部报告期；由 dataset 和 code 选择口径，币种取同报告期摘要",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"annual"',
+                "annual 年度（DATE_TYPE_CODE=001）/ period 全部报告期",
+            ),
+            Param(
+                "code",
+                "str",
+                False,
+                '"00700"',
+                "5 位港股代码（保留前导零）",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import hk_financial_indicator_em\n"
+            "from em.domain.queries import HkFinancialIndicatorQuery\n\n"
+            'page = hk_financial_indicator_em(HkFinancialIndicatorQuery(dataset="annual"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_hk_financial_indicator_em",
+    ),
+    Interface(
+        name="hk_financial_report_em",
+        category="hk",
+        desc="港股三表：资产负债表、利润表与现金流量表；按报表类型与年度/报告期选择",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"balance_annual"',
+                "balance_annual / balance_period / income_annual / income_period / "
+                "cashflow_annual / cashflow_period",
+            ),
+            Param(
+                "code",
+                "str",
+                False,
+                '"00700"',
+                "5 位港股代码（保留前导零）",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import hk_financial_report_em\n"
+            "from em.domain.queries import HkFinancialReportQuery\n\n"
+            'page = hk_financial_report_em(HkFinancialReportQuery(dataset="balance_annual"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_hk_financial_report_em",
+    ),
+    Interface(
         name="hk_profile_em",
         category="hk",
         desc="港股资料与最新指标：证券资料、公司资料、分红派息与最新指标；由 dataset 和 code 选择口径",
@@ -4437,6 +4500,8 @@ _PAGING: dict[str, Paging] = {
     "fund_holdings_em": _paging("paginated", 500),
     "fund_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
     "hk_comparison_em": _paging("paginated", 500),
+    "hk_financial_indicator_em": _paging("per_dataset", 500),
+    "hk_financial_report_em": _paging("paginated", 500),
     "hk_hot_rank_em": _paging("per_dataset", 100),
     "hk_profile_em": _paging("per_dataset", 500),
     "hk_stock_list_em": _paging("paginated", 20, 100, default=20, automatic=False),

@@ -42,6 +42,8 @@ _DOCS = {
     "hk_hot_rank_em": "docs/interfaces/eastmoney/hk_market/hk_hot_rank_em.md",
     "hk_profile_em": "docs/interfaces/eastmoney/hk_market/hk_profile_em.md",
     "hk_comparison_em": "docs/interfaces/eastmoney/hk_market/hk_comparison_em.md",
+    "hk_financial_indicator_em": "docs/interfaces/eastmoney/hk_market/hk_financial_indicator_em.md",
+    "hk_financial_report_em": "docs/interfaces/eastmoney/hk_market/hk_financial_report_em.md",
 }
 
 

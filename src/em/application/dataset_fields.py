@@ -2288,3 +2288,87 @@ DATASETS.update(
         ),
     }
 )
+
+_HK_FINANCIAL_INDICATOR_FIELDS = (
+    DatasetField("secucode", "SECUCODE", "—", "证券代码（带 .HK 后缀）"),
+    DatasetField("code", "SECURITY_CODE", "—", "股票代码"),
+    DatasetField("name", "SECURITY_NAME_ABBR", "—", "股票简称"),
+    DatasetField("org_code", "ORG_CODE", "—", "机构代码"),
+    DatasetField("report_date", "REPORT_DATE", "—", "报告期"),
+    DatasetField("date_type_code", "DATE_TYPE_CODE", "—", "报告期类型代码（001 年度）"),
+    DatasetField("per_netcash_operate", "PER_NETCASH_OPERATE", "元/股", "每股经营现金流"),
+    DatasetField("per_oi", "PER_OI", "元/股", "每股营业收入"),
+    DatasetField("bps", "BPS", "元/股", "每股净资产"),
+    DatasetField("basic_eps", "BASIC_EPS", "元/股", "基本每股收益"),
+    DatasetField("diluted_eps", "DILUTED_EPS", "元/股", "稀释每股收益"),
+    DatasetField("operate_income", "OPERATE_INCOME", "元", "营业总收入（财报币种）"),
+    DatasetField("operate_income_yoy", "OPERATE_INCOME_YOY", "%", "营业总收入同比增长"),
+    DatasetField("gross_profit", "GROSS_PROFIT", "元", "毛利润（财报币种）"),
+    DatasetField("gross_profit_yoy", "GROSS_PROFIT_YOY", "%", "毛利润同比增长"),
+    DatasetField("holder_profit", "HOLDER_PROFIT", "元", "归母净利润（财报币种）"),
+    DatasetField("holder_profit_yoy", "HOLDER_PROFIT_YOY", "%", "归母净利润同比增长"),
+    DatasetField("gross_profit_ratio", "GROSS_PROFIT_RATIO", "%", "毛利率"),
+    DatasetField("eps_ttm", "EPS_TTM", "元/股", "TTM 每股收益"),
+    DatasetField("operate_income_qoq", "OPERATE_INCOME_QOQ", "%", "营业总收入滚动环比增长"),
+    DatasetField("net_profit_ratio", "NET_PROFIT_RATIO", "%", "销售净利率"),
+    DatasetField("roe_avg", "ROE_AVG", "%", "平均净资产收益率"),
+    DatasetField("gross_profit_qoq", "GROSS_PROFIT_QOQ", "%", "毛利润滚动环比增长"),
+    DatasetField("roa", "ROA", "%", "总资产净利率"),
+    DatasetField("holder_profit_qoq", "HOLDER_PROFIT_QOQ", "%", "归母净利润滚动环比增长"),
+    DatasetField("roe_yearly", "ROE_YEARLY", "%", "年化净资产收益率"),
+    DatasetField("roic_yearly", "ROIC_YEARLY", "%", "年化投资回报率"),
+    DatasetField("tax_ebt", "TAX_EBT", "%", "所得税/利润总额"),
+    DatasetField("ocf_sales", "OCF_SALES", "%", "经营现金流/营业收入"),
+    DatasetField("debt_asset_ratio", "DEBT_ASSET_RATIO", "%", "资产负债率"),
+    DatasetField("current_ratio", "CURRENT_RATIO", "倍", "流动比率"),
+    DatasetField("currentdebt_debt", "CURRENTDEBT_DEBT", "%", "流动负债/总负债"),
+    DatasetField("start_date", "START_DATE", "—", "报告开始日期"),
+    DatasetField("fiscal_year", "FISCAL_YEAR", "—", "财年截止日（MM-DD）"),
+    DatasetField("currency", "CURRENCY", "—", "同报告期财报摘要币种（覆盖主表 CURRENCY 冲突）"),
+    DatasetField("is_cny_code", "IS_CNY_CODE", "—", "上游币种标记原值（不能作为币种）"),
+)
+
+_HK_BALANCE_FIELDS = (
+    DatasetField("secucode", "SECUCODE", "—", "证券代码（带 .HK 后缀）"),
+    DatasetField("code", "SECURITY_CODE", "—", "股票代码"),
+    DatasetField("name", "SECURITY_NAME_ABBR", "—", "股票简称"),
+    DatasetField("org_code", "ORG_CODE", "—", "机构代码"),
+    DatasetField("report_date", "REPORT_DATE", "—", "报告期"),
+    DatasetField("date_type_code", "DATE_TYPE_CODE", "—", "报告期类型代码（001 年度）"),
+    DatasetField("fiscal_year", "FISCAL_YEAR", "—", "财年截止日（MM-DD）"),
+    DatasetField("std_item_code", "STD_ITEM_CODE", "—", "项目代码"),
+    DatasetField("std_item_name", "STD_ITEM_NAME", "—", "项目名称"),
+    DatasetField("amount", "AMOUNT", "元", "金额（按报告期财报币种）"),
+    DatasetField("std_report_date", "STD_REPORT_DATE", "—", "标准报告期"),
+)
+
+_HK_FLOW_FIELDS = (
+    DatasetField("secucode", "SECUCODE", "—", "证券代码（带 .HK 后缀）"),
+    DatasetField("code", "SECURITY_CODE", "—", "股票代码"),
+    DatasetField("name", "SECURITY_NAME_ABBR", "—", "股票简称"),
+    DatasetField("org_code", "ORG_CODE", "—", "机构代码"),
+    DatasetField("report_date", "REPORT_DATE", "—", "报告期"),
+    DatasetField("date_type_code", "DATE_TYPE_CODE", "—", "报告期类型代码（001 年度）"),
+    DatasetField("fiscal_year", "FISCAL_YEAR", "—", "财年截止日（MM-DD）"),
+    DatasetField("start_date", "START_DATE", "—", "报告开始日期"),
+    DatasetField("std_item_code", "STD_ITEM_CODE", "—", "项目代码"),
+    DatasetField("std_item_name", "STD_ITEM_NAME", "—", "项目名称"),
+    DatasetField("amount", "AMOUNT", "元", "金额（按报告期财报币种）"),
+)
+
+DATASETS.update(
+    {
+        "hk_financial_indicator_em": (
+            Dataset("annual", "RPT_HKF10_FN_MAININDICATOR", _HK_FINANCIAL_INDICATOR_FIELDS),
+            Dataset("period", "RPT_HKF10_FN_MAININDICATOR", _HK_FINANCIAL_INDICATOR_FIELDS),
+        ),
+        "hk_financial_report_em": (
+            Dataset("balance_annual", "RPT_HKF10_FN_BALANCE_PC", _HK_BALANCE_FIELDS),
+            Dataset("balance_period", "RPT_HKF10_FN_BALANCE_PC", _HK_BALANCE_FIELDS),
+            Dataset("income_annual", "RPT_HKF10_FN_INCOME_PC", _HK_FLOW_FIELDS),
+            Dataset("income_period", "RPT_HKF10_FN_INCOME_PC", _HK_FLOW_FIELDS),
+            Dataset("cashflow_annual", "RPT_HKF10_FN_CASHFLOW_PC", _HK_FLOW_FIELDS),
+            Dataset("cashflow_period", "RPT_HKF10_FN_CASHFLOW_PC", _HK_FLOW_FIELDS),
+        ),
+    }
+)
