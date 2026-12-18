@@ -189,6 +189,9 @@ from em.channels.eastmoney.fund_flow_rankings import (
 )
 from em.channels.eastmoney.fund_market.fund_holdings.fund_holdings_em import fund_holdings_request
 from em.channels.eastmoney.fund_market.fund_list.fund_list_em import fund_list_request
+from em.channels.eastmoney.hk_market.hk_comparison.hk_comparison_em import (
+    hk_comparison_request,
+)
 from em.channels.eastmoney.hk_market.hk_stock_list.hk_stock_list_em import hk_stock_list_request
 from em.channels.eastmoney.source import EastMoneySource
 from em.channels.eastmoney.stock_connect.stock_connect_em import stock_connect_request
@@ -236,6 +239,7 @@ __all__ = [
     "fund_flow_request",
     "fund_holdings_request",
     "fund_list_request",
+    "hk_comparison_request",
     "hk_stock_list_request",
     "income_statement_request",
     "index_fund_flow_request",

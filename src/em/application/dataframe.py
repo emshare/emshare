@@ -2855,6 +2855,90 @@ def to_hk_profile_dataframe(
     return _named_record_dataframe(page, defaults, columns)
 
 
+HK_COMPARISON_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "growth": {
+        "secucode": "目标证券代码",
+        "code": "目标代码",
+        "peer_code": "对比代码",
+        "peer_secucode": "对比证券代码",
+        "peer_name": "对比名称",
+        "report_date": "报告期",
+        "type_id": "行业类型ID",
+        "type_type": "行业类型",
+        "industry_name": "行业名称",
+        "industry_name_en": "行业英文名",
+        "eps_yoy": "基本每股收益同比增长率（%）",
+        "eps_yoy_rank": "基本每股收益同比增长率排名",
+        "revenue_yoy": "营业收入同比增长率（%）",
+        "revenue_yoy_rank": "营业收入同比增长率排名",
+        "operating_profit_yoy": "营业利润同比增长率（%）",
+        "operating_profit_yoy_rank": "营业利润同比增长率排名",
+        "total_asset_yoy": "总资产同比增长率（%）",
+        "total_asset_yoy_rank": "总资产同比增长率排名",
+    },
+    "valuation": {
+        "secucode": "目标证券代码",
+        "code": "目标代码",
+        "peer_code": "对比代码",
+        "peer_secucode": "对比证券代码",
+        "peer_name": "对比名称",
+        "report_date": "估值日期",
+        "type_id": "行业类型ID",
+        "type_type": "行业类型",
+        "industry_name": "行业名称",
+        "industry_name_en": "行业英文名",
+        "pe_ttm": "市盈率TTM（倍）",
+        "pe_ttm_rank": "市盈率TTM排名",
+        "pe_lyr": "市盈率LYR（倍）",
+        "pe_lyr_rank": "市盈率LYR排名",
+        "pb_mrq": "市净率MRQ（倍）",
+        "pb_mrq_rank": "市净率MRQ排名",
+        "pb_lyr": "市净率LYR（倍）",
+        "pb_lyr_rank": "市净率LYR排名",
+        "ps_ttm": "市销率TTM（倍）",
+        "ps_ttm_rank": "市销率TTM排名",
+        "ps_lyr": "市销率LYR（倍）",
+        "ps_lyr_rank": "市销率LYR排名",
+        "pce_ttm": "市现率TTM（倍）",
+        "pce_ttm_rank": "市现率TTM排名",
+        "pce_lyr": "市现率LYR（倍）",
+        "pce_lyr_rank": "市现率LYR排名",
+    },
+    "scale": {
+        "secucode": "目标证券代码",
+        "code": "目标代码",
+        "peer_code": "对比代码",
+        "peer_secucode": "对比证券代码",
+        "peer_name": "对比名称",
+        "report_date": "最新标准报告期",
+        "type_id": "行业类型ID",
+        "type_type": "行业类型",
+        "industry_name": "行业名称",
+        "industry_name_en": "行业英文名",
+        "hk_market_value": "港股口径市值",
+        "hk_market_value_rank": "港股口径市值排名",
+        "total_market_cap": "总市值",
+        "total_market_cap_rank": "总市值排名",
+        "operate_income": "营业总收入",
+        "operate_income_rank": "营业总收入排名",
+        "net_profit": "净利润",
+        "net_profit_rank": "净利润排名",
+    },
+}
+
+
+def to_hk_comparison_dataframe(
+    page: DataRecordPage,
+    dataset: str = "growth",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """港股同行比较三个 dataset 的完整中文列。"""
+    defaults = HK_COMPARISON_COLUMNS_ZH.get(dataset)
+    if defaults is None:
+        raise ValueError(f"未知港股同行比较数据集：{dataset}")
+    return _named_record_dataframe(page, defaults, columns)
+
+
 STOCK_NEWS_COLUMNS_ZH: dict[str, dict[str, str]] = {
     "breakfast": {
         "code": "资讯代码",

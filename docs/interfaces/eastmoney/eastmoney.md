@@ -261,6 +261,7 @@ from em import (
 | 个股基本信息 | [stock_info_em.md](./ashare_stocks/stock_info_em.md) | `channels/eastmoney/ashare_stocks/stock_info/stock_info_em.py` | `stock_info_em` / `df_stock_info_em` |
 | 个股历史估值 | [stock_valuation_em.md](./ashare_stocks/stock_valuation_em.md) | `channels/eastmoney/ashare_stocks/stock_valuation/stock_valuation_em.py` | `stock_valuation_em` / `df_stock_valuation_em` |
 | 指数列表 | [index_list_em.md](./ashare_indices/index_list_em.md) | `channels/eastmoney/ashare_indices/index_list/index_list_em.py` | `index_list_em` / `df_index_list_em` |
+| 港股同行比较 | [hk_comparison_em.md](./hk_market/hk_comparison_em.md) | `channels/eastmoney/hk_market/hk_comparison/hk_comparison_em.py` | `hk_comparison_em` / `df_hk_comparison_em` |
 | 港股个股人气榜 | [hk_hot_rank_em.md](./hk_market/hk_hot_rank_em.md) | `channels/eastmoney/hk_market/hk_hot_rank/hk_hot_rank_em.py` | `hk_hot_rank_em` / `df_hk_hot_rank_em` |
 | 港股资料与最新指标 | [hk_profile_em.md](./hk_market/hk_profile_em.md) | `channels/eastmoney/hk_market/hk_profile/hk_profile_em.py` | `hk_profile_em` / `df_hk_profile_em` |
 | 港股列表 | [hk_stock_list_em.md](./hk_market/hk_stock_list_em.md) | `channels/eastmoney/hk_market/hk_stock_list/hk_stock_list_em.py` | `hk_stock_list_em` / `df_hk_stock_list_em` |

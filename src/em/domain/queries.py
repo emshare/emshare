@@ -646,6 +646,18 @@ class HkProfileQuery:
 
 
 @dataclass(frozen=True)
+class HkComparisonQuery:
+    """港股同行比较查询。
+
+    ``dataset``：``growth`` 成长性比较 / ``valuation`` 估值比较 / ``scale`` 规模比较。
+    必须提供 5 位港股代码（保留前导零）。
+    """
+
+    dataset: str = "growth"
+    code: str = "03900"
+
+
+@dataclass(frozen=True)
 class StockNewsQuery:
     """东方财富资讯查询。
 

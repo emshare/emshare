@@ -228,6 +228,10 @@ _DOC_REGISTRY = {
         "src/em/channels/eastmoney/hk_market/hk_profile/hk_profile_em.py",
         "docs/interfaces/eastmoney/hk_market/hk_profile_em.md",
     ),
+    "hk_comparison_em": (
+        "src/em/channels/eastmoney/hk_market/hk_comparison/hk_comparison_em.py",
+        "docs/interfaces/eastmoney/hk_market/hk_comparison_em.md",
+    ),
     "stock_news_em": (
         "src/em/channels/eastmoney/ashare_stocks/stock_news/stock_news_em.py",
         "docs/interfaces/eastmoney/ashare_stocks/stock_news_em.md",
@@ -623,6 +627,12 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
         "live_custom",
         "hk_profile_live.json",
         "security,company,dividend,indicator",
+        2,
+    ),
+    "hk_comparison_em": (
+        "live_report",
+        "hk_comparison_live.json",
+        "compare_growth,compare_valuation,compare_scale",
         2,
     ),
     "stock_news_em": (
@@ -1063,6 +1073,7 @@ _LIVE_QUERY_TYPES = {
     "stock_hot_rank_em": "StockHotRankQuery",
     "hk_hot_rank_em": "HkHotRankQuery",
     "hk_profile_em": "HkProfileQuery",
+    "hk_comparison_em": "HkComparisonQuery",
     "stock_news_em": "StockNewsQuery",
     "stock_analyst_em": "StockAnalystQuery",
     "stock_zh_a_hist_pre_min_em": "PreMinTrendQuery",
@@ -1168,6 +1179,9 @@ _SAMPLE_TITLES = {
     "company": "公司资料（company）",
     "dividend": "分红派息（dividend）",
     "indicator": "最新指标（indicator）",
+    "compare_growth": "成长性比较（growth）",
+    "compare_valuation": "估值比较（valuation）",
+    "compare_scale": "规模比较（scale）",
     "profile": "粉丝特征（profile）",
     "realtime": "实时变动（realtime）",
     "latest": "最新排名（latest）",
@@ -1899,6 +1913,7 @@ def _live_report_sample(
             "tools/capture_live_issuance_event_samples.py",
             "tools/capture_live_company_analysis_samples.py",
             "tools/capture_live_p2_market_samples.py",
+            "tools/capture_hk_samples.py",
         }
         or not isinstance(provenance.get("sample_rule"), str)
         or "captured live" not in provenance["sample_rule"]
@@ -2070,6 +2085,7 @@ def _live_report_sample(
             "stock_cash_flow_statement_em",
             "stock_account_em",
             "stock_comment_em",
+            "hk_comparison_em",
         }:
             frame = to_frame(page, query.dataset).head(rows).reset_index(drop=True)
         else:

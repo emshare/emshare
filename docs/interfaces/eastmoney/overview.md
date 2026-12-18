@@ -630,6 +630,14 @@
 - 源码：`src/em/channels/eastmoney/ashare_indices/index_list/index_list_em.py`
 
 
+### `港股同行比较`
+接口：`hk_comparison_em`, `df_hk_comparison_em`->（DataFrame版）
+描述：港股同行比较：成长性、估值与规模比较；由 dataset 和 code 选择口径
+
+- 详情：[hk_comparison_em.md](./hk_market/hk_comparison_em.md)
+- 源码：`src/em/channels/eastmoney/hk_market/hk_comparison/hk_comparison_em.py`
+
+
 ### `港股个股人气榜`
 接口：`hk_hot_rank_em`, `df_hk_hot_rank_em`->（DataFrame版）
 描述：港股个股人气榜：榜单、历史趋势、实时变动与最新排名；由 dataset 和 code 选择口径

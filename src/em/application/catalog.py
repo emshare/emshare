@@ -2343,6 +2343,37 @@ _INTERFACES: tuple[Interface, ...] = (
         dataframe_variant="df_hk_hot_rank_em",
     ),
     Interface(
+        name="hk_comparison_em",
+        category="hk",
+        desc="港股同行比较：成长性、估值与规模比较；由 dataset 和 code 选择口径",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"growth"',
+                "growth 成长性比较 / valuation 估值比较 / scale 规模比较",
+            ),
+            Param(
+                "code",
+                "str",
+                False,
+                '"03900"',
+                "5 位港股代码（保留前导零）",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import hk_comparison_em\n"
+            "from em.domain.queries import HkComparisonQuery\n\n"
+            'page = hk_comparison_em(HkComparisonQuery(dataset="growth", code="03900"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_hk_comparison_em",
+    ),
+    Interface(
         name="hk_profile_em",
         category="hk",
         desc="港股资料与最新指标：证券资料、公司资料、分红派息与最新指标；由 dataset 和 code 选择口径",
@@ -4405,6 +4436,7 @@ _PAGING: dict[str, Paging] = {
     "earnings_schedule_em": _paging("paginated", 500),
     "fund_holdings_em": _paging("paginated", 500),
     "fund_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
+    "hk_comparison_em": _paging("paginated", 500),
     "hk_hot_rank_em": _paging("per_dataset", 100),
     "hk_profile_em": _paging("per_dataset", 500),
     "hk_stock_list_em": _paging("paginated", 20, 100, default=20, automatic=False),

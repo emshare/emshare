@@ -47,6 +47,7 @@ from em.application.dataframe import (
     to_fund_flow_dataframe,
     to_fund_holdings_dataframe,
     to_fund_list_dataframe,
+    to_hk_comparison_dataframe,
     to_hk_hot_rank_dataframe,
     to_hk_profile_dataframe,
     to_hk_stock_list_dataframe,
@@ -247,6 +248,7 @@ from em.domain.queries import (
     FundFlowQuery,
     FundHoldingsQuery,
     FundListQuery,
+    HkComparisonQuery,
     HkHotRankQuery,
     HkProfileQuery,
     HkStockListQuery,
@@ -2001,6 +2003,25 @@ def df_hk_profile_em(
     """``hk_profile_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
     query = query or HkProfileQuery()
     return to_hk_profile_dataframe(hk_profile_em(query, settings), query.dataset, columns)
+
+
+def hk_comparison_em(
+    query: HkComparisonQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询港股成长性、估值或规模同行比较。"""
+    query = query or HkComparisonQuery()
+    request = registry.hk_comparison_request(query)
+    return fetch_data_records(_build_client(settings or Settings.from_env()), request)
+
+
+def df_hk_comparison_em(
+    query: HkComparisonQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``hk_comparison_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
+    query = query or HkComparisonQuery()
+    return to_hk_comparison_dataframe(hk_comparison_em(query, settings), query.dataset, columns)
 
 
 def stock_news_em(

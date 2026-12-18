@@ -5,17 +5,21 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from em.application.market_data import _build_client
+from em.channels.eastmoney.hk_market.hk_comparison.hk_comparison_em import (
+    hk_comparison_request,
+)
 from em.channels.eastmoney.hk_market.hk_hot_rank.hk_hot_rank_em import fetch_hot_rank
 from em.channels.eastmoney.hk_market.hk_profile.hk_profile_em import fetch_hk_profile
 from em.channels.eastmoney.mapping import parse_jsonp
+from em.channels.eastmoney.source import EastMoneySource
 from em.core.settings import Settings
-from em.domain.queries import HkHotRankQuery, HkProfileQuery
+from em.domain.queries import HkComparisonQuery, HkHotRankQuery, HkProfileQuery
 
 _ROOT = Path(__file__).resolve().parents[1]
 _FIXTURE_DIR = _ROOT / "tests" / "fixtures" / "eastmoney"
@@ -109,10 +113,50 @@ def capture_hk_profile(client: _RecordingClient) -> dict[str, Any]:
     return _live_custom_fixture(client, cases, fetch_hk_profile)
 
 
+def _live_report_fixture(
+    client: _RecordingClient,
+    cases: dict[str, Any],
+    request_builder: Any,
+) -> dict[str, Any]:
+    source = EastMoneySource(client)
+    captured: dict[str, Any] = {}
+    for key, query in cases.items():
+        client.calls = []
+        request = replace(request_builder(query), page_size=2)
+        chunk = source.fetch_report_page(request)
+        if not chunk.items:
+            raise RuntimeError(f"{key}: 上游响应为空，拒绝写入样例")
+        call = client.calls[-1]
+        response = call["response"]
+        captured[key] = {
+            "query": asdict(query),
+            "captured_at": _now(),
+            "request": {
+                "url": request.url(),
+                "params": request.params(),
+            },
+            "response": response,
+            "response_sha256": _sha256(response),
+        }
+        print(f"{key}: total={chunk.total} rows={len(chunk.items)}")
+    return captured
+
+
+def capture_hk_comparison(client: _RecordingClient) -> dict[str, Any]:
+    cases = {
+        "compare_growth": HkComparisonQuery(dataset="growth", code="03900"),
+        "compare_valuation": HkComparisonQuery(dataset="valuation", code="03900"),
+        "compare_scale": HkComparisonQuery(dataset="scale", code="03900"),
+    }
+    return _live_report_fixture(client, cases, hk_comparison_request)
+
+
 _CAPTURES = {
     "hk_hot_rank_em": ("hk_hot_rank_live.json", capture_hk_hot_rank),
     "hk_profile_em": ("hk_profile_live.json", capture_hk_profile),
+    "hk_comparison_em": ("hk_comparison_live.json", capture_hk_comparison),
 }
+_REPORT_CAPTURES = {"hk_comparison_em"}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -126,19 +170,29 @@ def main(argv: list[str] | None = None) -> int:
         for name in names:
             fixture, capture = _CAPTURES[name]
             captured = capture(client)
-            output = {
-                "_provenance": {
+            if name in _REPORT_CAPTURES:
+                provenance = {
+                    "source": "EastMoney Data Center",
+                    "transport": "emshare HttpClient and EastMoneySource",
+                    "capture_tool": "tools/capture_hk_samples.py",
+                    "captured_at": _now(),
+                    "sample_rule": (
+                        "Each dataset case is captured live from the first page with "
+                        "pageSize=2; responses retained unchanged."
+                    ),
+                }
+            else:
+                provenance = {
                     "source": "EastMoney HK interfaces",
-                    "transport": "emshare HttpClient reverse probes",
+                    "transport": "emshare HttpClient and formal HK request builders",
                     "capture_tool": "tools/capture_hk_samples.py",
                     "captured_at": _now(),
                     "sample_rule": (
                         "Each dataset sample is captured live with the formal request "
                         "builder and fetch implementation; responses retained unchanged."
                     ),
-                },
-                **captured,
-            }
+                }
+            output = {"_provenance": provenance, **captured}
             if not args.write:
                 print(json.dumps(output, ensure_ascii=False)[:400] + " ...")
                 continue

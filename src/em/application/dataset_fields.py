@@ -2165,3 +2165,126 @@ DATASETS.update(
         ),
     }
 )
+
+DATASETS.update(
+    {
+        "hk_comparison_em": (
+            Dataset(
+                "growth",
+                "RPT_PCF10_INDUSTRY_HKGROWTH",
+                (
+                    DatasetField("secucode", "SECUCODE", "—", "目标证券代码（带 .HK 后缀）"),
+                    DatasetField("code", "SECURITY_CODE", "—", "目标 5 位代码"),
+                    DatasetField("peer_code", "CORRE_SECURITY_CODE", "—", "同行对比代码"),
+                    DatasetField(
+                        "peer_secucode", "CORRE_SECUCODE", "—", "同行对比证券代码（部分行为空）"
+                    ),
+                    DatasetField(
+                        "peer_name", "CORRE_SECURITY_NAME", "—", "同行对比名称（部分行为空）"
+                    ),
+                    DatasetField("report_date", "REPORT_DATE", "—", "报告期"),
+                    DatasetField("type_id", "TYPE_ID", "—", "行业类型 ID"),
+                    DatasetField("type_type", "TYPE_TYPE", "—", "行业类型代码"),
+                    DatasetField("industry_name", "TYPE_NAME", "—", "行业名称"),
+                    DatasetField("industry_name_en", "TYPE_NAME_EN", "—", "行业英文名"),
+                    DatasetField("eps_yoy", "EPS_YOY", "%", "基本每股收益同比增长率"),
+                    DatasetField(
+                        "eps_yoy_rank", "EPS_YOY_RANK", "名", "基本每股收益同比增长率排名"
+                    ),
+                    DatasetField("revenue_yoy", "OPERATE_INCOME_YOY", "%", "营业收入同比增长率"),
+                    DatasetField(
+                        "revenue_yoy_rank", "OPINCOME_YOY_RANK", "名", "营业收入同比增长率排名"
+                    ),
+                    DatasetField(
+                        "operating_profit_yoy",
+                        "OPERATE_PROFIT_YOY",
+                        "%",
+                        "营业利润同比增长率（上游 OPERATE_PROFIT_YOY，不是利润率）",
+                    ),
+                    DatasetField(
+                        "operating_profit_yoy_rank",
+                        "OPROFIT_YOY_RANK",
+                        "名",
+                        "营业利润同比增长率排名",
+                    ),
+                    DatasetField("total_asset_yoy", "TOTAL_ASSET_YOY", "%", "总资产同比增长率"),
+                    DatasetField(
+                        "total_asset_yoy_rank", "TOASSET_YOY_RANK", "名", "总资产同比增长率排名"
+                    ),
+                ),
+            ),
+            Dataset(
+                "valuation",
+                "RPT_PCF10_INDUSTRY_HKCVALUE",
+                (
+                    DatasetField("secucode", "SECUCODE", "—", "目标证券代码（带 .HK 后缀）"),
+                    DatasetField("code", "SECURITY_CODE", "—", "目标 5 位代码"),
+                    DatasetField("peer_code", "CORRE_SECURITY_CODE", "—", "同行对比代码"),
+                    DatasetField("peer_secucode", "CORRE_SECUCODE", "—", "同行对比证券代码"),
+                    DatasetField("peer_name", "CORRE_SECURITY_NAME", "—", "同行对比名称"),
+                    DatasetField("report_date", "REPORT_DATE", "—", "估值日期"),
+                    DatasetField("type_id", "TYPE_ID", "—", "行业类型 ID"),
+                    DatasetField("type_type", "TYPE_TYPE", "—", "行业类型代码"),
+                    DatasetField("industry_name", "TYPE_NAME", "—", "行业名称"),
+                    DatasetField("industry_name_en", "TYPE_NAME_EN", "—", "行业英文名"),
+                    DatasetField("pe_ttm", "PE_TTM", "倍", "市盈率 TTM"),
+                    DatasetField("pe_ttm_rank", "PE_TTM_RANK", "名", "市盈率 TTM 排名"),
+                    DatasetField("pe_lyr", "PE_LYR", "倍", "市盈率 LYR"),
+                    DatasetField("pe_lyr_rank", "PE_LYR_RANK", "名", "市盈率 LYR 排名"),
+                    DatasetField("pb_mrq", "PB_MQR", "倍", "市净率 MRQ"),
+                    DatasetField("pb_mrq_rank", "PB_MQR_RANK", "名", "市净率 MRQ 排名"),
+                    DatasetField("pb_lyr", "PB_LYR", "倍", "市净率 LYR"),
+                    DatasetField("pb_lyr_rank", "PB_LYR_RANK", "名", "市净率 LYR 排名"),
+                    DatasetField("ps_ttm", "PS_TTM", "倍", "市销率 TTM"),
+                    DatasetField("ps_ttm_rank", "PS_TTM_RANK", "名", "市销率 TTM 排名"),
+                    DatasetField("ps_lyr", "PS_LYR", "倍", "市销率 LYR"),
+                    DatasetField("ps_lyr_rank", "PS_LYR_RANK", "名", "市销率 LYR 排名"),
+                    DatasetField("pce_ttm", "PCE_TTM", "倍", "市现率 TTM"),
+                    DatasetField("pce_ttm_rank", "PCE_TTM_RANK", "名", "市现率 TTM 排名"),
+                    DatasetField("pce_lyr", "PCE_LYR", "倍", "市现率 LYR"),
+                    DatasetField("pce_lyr_rank", "PCE_LYR_RANK", "名", "市现率 LYR 排名"),
+                ),
+            ),
+            Dataset(
+                "scale",
+                "RPT_PCF10_INDUSTRY_SCALE",
+                (
+                    DatasetField("secucode", "SECUCODE", "—", "目标证券代码（带 .HK 后缀）"),
+                    DatasetField("code", "SECURITY_CODE", "—", "目标 5 位代码"),
+                    DatasetField("peer_code", "CORRE_SECURITY_CODE", "—", "同行对比代码"),
+                    DatasetField("peer_secucode", "CORRE_SECUCODE", "—", "同行对比证券代码"),
+                    DatasetField("peer_name", "CORRE_SECURITY_NAME", "—", "同行对比名称"),
+                    DatasetField("report_date", "MAXSTDREPORTDATE", "—", "最新标准报告期"),
+                    DatasetField("type_id", "TYPE_ID", "—", "行业类型 ID"),
+                    DatasetField("type_type", "TYPE_TYPE", "—", "行业类型代码"),
+                    DatasetField("industry_name", "TYPE_NAME", "—", "行业名称"),
+                    DatasetField("industry_name_en", "TYPE_NAME_EN", "—", "行业英文名"),
+                    DatasetField(
+                        "hk_market_value",
+                        "HKSDQMV",
+                        "—",
+                        "港股口径市值（上游未标注币种；样本与总市值同值）",
+                    ),
+                    DatasetField("hk_market_value_rank", "HKSDQMV_RANK", "名", "港股口径市值排名"),
+                    DatasetField(
+                        "total_market_cap", "HKTOTAL_MARKET_CAP", "—", "总市值（上游未标注币种）"
+                    ),
+                    DatasetField("total_market_cap_rank", "HKTOTAL_CAP_RANK", "名", "总市值排名"),
+                    DatasetField(
+                        "operate_income", "OPERATE_INCOME", "—", "营业总收入（上游未标注币种）"
+                    ),
+                    DatasetField(
+                        "operate_income_rank", "OPERATE_INCOME_RANK", "名", "营业总收入排名"
+                    ),
+                    DatasetField(
+                        "net_profit",
+                        "GROSS_PROFIT",
+                        "—",
+                        "净利润（上游列名 GROSS_PROFIT，与最新指标 HOLDER_PROFIT 一致）",
+                    ),
+                    DatasetField("net_profit_rank", "GROSS_PROFIT_RANK", "名", "净利润排名"),
+                ),
+            ),
+        ),
+    }
+)
