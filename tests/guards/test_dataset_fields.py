@@ -48,6 +48,8 @@ _DOCS = {
     "stock_ah_spot_em": "docs/interfaces/eastmoney/ashare_stocks/stock_ah_spot_em.md",
     "stock_b_spot_em": "docs/interfaces/eastmoney/ashare_stocks/stock_b_spot_em.md",
     "stock_a_stop_em": "docs/interfaces/eastmoney/ashare_stocks/stock_a_stop_em.md",
+    "us_financial_indicator_em": "docs/interfaces/eastmoney/us_market/us_financial_indicator_em.md",
+    "us_financial_report_em": "docs/interfaces/eastmoney/us_market/us_financial_report_em.md",
 }
 
 

@@ -108,7 +108,9 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 │   └── hk_famous_spot/         # 知名港股      │   └── hk_famous_spot_em.md
 ├── us_market/                  # 美股市场      ├── us_market/
 │   ├── us_stock_kline/         # 美股历史 K 线  │   ├── us_stock_kline_em.md
-│   └── us_stock_min/           # 美股分钟      │   └── us_stock_min_em.md
+│   ├── us_stock_min/           # 美股分钟      │   ├── us_stock_min_em.md
+│   ├── us_financial_indicator/ # 美股历史指标  │   ├── us_financial_indicator_em.md
+│   └── us_financial_report/    # 美股三表      │   └── us_financial_report_em.md
 ├── fund_market/                # 基金市场      ├── fund_market/
 │   ├── fund_list/              # 场内基金列表  │   ├── fund_list_em.md
 │   └── fund_holdings/          # 机构投资者持仓│   └── fund_holdings_em.md

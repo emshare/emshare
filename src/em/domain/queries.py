@@ -65,6 +65,22 @@ class UsMinuteQuery:
 
 
 @dataclass(frozen=True)
+class UsFinancialIndicatorQuery:
+    """美股历史主要指标查询（年报 / 单季报 / 累计季报，按 ticker 解析 SECUCODE）。"""
+
+    code: str = "TSLA"
+    dataset: str = "annual"  # annual / single / cumulative
+
+
+@dataclass(frozen=True)
+class UsFinancialReportQuery:
+    """美股三表查询（资产负债表/综合损益表/现金流量表 × 年报/单季报/累计季报）。"""
+
+    code: str = "TSLA"
+    dataset: str = "balance_annual"
+
+
+@dataclass(frozen=True)
 class TrendQuery:
     """分时行情（trends2，ndays 日分时）。"""
 

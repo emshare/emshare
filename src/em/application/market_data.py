@@ -94,6 +94,8 @@ from em.application.dataframe import (
     to_stock_suspension_dataframe,
     to_stock_valuation_dataframe,
     to_trend_dataframe,
+    to_us_financial_indicator_dataframe,
+    to_us_financial_report_dataframe,
     to_us_stock_kline_dataframe,
     to_us_stock_min_dataframe,
 )
@@ -182,6 +184,12 @@ from em.channels.eastmoney.hk_market.hk_hot_rank.hk_hot_rank_em import (
 )
 from em.channels.eastmoney.hk_market.hk_profile.hk_profile_em import fetch_hk_profile
 from em.channels.eastmoney.network import disconnect_may_be_limited
+from em.channels.eastmoney.us_market.us_financial_indicator.us_financial_indicator_em import (
+    fetch_us_financial_indicator,
+)
+from em.channels.eastmoney.us_market.us_financial_report.us_financial_report_em import (
+    fetch_us_financial_report,
+)
 from em.channels.eastmoney.us_market.us_stock_kline.us_stock_kline_em import (
     fetch_us_stock_kline,
 )
@@ -334,6 +342,8 @@ from em.domain.queries import (
     StockSuspensionQuery,
     StockValuationQuery,
     TrendQuery,
+    UsFinancialIndicatorQuery,
+    UsFinancialReportQuery,
     UsKlineQuery,
     UsMinuteQuery,
 )
@@ -846,6 +856,48 @@ def df_stock_kline_em(
 ) -> pd.DataFrame:
     """``stock_kline_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_kline_dataframe(stock_kline_em(query, settings), columns)
+
+
+def us_financial_indicator_em(
+    query: UsFinancialIndicatorQuery | None = None,
+    settings: Settings | None = None,
+) -> DataRecordPage:
+    """美股历史主要指标（年报/单季报/累计季报），普通与下划线 ticker 双分支。"""
+    query = query or UsFinancialIndicatorQuery()
+    return fetch_us_financial_indicator(_build_client(settings or Settings.from_env()), query)
+
+
+def df_us_financial_indicator_em(
+    query: UsFinancialIndicatorQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``us_financial_indicator_em`` 的 DataFrame 版，完整 60 列中文列名。"""
+    query = query or UsFinancialIndicatorQuery()
+    return to_us_financial_indicator_dataframe(
+        us_financial_indicator_em(query, settings), query.dataset, columns
+    )
+
+
+def us_financial_report_em(
+    query: UsFinancialReportQuery | None = None,
+    settings: Settings | None = None,
+) -> DataRecordPage:
+    """美股三表（资产负债表/综合损益表/现金流量表 × 年报/单季报/累计季报）。"""
+    query = query or UsFinancialReportQuery()
+    return fetch_us_financial_report(_build_client(settings or Settings.from_env()), query)
+
+
+def df_us_financial_report_em(
+    query: UsFinancialReportQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``us_financial_report_em`` 的 DataFrame 版，完整 9 列中文列名。"""
+    query = query or UsFinancialReportQuery()
+    return to_us_financial_report_dataframe(
+        us_financial_report_em(query, settings), query.dataset, columns
+    )
 
 
 def us_stock_kline_em(

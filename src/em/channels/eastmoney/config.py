@@ -285,6 +285,7 @@ DATACENTER_HOST = "https://datacenter-web.eastmoney.com"
 SECURITIES_DATACENTER_HOST = "https://datacenter.eastmoney.com"
 SECURITIES_DATACENTER_PATH = "/securities/api/data/v1/get"
 F10_DATACENTER_VERSION = "04748497219912483"
+US_F10_DATACENTER_VERSION = "09583551779242467"
 DATACENTER_PATH = "/api/data/v1/get"
 # 一致行动人兼容接口：旧 datacenter 主机与 /api/data/get 路径
 DATACENTER_LEGACY_HOST = "https://datacenter.eastmoney.com"

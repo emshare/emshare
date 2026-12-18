@@ -66,7 +66,7 @@ kline_by_name("贵州茅台")  # 不知道代码时按名称取 K 线
 | 龙虎榜 | `billboard_branch_active_em` 每日活跃营业部、`billboard_branch_rank_em` 营业部排行、`billboard_branch_stats_em` 营业部统计、`billboard_branch_trades_em` 营业部详情、`billboard_detail_em` 龙虎榜详情、`billboard_institution_em` 机构买卖每日统计、`billboard_institution_stats_em` 机构席位追踪、`billboard_stock_dates_em` 个股上榜日期、`billboard_stock_em` 个股龙虎榜详情、`billboard_stock_stats_em` 个股上榜统计 |
 | 大宗交易 | `block_trade_branch_active_em` 大宗交易活跃营业部统计、`block_trade_branch_rank_em` 大宗交易营业部排行、`block_trade_detail_em` 大宗交易每日明细、`block_trade_market_daily_em` 大宗交易市场统计、`block_trade_stock_daily_em` 大宗交易每日统计、`block_trade_stock_stats_em` 大宗交易活跃 A 股统计 |
 | 业绩 | `earnings_express_em` 业绩快报、`earnings_forecast_em` 业绩预告、`earnings_report_em` 业绩报告、`earnings_schedule_em` 预约披露时间 |
-| 财务报表 | `balance_sheet_em` 资产负债表、`cash_flow_statement_em` 现金流量表、`income_statement_em` 利润表、`stock_balance_sheet_em` A 股完整资产负债表、`stock_business_composition_em` A 股主营构成、`stock_cash_flow_statement_em` A 股完整现金流量表、`stock_financial_indicator_em` A 股主要财务指标、`stock_income_statement_em` A 股完整利润表、`stock_share_structure_em` A 股股本结构 |
+| 财务报表 | `balance_sheet_em` 资产负债表、`cash_flow_statement_em` 现金流量表、`income_statement_em` 利润表、`stock_balance_sheet_em` A 股完整资产负债表、`stock_business_composition_em` A 股主营构成、`stock_cash_flow_statement_em` A 股完整现金流量表、`stock_financial_indicator_em` A 股主要财务指标、`stock_income_statement_em` A 股完整利润表、`stock_share_structure_em` A 股股本结构、`us_financial_indicator_em` 美股历史主要指标、`us_financial_report_em` 美股三表 |
 | 公司行动 | `stock_dividend_em` A 股分红送配查询、`stock_repurchase_em` A 股回购计划与实施情况、`stock_restricted_release_em` A 股限售股解禁数据、`stock_suspension_em` A 股停复牌信息 |
 | 发行与 IPO | `stock_issuance_em` A 股发行与 IPO 审核数据 |
 | 公司事件 | `stock_company_event_em` 公司动态、重大合同与券商业绩月报 |
@@ -82,7 +82,7 @@ kline_by_name("贵州茅台")  # 不知道代码时按名称取 K 线
 | 指数 | `index_list_em` 指数列表 |
 | 港股 | `hk_comparison_em` 港股同行比较、`hk_famous_spot_em` 知名港股行情、`hk_financial_indicator_em` 港股历史主要指标、`hk_financial_report_em` 港股三表、`hk_hot_rank_em` 港股个股人气榜、`hk_profile_em` 港股资料与最新指标、`hk_stock_list_em` 港股列表 |
 
-共 91 个接口，各有对应的 `df_` 版本。不必记名字，包内自带离线检索：
+共 93 个接口，各有对应的 `df_` 版本。不必记名字，包内自带离线检索：
 
 ```python
 import em

@@ -2090,9 +2090,7 @@ _INTERFACES: tuple[Interface, ...] = (
         example=(
             "from em import us_stock_kline_em\n"
             "from em.domain.queries import UsKlineQuery\n\n"
-            "query = UsKlineQuery(\n"
-            '    secid="105.NVDA", period="day", adjust="qfq", beg="20240601", end="20240620"\n'
-            ")\n"
+            'query = UsKlineQuery(secid="105.NVDA", period="day", adjust="qfq", beg="20240601", end="20240620")\n'
             "series = us_stock_kline_em(query)\n"
             "print(series.code, series.name, len(series.items))\n"
             "for k in series.items[:2]:\n"
@@ -4094,6 +4092,58 @@ _INTERFACES: tuple[Interface, ...] = (
         dataframe_variant="df_stock_hot_rank_em",
     ),
     Interface(
+        name="us_financial_indicator_em",
+        category="financial_statements",
+        desc="美股历史主要指标：年报/单季报/累计季报；由 dataset 和 code 选择，普通与下划线 ticker 双分支",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"annual"',
+                "annual 年报 / single 单季报 / cumulative 累计季报",
+            ),
+            Param("code", "str", False, '"TSLA"', "美股 ticker（如 TSLA、BRK_A，不接受点号形式）"),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import us_financial_indicator_em\n"
+            "from em.domain.queries import UsFinancialIndicatorQuery\n\n"
+            'query = UsFinancialIndicatorQuery(code="TSLA", dataset="annual")\n'
+            "page = us_financial_indicator_em(query)\n"
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_us_financial_indicator_em",
+    ),
+    Interface(
+        name="us_financial_report_em",
+        category="financial_statements",
+        desc="美股三表：资产负债表/综合损益表/现金流量表 × 年报/单季报/累计季报；由 dataset 和 code 选择",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"balance_annual"',
+                "balance/income/cashflow 与 annual/single/cumulative 组合（9 个数据集）",
+            ),
+            Param("code", "str", False, '"TSLA"', "美股 ticker（如 TSLA、BRK_A，不接受点号形式）"),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import us_financial_report_em\n"
+            "from em.domain.queries import UsFinancialReportQuery\n\n"
+            'query = UsFinancialReportQuery(code="TSLA", dataset="balance_annual")\n'
+            "page = us_financial_report_em(query)\n"
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_us_financial_report_em",
+    ),
+    Interface(
         name="stock_financial_indicator_em",
         category="financial_statements",
         desc="单只 A 股主要财务指标；report 为报告期累计口径，quarterly 为上游单季度口径，保留原值",
@@ -4722,6 +4772,8 @@ _PAGING: dict[str, Paging] = {
     "stock_hsgt_sh_hk_spot_em": _paging("paginated", 100, default=100),
     "stock_intraday_em": _paging("single_call"),
     "stock_dividend_em": _paging("paginated", 500),
+    "us_financial_indicator_em": _paging("per_dataset", 500),
+    "us_financial_report_em": _paging("paginated", 500),
     "stock_financial_indicator_em": _paging("paginated", 50),
     "stock_balance_sheet_em": _paging("paginated", 500),
     "stock_income_statement_em": _paging("paginated", 500),

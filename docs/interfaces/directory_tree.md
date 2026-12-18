@@ -127,7 +127,10 @@ em/                                          # 东方财富行情抓取
 │   │   │   └── hk_famous_spot/              # 知名港股行情（hk_famous_spot_em.py，push2）
 │   │   ├── us_market/                       # 美股市场
 │   │   │   ├── us_stock_kline/              # 美股历史 K 线（us_stock_kline_em.py）
-│   │   │   └── us_stock_min/                # 美股最近窗口分钟（us_stock_min_em.py）
+│   │   │   ├── us_stock_min/                # 美股最近窗口分钟（us_stock_min_em.py）
+│   │   │   ├── us_financial_indicator/      # 美股历史主要指标（us_financial_indicator_em.py，F10）
+│   │   │   ├── us_financial_report/         # 美股三表（us_financial_report_em.py，F10）
+│   │   │   └── us_datacenter.py             # 美股 F10 请求与分页取数公共部分
 │   │   ├── fund_market/                     # 基金市场
 │   │   │   ├── fund_list/                   # 场内基金列表（fund_list_em.py）
 │   │   │   └── fund_holdings/               # 机构投资者持仓（fund_holdings_em.py）

@@ -372,6 +372,14 @@ _DOC_REGISTRY = {
         "src/em/channels/eastmoney/us_market/us_stock_min/us_stock_min_em.py",
         "docs/interfaces/eastmoney/us_market/us_stock_min_em.md",
     ),
+    "us_financial_indicator_em": (
+        "src/em/channels/eastmoney/us_market/us_financial_indicator/us_financial_indicator_em.py",
+        "docs/interfaces/eastmoney/us_market/us_financial_indicator_em.md",
+    ),
+    "us_financial_report_em": (
+        "src/em/channels/eastmoney/us_market/us_financial_report/us_financial_report_em.py",
+        "docs/interfaces/eastmoney/us_market/us_financial_report_em.md",
+    ),
     "board_kline_em": (
         "src/em/channels/eastmoney/ashare_boards/board_kline/board_kline_em.py",
         "docs/interfaces/eastmoney/ashare_boards/board_kline_em.md",
@@ -723,6 +731,20 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
         "live_custom",
         "us_stock_min_live.json",
         "tsla_5d",
+        2,
+    ),
+    "us_financial_indicator_em": (
+        "live_custom",
+        "us_financial_indicator_live.json",
+        "annual,single,cumulative",
+        2,
+    ),
+    "us_financial_report_em": (
+        "live_custom",
+        "us_financial_report_live.json",
+        "balance_annual,balance_single,balance_cumulative,"
+        "income_annual,income_single,income_cumulative,"
+        "cashflow_annual,cashflow_single,cashflow_cumulative",
         2,
     ),
     "stock_news_em": (
@@ -1166,6 +1188,8 @@ _LIVE_QUERY_TYPES = {
     "stock_a_stop_em": "StockAStopQuery",
     "us_stock_kline_em": "UsKlineQuery",
     "us_stock_min_em": "UsMinuteQuery",
+    "us_financial_indicator_em": "UsFinancialIndicatorQuery",
+    "us_financial_report_em": "UsFinancialReportQuery",
     "stock_hot_rank_em": "StockHotRankQuery",
     "hk_hot_rank_em": "HkHotRankQuery",
     "hk_profile_em": "HkProfileQuery",
@@ -1296,6 +1320,14 @@ _SAMPLE_TITLES = {
     "a_stop": "两网及退市当前板块行情（a_stop）",
     "nvda_daily_qfq": "NVDA 日线前复权窗口（nvda_daily_qfq）",
     "tsla_5d": "TSLA 最近 5 个交易日分钟（tsla_5d）",
+    "single": "单季报指标（single）",
+    "cumulative": "累计季报指标（cumulative）",
+    "balance_single": "资产负债表-单季报（balance_single）",
+    "balance_cumulative": "资产负债表-累计季报（balance_cumulative）",
+    "income_single": "利润表-单季报（income_single）",
+    "income_cumulative": "利润表-累计季报（income_cumulative）",
+    "cashflow_single": "现金流量表-单季报（cashflow_single）",
+    "cashflow_cumulative": "现金流量表-累计季报（cashflow_cumulative）",
     "profile": "粉丝特征（profile）",
     "realtime": "实时变动（realtime）",
     "latest": "最新排名（latest）",
@@ -2517,6 +2549,7 @@ def _live_custom_sample(
             "tools/capture_hk_samples.py",
             "tools/capture_p3_batch4_precheck_d.py",
             "tools/capture_p3_batch4_precheck_c.py",
+            "tools/capture_p3_batch4_us_financial.py",
         }
         or not isinstance(provenance.get("sample_rule"), str)
         or "captured live" not in provenance["sample_rule"]
@@ -2541,6 +2574,8 @@ def _live_custom_sample(
         StockBSpotQuery,
         StockHotRankQuery,
         StockNewsQuery,
+        UsFinancialIndicatorQuery,
+        UsFinancialReportQuery,
         UsKlineQuery,
         UsMinuteQuery,
     )
@@ -2656,6 +2691,26 @@ def _live_custom_sample(
             fetch_us_stock_min,
             UsMinuteQuery,
             dataframe_module.to_us_stock_min_dataframe,
+        )
+    elif name == "us_financial_indicator_em":
+        from em.channels.eastmoney.us_market.us_financial_indicator.us_financial_indicator_em import (
+            fetch_us_financial_indicator,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_us_financial_indicator,
+            UsFinancialIndicatorQuery,
+            dataframe_module.to_us_financial_indicator_dataframe,
+        )
+    elif name == "us_financial_report_em":
+        from em.channels.eastmoney.us_market.us_financial_report.us_financial_report_em import (
+            fetch_us_financial_report,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_us_financial_report,
+            UsFinancialReportQuery,
+            dataframe_module.to_us_financial_report_dataframe,
         )
     else:
         fetch_impl, query_cls, frame_impl = (

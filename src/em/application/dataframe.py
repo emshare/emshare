@@ -3401,3 +3401,116 @@ def to_us_stock_min_dataframe(
     """美股最近窗口分钟完整中文列（北京时间、美元、股），空序列保留列头。"""
     naming = _column_names(US_STOCK_MIN_COLUMNS_ZH, columns)
     return _records_frame(series.items, naming, _US_STOCK_MIN_ORDER)
+
+
+US_FINANCIAL_INDICATOR_COLUMNS_ZH: dict[str, str] = {
+    "secucode": "证券代码（SECUCODE）",
+    "code": "股票代码",
+    "name": "股票简称",
+    "org_code": "机构代码",
+    "inner_code": "证券内部代码",
+    "accounting_standard": "会计准则",
+    "accounting_standard_code": "会计准则代码",
+    "notice_date": "公告日期",
+    "start_date": "报告起始日",
+    "report_date": "报告期",
+    "std_report_date": "标准报告期",
+    "fiscal_year": "财年截止日",
+    "currency": "报表币种",
+    "currency_code": "币种代码",
+    "date_type": "报告类型",
+    "date_type_code": "报告类型代码",
+    "report_type": "报告期标签",
+    "report_data_type": "报告期说明",
+    "orgtype": "公司类型",
+    "operate_income": "营业总收入（美元）",
+    "operate_income_yoy": "营业总收入同比（%）",
+    "gross_profit": "毛利润（美元）",
+    "gross_profit_yoy": "毛利润同比（%）",
+    "gross_profit_ratio": "毛利率（%）",
+    "net_profit_ratio": "净利率（%）",
+    "accounts_rece_tr": "应收账款周转率（次）",
+    "inventory_tr": "存货周转率（次）",
+    "total_assets_tr": "总资产周转率（次）",
+    "accounts_rece_tdays": "应收账款周转天数（天）",
+    "inventory_tdays": "存货周转天数（天）",
+    "total_assets_tdays": "总资产周转天数（天）",
+    "roe_avg": "平均净资产收益率（%）",
+    "roe_avg_yoy": "平均净资产收益率同比（%）",
+    "current_ratio": "流动比率（倍）",
+    "speed_ratio": "速动比率（倍）",
+    "ocf_liqdebt": "经营现金流/流动负债（倍）",
+    "debt_asset_ratio": "资产负债率（%）",
+    "debt_asset_ratio_yoy": "资产负债率同比（%）",
+    "current_ratio_yoy": "流动比率同比（%）",
+    "speed_ratio_yoy": "速动比率同比（%）",
+    "gross_profit_ratio_yoy": "毛利率同比（%）",
+    "net_profit_ratio_yoy": "净利率同比（%）",
+    "total_income": "总收入（美元）",
+    "total_income_yoy": "总收入同比（%）",
+    "premium_income": "保费收入（美元）",
+    "premium_income_yoy": "保费收入同比（%）",
+    "payout_ratio": "PAYOUT_RATIO（上游原值）",
+    "capital_ratio": "CAPITIAL_RATIO（上游原值）",
+    "roe": "净资产收益率（%）",
+    "roe_yoy": "净资产收益率同比（%）",
+    "debt_ratio": "负债率（%）",
+    "debt_ratio_yoy": "负债率同比（%）",
+    "parent_holder_netprofit": "归母净利润（美元）",
+    "parent_holder_netprofit_yoy": "归母净利润同比（%）",
+    "basic_eps": "基本每股收益（美元）",
+    "basic_eps_yoy": "基本每股收益同比（%）",
+    "diluted_eps": "稀释每股收益（美元）",
+    "roa": "总资产收益率（%）",
+    "roa_yoy": "总资产收益率同比（%）",
+    "equity_ratio": "股东权益比率（%）",
+}
+
+
+def to_us_financial_indicator_dataframe(
+    page: DataRecordPage,
+    dataset: str = "annual",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """美股历史主要指标完整中文列（60 列，普通与下划线 ticker 合并并集）。"""
+    if dataset not in {"annual", "single", "cumulative"}:
+        raise ValueError(f"未知美股财务指标数据集：{dataset!r}")
+    return _named_record_dataframe(page, US_FINANCIAL_INDICATOR_COLUMNS_ZH, columns)
+
+
+US_FINANCIAL_REPORT_COLUMNS_ZH: dict[str, str] = {
+    "secucode": "证券代码（SECUCODE）",
+    "code": "股票代码",
+    "name": "股票简称",
+    "report_date": "报告期",
+    "report_type": "报告类型",
+    "report": "报告期标签",
+    "std_item_code": "项目代码",
+    "amount": "金额（报表币种）",
+    "item_name": "项目名称",
+}
+
+US_FINANCIAL_REPORT_DATASETS = frozenset(
+    {
+        "balance_annual",
+        "balance_single",
+        "balance_cumulative",
+        "income_annual",
+        "income_single",
+        "income_cumulative",
+        "cashflow_annual",
+        "cashflow_single",
+        "cashflow_cumulative",
+    }
+)
+
+
+def to_us_financial_report_dataframe(
+    page: DataRecordPage,
+    dataset: str = "balance_annual",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """美股三表完整中文列（9 列）；金额单位随报表币种变化并在列名标注。"""
+    if dataset not in US_FINANCIAL_REPORT_DATASETS:
+        raise ValueError(f"未知美股三表数据集：{dataset!r}")
+    return _named_record_dataframe(page, US_FINANCIAL_REPORT_COLUMNS_ZH, columns)

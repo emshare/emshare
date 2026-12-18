@@ -406,6 +406,22 @@
 - 源码：`src/em/channels/eastmoney/ashare_financial_statements/stock_share_structure/stock_share_structure_em.py`
 
 
+### `美股历史主要指标`
+接口：`us_financial_indicator_em`, `df_us_financial_indicator_em`->（DataFrame版）
+描述：美股历史主要指标：年报/单季报/累计季报；由 dataset 和 code 选择，普通与下划线 ticker 双分支
+
+- 详情：[us_financial_indicator_em.md](./us_market/us_financial_indicator_em.md)
+- 源码：`src/em/channels/eastmoney/us_market/us_financial_indicator/us_financial_indicator_em.py`
+
+
+### `美股三表`
+接口：`us_financial_report_em`, `df_us_financial_report_em`->（DataFrame版）
+描述：美股三表：资产负债表/综合损益表/现金流量表 × 年报/单季报/累计季报；由 dataset 和 code 选择
+
+- 详情：[us_financial_report_em.md](./us_market/us_financial_report_em.md)
+- 源码：`src/em/channels/eastmoney/us_market/us_financial_report/us_financial_report_em.py`
+
+
 ### `A 股分红送配查询`
 接口：`stock_dividend_em`, `df_stock_dividend_em`->（DataFrame版）
 描述：A 股分红送配市场预案与指定股票历史分红详情；由 dataset 选择口径

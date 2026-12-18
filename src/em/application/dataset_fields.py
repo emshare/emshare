@@ -2466,3 +2466,161 @@ DATASETS.update(
         "stock_a_stop_em": (Dataset("all", None, _STOCK_A_STOP_FIELDS),),
     }
 )
+
+_US_FINANCIAL_INDICATOR_FIELDS = (
+    DatasetField("secucode", "SECUCODE", "—", "证券代码（含市场后缀，如 TSLA.O / BRK_A.N）"),
+    DatasetField("code", "SECURITY_CODE", "—", "股票代码（ticker）"),
+    DatasetField("name", "SECURITY_NAME_ABBR", "—", "股票简称"),
+    DatasetField("org_code", "ORG_CODE", "—", "机构代码"),
+    DatasetField("inner_code", "SECURITY_INNER_CODE", "—", "证券内部代码"),
+    DatasetField(
+        "accounting_standard",
+        "ACCOUNTING_STANDARDS / ACCOUNT_STANDARD_NAME",
+        "—",
+        "会计准则名称（普通/下划线分支合并）",
+    ),
+    DatasetField(
+        "accounting_standard_code",
+        "ACCOUNT_STANDARD",
+        "—",
+        "会计准则代码（下划线 ticker 分支提供）",
+    ),
+    DatasetField("notice_date", "NOTICE_DATE", "—", "公告日期"),
+    DatasetField("start_date", "START_DATE", "—", "报告起始日"),
+    DatasetField("report_date", "REPORT_DATE", "—", "报告期截止日"),
+    DatasetField("std_report_date", "STD_REPORT_DATE", "—", "标准报告期"),
+    DatasetField(
+        "fiscal_year",
+        "FINANCIAL_DATE / FISCAL_YEAR",
+        "—",
+        "财年截止日（月-日，普通/下划线分支合并）",
+    ),
+    DatasetField(
+        "currency",
+        "CURRENCY / CURRENCY_NAME",
+        "—",
+        "报表币种中文名（普通/下划线分支合并）",
+    ),
+    DatasetField(
+        "currency_code",
+        "CURRENCY_ABBR / CURRENCY",
+        "—",
+        "币种代码（普通/下划线分支合并）",
+    ),
+    DatasetField("date_type", "DATE_TYPE", "—", "报告类型名称（年报/单季报/累计季报）"),
+    DatasetField("date_type_code", "DATE_TYPE_CODE", "—", "报告类型代码"),
+    DatasetField("report_type", "REPORT_TYPE", "—", "报告期标签（如 2025/FY）"),
+    DatasetField("report_data_type", "REPORT_DATA_TYPE", "—", "报告期说明"),
+    DatasetField("orgtype", "ORGTYPE", "—", "公司类型"),
+    DatasetField("operate_income", "OPERATE_INCOME", "美元", "营业总收入（普通企业分支）"),
+    DatasetField("operate_income_yoy", "OPERATE_INCOME_YOY", "%", "营业总收入同比"),
+    DatasetField("gross_profit", "GROSS_PROFIT", "美元", "毛利润（普通企业分支）"),
+    DatasetField("gross_profit_yoy", "GROSS_PROFIT_YOY", "%", "毛利润同比"),
+    DatasetField("gross_profit_ratio", "GROSS_PROFIT_RATIO", "%", "毛利率（普通企业分支）"),
+    DatasetField("net_profit_ratio", "NET_PROFIT_RATIO", "%", "净利率（普通企业分支）"),
+    DatasetField("accounts_rece_tr", "ACCOUNTS_RECE_TR", "次", "应收账款周转率"),
+    DatasetField("inventory_tr", "INVENTORY_TR", "次", "存货周转率"),
+    DatasetField("total_assets_tr", "TOTAL_ASSETS_TR", "次", "总资产周转率"),
+    DatasetField("accounts_rece_tdays", "ACCOUNTS_RECE_TDAYS", "天", "应收账款周转天数"),
+    DatasetField("inventory_tdays", "INVENTORY_TDAYS", "天", "存货周转天数"),
+    DatasetField("total_assets_tdays", "TOTAL_ASSETS_TDAYS", "天", "总资产周转天数"),
+    DatasetField("roe_avg", "ROE_AVG", "%", "平均净资产收益率（普通企业分支）"),
+    DatasetField("roe_avg_yoy", "ROE_AVG_YOY", "%", "平均净资产收益率同比"),
+    DatasetField("current_ratio", "CURRENT_RATIO", "倍", "流动比率（普通企业分支）"),
+    DatasetField("speed_ratio", "SPEED_RATIO", "倍", "速动比率（普通企业分支）"),
+    DatasetField("ocf_liqdebt", "OCF_LIQDEBT", "倍", "经营现金流/流动负债"),
+    DatasetField("debt_asset_ratio", "DEBT_ASSET_RATIO", "%", "资产负债率（普通企业分支）"),
+    DatasetField("debt_asset_ratio_yoy", "DEBT_ASSET_RATIO_YOY", "%", "资产负债率同比"),
+    DatasetField("current_ratio_yoy", "CURRENT_RATIO_YOY", "%", "流动比率同比"),
+    DatasetField("speed_ratio_yoy", "SPEED_RATIO_YOY", "%", "速动比率同比"),
+    DatasetField("gross_profit_ratio_yoy", "GROSS_PROFIT_RATIO_YOY", "%", "毛利率同比"),
+    DatasetField("net_profit_ratio_yoy", "NET_PROFIT_RATIO_YOY", "%", "净利率同比"),
+    DatasetField("total_income", "TOTAL_INCOME", "美元", "总收入（保险分支）"),
+    DatasetField("total_income_yoy", "TOTAL_INCOME_YOY", "%", "总收入同比"),
+    DatasetField("premium_income", "PREMIUM_INCOME", "美元", "保费收入（保险分支）"),
+    DatasetField("premium_income_yoy", "PREMIUM_INCOME_YOY", "%", "保费收入同比"),
+    DatasetField(
+        "payout_ratio",
+        "PAYOUT_RATIO",
+        "上游原值",
+        "PAYOUT_RATIO（保险口径，按上游原值保留，未单独页面核验）",
+    ),
+    DatasetField(
+        "capital_ratio",
+        "CAPITIAL_RATIO",
+        "上游原值",
+        "CAPITIAL_RATIO（保险口径，按上游原值保留，未单独页面核验）",
+    ),
+    DatasetField("roe", "ROE", "%", "净资产收益率（保险分支）"),
+    DatasetField("roe_yoy", "ROE_YOY", "%", "净资产收益率同比（保险分支）"),
+    DatasetField("debt_ratio", "DEBT_RATIO", "%", "负债率（保险分支）"),
+    DatasetField("debt_ratio_yoy", "DEBT_RATIO_YOY", "%", "负债率同比（保险分支）"),
+    DatasetField(
+        "parent_holder_netprofit",
+        "PARENT_HOLDER_NETPROFIT",
+        "美元",
+        "归属于母公司股东净利润",
+    ),
+    DatasetField(
+        "parent_holder_netprofit_yoy",
+        "PARENT_HOLDER_NETPROFIT_YOY",
+        "%",
+        "归母净利润同比",
+    ),
+    DatasetField("basic_eps", "BASIC_EPS / BASIC_EPS_CS", "美元/股", "基本每股收益"),
+    DatasetField(
+        "basic_eps_yoy",
+        "BASIC_EPS_YOY / BASIC_EPS_CS_YOY",
+        "%",
+        "基本每股收益同比",
+    ),
+    DatasetField(
+        "diluted_eps",
+        "DILUTED_EPS / DILUTED_EPS_CS",
+        "美元/股",
+        "稀释每股收益",
+    ),
+    DatasetField("roa", "ROA", "%", "总资产收益率"),
+    DatasetField("roa_yoy", "ROA_YOY", "%", "总资产收益率同比"),
+    DatasetField("equity_ratio", "EQUITY_RATIO", "%", "股东权益比率"),
+)
+
+_US_FINANCIAL_REPORT_FIELDS = (
+    DatasetField("secucode", "SECUCODE", "—", "证券代码（含市场后缀，如 TSLA.O）"),
+    DatasetField("code", "SECURITY_CODE", "—", "股票代码（ticker）"),
+    DatasetField("name", "SECURITY_NAME_ABBR", "—", "股票简称"),
+    DatasetField("report_date", "REPORT_DATE", "—", "报告期截止日"),
+    DatasetField("report_type", "REPORT_TYPE", "—", "报告类型（年报/单季报/累计季报）"),
+    DatasetField("report", "REPORT", "—", "报告期标签（如 2025/FY、2026/Q3）"),
+    DatasetField("std_item_code", "STD_ITEM_CODE", "—", "标准项目代码"),
+    DatasetField(
+        "amount",
+        "AMOUNT",
+        "报表币种",
+        "金额（按报表币种，如 TSLA 为美元；该表上游不返币种列）",
+    ),
+    DatasetField("item_name", "ITEM_NAME", "—", "项目名称"),
+)
+
+DATASETS.update(
+    {
+        "us_financial_indicator_em": tuple(
+            Dataset(dataset, None, _US_FINANCIAL_INDICATOR_FIELDS)
+            for dataset in ("annual", "single", "cumulative")
+        ),
+        "us_financial_report_em": tuple(
+            Dataset(dataset, None, _US_FINANCIAL_REPORT_FIELDS)
+            for dataset in (
+                "balance_annual",
+                "balance_single",
+                "balance_cumulative",
+                "income_annual",
+                "income_single",
+                "income_cumulative",
+                "cashflow_annual",
+                "cashflow_single",
+                "cashflow_cumulative",
+            )
+        ),
+    }
+)
