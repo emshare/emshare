@@ -60,7 +60,7 @@ kline_by_name("贵州茅台")  # 不知道代码时按名称取 K 线
 | K 线与分时 | `board_kline_em` 板块（行业 / 概念 / 地域）历史 K 线、`stock_kline_em` 历史 K 线 |
 | 分时 | `stock_intraday_em` 当日逐笔成交、`stock_trends_em` 分时行情、`stock_zh_a_hist_pre_min_em` 含盘前分钟的当日分时 |
 | 资金流 | `board_fund_flow_component_em` 板块成分股资金流、`board_fund_flow_em` 板块（行业 / 概念 / 地域）历史资金流、`board_fund_flow_rank_em` 板块资金流排行、`index_fund_flow_em` 大盘历史资金流、`stock_fund_flow_em` 个股历史资金流、`stock_fund_flow_individual_rank_em` 个股资金流排行、`stock_fund_flow_main_em` 主力净流入排名 |
-| 板块 | `board_constituent_em` 板块成分股资金流、`board_industry_list_em` 板块列表（行业 / 概念 / 地域） |
+| 板块 | `board_constituent_em` 板块成分股、`board_industry_list_em` 板块列表（行业 / 概念 / 地域） |
 | 涨跌停股池 | `stock_limit_pool_em` 涨跌停股池 |
 | 盘中异动 | `board_changes_em` 板块异动、`stock_changes_em` 盘口异动 |
 | 龙虎榜 | `billboard_branch_active_em` 每日活跃营业部、`billboard_branch_rank_em` 营业部排行、`billboard_branch_stats_em` 营业部统计、`billboard_branch_trades_em` 营业部详情、`billboard_detail_em` 龙虎榜详情、`billboard_institution_em` 机构买卖每日统计、`billboard_institution_stats_em` 机构席位追踪、`billboard_stock_dates_em` 个股上榜日期、`billboard_stock_em` 个股龙虎榜详情、`billboard_stock_stats_em` 个股上榜统计 |

@@ -14,6 +14,8 @@ __pycache__/
 .coverage
 dist/
 build/
+.site/
+site/
 *.egg-info/
 # IDE / Agent 工具目录
 .arts/
@@ -45,7 +47,6 @@ docs/interfaces/eastmoney/unified_reports_*.md
 
 # P2 第三批上游预检响应只留本地，不入库
 tests/fixtures/eastmoney/p2_batch3_precheck*.json
-
 # P3 第四批上游预检记录与响应只留本地，不入库
 docs/p3-batch4-precheck-*.md
 tests/fixtures/eastmoney/p3_batch4_precheck*.json
