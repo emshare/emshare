@@ -149,7 +149,31 @@ class HttpClient:
         validator: Callable[[str], bool] | None = None,
         read_timeout: float | None = None,
     ) -> str:
-        """发起 GET 并返回文本。
+        """发起 GET 并返回文本。"""
+        return self._request_text(url, params, headers, validator, read_timeout, "GET", None)
+
+    def post_text(
+        self,
+        url: str,
+        json_body: Mapping[str, Any],
+        headers: Mapping[str, str],
+        validator: Callable[[str], bool] | None = None,
+        read_timeout: float | None = None,
+    ) -> str:
+        """发起 POST JSON 请求并返回文本。"""
+        return self._request_text(url, {}, headers, validator, read_timeout, "POST", json_body)
+
+    def _request_text(
+        self,
+        url: str,
+        params: Mapping[str, Any],
+        headers: Mapping[str, str],
+        validator: Callable[[str], bool] | None,
+        read_timeout: float | None,
+        method: str,
+        json_body: Mapping[str, Any] | None,
+    ) -> str:
+        """内部请求入口：GET/POST 共用代理、重试、预算和失败分类。
 
         ``validator`` 在 HTTP 200 文本上做协议级校验（如是否合法 JSONP）；
         不通过视为出口代理劫持，按失败上报并换 IP 重试——避免 200 错误页被误记为成功。
@@ -194,15 +218,28 @@ class HttpClient:
             self._local.last_route = (host, proxy)
             try:
                 t1 = time.monotonic()
-                text = self._attempt(
-                    url,
-                    params,
-                    headers,
-                    proxy,
-                    validator,
-                    self._read_timeout(proxy, read_timeout),
-                    self._connect_timeout(proxy),
-                )
+                if method == "POST":
+                    text = self._attempt(
+                        url,
+                        params,
+                        headers,
+                        proxy,
+                        validator,
+                        self._read_timeout(proxy, read_timeout),
+                        self._connect_timeout(proxy),
+                        method="POST",
+                        json_body=json_body,
+                    )
+                else:
+                    text = self._attempt(
+                        url,
+                        params,
+                        headers,
+                        proxy,
+                        validator,
+                        self._read_timeout(proxy, read_timeout),
+                        self._connect_timeout(proxy),
+                    )
                 elapsed = time.monotonic() - t1
                 # 此处不查预算：请求已成功，出口与路由必须如实记账；
                 # 是否超期由外层 request_budget 在退出时裁决
@@ -416,6 +453,9 @@ class HttpClient:
         validator: Callable[[str], bool] | None = None,
         read_timeout: float | None = None,
         connect_timeout: float | None = None,
+        *,
+        method: str = "GET",
+        json_body: Mapping[str, Any] | None = None,
     ) -> str:
         proxies = {"http": proxy_url(proxy), "https": proxy_url(proxy)} if proxy else None
         timeout = budget.timeouts(
@@ -436,9 +476,18 @@ class HttpClient:
             connect = min(timeout[0], remaining / 2)
             timeout = (connect, min(timeout[1], remaining - connect))
         try:
-            resp = self._session.get(
-                url, params=params, headers=headers, proxies=proxies, timeout=timeout
-            )
+            if method == "POST":
+                resp = self._session.post(
+                    url,
+                    json=json_body,
+                    headers=headers,
+                    proxies=proxies,
+                    timeout=timeout,
+                )
+            else:
+                resp = self._session.get(
+                    url, params=params, headers=headers, proxies=proxies, timeout=timeout
+                )
         except requests.RequestException as exc:
             classified = _classify(exc)
             if proxy is not None and isinstance(self._router, FixedProxyRouter):

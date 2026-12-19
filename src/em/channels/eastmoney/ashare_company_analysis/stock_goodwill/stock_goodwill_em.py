@@ -1,6 +1,6 @@
 """A 股商誉专题（东方财富数据中心），覆盖个股明细、行业、市场概况与减值预期。
 
-目标地址：https://data.eastmoney.com/sy/ https://data.eastmoney.com/sy/scqx.html
+目标地址：https://data.eastmoney.com/sy/ https://data.eastmoney.com/sy/scgk.html
 字段样本：tests/fixtures/eastmoney/stock_goodwill_peer.json（goodwill_* 案例）
 限量：数据中心单页最多 500 条，自动翻完全部页；report_date 留空取最新报告期，market 不使用报告期
 最近人工校验：2026-12-12

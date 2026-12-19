@@ -59,3 +59,16 @@ def test_custom_columns_override() -> None:
     df = to_kline_dataframe(_sample(), columns=custom)
     assert list(df.columns) == [f.upper() for f in KLINES_COLUMNS_ZH]
     assert df.iloc[0]["DATE"] == "2024-12-30"
+
+
+def test_partial_columns_override_preserves_default_labels() -> None:
+    df = to_kline_dataframe(_sample(), columns={"date": "交易日期"})
+
+    assert list(df.columns) == ["交易日期", *list(KLINES_COLUMNS_ZH.values())[1:]]
+    assert df.iloc[0]["交易日期"] == "2024-12-30"
+    assert df.iloc[0]["收盘"] == pytest.approx(11.40)
+
+
+def test_partial_columns_override_rejects_collision_with_default_label() -> None:
+    with pytest.raises(ValueError, match="列名冲突"):
+        to_kline_dataframe(_sample(), columns={"date": "收盘"})

@@ -41,9 +41,18 @@ em/                                          # 东方财富行情抓取
 │   │   │   ├── stock_valuation/             # 个股历史估值（stock_valuation_em.py）
 │   │   │   ├── stock_bid_ask/               # 个股五档盘口（stock_bid_ask_em.py，stock/get）
 │   │   │   ├── stock_changes/               # 盘口异动（stock_changes_em.py，push2ex）
+│   │   │   ├── stock_comment/               # 千股千评（stock_comment_em.py，数据中心）
+│   │   │   ├── stock_hot_rank/              # 个股人气榜（stock_hot_rank_em.py，POST）
+│   │   │   ├── stock_news/                  # 资讯（stock_news_em.py，GET）
+│   │   │   ├── stock_analyst/               # 分析师（stock_analyst_em.py，GET）
 │   │   │   ├── stock_cyq/                   # 筹码分布（stock_cyq_em.py，本地算法）
 │   │   │   ├── stock_intraday/              # 当日逐笔成交（stock_intraday_em.py，details/get）
-│   │   │   └── stock_zh_a_hist_pre_min/     # 含盘前分钟的当日分时（stock_zh_a_hist_pre_min_em.py）
+│   │   │   ├── stock_zh_a_hist_pre_min/     # 含盘前分钟的当日分时（stock_zh_a_hist_pre_min_em.py）
+│   │   │   ├── stock_ab_comparison/         # AB 股比价（stock_ab_comparison_em.py）
+│   │   │   ├── stock_ah_spot/               # AH 股比价（stock_ah_spot_em.py）
+│   │   │   ├── stock_b_spot/                # B 股行情（stock_b_spot_em.py）
+│   │   │   ├── stock_a_stop/                # 两网及退市行情（stock_a_stop_em.py）
+│   │   │   └── clist_snapshot.py            # clist 板块快照通用翻页与完整性校验
 │   │   ├── ashare_corporate_actions/        # 公司行动
 │   │   │   ├── stock_dividend/              # 分红送配（stock_dividend_em.py）
 │   │   │   ├── stock_repurchase/            # 股票回购（stock_repurchase_em.py）
@@ -108,8 +117,23 @@ em/                                          # 东方财富行情抓取
 │   │   │   ├── index_list/                  # 指数列表（index_list_em.py）
 │   │   │   └── index_fund_flow/             # 大盘指数资金流（index_fund_flow_em.py）
 │   │   ├── hk_market/                       # 港股市场
-│   │   │   └── hk_stock_list/               # 港股列表（hk_stock_list_em.py）
-│   │   ├── us_market/.gitkeep               # 美股市场（占位）
+│   │   │   ├── hk_datacenter.py             # 港股 F10 公共请求与分页
+│   │   │   ├── hk_stock_list/               # 港股列表（hk_stock_list_em.py）
+│   │   │   ├── hk_hot_rank/                 # 港股人气榜（hk_hot_rank_em.py，POST）
+│   │   │   ├── hk_profile/                  # 港股资料与最新指标（hk_profile_em.py，F10）
+│   │   │   ├── hk_comparison/               # 港股同行比较（hk_comparison_em.py，F10）
+│   │   │   ├── hk_financial_indicator/      # 港股历史主要指标（hk_financial_indicator_em.py，F10）
+│   │   │   ├── hk_financial_report/         # 港股三表（hk_financial_report_em.py，F10）
+│   │   │   └── hk_famous_spot/              # 知名港股行情（hk_famous_spot_em.py，push2）
+│   │   ├── us_market/                       # 美股市场
+│   │   │   ├── us_stock_spot/               # 美股全市场行情（us_stock_spot_em.py）
+│   │   │   ├── us_famous_spot/              # 知名美股六类（us_famous_spot_em.py）
+│   │   │   ├── us_pink_spot/                # 美股粉单市场（us_pink_spot_em.py）
+│   │   │   ├── us_stock_kline/              # 美股历史 K 线（us_stock_kline_em.py）
+│   │   │   ├── us_stock_min/                # 美股最近窗口分钟（us_stock_min_em.py）
+│   │   │   ├── us_financial_indicator/      # 美股历史主要指标（us_financial_indicator_em.py，F10）
+│   │   │   ├── us_financial_report/         # 美股三表（us_financial_report_em.py，F10）
+│   │   │   └── us_datacenter.py             # 美股 F10 请求与分页取数公共部分
 │   │   ├── fund_market/                     # 基金市场
 │   │   │   ├── fund_list/                   # 场内基金列表（fund_list_em.py）
 │   │   │   └── fund_holdings/               # 机构投资者持仓（fund_holdings_em.py）
@@ -197,5 +221,5 @@ em/                                          # 东方财富行情抓取
 └── .env                                     # 环境变量（不入库，含代理 API 凭证；模板在 src/em/env.example）
 ```
 
-> - `us_market/`、`bond_market/`、`global_indices/`、`forex_market/`、`gold_market/`、`option_market/`、`futures_market/`、`special_quotes/` 仍为空占位；其余已登记目录均有对应实现与接口文档。
+> - `bond_market/`、`global_indices/`、`forex_market/`、`gold_market/`、`option_market/`、`futures_market/`、`special_quotes/` 仍为空占位；其余已登记目录均有对应实现与接口文档。
 > - `.env`、`uv.lock`、`123.txt` 不纳入接口文档视野，仅在此标注存在。

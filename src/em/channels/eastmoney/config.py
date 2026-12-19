@@ -1,6 +1,7 @@
 """东财渠道配置：域名、请求头、公共参数与字段集。"""
 
 CLIST_PATH = "/api/qt/clist/get"
+ULIST_PATH = "/api/qt/ulist.np/get"
 KLINE_PATH = "/api/qt/stock/kline/get"
 TRENDS_PATH = "/api/qt/stock/trends2/get"
 FFLOW_PATH = "/api/qt/stock/fflow/daykline/get"
@@ -14,16 +15,137 @@ HSGT_FUND_MIN_PATH = "/api/qt/kamtbs.rtmin/get"
 HSGT_FUND_MIN_FIELDS1 = "f1,f2,f3,f4"
 HSGT_FUND_MIN_FIELDS2 = "f51,f54,f52,f58,f53,f62,f56,f57,f60,f61"
 HSGT_FUND_MIN_UT = "b2884a393a59ad64002292a3e90d46a5"
-# 港股通（沪>港）标的行情：clist 游客接口，100 条/页
+# 港股通标的行情：clist 游客接口，100 条/页；沪/深/合并范围
 HSGT_HK_SPOT_FS = "b:DLMK0144"
-HSGT_HK_SPOT_FIELDS = "f12,f13,f14,f19,f1,f2,f4,f3,f152,f17,f18,f15,f16,f5,f6"
+HSGT_HK_SPOT_MARKETS = {
+    "sh": "b:DLMK0144",
+    "sz": "b:DLMK0146",
+    "all": "b:DLMK0146,b:DLMK0144",
+}
+# 与上游港股通成分相同的扩展字段集（响应额外带回 f140/f141）
+HSGT_HK_SPOT_FIELDS = (
+    "f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f12,f13,f14,f15,f16,f17,f18,f19,f20,f21,"
+    "f23,f24,f25,f26,f22,f33,f11,f62,f128,f136,f115,f152"
+)
 HSGT_HK_SPOT_PAGE_SIZE = 100
+# 港股通行情使用 33.push2 子域与 fltt=2（价格已是港元原值，不走 fltt=1 缩放）
+HK_GGT_SPOT_HOST = "https://33.push2.eastmoney.com"
+CLIST_GUEST_UT = "bd1d9ddb04089700cf9c27f6f7426281"
+HSGT_HK_SPOT_UT = CLIST_GUEST_UT
+
+# AB/AH 比价、B 股与两网及退市行情（clist 快照；每页 100 条自动翻完）
+PUSH2_DELAY_HOST = "https://push2delay.eastmoney.com"
+B_SPOT_HOST = "https://28.push2.eastmoney.com"
+A_STOP_HOST = "https://40.push2.eastmoney.com"
+STOCK_AB_COMPARISON_FS = "m:1+b:BK0498,m:0+b:BK0498"
+STOCK_AB_COMPARISON_FIELDS = "f201,f202,f203,f196,f200,f197,f152,f12,f13,f14,f1,f2,f4,f3,f199"
+STOCK_AB_COMPARISON_FID = "f199"
+STOCK_AH_SPOT_FS = "b:DLMK0101"
+STOCK_AH_SPOT_FIELDS = "f193,f191,f192,f12,f13,f14,f1,f2,f4,f3,f152,f186,f190,f187,f189,f188"
+STOCK_AH_SPOT_FID = "f3"
+STOCK_B_SPOT_FS = "m:0 t:7,m:1 t:3"
+STOCK_B_SPOT_FIELDS = (
+    "f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f12,f13,f14,f15,f16,f17,f18,f20,f21,f23,"
+    "f24,f25,f22,f11,f62,f128,f136,f115,f152"
+)
+STOCK_B_SPOT_FID = "f12"
+STOCK_A_STOP_FS = "m:0 s:3"
+STOCK_A_STOP_FIELDS = (
+    "f2,f3,f4,f5,f6,f7,f8,f9,f10,f12,f13,f14,f15,f16,f17,f18,f20,f21,f23,f24,"
+    "f25,f22,f11,f62,f128,f136,f115,f152"
+)
+STOCK_A_STOP_FID = "f3"
+STOCK_LIST_PAGE_SIZE = 100
+
+# 美股列表（clist；现货/粉单/知名类，代码统一输出 f13.f12）
+US_SPOT_HOST = "https://72.push2.eastmoney.com"
+US_SPOT_FS = "m:105,m:106,m:107"
+US_SPOT_FID = "f12"
+US_SPOT_PAGE_SIZE = 100
+US_PINK_HOST = "https://23.push2.eastmoney.com"
+US_PINK_FS = "m:153"
+US_PINK_FID = "f3"
+US_FAMOUS_HOST = "https://69.push2.eastmoney.com"
+US_FAMOUS_PAGE_SIZE = 500
+US_LIST_FIELDS = (
+    "f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f12,f13,f14,f15,f16,f17,f18,f20,f21,"
+    "f23,f24,f25,f26,f22,f33,f11,f62,f128,f136,f115,f152"
+)
+US_FAMOUS_CATEGORIES = {
+    "tech": ("科技类", "0216"),
+    "finance": ("金融类", "0217"),
+    "medical_food": ("医药食品类", "0218"),
+    "media": ("媒体类", "0220"),
+    "auto_energy": ("汽车能源类", "0219"),
+    "manufacturing_retail": ("制造零售类", "0221"),
+}
+US_FAMOUS_ALIASES = {
+    "科技类": "tech",
+    "金融类": "finance",
+    "医药食品类": "medical_food",
+    "媒体类": "media",
+    "汽车能源类": "auto_energy",
+    "制造零售类": "manufacturing_retail",
+}
+
+# 美股 K 线（push2his 子域；美元计价、成交量为股）
+US_KLINE_HOST = "https://63.push2his.eastmoney.com"
+US_KLINE_FIELDS1 = "f1,f2,f3,f4,f5,f6"
+US_KLINE_FIELDS2 = "f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61"
+US_KLINE_LMT = "1000000"
+# 美股分钟（trends2，仅最近 5 个交易日；时间戳为北京时间）
+US_MIN_HOST = "https://push2his.eastmoney.com"
+US_MIN_FIELDS1 = "f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13"
+US_MIN_FIELDS2 = "f51,f52,f53,f54,f55,f56,f57,f58"
+US_MIN_NDAYS = 5
+# 知名港股行情（push2 子域，单页上限 100）
+HK_QUOTE_HOST = "https://69.push2.eastmoney.com"
+HK_FAMOUS_HOST = HK_QUOTE_HOST
+HK_FAMOUS_FS = "b:DLMK0106"
+HK_FAMOUS_FIELDS = HSGT_HK_SPOT_FIELDS
+HK_FAMOUS_PAGE_SIZE = 100
+
+# 个股人气榜（股吧）与榜单补充行情
+EMAPPDATA_HOST = "https://emappdata.eastmoney.com"
+STOCK_RANK_ALL_CURRENT_PATH = "/stockrank/getAllCurrentList"
+STOCK_RANK_ALL_HIS_RC_PATH = "/stockrank/getAllHisRcList"
+STOCK_RANK_HISTORY_PATH = "/stockrank/getHisList"
+STOCK_RANK_HISTORY_PROFILE_PATH = "/stockrank/getHisProfileList"
+STOCK_RANK_CURRENT_PATH = "/stockrank/getCurrentList"
+STOCK_RANK_CURRENT_LATEST_PATH = "/stockrank/getCurrentLatest"
+STOCK_RANK_FOLLOW_PATH = "/stockrank/getFollowStockRankList"
+STOCK_RANK_KEYWORD_PATH = "/stockrank/getHotStockRankList"
+STOCK_RANK_APP_ID = "appId01"
+STOCK_RANK_GLOBAL_ID = "786e4c21-70dc-435a-93bb-38"
+
+# 港股人气榜（股吧）与榜单行情补充
+HK_STOCK_RANK_MARKET_TYPE = "000003"
+STOCK_HK_RANK_ALL_CURRENT_PATH = "/stockrank/getAllCurrHkUsList"
+STOCK_HK_RANK_HISTORY_PATH = "/stockrank/getHisHkUsList"
+STOCK_HK_RANK_CURRENT_PATH = "/stockrank/getCurrentHkUsList"
+STOCK_HK_RANK_CURRENT_LATEST_PATH = "/stockrank/getCurrentHkUsLatest"
+# 港股在 push2 行情接口的 secid 市场前缀
+HK_MARKET_ID = "116"
+
+# 资讯接口：财经早餐、全球快讯、个股新闻搜索
+NEWS_LIST_HOST = "https://np-listapi.eastmoney.com"
+NEWS_LIST_PATH = "/comm/web/getNewsByColumns"
+NEWS_GLOBAL_HOST = "https://np-weblist.eastmoney.com"
+NEWS_GLOBAL_PATH = "/comm/web/getFastNewsList"
+NEWS_SEARCH_HOST = "https://search-api-web.eastmoney.com"
+NEWS_SEARCH_PATH = "/search/jsonp"
 
 # 三个上游主机：push2（板块/个股）、pushguest（游客全市场）、push2his（历史 K 线 / 分时 / 资金流）
 QUOTE_HOST = "https://push2.eastmoney.com"
 GUEST_HOST = "https://pushguest.eastmoney.com"
 KLINE_HOST = "https://push2his.eastmoney.com"
 PUSH2EX_HOST = "https://push2ex.eastmoney.com"  # 涨跌停股池 / 盘口异动 / 板块异动
+# 分析师排行与 F10 详情
+ANALYST_RANK_HOST = "https://data.eastmoney.com"
+ANALYST_RANK_PATH = "/dataapi/invest/list"
+ANALYST_DETAIL_HOST = "https://datacenter.eastmoney.com"
+ANALYST_DETAIL_PATH = "/special/api/data/v1/get"
+
 # 研报接口（reportapi）与 data.eastmoney.com 的 dataapi：个股研报分页、机构投资者持仓汇总
 REPORT_API_HOST = "https://reportapi.eastmoney.com"
 REPORT_LIST_PATH = "/report/list"
@@ -192,6 +314,9 @@ NOTICE_TYPE_CODES = {
 # 数据中心（datacenter-web）报表接口：龙虎榜 / 大宗交易 / 业绩与财报等，按 reportName 区分报表
 DATACENTER_HOST = "https://datacenter-web.eastmoney.com"
 SECURITIES_DATACENTER_HOST = "https://datacenter.eastmoney.com"
+SECURITIES_DATACENTER_PATH = "/securities/api/data/v1/get"
+F10_DATACENTER_VERSION = "04748497219912483"
+US_F10_DATACENTER_VERSION = "09583551779242467"
 DATACENTER_PATH = "/api/data/v1/get"
 # 一致行动人兼容接口：旧 datacenter 主机与 /api/data/get 路径
 DATACENTER_LEGACY_HOST = "https://datacenter.eastmoney.com"

@@ -11,7 +11,7 @@
 ## 目标地址
 
 - <https://data.eastmoney.com/sy/>
-- <https://data.eastmoney.com/sy/scqx.html>
+- <https://data.eastmoney.com/sy/scgk.html>
 
 ## 描述
 

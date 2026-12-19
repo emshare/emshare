@@ -570,6 +570,17 @@ _PRESET_DATASETS = {
 }
 
 
+def _non_negative_int(value: str) -> int:
+    """解析允许为零的数量参数，并拒绝会被误解释为“全部”的负数。"""
+    try:
+        parsed = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"必须是非负整数：{value!r}") from exc
+    if parsed < 0:
+        raise argparse.ArgumentTypeError(f"必须是非负整数：{value!r}")
+    return parsed
+
+
 def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="东方财富行情抓取（动态代理 + 自动重试）")
     ap.add_argument(
@@ -743,7 +754,7 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     ap.add_argument("--ndays", type=int, default=1, help="分时天数（trends 预设，1 当日 / 5 五日）")
     ap.add_argument(
         "--head",
-        type=int,
+        type=_non_negative_int,
         default=None,
         help=(
             "展示前 N 条（kline/boardkline/fundflow/market-all/limitpool/changes/boardchanges/"
@@ -753,7 +764,7 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     )
     ap.add_argument(
         "--tail",
-        type=int,
+        type=_non_negative_int,
         default=None,
         help=(
             "展示末 N 条（kline/boardkline/fundflow/market-all/shareholder/pledge/connect 预设，"

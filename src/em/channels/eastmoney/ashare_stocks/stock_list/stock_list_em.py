@@ -2,8 +2,8 @@
 
 目标地址：https://quote.eastmoney.com/center/gridlist.html#hs_a_board
 字段样本：tests/fixtures/eastmoney/clist_board.json（clist 响应结构案例）
-限量：默认 20 条/页；上游单页 pz 硬上限 100（超出静默截断）；全量需翻页
-最近人工校验：2026-12-04
+限量：每页 1–100 条，默认 20；请求超过 100 会在本地拒绝（上游会静默截断）；全量需翻页
+最近人工校验：2026-12-13
 """
 
 from em.channels.eastmoney import config
@@ -50,7 +50,7 @@ def normalize_scope(scope: str) -> str:
 
 
 def stock_list_request(query: MarketQuery) -> ClistRequest:
-    return ClistRequest(
+    request = ClistRequest(
         host=config.GUEST_HOST,
         fs=MARKET_SCOPE_FS[normalize_scope(query.scope)],
         fields=config.MARKET_FIELDS,
@@ -58,3 +58,6 @@ def stock_list_request(query: MarketQuery) -> ClistRequest:
         page=query.page,
         page_size=query.size,
     )
+    if request.page_size > 100:
+        raise ValueError("stock_list_em 每页 size 不能超过 100；上游会静默截断超出部分")
+    return request

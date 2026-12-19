@@ -2,7 +2,7 @@
 
 > 目录结构：[directory_tree.md](./directory_tree.md)
 
-当前已注册 **60 个取数入口及其 60 个 DataFrame 包装**。股东、质押、沪深港通、分红和限售股解禁的统一入口通过 `dataset` 选择数据集；以下列出本包当前提供的入口。
+当前已注册 **96 个取数入口及其 96 个 DataFrame 包装**。股东、质押、沪深港通、分红和限售股解禁的统一入口通过 `dataset` 选择数据集；以下列出本包当前提供的入口。
 
 ## 接口一览表
 
@@ -38,6 +38,14 @@
 - 源码：`src/em/channels/eastmoney/ashare_stocks/stock_kline/stock_kline_em.py`
 
 
+### `美股历史 K 线`
+接口：`us_stock_kline_em`, `df_us_stock_kline_em`->（DataFrame版）
+描述：美股历史 K 线（显式 secid，日/周/月，前/后/不复权；美元价格、成交量股）
+
+- 详情：[us_stock_kline_em.md](./us_market/us_stock_kline_em.md)
+- 源码：`src/em/channels/eastmoney/us_market/us_stock_kline/us_stock_kline_em.py`
+
+
 ### `当日逐笔成交`
 接口：`stock_intraday_em`, `df_stock_intraday_em`->（DataFrame版）
 描述：当日逐笔成交快照（details，一次返回采集时点前的当日全部逐笔）
@@ -60,6 +68,14 @@
 
 - 详情：[stock_zh_a_hist_pre_min_em.md](./ashare_stocks/stock_zh_a_hist_pre_min_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_stocks/stock_zh_a_hist_pre_min/stock_zh_a_hist_pre_min_em.py`
+
+
+### `美股历史分钟`
+接口：`us_stock_min_em`, `df_us_stock_min_em`->（DataFrame版）
+描述：美股最近窗口分钟行情（北京时间，仅最近 5 个交易日；美元价格、成交量股）
+
+- 详情：[us_stock_min_em.md](./us_market/us_stock_min_em.md)
+- 源码：`src/em/channels/eastmoney/us_market/us_stock_min/us_stock_min_em.py`
 
 
 ### `板块成分股资金流`
@@ -390,6 +406,22 @@
 - 源码：`src/em/channels/eastmoney/ashare_financial_statements/stock_share_structure/stock_share_structure_em.py`
 
 
+### `美股历史主要指标`
+接口：`us_financial_indicator_em`, `df_us_financial_indicator_em`->（DataFrame版）
+描述：美股历史主要指标：年报/单季报/累计季报；由 dataset 和 code 选择，普通与下划线 ticker 双分支
+
+- 详情：[us_financial_indicator_em.md](./us_market/us_financial_indicator_em.md)
+- 源码：`src/em/channels/eastmoney/us_market/us_financial_indicator/us_financial_indicator_em.py`
+
+
+### `美股三表`
+接口：`us_financial_report_em`, `df_us_financial_report_em`->（DataFrame版）
+描述：美股三表：资产负债表/综合损益表/现金流量表 × 年报/单季报/累计季报；由 dataset 和 code 选择
+
+- 详情：[us_financial_report_em.md](./us_market/us_financial_report_em.md)
+- 源码：`src/em/channels/eastmoney/us_market/us_financial_report/us_financial_report_em.py`
+
+
 ### `A 股分红送配查询`
 接口：`stock_dividend_em`, `df_stock_dividend_em`->（DataFrame版）
 描述：A 股分红送配市场预案与指定股票历史分红详情；由 dataset 选择口径
@@ -470,6 +502,22 @@
 - 源码：`src/em/channels/eastmoney/ashare_research/institution_research/institution_research_em.py`
 
 
+### `东方财富分析师`
+接口：`stock_analyst_em`, `df_stock_analyst_em`->（DataFrame版）
+描述：东方财富分析师：年度排行、最新/历史跟踪成分股与历史指数；由 dataset、year 和 analyst_id 选择口径
+
+- 详情：[stock_analyst_em.md](./ashare_stocks/stock_analyst_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_analyst/stock_analyst_em.py`
+
+
+### `东方财富资讯`
+接口：`stock_news_em`, `df_stock_news_em`->（DataFrame版）
+描述：东方财富资讯：财经早餐、全球财经快讯与个股新闻搜索；由 dataset 和 keyword 选择来源
+
+- 详情：[stock_news_em.md](./ashare_stocks/stock_news_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_news/stock_news_em.py`
+
+
 ### `分析师盈利预测`
 接口：`stock_profit_forecast_em`, `df_stock_profit_forecast_em`->（DataFrame版）
 描述：东方财富分析师盈利预测汇总；自动翻页返回全量当前年度 EPS 与评级统计
@@ -542,9 +590,9 @@
 - 源码：`src/em/channels/eastmoney/stock_connect/stock_hsgt_fund_min/stock_hsgt_fund_min_em.py`
 
 
-### `港股通（沪>港）标的行情`
+### `港股通标的行情`
 接口：`stock_hsgt_sh_hk_spot_em`, `df_stock_hsgt_sh_hk_spot_em`->（DataFrame版）
-描述：港股通（沪>港）全部标的行情快照（价格港元、成交量股、成交额港元）
+描述：港股通全部标的行情快照（支持沪港通/深港通/合并，价格港元、成交量股、成交额港元）
 
 - 详情：[stock_hsgt_sh_hk_spot_em.md](./stock_connect/stock_hsgt_sh_hk_spot_em.md)
 - 源码：`src/em/channels/eastmoney/stock_connect/stock_hsgt_sh_hk_spot/stock_hsgt_sh_hk_spot_em.py`
@@ -558,6 +606,38 @@
 - 源码：`src/em/channels/eastmoney/ashare_notices/stock_notice/stock_notice_em.py`
 
 
+### `两网及退市行情`
+接口：`stock_a_stop_em`, `df_stock_a_stop_em`->（DataFrame版）
+描述：两网及退市当前板块行情：非全部历史退市名录，价格与成交额人民币、成交量手
+
+- 详情：[stock_a_stop_em.md](./ashare_stocks/stock_a_stop_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_a_stop/stock_a_stop_em.py`
+
+
+### `AB 股比价`
+接口：`stock_ab_comparison_em`, `df_stock_ab_comparison_em`->（DataFrame版）
+描述：AB 股比价：全部 AB 股成对行情；A 股人民币、B 股沪市美元/深市港元，比价取源站值
+
+- 详情：[stock_ab_comparison_em.md](./ashare_stocks/stock_ab_comparison_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_ab_comparison/stock_ab_comparison_em.py`
+
+
+### `AH 股比价`
+接口：`stock_ah_spot_em`, `df_stock_ah_spot_em`->（DataFrame版）
+描述：AH 股比价实时行情：A 股人民币、H 股港元，延迟约 15 分钟；含比价与溢价
+
+- 详情：[stock_ah_spot_em.md](./ashare_stocks/stock_ah_spot_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_ah_spot/stock_ah_spot_em.py`
+
+
+### `B 股实时行情`
+接口：`stock_b_spot_em`, `df_stock_b_spot_em`->（DataFrame版）
+描述：B 股实时行情：沪 B 美元/深 B 港元，成交量手、成交额本地币种；停牌无成交为空
+
+- 详情：[stock_b_spot_em.md](./ashare_stocks/stock_b_spot_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_b_spot/stock_b_spot_em.py`
+
+
 ### `个股五档盘口`
 接口：`stock_bid_ask_em`, `df_stock_bid_ask_em`->（DataFrame版）
 描述：个股五档盘口与行情快照（买卖五档、均价、涨跌停价、外盘、量比）
@@ -566,12 +646,28 @@
 - 源码：`src/em/channels/eastmoney/ashare_stocks/stock_bid_ask/stock_bid_ask_em.py`
 
 
+### `千股千评`
+接口：`stock_comment_em`, `df_stock_comment_em`->（DataFrame版）
+描述：千股千评：市场横截面、参与意愿、关注指数、历史评分与机构参与度；由 dataset 和 code 选择口径
+
+- 详情：[stock_comment_em.md](./ashare_stocks/stock_comment_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_comment/stock_comment_em.py`
+
+
 ### `个股筹码分布`
 接口：`stock_cyq_em`, `df_stock_cyq_em`->（DataFrame版）
 描述：个股筹码分布（由最近 210 根日 K 在本地按上游算法计算，返回最后 90 个交易日）
 
 - 详情：[stock_cyq_em.md](./ashare_stocks/stock_cyq_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_stocks/stock_cyq/stock_cyq_em.py`
+
+
+### `个股人气榜`
+接口：`stock_hot_rank_em`, `df_stock_hot_rank_em`->（DataFrame版）
+描述：个股人气榜：榜单、飙升、历史趋势、粉丝特征、实时、最新、相关股票与热词；由 dataset 和 code 选择口径
+
+- 详情：[stock_hot_rank_em.md](./ashare_stocks/stock_hot_rank_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_hot_rank/stock_hot_rank_em.py`
 
 
 ### `个股基本信息`
@@ -590,12 +686,84 @@
 - 源码：`src/em/channels/eastmoney/ashare_stocks/stock_valuation/stock_valuation_em.py`
 
 
+### `知名美股行情`
+接口：`us_famous_spot_em`, `df_us_famous_spot_em`->（DataFrame版）
+描述：知名美股六类行情：科技/金融/医药食品/媒体/汽车能源/制造零售，代码 f13.f12、美元
+
+- 详情：[us_famous_spot_em.md](./us_market/us_famous_spot_em.md)
+- 源码：`src/em/channels/eastmoney/us_market/us_famous_spot/us_famous_spot_em.py`
+
+
+### `美股粉单市场行情`
+接口：`us_pink_spot_em`, `df_us_pink_spot_em`->（DataFrame版）
+描述：美股粉单市场行情：10 页自动翻完，fltt=1 下价格÷1000、涨跌幅÷100 还原，代码 f13.f12
+
+- 详情：[us_pink_spot_em.md](./us_market/us_pink_spot_em.md)
+- 源码：`src/em/channels/eastmoney/us_market/us_pink_spot/us_pink_spot_em.py`
+
+
+### `美股全市场行情`
+接口：`us_stock_spot_em`, `df_us_stock_spot_em`->（DataFrame版）
+描述：美股全市场实时行情：全部 140 页自动翻完，代码 f13.f12，价格美元、成交量股
+
+- 详情：[us_stock_spot_em.md](./us_market/us_stock_spot_em.md)
+- 源码：`src/em/channels/eastmoney/us_market/us_stock_spot/us_stock_spot_em.py`
+
+
 ### `指数列表`
 接口：`index_list_em`, `df_index_list_em`->（DataFrame版）
 描述：指数列表（沪深重要指数/上证系列/深证系列/中证系列，含点位、成交量与量比）
 
 - 详情：[index_list_em.md](./ashare_indices/index_list_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_indices/index_list/index_list_em.py`
+
+
+### `港股同行比较`
+接口：`hk_comparison_em`, `df_hk_comparison_em`->（DataFrame版）
+描述：港股同行比较：成长性、估值与规模比较；由 dataset 和 code 选择口径
+
+- 详情：[hk_comparison_em.md](./hk_market/hk_comparison_em.md)
+- 源码：`src/em/channels/eastmoney/hk_market/hk_comparison/hk_comparison_em.py`
+
+
+### `知名港股行情`
+接口：`hk_famous_spot_em`, `df_hk_famous_spot_em`->（DataFrame版）
+描述：知名港股实时行情快照（价格与成交额港元、成交量股，单页上限 100 条自动翻完）
+
+- 详情：[hk_famous_spot_em.md](./hk_market/hk_famous_spot_em.md)
+- 源码：`src/em/channels/eastmoney/hk_market/hk_famous_spot/hk_famous_spot_em.py`
+
+
+### `港股历史主要指标`
+接口：`hk_financial_indicator_em`, `df_hk_financial_indicator_em`->（DataFrame版）
+描述：港股历史主要指标：年度或全部报告期；由 dataset 和 code 选择口径，币种取同报告期摘要
+
+- 详情：[hk_financial_indicator_em.md](./hk_market/hk_financial_indicator_em.md)
+- 源码：`src/em/channels/eastmoney/hk_market/hk_financial_indicator/hk_financial_indicator_em.py`
+
+
+### `港股三表`
+接口：`hk_financial_report_em`, `df_hk_financial_report_em`->（DataFrame版）
+描述：港股三表：资产负债表、利润表与现金流量表；按报表类型与年度/报告期选择
+
+- 详情：[hk_financial_report_em.md](./hk_market/hk_financial_report_em.md)
+- 源码：`src/em/channels/eastmoney/hk_market/hk_financial_report/hk_financial_report_em.py`
+
+
+### `港股个股人气榜`
+接口：`hk_hot_rank_em`, `df_hk_hot_rank_em`->（DataFrame版）
+描述：港股个股人气榜：榜单、历史趋势、实时变动与最新排名；由 dataset 和 code 选择口径
+
+- 详情：[hk_hot_rank_em.md](./hk_market/hk_hot_rank_em.md)
+- 源码：`src/em/channels/eastmoney/hk_market/hk_hot_rank/hk_hot_rank_em.py`
+
+
+### `港股资料与最新指标`
+接口：`hk_profile_em`, `df_hk_profile_em`->（DataFrame版）
+描述：港股资料与最新指标：证券资料、公司资料、分红派息与最新指标；由 dataset 和 code 选择口径
+
+- 详情：[hk_profile_em.md](./hk_market/hk_profile_em.md)
+- 源码：`src/em/channels/eastmoney/hk_market/hk_profile/hk_profile_em.py`
 
 
 ### `港股列表`

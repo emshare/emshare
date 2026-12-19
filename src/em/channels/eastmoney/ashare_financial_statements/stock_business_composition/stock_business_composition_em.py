@@ -1,6 +1,6 @@
 """A 股主营构成：按产品分类、产品、地区等口径披露的收入、成本、利润与毛利率。
 
-目标地址：https://emweb.securities.eastmoney.com/pc_hsf10/pages/index.html?type=web&code=SH600519#/zygc
+目标地址：https://emweb.securities.eastmoney.com/pc_hsf10/pages/index.html?type=web&code=SH600519#/jyfx/zygcfx
 字段样本：tests/fixtures/eastmoney/stock_business_composition.json
 限量：单请求返回上游全部报告期，不分页
 最近人工校验：2026-12-10

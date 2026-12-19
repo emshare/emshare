@@ -47,6 +47,11 @@ from em.application.dataframe import (
     to_fund_flow_dataframe,
     to_fund_holdings_dataframe,
     to_fund_list_dataframe,
+    to_hk_comparison_dataframe,
+    to_hk_financial_indicator_dataframe,
+    to_hk_financial_report_dataframe,
+    to_hk_hot_rank_dataframe,
+    to_hk_profile_dataframe,
     to_hk_stock_list_dataframe,
     to_income_statement_dataframe,
     to_index_list_dataframe,
@@ -55,22 +60,30 @@ from em.application.dataframe import (
     to_limit_pool_dataframe,
     to_shareholder_behavior_dataframe,
     to_shareholder_data_dataframe,
+    to_stock_a_stop_dataframe,
+    to_stock_ab_comparison_dataframe,
     to_stock_account_dataframe,
+    to_stock_ah_spot_dataframe,
+    to_stock_analyst_dataframe,
+    to_stock_b_spot_dataframe,
     to_stock_balance_sheet_dataframe,
     to_stock_bid_ask_dataframe,
     to_stock_business_composition_dataframe,
     to_stock_cash_flow_statement_dataframe,
     to_stock_changes_dataframe,
+    to_stock_comment_dataframe,
     to_stock_company_event_dataframe,
     to_stock_cyq_dataframe,
     to_stock_dividend_dataframe,
     to_stock_financial_indicator_dataframe,
     to_stock_goodwill_dataframe,
+    to_stock_hot_rank_dataframe,
     to_stock_hsgt_fund_min_dataframe,
     to_stock_income_statement_dataframe,
     to_stock_info_dataframe,
     to_stock_intraday_dataframe,
     to_stock_issuance_dataframe,
+    to_stock_news_dataframe,
     to_stock_notices_dataframe,
     to_stock_peer_comparison_dataframe,
     to_stock_profit_forecast_dataframe,
@@ -81,6 +94,13 @@ from em.application.dataframe import (
     to_stock_suspension_dataframe,
     to_stock_valuation_dataframe,
     to_trend_dataframe,
+    to_us_famous_spot_dataframe,
+    to_us_financial_indicator_dataframe,
+    to_us_financial_report_dataframe,
+    to_us_pink_spot_dataframe,
+    to_us_stock_kline_dataframe,
+    to_us_stock_min_dataframe,
+    to_us_stock_spot_dataframe,
 )
 from em.application.fund_flows import (
     board_fund_flow_component_em as board_fund_flow_component_em,
@@ -135,11 +155,59 @@ from em.channels.eastmoney.ashare_research.stock_profit_forecast.stock_profit_fo
 from em.channels.eastmoney.ashare_research.stock_research_report.stock_research_report_em import (
     fetch_research_report_page,
 )
+from em.channels.eastmoney.ashare_stocks.stock_a_stop.stock_a_stop_em import (
+    fetch_stock_a_stop,
+)
+from em.channels.eastmoney.ashare_stocks.stock_ab_comparison.stock_ab_comparison_em import (
+    fetch_stock_ab_comparison,
+)
+from em.channels.eastmoney.ashare_stocks.stock_ah_spot.stock_ah_spot_em import (
+    fetch_stock_ah_spot,
+)
+from em.channels.eastmoney.ashare_stocks.stock_analyst.stock_analyst_em import fetch_analyst
+from em.channels.eastmoney.ashare_stocks.stock_b_spot.stock_b_spot_em import (
+    fetch_stock_b_spot,
+)
 from em.channels.eastmoney.ashare_stocks.stock_cyq.stock_cyq_em import (
     calculate_chip_distribution,
 )
+from em.channels.eastmoney.ashare_stocks.stock_hot_rank.stock_hot_rank_em import (
+    fetch_hot_rank,
+)
+from em.channels.eastmoney.ashare_stocks.stock_news.stock_news_em import fetch_news
 from em.channels.eastmoney.datacenter import date_span
+from em.channels.eastmoney.hk_market.hk_famous_spot.hk_famous_spot_em import (
+    fetch_hk_famous_spot,
+)
+from em.channels.eastmoney.hk_market.hk_financial_indicator.hk_financial_indicator_em import (
+    fetch_hk_financial_indicator,
+)
+from em.channels.eastmoney.hk_market.hk_hot_rank.hk_hot_rank_em import (
+    fetch_hot_rank as fetch_hk_hot_rank,
+)
+from em.channels.eastmoney.hk_market.hk_profile.hk_profile_em import fetch_hk_profile
 from em.channels.eastmoney.network import disconnect_may_be_limited
+from em.channels.eastmoney.us_market.us_famous_spot.us_famous_spot_em import (
+    fetch_us_famous_spot,
+)
+from em.channels.eastmoney.us_market.us_financial_indicator.us_financial_indicator_em import (
+    fetch_us_financial_indicator,
+)
+from em.channels.eastmoney.us_market.us_financial_report.us_financial_report_em import (
+    fetch_us_financial_report,
+)
+from em.channels.eastmoney.us_market.us_pink_spot.us_pink_spot_em import (
+    fetch_us_pink_spot,
+)
+from em.channels.eastmoney.us_market.us_stock_kline.us_stock_kline_em import (
+    fetch_us_stock_kline,
+)
+from em.channels.eastmoney.us_market.us_stock_min.us_stock_min_em import (
+    fetch_us_stock_min,
+)
+from em.channels.eastmoney.us_market.us_stock_spot.us_stock_spot_em import (
+    fetch_us_stock_spot,
+)
 from em.core import budget as budget_module
 from em.core.errors import (
     EgressRetryStopped,
@@ -199,6 +267,8 @@ from em.domain.models import (
     StockInfo,
     StockNotice,
     TrendSeries,
+    UsKlineSeries,
+    UsMinuteSeries,
 )
 from em.domain.queries import (
     BalanceSheetQuery,
@@ -232,6 +302,12 @@ from em.domain.queries import (
     FundFlowQuery,
     FundHoldingsQuery,
     FundListQuery,
+    HkComparisonQuery,
+    HkFamousSpotQuery,
+    HkFinancialIndicatorQuery,
+    HkFinancialReportQuery,
+    HkHotRankQuery,
+    HkProfileQuery,
     HkStockListQuery,
     HsgtFundMinQuery,
     HsgtHkSpotQuery,
@@ -246,20 +322,28 @@ from em.domain.queries import (
     PreMinTrendQuery,
     ShareholderBehaviorQuery,
     ShareholderQuery,
+    StockAbComparisonQuery,
     StockAccountQuery,
+    StockAhSpotQuery,
+    StockAnalystQuery,
+    StockAStopQuery,
     StockBalanceSheetQuery,
     StockBidAskQuery,
+    StockBSpotQuery,
     StockBusinessCompositionQuery,
     StockCashFlowStatementQuery,
     StockChangesQuery,
+    StockCommentQuery,
     StockCompanyEventQuery,
     StockConnectQuery,
     StockDividendQuery,
     StockFinancialIndicatorQuery,
     StockGoodwillQuery,
+    StockHotRankQuery,
     StockIncomeStatementQuery,
     StockInfoQuery,
     StockIssuanceQuery,
+    StockNewsQuery,
     StockNoticeQuery,
     StockPeerComparisonQuery,
     StockProfitForecastQuery,
@@ -270,6 +354,13 @@ from em.domain.queries import (
     StockSuspensionQuery,
     StockValuationQuery,
     TrendQuery,
+    UsFamousSpotQuery,
+    UsFinancialIndicatorQuery,
+    UsFinancialReportQuery,
+    UsKlineQuery,
+    UsMinuteQuery,
+    UsPinkSpotQuery,
+    UsStockSpotQuery,
 )
 
 if TYPE_CHECKING:
@@ -780,6 +871,135 @@ def df_stock_kline_em(
 ) -> pd.DataFrame:
     """``stock_kline_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_kline_dataframe(stock_kline_em(query, settings), columns)
+
+
+def us_stock_spot_em(
+    query: UsStockSpotQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """美股全市场实时行情（全部页，代码为 f13.f12，美元计价）。"""
+    query = query or UsStockSpotQuery()
+    return fetch_us_stock_spot(_build_client(settings or Settings.from_env()), query)
+
+
+def df_us_stock_spot_em(
+    query: UsStockSpotQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``us_stock_spot_em`` 的 DataFrame 版，完整 16 列中文列名。"""
+    query = query or UsStockSpotQuery()
+    return to_us_stock_spot_dataframe(us_stock_spot_em(query, settings), query.dataset, columns)
+
+
+def us_famous_spot_em(
+    query: UsFamousSpotQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """知名美股六类之一（tech/finance/medical_food/media/auto_energy/manufacturing_retail）。"""
+    query = query or UsFamousSpotQuery()
+    return fetch_us_famous_spot(_build_client(settings or Settings.from_env()), query)
+
+
+def df_us_famous_spot_em(
+    query: UsFamousSpotQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``us_famous_spot_em`` 的 DataFrame 版，完整 12 列中文列名。"""
+    return to_us_famous_spot_dataframe(us_famous_spot_em(query, settings), columns)
+
+
+def us_pink_spot_em(
+    query: UsPinkSpotQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """美股粉单市场行情（全量 10 页，价格/涨跌幅按 fltt=1 还原）。"""
+    query = query or UsPinkSpotQuery()
+    return fetch_us_pink_spot(_build_client(settings or Settings.from_env()), query)
+
+
+def df_us_pink_spot_em(
+    query: UsPinkSpotQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``us_pink_spot_em`` 的 DataFrame 版，完整 12 列中文列名。"""
+    query = query or UsPinkSpotQuery()
+    return to_us_pink_spot_dataframe(us_pink_spot_em(query, settings), query.dataset, columns)
+
+
+def us_financial_indicator_em(
+    query: UsFinancialIndicatorQuery | None = None,
+    settings: Settings | None = None,
+) -> DataRecordPage:
+    """美股历史主要指标（年报/单季报/累计季报），普通与下划线 ticker 双分支。"""
+    query = query or UsFinancialIndicatorQuery()
+    return fetch_us_financial_indicator(_build_client(settings or Settings.from_env()), query)
+
+
+def df_us_financial_indicator_em(
+    query: UsFinancialIndicatorQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``us_financial_indicator_em`` 的 DataFrame 版，完整 60 列中文列名。"""
+    query = query or UsFinancialIndicatorQuery()
+    return to_us_financial_indicator_dataframe(
+        us_financial_indicator_em(query, settings), query.dataset, columns
+    )
+
+
+def us_financial_report_em(
+    query: UsFinancialReportQuery | None = None,
+    settings: Settings | None = None,
+) -> DataRecordPage:
+    """美股三表（资产负债表/综合损益表/现金流量表 × 年报/单季报/累计季报）。"""
+    query = query or UsFinancialReportQuery()
+    return fetch_us_financial_report(_build_client(settings or Settings.from_env()), query)
+
+
+def df_us_financial_report_em(
+    query: UsFinancialReportQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``us_financial_report_em`` 的 DataFrame 版，完整 9 列中文列名。"""
+    query = query or UsFinancialReportQuery()
+    return to_us_financial_report_dataframe(
+        us_financial_report_em(query, settings), query.dataset, columns
+    )
+
+
+def us_stock_kline_em(
+    query: UsKlineQuery | None = None, settings: Settings | None = None
+) -> UsKlineSeries:
+    """抓取美股历史 K 线，返回美元/股口径的 ``UsKlineSeries``。"""
+    query = query or UsKlineQuery()
+    return fetch_us_stock_kline(_build_client(settings or Settings.from_env()), query)
+
+
+def df_us_stock_kline_em(
+    query: UsKlineQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``us_stock_kline_em`` 的 DataFrame 版（美元/股中文列名）。"""
+    return to_us_stock_kline_dataframe(us_stock_kline_em(query, settings), columns)
+
+
+def us_stock_min_em(
+    query: UsMinuteQuery | None = None, settings: Settings | None = None
+) -> UsMinuteSeries:
+    """抓取美股最近窗口分钟，返回美元/股且时间为北京时间的 ``UsMinuteSeries``。"""
+    query = query or UsMinuteQuery()
+    return fetch_us_stock_min(_build_client(settings or Settings.from_env()), query)
+
+
+def df_us_stock_min_em(
+    query: UsMinuteQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``us_stock_min_em`` 的 DataFrame 版（美元/股中文列名）。"""
+    return to_us_stock_min_dataframe(us_stock_min_em(query, settings), columns)
 
 
 def stock_trends_em(
@@ -1909,6 +2129,266 @@ def df_stock_account_em(
     return to_stock_account_dataframe(stock_account_em(query, settings), query.dataset, columns)
 
 
+def stock_ab_comparison_em(
+    query: StockAbComparisonQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询全部 AB 股比价快照（A 股人民币、B 股按市场美元/港元）。"""
+    query = query or StockAbComparisonQuery()
+    return fetch_stock_ab_comparison(_build_client(settings or Settings.from_env()), query)
+
+
+def df_stock_ab_comparison_em(
+    query: StockAbComparisonQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_ab_comparison_em`` 的 DataFrame 版，输出完整中文列。"""
+    query = query or StockAbComparisonQuery()
+    return to_stock_ab_comparison_dataframe(
+        stock_ab_comparison_em(query, settings), query.dataset, columns
+    )
+
+
+def stock_ah_spot_em(
+    query: StockAhSpotQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询全部 AH 股比价实时行情（约 15 分钟延迟）。"""
+    query = query or StockAhSpotQuery()
+    return fetch_stock_ah_spot(_build_client(settings or Settings.from_env()), query)
+
+
+def df_stock_ah_spot_em(
+    query: StockAhSpotQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_ah_spot_em`` 的 DataFrame 版，输出完整中文列。"""
+    query = query or StockAhSpotQuery()
+    return to_stock_ah_spot_dataframe(stock_ah_spot_em(query, settings), query.dataset, columns)
+
+
+def stock_b_spot_em(
+    query: StockBSpotQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询沪深 B 股实时行情（沪 B 美元、深 B 港元）。"""
+    query = query or StockBSpotQuery()
+    return fetch_stock_b_spot(_build_client(settings or Settings.from_env()), query)
+
+
+def df_stock_b_spot_em(
+    query: StockBSpotQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_b_spot_em`` 的 DataFrame 版，输出完整中文列。"""
+    query = query or StockBSpotQuery()
+    return to_stock_b_spot_dataframe(stock_b_spot_em(query, settings), query.dataset, columns)
+
+
+def stock_a_stop_em(
+    query: StockAStopQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询两网及退市当前板块行情（非全部历史退市名录）。"""
+    query = query or StockAStopQuery()
+    return fetch_stock_a_stop(_build_client(settings or Settings.from_env()), query)
+
+
+def df_stock_a_stop_em(
+    query: StockAStopQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_a_stop_em`` 的 DataFrame 版，输出完整中文列。"""
+    query = query or StockAStopQuery()
+    return to_stock_a_stop_dataframe(stock_a_stop_em(query, settings), query.dataset, columns)
+
+
+def stock_comment_em(
+    query: StockCommentQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询千股千评市场横截面或个股参与意愿、关注指数、评分、机构参与度。"""
+    query = query or StockCommentQuery()
+    request = registry.stock_comment_request(query)
+    return fetch_data_records(_build_client(settings or Settings.from_env()), request)
+
+
+def df_stock_comment_em(
+    query: StockCommentQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_comment_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
+    query = query or StockCommentQuery()
+    return to_stock_comment_dataframe(stock_comment_em(query, settings), query.dataset, columns)
+
+
+def stock_hot_rank_em(
+    query: StockHotRankQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询个股人气榜、飙升榜、历史趋势、粉丝特征、实时、最新、相关股票或热词。"""
+    query = query or StockHotRankQuery()
+    return fetch_hot_rank(_build_client(settings or Settings.from_env()), query)
+
+
+def df_stock_hot_rank_em(
+    query: StockHotRankQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_hot_rank_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
+    query = query or StockHotRankQuery()
+    return to_stock_hot_rank_dataframe(stock_hot_rank_em(query, settings), query.dataset, columns)
+
+
+def hk_hot_rank_em(
+    query: HkHotRankQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询港股人气榜、历史趋势、实时变动或最新排名。"""
+    query = query or HkHotRankQuery()
+    return fetch_hk_hot_rank(_build_client(settings or Settings.from_env()), query)
+
+
+def df_hk_hot_rank_em(
+    query: HkHotRankQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``hk_hot_rank_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
+    query = query or HkHotRankQuery()
+    return to_hk_hot_rank_dataframe(hk_hot_rank_em(query, settings), query.dataset, columns)
+
+
+def hk_profile_em(
+    query: HkProfileQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询港股证券资料、公司资料、分红派息或最新指标。"""
+    query = query or HkProfileQuery()
+    return fetch_hk_profile(_build_client(settings or Settings.from_env()), query)
+
+
+def df_hk_profile_em(
+    query: HkProfileQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``hk_profile_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
+    query = query or HkProfileQuery()
+    return to_hk_profile_dataframe(hk_profile_em(query, settings), query.dataset, columns)
+
+
+def hk_comparison_em(
+    query: HkComparisonQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询港股成长性、估值或规模同行比较。"""
+    query = query or HkComparisonQuery()
+    request = registry.hk_comparison_request(query)
+    return fetch_data_records(_build_client(settings or Settings.from_env()), request)
+
+
+def df_hk_comparison_em(
+    query: HkComparisonQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``hk_comparison_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
+    query = query or HkComparisonQuery()
+    return to_hk_comparison_dataframe(hk_comparison_em(query, settings), query.dataset, columns)
+
+
+def hk_financial_indicator_em(
+    query: HkFinancialIndicatorQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询港股历史主要指标（年度或全部报告期，币种来自同报告期摘要）。"""
+    query = query or HkFinancialIndicatorQuery()
+    return fetch_hk_financial_indicator(_build_client(settings or Settings.from_env()), query)
+
+
+def df_hk_financial_indicator_em(
+    query: HkFinancialIndicatorQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``hk_financial_indicator_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
+    query = query or HkFinancialIndicatorQuery()
+    return to_hk_financial_indicator_dataframe(
+        hk_financial_indicator_em(query, settings), query.dataset, columns
+    )
+
+
+def hk_financial_report_em(
+    query: HkFinancialReportQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询港股资产负债表、利润表或现金流量表（年度或全部报告期）。"""
+    query = query or HkFinancialReportQuery()
+    request = registry.hk_financial_report_request(query)
+    return fetch_data_records(_build_client(settings or Settings.from_env()), request)
+
+
+def df_hk_financial_report_em(
+    query: HkFinancialReportQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``hk_financial_report_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
+    query = query or HkFinancialReportQuery()
+    return to_hk_financial_report_dataframe(
+        hk_financial_report_em(query, settings), query.dataset, columns
+    )
+
+
+def hk_famous_spot_em(
+    query: HkFamousSpotQuery | None = None, settings: Settings | None = None
+) -> HkStockListPage:
+    """抓取知名港股实时行情快照，翻完全部页并校验代码唯一。"""
+    query = query or HkFamousSpotQuery()
+    return fetch_hk_famous_spot(_build_client(settings or Settings.from_env()), query)
+
+
+def df_hk_famous_spot_em(
+    query: HkFamousSpotQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``hk_famous_spot_em`` 的 DataFrame 版（中文列名）。"""
+    return to_hk_stock_list_dataframe(hk_famous_spot_em(query, settings), columns)
+
+
+def stock_news_em(
+    query: StockNewsQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """抓取财经早餐、全球财经快讯或个股新闻。"""
+    query = query or StockNewsQuery()
+    return fetch_news(_build_client(settings or Settings.from_env()), query)
+
+
+def df_stock_news_em(
+    query: StockNewsQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_news_em`` 的 DataFrame 版。"""
+    query = query or StockNewsQuery()
+    return to_stock_news_dataframe(stock_news_em(query, settings), query.dataset, columns)
+
+
+def stock_analyst_em(
+    query: StockAnalystQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """抓取分析师年度排行、最新/历史跟踪成分股或历史指数。"""
+    query = query or StockAnalystQuery()
+    return fetch_analyst(_build_client(settings or Settings.from_env()), query)
+
+
+def df_stock_analyst_em(
+    query: StockAnalystQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_analyst_em`` 的 DataFrame 版。"""
+    query = query or StockAnalystQuery()
+    return to_stock_analyst_dataframe(stock_analyst_em(query, settings), query.dataset, columns)
+
+
 def institution_research_em(
     query: InstitutionResearchQuery | None = None, settings: Settings | None = None
 ) -> DataRecordPage:
@@ -2079,7 +2559,7 @@ def stock_hsgt_sh_hk_spot_em(
         rest = []
     for page_number, chunk in zip(range(2, pages + 1), rest, strict=True):
         expected = min(page_size, total - (page_number - 1) * page_size)
-        if len(chunk.items) != expected:
+        if chunk.total != total or len(chunk.items) != expected:
             raise IncompleteSnapshotError(
                 HkStockListPage(total=total, items=tuple(items)),
                 len(items),

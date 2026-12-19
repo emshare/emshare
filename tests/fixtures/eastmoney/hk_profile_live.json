@@ -1,0 +1,1190 @@
+{
+  "_provenance": {
+    "source": "EastMoney HK interfaces",
+    "transport": "emshare HttpClient reverse probes",
+    "capture_tool": "tools/capture_hk_samples.py",
+    "captured_at": "2026-12-18T02:17:31Z",
+    "sample_rule": "Each dataset sample is captured live with the formal request builder and fetch implementation; responses retained unchanged."
+  },
+  "security": {
+    "query": {
+      "dataset": "security",
+      "code": "03900"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "url": "https://datacenter.eastmoney.com/securities/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_HKF10_INFO_SECURITYINFO",
+          "columns": "SECUCODE,SECURITY_CODE,SECURITY_NAME_ABBR,SECURITY_TYPE,LISTING_DATE,ISIN_CODE,BOARD,TRADE_UNIT,TRADE_MARKET,GANGGUTONGBIAODISHEN,GANGGUTONGBIAODIHU,PAR_VALUE,ISSUE_PRICE,ISSUE_NUM,YEAR_SETTLE_DAY",
+          "pageNumber": "1",
+          "pageSize": "500",
+          "source": "F10",
+          "client": "PC",
+          "filter": "(SECUCODE=\"03900.HK\")",
+          "quoteColumns": "",
+          "v": "04748497219912483"
+        },
+        "response": {
+          "version": "da456c9043805de96d96256f389047d8",
+          "result": {
+            "pages": 1,
+            "data": [
+              {
+                "SECUCODE": "03900.HK",
+                "SECURITY_CODE": "03900",
+                "SECURITY_NAME_ABBR": "绿城中国",
+                "SECURITY_TYPE": "非H股",
+                "LISTING_DATE": "2006-07-13 00:00:00",
+                "ISIN_CODE": "KYG4100M1050",
+                "BOARD": "主板",
+                "TRADE_UNIT": 500,
+                "TRADE_MARKET": "香港交易所",
+                "GANGGUTONGBIAODISHEN": "是",
+                "GANGGUTONGBIAODIHU": "是",
+                "PAR_VALUE": "0.10 HKD",
+                "ISSUE_PRICE": 8.22,
+                "ISSUE_NUM": 373376500,
+                "YEAR_SETTLE_DAY": "12-31"
+              }
+            ],
+            "count": 1
+          },
+          "success": true,
+          "message": "ok",
+          "code": 0
+        },
+        "response_sha256": "1d423c9b91c15b6753b41fe86bf378271e190a6432a96920ab8b82a262f82583"
+      }
+    ]
+  },
+  "company": {
+    "query": {
+      "dataset": "company",
+      "code": "03900"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "url": "https://datacenter.eastmoney.com/securities/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_HKF10_INFO_ORGPROFILE",
+          "columns": "SECUCODE,SECURITY_CODE,ORG_NAME,ORG_EN_ABBR,BELONG_INDUSTRY,FOUND_DATE,CHAIRMAN,SECRETARY,ACCOUNT_FIRM,REG_ADDRESS,ADDRESS,YEAR_SETTLE_DAY,EMP_NUM,ORG_TEL,ORG_FAX,ORG_EMAIL,ORG_WEB,ORG_PROFILE,REG_PLACE",
+          "pageNumber": "1",
+          "pageSize": "500",
+          "source": "F10",
+          "client": "PC",
+          "filter": "(SECUCODE=\"03900.HK\")",
+          "quoteColumns": "",
+          "v": "04748497219912483"
+        },
+        "response": {
+          "version": "8d579b09ad8cff2b7f5677b65fe8305c",
+          "result": {
+            "pages": 1,
+            "data": [
+              {
+                "SECUCODE": "03900.HK",
+                "SECURITY_CODE": "03900",
+                "ORG_NAME": "绿城中国控股有限公司",
+                "ORG_EN_ABBR": "Greentown China Holdings Limited",
+                "BELONG_INDUSTRY": "地产",
+                "FOUND_DATE": "2005-08-31",
+                "CHAIRMAN": "赵晖",
+                "SECRETARY": "徐瑛",
+                "ACCOUNT_FIRM": "毕马威会计师事务所",
+                "REG_ADDRESS": "PO Box 309, Ugland House, Grand Cayman, Cayman Islands",
+                "ADDRESS": "香港中环皇后大道中16-18号新世界大厦1期1406-1408室,中国浙江省杭州市杭大路1号黄龙世纪广场A座10楼",
+                "YEAR_SETTLE_DAY": "12-31",
+                "EMP_NUM": 8682,
+                "ORG_TEL": "(852) 2523 3138",
+                "ORG_FAX": "(852) 2523 6608",
+                "ORG_EMAIL": "ir@chinagreentown.com",
+                "ORG_WEB": "www.chinagreentown.com,www.greentownchina.com",
+                "ORG_PROFILE": "    绿城中国控股有限公司(以下简称“绿城中国”)(股票代码03900.HK),1995年成立于杭州,是中国领先的优质房产品开发及生活综合服务供应商,以优质的产品品质和服务品质引领行业。绿城中国坚持“品质为先”的理念,先后引入九龙仓集团、中交集团作为战略性股东,以打造“TOP10中的品质标杆”为核心目标,布局三大板块。历经29年的发展,绿城中国总资产规模超5300亿元,净资产规模超1100亿元,“绿城”品牌价值达1150亿元,并蝉联“中国房地产百强企业综合实力TOP10”和“中国房地产顾客满意度领先品牌”,多年荣获“社会责任感企业”。绿城致力于实现“全品质、高质量、可持续”的发展,以“高颜值、极贤惠、最聪明,房低碳、全周期、人健康”为目标建设绿城“好房子”,不断满足人们对理想生活的追求。",
+                "REG_PLACE": "Cayman Islands 开曼群岛（英属）"
+              }
+            ],
+            "count": 1
+          },
+          "success": true,
+          "message": "ok",
+          "code": 0
+        },
+        "response_sha256": "b810c88d7ef0cc82c1fcbe3c0cd86f2a2d9161533c3607751ad12404fd9ff9b6"
+      }
+    ]
+  },
+  "dividend": {
+    "query": {
+      "dataset": "dividend",
+      "code": "03900"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "url": "https://datacenter.eastmoney.com/securities/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_HKF10_MAIN_DIVBASIC",
+          "columns": "SECURITY_CODE,UPDATE_DATE,REPORT_TYPE,YEAR,PLAN_EXPLAIN,EX_DIVIDEND_DATE,TRANSFER_END_DATE,DIVIDEND_DATE,IS_BFP",
+          "pageNumber": "1",
+          "pageSize": "500",
+          "source": "F10",
+          "client": "PC",
+          "sortColumns": "NOTICE_DATE,EX_DIVIDEND_DATE",
+          "sortTypes": "-1,-1",
+          "filter": "(SECURITY_CODE=\"03900\")(IS_BFP=\"0\")",
+          "quoteColumns": "",
+          "v": "04748497219912483"
+        },
+        "response": {
+          "version": "c2a35ee043d8254274b7d94c6eb611cc",
+          "result": {
+            "pages": 1,
+            "data": [
+              {
+                "SECURITY_CODE": "03900",
+                "UPDATE_DATE": "2025-06-20 00:00:00",
+                "REPORT_TYPE": "年度分配",
+                "YEAR": "2024",
+                "PLAN_EXPLAIN": "每股派人民币0.3元(相当于港币0.328元)",
+                "EX_DIVIDEND_DATE": "2025/06/25",
+                "TRANSFER_END_DATE": "2025/06/27-2025/07/02",
+                "DIVIDEND_DATE": "2025/07/31",
+                "IS_BFP": "0"
+              },
+              {
+                "SECURITY_CODE": "03900",
+                "UPDATE_DATE": "2024-06-14 00:00:00",
+                "REPORT_TYPE": "年度分配",
+                "YEAR": "2023",
+                "PLAN_EXPLAIN": "每股派人民币0.43元(相当于港币0.472元)",
+                "EX_DIVIDEND_DATE": "2024/06/19",
+                "TRANSFER_END_DATE": "2024/06/21-2024/06/25",
+                "DIVIDEND_DATE": "2024/07/31",
+                "IS_BFP": "0"
+              },
+              {
+                "SECURITY_CODE": "03900",
+                "UPDATE_DATE": "2023-06-16 00:00:00",
+                "REPORT_TYPE": "年度分配",
+                "YEAR": "2022",
+                "PLAN_EXPLAIN": "每股派人民币0.5元(相当于港币0.548元)",
+                "EX_DIVIDEND_DATE": "2023/06/20",
+                "TRANSFER_END_DATE": "2023/06/23-2023/06/27",
+                "DIVIDEND_DATE": "2023/07/31",
+                "IS_BFP": "0"
+              },
+              {
+                "SECURITY_CODE": "03900",
+                "UPDATE_DATE": "2022-06-17 00:00:00",
+                "REPORT_TYPE": "年度分配",
+                "YEAR": "2021",
+                "PLAN_EXPLAIN": "每股派人民币0.46元(相当于港币0.537元)",
+                "EX_DIVIDEND_DATE": "2022/06/22",
+                "TRANSFER_END_DATE": "2022/06/24-2022/06/28",
+                "DIVIDEND_DATE": "2022/07/29",
+                "IS_BFP": "0"
+              },
+              {
+                "SECURITY_CODE": "03900",
+                "UPDATE_DATE": "2021-06-18 00:00:00",
+                "REPORT_TYPE": "年度分配",
+                "YEAR": "2020",
+                "PLAN_EXPLAIN": "每股派人民币0.35元(相当于港币0.416989元(计算值))",
+                "EX_DIVIDEND_DATE": "2021/06/23",
+                "TRANSFER_END_DATE": "2021/06/25-2021/06/29",
+                "DIVIDEND_DATE": "2021/07/31",
+                "IS_BFP": "0"
+              },
+              {
+                "SECURITY_CODE": "03900",
+                "UPDATE_DATE": "2020-06-12 00:00:00",
+                "REPORT_TYPE": "年度分配",
+                "YEAR": "2019",
+                "PLAN_EXPLAIN": "每股派人民币0.3元(相当于港币0.327679元)",
+                "EX_DIVIDEND_DATE": "2020/06/17",
+                "TRANSFER_END_DATE": "2020/06/19-2020/06/23",
+                "DIVIDEND_DATE": "2020/07/31",
+                "IS_BFP": "0"
+              },
+              {
+                "SECURITY_CODE": "03900",
+                "UPDATE_DATE": "2019-06-14 00:00:00",
+                "REPORT_TYPE": "年度分配",
+                "YEAR": "2018",
+                "PLAN_EXPLAIN": "每股派人民币0.23元(相当于港币0.26958元(计算值))",
+                "EX_DIVIDEND_DATE": "2019/06/19",
+                "TRANSFER_END_DATE": "2019/06/21-2019/06/25",
+                "DIVIDEND_DATE": "2019/07/29",
+                "IS_BFP": "0"
+              },
+              {
+                "SECURITY_CODE": "03900",
+                "UPDATE_DATE": "2018-06-15 00:00:00",
+                "REPORT_TYPE": "年度分配",
+                "YEAR": "2017",
+                "PLAN_EXPLAIN": "每股派人民币0.2元(相当于港币0.248914元(计算值))",
+                "EX_DIVIDEND_DATE": "2018/06/20",
+                "TRANSFER_END_DATE": "2018/06/22-2018/06/26",
+                "DIVIDEND_DATE": "2018/07/18",
+                "IS_BFP": "0"
+              },
+              {
+                "SECURITY_CODE": "03900",
+                "UPDATE_DATE": "2017-06-16 00:00:00",
+                "REPORT_TYPE": "年度分配",
+                "YEAR": "2016",
+                "PLAN_EXPLAIN": "每股派人民币0.12元(相当于港币0.135661元(计算值))",
+                "EX_DIVIDEND_DATE": "2017/06/20",
+                "TRANSFER_END_DATE": "2017/06/22-2017/06/26",
+                "DIVIDEND_DATE": "2017/07/31",
+                "IS_BFP": "0"
+              },
+              {
+                "SECURITY_CODE": "03900",
+                "UPDATE_DATE": "2014-06-27 00:00:00",
+                "REPORT_TYPE": "年度分配",
+                "YEAR": "2013",
+                "PLAN_EXPLAIN": "每股派人民币0.43元(相当于港币0.542881元(计算值))",
+                "EX_DIVIDEND_DATE": "2014/07/02",
+                "TRANSFER_END_DATE": "2014/07/04-2014/07/09",
+                "DIVIDEND_DATE": "2014/07/18",
+                "IS_BFP": "0"
+              },
+              {
+                "SECURITY_CODE": "03900",
+                "UPDATE_DATE": "2013-06-18 00:00:00",
+                "REPORT_TYPE": "年度分配",
+                "YEAR": "2012",
+                "PLAN_EXPLAIN": "每股派人民币0.5元(相当于港币0.618942元(计算值))",
+                "EX_DIVIDEND_DATE": "2013/06/25",
+                "TRANSFER_END_DATE": "2013/06/27-2013/07/02",
+                "DIVIDEND_DATE": "2013/07/12",
+                "IS_BFP": "0"
+              },
+              {
+                "SECURITY_CODE": "03900",
+                "UPDATE_DATE": "2012-02-07 00:00:00",
+                "REPORT_TYPE": "中期分配",
+                "YEAR": "2011",
+                "PLAN_EXPLAIN": "每股派人民币0.1元(相当于港币0.121907元(计算值))",
+                "EX_DIVIDEND_DATE": "2012/02/27",
+                "TRANSFER_END_DATE": "2012/02/29-2012/03/02",
+                "DIVIDEND_DATE": "2012/03/19",
+                "IS_BFP": "0"
+              },
+              {
+                "SECURITY_CODE": "03900",
+                "UPDATE_DATE": "2011-06-14 00:00:00",
+                "REPORT_TYPE": "年度分配",
+                "YEAR": "2010",
+                "PLAN_EXPLAIN": "每股派人民币0.36元(相当于港币0.427813元(计算值))",
+                "EX_DIVIDEND_DATE": "2011/06/02",
+                "TRANSFER_END_DATE": "2011/06/07-2011/06/13",
+                "DIVIDEND_DATE": "2011/06/17",
+                "IS_BFP": "0"
+              },
+              {
+                "SECURITY_CODE": "03900",
+                "UPDATE_DATE": "2010-08-25 00:00:00",
+                "REPORT_TYPE": "中期分配",
+                "YEAR": "2010",
+                "PLAN_EXPLAIN": "每股派人民币0.1元(相当于港币0.114341元(计算值))",
+                "EX_DIVIDEND_DATE": "2010/09/09",
+                "TRANSFER_END_DATE": "2010/09/13-2010/09/15",
+                "DIVIDEND_DATE": "2010/09/27",
+                "IS_BFP": "0"
+              },
+              {
+                "SECURITY_CODE": "03900",
+                "UPDATE_DATE": "2010-06-04 00:00:00",
+                "REPORT_TYPE": "年度分配",
+                "YEAR": "2009",
+                "PLAN_EXPLAIN": "每股派港币0.26元",
+                "EX_DIVIDEND_DATE": "2010/05/28",
+                "TRANSFER_END_DATE": "2010/06/01-2010/06/03",
+                "DIVIDEND_DATE": "2010/06/11",
+                "IS_BFP": "0"
+              },
+              {
+                "SECURITY_CODE": "03900",
+                "UPDATE_DATE": "2009-09-18 00:00:00",
+                "REPORT_TYPE": "中期分配",
+                "YEAR": "2009",
+                "PLAN_EXPLAIN": "每股派港币0.096元",
+                "EX_DIVIDEND_DATE": "2009/10/08",
+                "TRANSFER_END_DATE": "2009/10/12-2009/10/14",
+                "DIVIDEND_DATE": "2009/10/23",
+                "IS_BFP": "0"
+              },
+              {
+                "SECURITY_CODE": "03900",
+                "UPDATE_DATE": "2012-06-18 00:00:00",
+                "REPORT_TYPE": "特别分配",
+                "YEAR": "2008",
+                "PLAN_EXPLAIN": "每股派人民币0.18元(相当于港币0.204394元(计算值))",
+                "EX_DIVIDEND_DATE": "2009/07/02",
+                "TRANSFER_END_DATE": "2009/07/04-2009/07/08",
+                "DIVIDEND_DATE": "2009/07/17",
+                "IS_BFP": "0"
+              },
+              {
+                "SECURITY_CODE": "03900",
+                "UPDATE_DATE": "2008-05-26 00:00:00",
+                "REPORT_TYPE": "年度分配",
+                "YEAR": "2007",
+                "PLAN_EXPLAIN": "每股派港币0.32元",
+                "EX_DIVIDEND_DATE": "2008/05/19",
+                "TRANSFER_END_DATE": "2008/05/21-2008/05/23",
+                "DIVIDEND_DATE": "2008/05/30",
+                "IS_BFP": "0"
+              },
+              {
+                "SECURITY_CODE": "03900",
+                "UPDATE_DATE": "2007-05-14 00:00:00",
+                "REPORT_TYPE": "年度分配",
+                "YEAR": "2006",
+                "PLAN_EXPLAIN": "每股派港币0.36元",
+                "EX_DIVIDEND_DATE": "2007/05/03",
+                "TRANSFER_END_DATE": "2007/05/07-2007/05/11",
+                "DIVIDEND_DATE": "2007/05/22",
+                "IS_BFP": "0"
+              }
+            ],
+            "count": 19
+          },
+          "success": true,
+          "message": "ok",
+          "code": 0
+        },
+        "response_sha256": "b0eb4e170fa7b7c32dcb51b10880e0ff8499dd95a733b2918816058b89accd71"
+      }
+    ]
+  },
+  "indicator": {
+    "query": {
+      "dataset": "indicator",
+      "code": "03900"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "url": "https://datacenter.eastmoney.com/securities/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_CUSTOM_HKF10_FN_MAININDICATORMAX",
+          "columns": "ORG_CODE,SECUCODE,SECURITY_CODE,SECURITY_NAME_ABBR,SECURITY_INNER_CODE,REPORT_DATE,BASIC_EPS,PER_NETCASH_OPERATE,BPS,BPS_NEDILUTED,COMMON_ACS,PER_SHARES,ISSUED_COMMON_SHARES,HK_COMMON_SHARES,TOTAL_MARKET_CAP,HKSK_MARKET_CAP,OPERATE_INCOME,OPERATE_INCOME_SQ,OPERATE_INCOME_QOQ,OPERATE_INCOME_QOQ_SQ,HOLDER_PROFIT,HOLDER_PROFIT_SQ,HOLDER_PROFIT_QOQ,HOLDER_PROFIT_QOQ_SQ,PE_TTM,PE_TTM_SQ,PB_TTM,PB_TTM_SQ,NET_PROFIT_RATIO,NET_PROFIT_RATIO_SQ,ROE_AVG,ROE_AVG_SQ,ROA,ROA_SQ,DIVIDEND_TTM,DIVIDEND_LFY,DIVI_RATIO,DIVIDEND_RATE,IS_CNY_CODE",
+          "pageNumber": "1",
+          "pageSize": "500",
+          "source": "F10",
+          "client": "PC",
+          "sortColumns": "REPORT_DATE",
+          "sortTypes": "-1",
+          "filter": "(SECUCODE=\"03900.HK\")",
+          "quoteColumns": "",
+          "v": "04748497219912483"
+        },
+        "response": {
+          "version": "f01afff333015d3ccfc38b9e552f01bf",
+          "result": {
+            "pages": 1,
+            "data": [
+              {
+                "ORG_CODE": "10097256",
+                "SECUCODE": "03900.HK",
+                "SECURITY_CODE": "03900",
+                "SECURITY_NAME_ABBR": "绿城中国",
+                "SECURITY_INNER_CODE": "1000145041",
+                "REPORT_DATE": "2026-06-30 00:00:00",
+                "BASIC_EPS": 0.03,
+                "PER_NETCASH_OPERATE": 3.578893403824,
+                "BPS": 13.815729681291,
+                "BPS_NEDILUTED": 13.815729681291,
+                "COMMON_ACS": 10000000000,
+                "PER_SHARES": "500",
+                "ISSUED_COMMON_SHARES": 2539598690,
+                "HK_COMMON_SHARES": 2539598690,
+                "TOTAL_MARKET_CAP": 12024999797.15,
+                "HKSK_MARKET_CAP": 12024999797.15,
+                "OPERATE_INCOME": 39481421000,
+                "OPERATE_INCOME_SQ": 53368264000,
+                "OPERATE_INCOME_QOQ": -8.961208999819,
+                "OPERATE_INCOME_QOQ_SQ": -10.213916236513,
+                "HOLDER_PROFIT": 81715000,
+                "HOLDER_PROFIT_SQ": 209907000,
+                "HOLDER_PROFIT_QOQ": -180.580089873079,
+                "HOLDER_PROFIT_QOQ_SQ": -114.943943533869,
+                "PE_TTM": -209.144096530063,
+                "PE_TTM_SQ": -74.296409532693,
+                "PB_TTM": 0.297674053045,
+                "PB_TTM_SQ": 0.545615903726,
+                "NET_PROFIT_RATIO": 0.2247994063,
+                "NET_PROFIT_RATIO_SQ": 2.2700288696,
+                "ROE_AVG": 0.232572562198,
+                "ROE_AVG_SQ": 0.583899246774,
+                "ROA": 0.018265945453,
+                "ROA_SQ": 0.040921567415,
+                "DIVIDEND_TTM": null,
+                "DIVIDEND_LFY": null,
+                "DIVI_RATIO": null,
+                "DIVIDEND_RATE": null,
+                "IS_CNY_CODE": "0"
+              }
+            ],
+            "count": 1
+          },
+          "success": true,
+          "message": "ok",
+          "code": 0
+        },
+        "response_sha256": "cc915c72b329cc0f4963bffd071813aff1a66ff0ef6410ccc23624f7a446b43c"
+      },
+      {
+        "method": "GET",
+        "url": "https://datacenter.eastmoney.com/securities/api/data/v1/get",
+        "params": {
+          "reportName": "RPT_CUSTOM_HKSK_APPFN_CASHFLOW_SUMMARY",
+          "columns": "SECUCODE,SECURITY_CODE,SECURITY_NAME_ABBR,START_DATE,REPORT_DATE,FISCAL_YEAR,CURRENCY,ACCOUNT_STANDARD,REPORT_TYPE",
+          "pageNumber": "1",
+          "pageSize": "500",
+          "source": "F10",
+          "client": "PC",
+          "filter": "(SECUCODE=\"03900.HK\")",
+          "quoteColumns": "",
+          "v": "04748497219912483"
+        },
+        "response": {
+          "version": "141e27cbdb495559ef1115cad2d90c3e",
+          "result": {
+            "pages": 1,
+            "data": [
+              {
+                "REPORT_LIST": [
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2026-01-01 00:00:00",
+                    "REPORT_DATE": "2026-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2025-01-01 00:00:00",
+                    "REPORT_DATE": "2025-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2025-01-01 00:00:00",
+                    "REPORT_DATE": "2025-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2024-01-01 00:00:00",
+                    "REPORT_DATE": "2024-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2024-01-01 00:00:00",
+                    "REPORT_DATE": "2024-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2023-01-01 00:00:00",
+                    "REPORT_DATE": "2023-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2023-01-01 00:00:00",
+                    "REPORT_DATE": "2023-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2022-01-01 00:00:00",
+                    "REPORT_DATE": "2022-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2022-01-01 00:00:00",
+                    "REPORT_DATE": "2022-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2021-01-01 00:00:00",
+                    "REPORT_DATE": "2021-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2021-01-01 00:00:00",
+                    "REPORT_DATE": "2021-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2020-01-01 00:00:00",
+                    "REPORT_DATE": "2020-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2020-01-01 00:00:00",
+                    "REPORT_DATE": "2020-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2019-01-01 00:00:00",
+                    "REPORT_DATE": "2019-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2019-01-01 00:00:00",
+                    "REPORT_DATE": "2019-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2018-01-01 00:00:00",
+                    "REPORT_DATE": "2018-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2018-01-01 00:00:00",
+                    "REPORT_DATE": "2018-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2017-01-01 00:00:00",
+                    "REPORT_DATE": "2017-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2017-01-01 00:00:00",
+                    "REPORT_DATE": "2017-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2016-01-01 00:00:00",
+                    "REPORT_DATE": "2016-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2016-01-01 00:00:00",
+                    "REPORT_DATE": "2016-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2015-01-01 00:00:00",
+                    "REPORT_DATE": "2015-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2015-01-01 00:00:00",
+                    "REPORT_DATE": "2015-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2014-01-01 00:00:00",
+                    "REPORT_DATE": "2014-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2014-01-01 00:00:00",
+                    "REPORT_DATE": "2014-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2013-01-01 00:00:00",
+                    "REPORT_DATE": "2013-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2013-01-01 00:00:00",
+                    "REPORT_DATE": "2013-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2012-01-01 00:00:00",
+                    "REPORT_DATE": "2012-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2012-01-01 00:00:00",
+                    "REPORT_DATE": "2012-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2011-01-01 00:00:00",
+                    "REPORT_DATE": "2011-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2011-01-01 00:00:00",
+                    "REPORT_DATE": "2011-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2010-01-01 00:00:00",
+                    "REPORT_DATE": "2010-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2010-01-01 00:00:00",
+                    "REPORT_DATE": "2010-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2009-01-01 00:00:00",
+                    "REPORT_DATE": "2009-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2009-01-01 00:00:00",
+                    "REPORT_DATE": "2009-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2008-01-01 00:00:00",
+                    "REPORT_DATE": "2008-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2008-01-01 00:00:00",
+                    "REPORT_DATE": "2008-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2007-01-01 00:00:00",
+                    "REPORT_DATE": "2007-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2007-01-01 00:00:00",
+                    "REPORT_DATE": "2007-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2006-01-01 00:00:00",
+                    "REPORT_DATE": "2006-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2006-01-01 00:00:00",
+                    "REPORT_DATE": "2006-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2005-01-01 00:00:00",
+                    "REPORT_DATE": "2005-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2005-01-01 00:00:00",
+                    "REPORT_DATE": "2005-06-30 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "中报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2004-01-01 00:00:00",
+                    "REPORT_DATE": "2004-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  },
+                  {
+                    "SECUCODE": "03900.HK",
+                    "SECURITY_CODE": "03900",
+                    "SECURITY_NAME_ABBR": "绿城中国",
+                    "START_DATE": "2003-01-01 00:00:00",
+                    "REPORT_DATE": "2003-12-31 00:00:00",
+                    "FISCAL_YEAR": "12-31",
+                    "CURRENCY": "人民币",
+                    "ACCOUNT_STANDARD": "国际会计准则",
+                    "REPORT_TYPE": "年报"
+                  }
+                ],
+                "COLUMNS_LIST": [
+                  {
+                    "STD_ITEM_CODE": "001001",
+                    "ORIG_ITEM_NAME": "除税前利润"
+                  },
+                  {
+                    "STD_ITEM_CODE": "001002",
+                    "ORIG_ITEM_NAME": "利息收入"
+                  },
+                  {
+                    "STD_ITEM_CODE": "001003",
+                    "ORIG_ITEM_NAME": "财务费用"
+                  },
+                  {
+                    "STD_ITEM_CODE": "001004",
+                    "ORIG_ITEM_NAME": "减:投资收益"
+                  },
+                  {
+                    "STD_ITEM_CODE": "001005",
+                    "ORIG_ITEM_NAME": "分占合营企业及联营公司业绩"
+                  },
+                  {
+                    "STD_ITEM_CODE": "001006",
+                    "ORIG_ITEM_NAME": "加:减值及拨备"
+                  },
+                  {
+                    "STD_ITEM_CODE": "001007",
+                    "ORIG_ITEM_NAME": "减:重估盈余"
+                  },
+                  {
+                    "STD_ITEM_CODE": "001008",
+                    "ORIG_ITEM_NAME": "减:出售资产之溢利"
+                  },
+                  {
+                    "STD_ITEM_CODE": "001009",
+                    "ORIG_ITEM_NAME": "折旧及摊销"
+                  },
+                  {
+                    "STD_ITEM_CODE": "001010",
+                    "ORIG_ITEM_NAME": "汇兑(收益)╱亏损净值"
+                  },
+                  {
+                    "STD_ITEM_CODE": "001011",
+                    "ORIG_ITEM_NAME": "权益结算的购股权和股份激励开支净值"
+                  },
+                  {
+                    "STD_ITEM_CODE": "001997",
+                    "ORIG_ITEM_NAME": "加:经营调整其他项目"
+                  },
+                  {
+                    "STD_ITEM_CODE": "001999",
+                    "ORIG_ITEM_NAME": "营运资金变动前经营溢利"
+                  },
+                  {
+                    "STD_ITEM_CODE": "002001",
+                    "ORIG_ITEM_NAME": "存货(增加)╱减少"
+                  },
+                  {
+                    "STD_ITEM_CODE": "002002",
+                    "ORIG_ITEM_NAME": "贸易及其他应收款项、订金及预付款项减少╱(增加)"
+                  },
+                  {
+                    "STD_ITEM_CODE": "002004",
+                    "ORIG_ITEM_NAME": "贸易及其他应付款项减少"
+                  },
+                  {
+                    "STD_ITEM_CODE": "002006",
+                    "ORIG_ITEM_NAME": "营运资本变动其他项目"
+                  },
+                  {
+                    "STD_ITEM_CODE": "002007",
+                    "ORIG_ITEM_NAME": "其他预付税项增加"
+                  },
+                  {
+                    "STD_ITEM_CODE": "002008",
+                    "ORIG_ITEM_NAME": "其他应付税项减少"
+                  },
+                  {
+                    "STD_ITEM_CODE": "002011",
+                    "ORIG_ITEM_NAME": "发展中物业(增加)减少"
+                  },
+                  {
+                    "STD_ITEM_CODE": "002999",
+                    "ORIG_ITEM_NAME": "经营所得的现金"
+                  },
+                  {
+                    "STD_ITEM_CODE": "003003",
+                    "ORIG_ITEM_NAME": "已付所得税"
+                  },
+                  {
+                    "STD_ITEM_CODE": "003999",
+                    "ORIG_ITEM_NAME": "经营活动产生的现金流量净额"
+                  },
+                  {
+                    "STD_ITEM_CODE": "005001",
+                    "ORIG_ITEM_NAME": "已收利息"
+                  },
+                  {
+                    "STD_ITEM_CODE": "005002",
+                    "ORIG_ITEM_NAME": "已收股息(投资)"
+                  },
+                  {
+                    "STD_ITEM_CODE": "005004",
+                    "ORIG_ITEM_NAME": "出售物业、厂房及设备以及无形资产所得款项"
+                  },
+                  {
+                    "STD_ITEM_CODE": "005005",
+                    "ORIG_ITEM_NAME": "购入物业、厂房及设备以及无形资产"
+                  },
+                  {
+                    "STD_ITEM_CODE": "005006",
+                    "ORIG_ITEM_NAME": "出售投资物业所得款项"
+                  },
+                  {
+                    "STD_ITEM_CODE": "005007",
+                    "ORIG_ITEM_NAME": "购置投资物业"
+                  },
+                  {
+                    "STD_ITEM_CODE": "005008",
+                    "ORIG_ITEM_NAME": "出售附属公司"
+                  },
+                  {
+                    "STD_ITEM_CODE": "005009",
+                    "ORIG_ITEM_NAME": "收购附属公司"
+                  },
+                  {
+                    "STD_ITEM_CODE": "005010",
+                    "ORIG_ITEM_NAME": "出售指定按公平值计入其他全面收益的权益投资所得款项"
+                  },
+                  {
+                    "STD_ITEM_CODE": "005011",
+                    "ORIG_ITEM_NAME": "购买指定按公平值计入其他全面收益的权益投资"
+                  },
+                  {
+                    "STD_ITEM_CODE": "005997",
+                    "ORIG_ITEM_NAME": "投资业务其他项目"
+                  },
+                  {
+                    "STD_ITEM_CODE": "005999",
+                    "ORIG_ITEM_NAME": "投资活动所用现金流量净额"
+                  },
+                  {
+                    "STD_ITEM_CODE": "006999",
+                    "ORIG_ITEM_NAME": "融资前现金净额"
+                  },
+                  {
+                    "STD_ITEM_CODE": "007001",
+                    "ORIG_ITEM_NAME": "新增借款"
+                  },
+                  {
+                    "STD_ITEM_CODE": "007002",
+                    "ORIG_ITEM_NAME": "偿还借款"
+                  },
+                  {
+                    "STD_ITEM_CODE": "007003",
+                    "ORIG_ITEM_NAME": "已付利息"
+                  },
+                  {
+                    "STD_ITEM_CODE": "007004",
+                    "ORIG_ITEM_NAME": "已付股息(融资)"
+                  },
+                  {
+                    "STD_ITEM_CODE": "007005",
+                    "ORIG_ITEM_NAME": "附属公司非控股股东注资"
+                  },
+                  {
+                    "STD_ITEM_CODE": "007006",
+                    "ORIG_ITEM_NAME": "行使购股权所得款项"
+                  },
+                  {
+                    "STD_ITEM_CODE": "007008",
+                    "ORIG_ITEM_NAME": "购回本公司普通股付款"
+                  },
+                  {
+                    "STD_ITEM_CODE": "007009",
+                    "ORIG_ITEM_NAME": "赎回债券"
+                  },
+                  {
+                    "STD_ITEM_CODE": "007010",
+                    "ORIG_ITEM_NAME": "发行债券"
+                  },
+                  {
+                    "STD_ITEM_CODE": "007011",
+                    "ORIG_ITEM_NAME": "偿还租赁负债"
+                  },
+                  {
+                    "STD_ITEM_CODE": "007012",
+                    "ORIG_ITEM_NAME": "(存放)╱提取抵押银行存款"
+                  },
+                  {
+                    "STD_ITEM_CODE": "007013",
+                    "ORIG_ITEM_NAME": "购买子公司少数股权而支付的现金"
+                  },
+                  {
+                    "STD_ITEM_CODE": "007997",
+                    "ORIG_ITEM_NAME": "融资业务其他项目"
+                  },
+                  {
+                    "STD_ITEM_CODE": "007999",
+                    "ORIG_ITEM_NAME": "融资活动产生╱(所用)的现金流量净额"
+                  },
+                  {
+                    "STD_ITEM_CODE": "010999",
+                    "ORIG_ITEM_NAME": "现金及现金等价物净减少"
+                  },
+                  {
+                    "STD_ITEM_CODE": "011001",
+                    "ORIG_ITEM_NAME": "期初现金及现金等价物"
+                  },
+                  {
+                    "STD_ITEM_CODE": "011997",
+                    "ORIG_ITEM_NAME": "汇率变动对以外币持有现金结余的影响"
+                  },
+                  {
+                    "STD_ITEM_CODE": "011999",
+                    "ORIG_ITEM_NAME": "期末现金及现金等价物"
+                  }
+                ]
+              }
+            ],
+            "count": 1
+          },
+          "success": true,
+          "message": "ok",
+          "code": 0
+        },
+        "response_sha256": "9bd445f3bca562ce6a347fcffe0d22c99e235d5dc2f58d686706ff2be814c570"
+      }
+    ]
+  }
+}

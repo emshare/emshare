@@ -5,6 +5,7 @@ import re
 from typing import Any
 
 from em.channels.eastmoney import config
+from em.core.errors import InvalidContentError
 from em.domain.models import (
     Board,
     BoardChange,
@@ -38,6 +39,10 @@ from em.domain.models import (
     StockInfo,
     Trend,
     TrendSeries,
+    UsKline,
+    UsKlineSeries,
+    UsMinutePoint,
+    UsMinuteSeries,
 )
 from em.domain.units import YUAN_PER_WAN, as_float, scaled
 
@@ -116,8 +121,9 @@ def to_kline_series(data: dict[str, Any], period: str = "day", adjust: str = "qf
 
 
 def _to_kline(line: Any) -> Kline:
-    parts: list[str | None] = list(str(line).split(","))
-    parts += [None] * (11 - len(parts))
+    parts = str(line).split(",")
+    if len(parts) != 11:
+        raise InvalidContentError(f"K 线记录字段数错误：预期 11 个，收到 {len(parts)} 个")
     return Kline(
         date=str(parts[0] or ""),
         open=as_float(parts[1]),
@@ -163,6 +169,99 @@ def _to_trend(line: Any) -> Trend:
         volume=as_float(parts[5]),
         amount=as_float(parts[6]),
         avg_price2=as_float(parts[7]),
+    )
+
+
+def _market_int(value: Any) -> int | None:
+    number = as_float(value)
+    return int(number) if number is not None else None
+
+
+def to_us_kline_series(
+    data: dict[str, Any], period: str = "day", adjust: str = "none"
+) -> UsKlineSeries:
+    """把美股 kline 响应映射为 ``UsKlineSeries``（美元价格、成交量股）。
+
+    ``klines`` 每项仍为逗号分隔的 11 列：日期、开、收、高、低、成交量、成交额、
+    振幅、涨跌幅、涨跌额、换手率；不做 100 倍缩放，复权差异由上游 ``fqt`` 生效。
+    """
+    raw_block = data.get("data")
+    if not isinstance(raw_block, dict):
+        raise InvalidContentError("美股 K 线响应缺少 data 对象")
+    block = raw_block
+    raw_lines = block.get("klines")
+    if raw_lines is None:
+        raw_lines = []
+    if not isinstance(raw_lines, list):
+        raise InvalidContentError("美股 K 线响应 data.klines 不是列表")
+    items = tuple(_to_us_kline(line) for line in raw_lines)
+    return UsKlineSeries(
+        code=str(block.get("code", "")),
+        name=str(block.get("name", "")),
+        market=_market_int(block.get("market")),
+        period=period,
+        adjust=adjust,
+        items=items,
+    )
+
+
+def _to_us_kline(line: Any) -> UsKline:
+    parts = str(line).split(",")
+    if len(parts) != 11:
+        raise InvalidContentError(f"美股 K 线记录字段数错误：预期 11 个，收到 {len(parts)} 个")
+    return UsKline(
+        date=str(parts[0] or ""),
+        open=as_float(parts[1]),
+        close=as_float(parts[2]),
+        high=as_float(parts[3]),
+        low=as_float(parts[4]),
+        volume=as_float(parts[5]),
+        amount=as_float(parts[6]),
+        amplitude=as_float(parts[7]),
+        change_pct=as_float(parts[8]),
+        change=as_float(parts[9]),
+        turnover_rate=as_float(parts[10]),
+    )
+
+
+def to_us_minute_series(data: dict[str, Any]) -> UsMinuteSeries:
+    """把美股 trends2 响应映射为 ``UsMinuteSeries``。
+
+    每行依次为 ``时间,开盘,收盘,最高,最低,成交量,成交额,最新价``，时间为北京时间；
+    价格为美元、成交量为股，不沿用 A 股分时的均价/手数语义。
+    """
+    raw_block = data.get("data")
+    if not isinstance(raw_block, dict):
+        raise InvalidContentError("美股分钟响应缺少 data 对象")
+    block = raw_block
+    raw_lines = block.get("trends")
+    if raw_lines is None:
+        raw_lines = []
+    if not isinstance(raw_lines, list):
+        raise InvalidContentError("美股分钟响应 data.trends 不是列表")
+    items = tuple(_to_us_minute_point(line) for line in raw_lines)
+    return UsMinuteSeries(
+        code=str(block.get("code", "")),
+        name=str(block.get("name", "")),
+        market=_market_int(block.get("market")),
+        pre_close=as_float(block.get("preClose")),
+        items=items,
+    )
+
+
+def _to_us_minute_point(line: Any) -> UsMinutePoint:
+    parts = list(str(line).split(","))
+    if len(parts) != 8:
+        raise InvalidContentError(f"美股分钟记录字段数错误：预期 8 个，收到 {len(parts)} 个")
+    return UsMinutePoint(
+        time=str(parts[0] or ""),
+        open=as_float(parts[1]),
+        close=as_float(parts[2]),
+        high=as_float(parts[3]),
+        low=as_float(parts[4]),
+        volume=as_float(parts[5]),
+        amount=as_float(parts[6]),
+        price=as_float(parts[7]),
     )
 
 
@@ -386,30 +485,47 @@ def _price_factor(item: dict[str, Any], decimals_key: str = "f1") -> float:
     return 10.0 ** (config.DEFAULT_PRICE_DECIMALS if decimals is None else decimals)
 
 
-def to_hk_stock_list_page(data: dict[str, Any]) -> HkStockListPage:
+def to_hk_stock_list_page(data: dict[str, Any], fltt: str = "1") -> HkStockListPage:
     """把 clist 港股列表响应映射为 ``HkStockListPage``。
 
-    港股价格有 3 位小数（f1=3），价格类字段按 ``10 ** f1`` 还原，不能套用 A 股的 100 倍；
-    涨跌幅仍放大 100 倍。成交量（f5，单位股）与成交额（f6，港元）为原值。
+    ``fltt=1``（默认）时港股价格有 3 位小数（f1=3），价格类字段按 ``10 ** f1`` 还原，
+    不能套用 A 股的 100 倍，涨跌幅仍放大 100 倍；``fltt=2`` 时价格与涨跌幅已是原值，
+    直接读取。成交量（f5，单位股）与成交额（f6，港元）为原值。
     停牌或无成交的股票上游返回 ``"-"``，映射为 ``None``。
     """
     block = data.get("data") or {}
-    items = tuple(_to_hk_quote(it) for it in (block.get("diff") or []))
+    items = tuple(_to_hk_quote(it, fltt) for it in (block.get("diff") or []))
     return HkStockListPage(total=int(block.get("total") or 0), items=items)
 
 
-def _to_hk_quote(item: dict[str, Any]) -> HkQuote:
-    factor = _price_factor(item)
+def _to_hk_quote(item: dict[str, Any], fltt: str = "1") -> HkQuote:
+    if fltt == "2":
+        price = as_float(item.get("f2"))
+        change_pct = as_float(item.get("f3"))
+        change = as_float(item.get("f4"))
+        open_price = as_float(item.get("f17"))
+        high = as_float(item.get("f15"))
+        low = as_float(item.get("f16"))
+        pre_close = as_float(item.get("f18"))
+    else:
+        factor = _price_factor(item)
+        price = scaled(item.get("f2"), factor)
+        change_pct = scaled(item.get("f3"))
+        change = scaled(item.get("f4"), factor)
+        open_price = scaled(item.get("f17"), factor)
+        high = scaled(item.get("f15"), factor)
+        low = scaled(item.get("f16"), factor)
+        pre_close = scaled(item.get("f18"), factor)
     return HkQuote(
         code=str(item.get("f12", "")),
         name=str(item.get("f14", "")),
-        price=scaled(item.get("f2"), factor),
-        change_pct=scaled(item.get("f3")),
-        change=scaled(item.get("f4"), factor),
-        open=scaled(item.get("f17"), factor),
-        high=scaled(item.get("f15"), factor),
-        low=scaled(item.get("f16"), factor),
-        pre_close=scaled(item.get("f18"), factor),
+        price=price,
+        change_pct=change_pct,
+        change=change,
+        open=open_price,
+        high=high,
+        low=low,
+        pre_close=pre_close,
         volume=as_float(item.get("f5")),
         turnover=as_float(item.get("f6")),
     )

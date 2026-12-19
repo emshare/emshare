@@ -8,7 +8,7 @@
 
 ## 目标地址
 
-- <https://emweb.securities.eastmoney.com/pc_hsf10/pages/index.html?type=web&code=SH600519#/zygc>
+- <https://emweb.securities.eastmoney.com/pc_hsf10/pages/index.html?type=web&code=SH600519#/jyfx/zygcfx>
 
 ## 描述
 

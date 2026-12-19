@@ -212,6 +212,62 @@ _DOC_REGISTRY = {
         "src/em/channels/eastmoney/ashare_market/stock_account/stock_account_em.py",
         "docs/interfaces/eastmoney/ashare_market/stock_account_em.md",
     ),
+    "stock_comment_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_comment/stock_comment_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_comment_em.md",
+    ),
+    "stock_hot_rank_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_hot_rank/stock_hot_rank_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_hot_rank_em.md",
+    ),
+    "hk_hot_rank_em": (
+        "src/em/channels/eastmoney/hk_market/hk_hot_rank/hk_hot_rank_em.py",
+        "docs/interfaces/eastmoney/hk_market/hk_hot_rank_em.md",
+    ),
+    "hk_profile_em": (
+        "src/em/channels/eastmoney/hk_market/hk_profile/hk_profile_em.py",
+        "docs/interfaces/eastmoney/hk_market/hk_profile_em.md",
+    ),
+    "hk_comparison_em": (
+        "src/em/channels/eastmoney/hk_market/hk_comparison/hk_comparison_em.py",
+        "docs/interfaces/eastmoney/hk_market/hk_comparison_em.md",
+    ),
+    "hk_financial_indicator_em": (
+        "src/em/channels/eastmoney/hk_market/hk_financial_indicator/hk_financial_indicator_em.py",
+        "docs/interfaces/eastmoney/hk_market/hk_financial_indicator_em.md",
+    ),
+    "hk_financial_report_em": (
+        "src/em/channels/eastmoney/hk_market/hk_financial_report/hk_financial_report_em.py",
+        "docs/interfaces/eastmoney/hk_market/hk_financial_report_em.md",
+    ),
+    "hk_famous_spot_em": (
+        "src/em/channels/eastmoney/hk_market/hk_famous_spot/hk_famous_spot_em.py",
+        "docs/interfaces/eastmoney/hk_market/hk_famous_spot_em.md",
+    ),
+    "stock_news_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_news/stock_news_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_news_em.md",
+    ),
+    "stock_ab_comparison_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_ab_comparison/stock_ab_comparison_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_ab_comparison_em.md",
+    ),
+    "stock_ah_spot_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_ah_spot/stock_ah_spot_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_ah_spot_em.md",
+    ),
+    "stock_b_spot_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_b_spot/stock_b_spot_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_b_spot_em.md",
+    ),
+    "stock_a_stop_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_a_stop/stock_a_stop_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_a_stop_em.md",
+    ),
+    "stock_analyst_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_analyst/stock_analyst_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_analyst_em.md",
+    ),
     "pledge_data_em": (
         "src/em/channels/eastmoney/ashare_pledge/pledge_data/pledge_data_em.py",
         "docs/interfaces/eastmoney/ashare_pledge/pledge_data_em.md",
@@ -307,6 +363,34 @@ _DOC_REGISTRY = {
     "stock_kline_em": (
         "src/em/channels/eastmoney/ashare_stocks/stock_kline/stock_kline_em.py",
         "docs/interfaces/eastmoney/ashare_stocks/stock_kline_em.md",
+    ),
+    "us_stock_kline_em": (
+        "src/em/channels/eastmoney/us_market/us_stock_kline/us_stock_kline_em.py",
+        "docs/interfaces/eastmoney/us_market/us_stock_kline_em.md",
+    ),
+    "us_stock_min_em": (
+        "src/em/channels/eastmoney/us_market/us_stock_min/us_stock_min_em.py",
+        "docs/interfaces/eastmoney/us_market/us_stock_min_em.md",
+    ),
+    "us_stock_spot_em": (
+        "src/em/channels/eastmoney/us_market/us_stock_spot/us_stock_spot_em.py",
+        "docs/interfaces/eastmoney/us_market/us_stock_spot_em.md",
+    ),
+    "us_famous_spot_em": (
+        "src/em/channels/eastmoney/us_market/us_famous_spot/us_famous_spot_em.py",
+        "docs/interfaces/eastmoney/us_market/us_famous_spot_em.md",
+    ),
+    "us_pink_spot_em": (
+        "src/em/channels/eastmoney/us_market/us_pink_spot/us_pink_spot_em.py",
+        "docs/interfaces/eastmoney/us_market/us_pink_spot_em.md",
+    ),
+    "us_financial_indicator_em": (
+        "src/em/channels/eastmoney/us_market/us_financial_indicator/us_financial_indicator_em.py",
+        "docs/interfaces/eastmoney/us_market/us_financial_indicator_em.md",
+    ),
+    "us_financial_report_em": (
+        "src/em/channels/eastmoney/us_market/us_financial_report/us_financial_report_em.py",
+        "docs/interfaces/eastmoney/us_market/us_financial_report_em.md",
     ),
     "board_kline_em": (
         "src/em/channels/eastmoney/ashare_boards/board_kline/board_kline_em.py",
@@ -575,6 +659,134 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
         "live_report",
         "stock_account_margin.json",
         "account_stock,account_margin",
+        2,
+    ),
+    "stock_comment_em": (
+        "live_report",
+        "stock_comment_live.json",
+        "market,desire,focus,score,institution",
+        2,
+    ),
+    "stock_hot_rank_em": (
+        "live_custom",
+        "stock_hot_rank_live.json",
+        "rank,up,history,profile,realtime,latest,relate,keyword",
+        2,
+    ),
+    "hk_hot_rank_em": (
+        "live_custom",
+        "hk_hot_rank_live.json",
+        "rank,history,realtime,latest",
+        2,
+    ),
+    "hk_profile_em": (
+        "live_custom",
+        "hk_profile_live.json",
+        "security,company,dividend,indicator",
+        2,
+    ),
+    "hk_comparison_em": (
+        "live_report",
+        "hk_comparison_live.json",
+        "compare_growth,compare_valuation,compare_scale",
+        2,
+    ),
+    "hk_financial_indicator_em": (
+        "live_custom",
+        "hk_financial_indicator_live.json",
+        "annual,period",
+        2,
+    ),
+    "hk_financial_report_em": (
+        "live_report",
+        "hk_financial_report_live.json",
+        "balance_annual,balance_period,income_annual,income_period,cashflow_annual,cashflow_period",
+        2,
+    ),
+    "hk_famous_spot_em": (
+        "live_custom",
+        "hk_famous_spot_live.json",
+        "famous",
+        2,
+    ),
+    "stock_ab_comparison_em": (
+        "live_custom",
+        "stock_ab_comparison_live.json",
+        "ab_comparison",
+        2,
+    ),
+    "stock_ah_spot_em": (
+        "live_custom",
+        "stock_ah_spot_live.json",
+        "ah_spot",
+        2,
+    ),
+    "stock_b_spot_em": (
+        "live_custom",
+        "stock_b_spot_live.json",
+        "b_spot",
+        2,
+    ),
+    "stock_a_stop_em": (
+        "live_custom",
+        "stock_a_stop_live.json",
+        "a_stop",
+        2,
+    ),
+    "us_stock_kline_em": (
+        "live_custom",
+        "us_stock_kline_live.json",
+        "nvda_daily_qfq",
+        2,
+    ),
+    "us_stock_min_em": (
+        "live_custom",
+        "us_stock_min_live.json",
+        "tsla_5d",
+        2,
+    ),
+    "us_financial_indicator_em": (
+        "live_custom",
+        "us_financial_indicator_live.json",
+        "annual,single,cumulative",
+        2,
+    ),
+    "us_financial_report_em": (
+        "live_custom",
+        "us_financial_report_live.json",
+        "balance_annual,balance_single,balance_cumulative,"
+        "income_annual,income_single,income_cumulative,"
+        "cashflow_annual,cashflow_single,cashflow_cumulative",
+        2,
+    ),
+    "us_stock_spot_em": (
+        "live_custom",
+        "us_stock_spot_live.json",
+        "all",
+        2,
+    ),
+    "us_famous_spot_em": (
+        "live_custom",
+        "us_famous_spot_live.json",
+        "tech,finance,medical_food,media,auto_energy,manufacturing_retail",
+        2,
+    ),
+    "us_pink_spot_em": (
+        "live_custom",
+        "us_pink_spot_live.json",
+        "all",
+        2,
+    ),
+    "stock_news_em": (
+        "live_custom",
+        "stock_news_live.json",
+        "news_breakfast,news_global,news_stock",
+        2,
+    ),
+    "stock_analyst_em": (
+        "live_custom",
+        "stock_analyst_live.json",
+        "analyst_rank,analyst_latest,analyst_history,analyst_index",
         2,
     ),
     "pledge_data_em": ("replay", "unified_reports_comprehensive.json", "pledge_ratio_code", 1),
@@ -999,6 +1211,27 @@ _LIVE_QUERY_TYPES = {
     "stock_goodwill_em": "StockGoodwillQuery",
     "stock_peer_comparison_em": "StockPeerComparisonQuery",
     "stock_account_em": "StockAccountQuery",
+    "stock_comment_em": "StockCommentQuery",
+    "stock_ab_comparison_em": "StockAbComparisonQuery",
+    "stock_ah_spot_em": "StockAhSpotQuery",
+    "stock_b_spot_em": "StockBSpotQuery",
+    "stock_a_stop_em": "StockAStopQuery",
+    "us_stock_kline_em": "UsKlineQuery",
+    "us_stock_min_em": "UsMinuteQuery",
+    "us_financial_indicator_em": "UsFinancialIndicatorQuery",
+    "us_financial_report_em": "UsFinancialReportQuery",
+    "us_stock_spot_em": "UsStockSpotQuery",
+    "us_famous_spot_em": "UsFamousSpotQuery",
+    "us_pink_spot_em": "UsPinkSpotQuery",
+    "stock_hot_rank_em": "StockHotRankQuery",
+    "hk_hot_rank_em": "HkHotRankQuery",
+    "hk_profile_em": "HkProfileQuery",
+    "hk_comparison_em": "HkComparisonQuery",
+    "hk_financial_indicator_em": "HkFinancialIndicatorQuery",
+    "hk_financial_report_em": "HkFinancialReportQuery",
+    "hk_famous_spot_em": "HkFamousSpotQuery",
+    "stock_news_em": "StockNewsQuery",
+    "stock_analyst_em": "StockAnalystQuery",
     "stock_zh_a_hist_pre_min_em": "PreMinTrendQuery",
     "stock_intraday_em": "IntradayQuery",
     "stock_cyq_em": "ChipDistributionQuery",
@@ -1090,6 +1323,63 @@ _SAMPLE_TITLES = {
     "south": "南向资金分时（south）",
     "north": "北向资金分时（north）",
     "hsgt_hk_spot": "港股通（沪>港）标的行情",
+    "market": "千股千评市场横截面（market）",
+    "desire": "市场参与意愿（desire）",
+    "focus": "用户关注指数（focus）",
+    "score": "历史评分（score）",
+    "institution": "机构参与度（institution）",
+    "rank": "人气榜（rank）",
+    "up": "飙升榜（up）",
+    "history": "历史趋势（history）",
+    "security": "证券资料（security）",
+    "company": "公司资料（company）",
+    "dividend": "分红派息（dividend）",
+    "indicator": "最新指标（indicator）",
+    "compare_growth": "成长性比较（growth）",
+    "compare_valuation": "估值比较（valuation）",
+    "compare_scale": "规模比较（scale）",
+    "annual": "年度指标（annual）",
+    "period": "全部报告期指标（period）",
+    "balance_annual": "资产负债表-年度（balance_annual）",
+    "balance_period": "资产负债表-报告期（balance_period）",
+    "income_annual": "利润表-年度（income_annual）",
+    "income_period": "利润表-报告期（income_period）",
+    "cashflow_annual": "现金流量表-年度（cashflow_annual）",
+    "cashflow_period": "现金流量表-报告期（cashflow_period）",
+    "famous": "知名港股（famous）",
+    "ab_comparison": "全部 AB 股比价（ab_comparison）",
+    "ah_spot": "全部 AH 股比价（ah_spot）",
+    "b_spot": "全部沪深 B 股行情（b_spot）",
+    "a_stop": "两网及退市当前板块行情（a_stop）",
+    "nvda_daily_qfq": "NVDA 日线前复权窗口（nvda_daily_qfq）",
+    "tsla_5d": "TSLA 最近 5 个交易日分钟（tsla_5d）",
+    "single": "单季报指标（single）",
+    "cumulative": "累计季报指标（cumulative）",
+    "balance_single": "资产负债表-单季报（balance_single）",
+    "balance_cumulative": "资产负债表-累计季报（balance_cumulative）",
+    "income_single": "利润表-单季报（income_single）",
+    "income_cumulative": "利润表-累计季报（income_cumulative）",
+    "cashflow_single": "现金流量表-单季报（cashflow_single）",
+    "cashflow_cumulative": "现金流量表-累计季报（cashflow_cumulative）",
+    "tech": "知名美股-科技类（tech）",
+    "finance": "知名美股-金融类（finance）",
+    "medical_food": "知名美股-医药食品类（medical_food）",
+    "media": "知名美股-媒体类（media）",
+    "auto_energy": "知名美股-汽车能源类（auto_energy）",
+    "manufacturing_retail": "知名美股-制造零售类（manufacturing_retail）",
+    "all": "全部记录（all）",
+    "profile": "粉丝特征（profile）",
+    "realtime": "实时变动（realtime）",
+    "latest": "最新排名（latest）",
+    "relate": "相关股票（relate）",
+    "keyword": "热门关键词（keyword）",
+    "news_breakfast": "财经早餐（breakfast）",
+    "news_global": "全球财经快讯（global）",
+    "news_stock": "个股新闻（stock）",
+    "analyst_rank": "分析师年度排行（rank）",
+    "analyst_latest": "最新跟踪成分股（latest）",
+    "analyst_history": "历史跟踪成分股（history）",
+    "analyst_index": "历史指数（index）",
 }
 _SAMPLE_FRAME_WIDTH = 160  # pandas 分栏提示，保留全部字段，不作为字段数或行宽的验收上限。
 _MULTI_DATASET_SAMPLE_NAMES = {
@@ -1101,6 +1391,24 @@ _MULTI_DATASET_SAMPLE_NAMES = {
     "stock_goodwill_em",
     "stock_peer_comparison_em",
     "stock_account_em",
+    "stock_comment_em",
+    "stock_hot_rank_em",
+    "stock_news_em",
+    "stock_analyst_em",
+    "hk_hot_rank_em",
+    "hk_profile_em",
+}
+_MULTI_DATASET_PRINT_ALL_NAMES = {
+    "institution_research_em",
+    "fund_holdings_em",
+    "shareholder_behavior_em",
+    "stock_issuance_em",
+    "stock_company_event_em",
+    "stock_goodwill_em",
+    "stock_peer_comparison_em",
+    "stock_account_em",
+    "stock_comment_em",
+    "stock_hot_rank_em",
 }
 
 
@@ -1216,7 +1524,12 @@ def _live_example(info: dict[str, Any], *, dataframe: bool) -> list[str] | None:
                 )
                 continue
             if name in _MULTI_DATASET_SAMPLE_NAMES:
-                lines.extend([f"df = {call}", 'print(df.to_string(na_rep="None"))'])
+                display = (
+                    'df.to_string(na_rep="None")'
+                    if name in _MULTI_DATASET_PRINT_ALL_NAMES
+                    else f'df.head({rows}).to_string(na_rep="None")'
+                )
+                lines.extend([f"df = {call}", f"print({display})"])
             elif spec[0] in {"live_research", "live_fund_flow"}:
                 tail = name == "index_fund_flow_em"
                 selection = f"df.tail({rows})" if tail else f"df.head({rows})"
@@ -1243,8 +1556,10 @@ def _live_example(info: dict[str, Any], *, dataframe: bool) -> list[str] | None:
                     ]
                 )
                 continue
-            if name in _MULTI_DATASET_SAMPLE_NAMES:
+            if name in _MULTI_DATASET_PRINT_ALL_NAMES:
                 items = "page.items"
+            elif name in _MULTI_DATASET_SAMPLE_NAMES:
+                items = f"page.items[:{rows}]"
             elif name == "index_fund_flow_em":
                 items = f"page.items[-{rows}:]"
             else:
@@ -1711,7 +2026,7 @@ def _live_series_sample(
             def to_frame(value, market=query.market):
                 return to_stock_hsgt_fund_min_dataframe(value, market)
         else:
-            page = to_hk_stock_list_page(response)
+            page = to_hk_stock_list_page(response, request.params().get("fltt", "1"))
             domain, frame = _page_sample(page, rows, to_hk_stock_list_dataframe)
             heading = [_sample_title(key)] if "," in keys else []
             domain_lines.extend([*heading, *domain, ""])
@@ -1784,6 +2099,8 @@ def _live_report_sample(
             "tools/capture_live_issuance_event_samples.py",
             "tools/capture_live_company_analysis_samples.py",
             "tools/capture_live_p2_market_samples.py",
+            "tools/capture_hk_samples.py",
+            "tools/capture_p3_batch4_precheck_b.py",
         }
         or not isinstance(provenance.get("sample_rule"), str)
         or "captured live" not in provenance["sample_rule"]
@@ -1954,6 +2271,9 @@ def _live_report_sample(
             "stock_income_statement_em",
             "stock_cash_flow_statement_em",
             "stock_account_em",
+            "stock_comment_em",
+            "hk_comparison_em",
+            "hk_financial_report_em",
         }:
             frame = to_frame(page, query.dataset).head(rows).reset_index(drop=True)
         else:
@@ -2228,6 +2548,310 @@ def _sample_readability_errors(lines: list[str]) -> list[str]:
     return errors
 
 
+class _CustomFixtureClient:
+    """按 fixture 中记录的顺序回放 POST/GET 请求。"""
+
+    def __init__(self, pending: list[dict[str, Any]], key: str) -> None:
+        self._pending = pending
+        self._key = key
+
+    def post_text(self, url, json_body, headers, validator=None, read_timeout=None):
+        record = self._pending.pop(0)
+        if record.get("method") != "POST" or record.get("url") != url:
+            raise ValueError(f"在线样例 {self._key!r} 的 POST 请求不一致")
+        if record.get("params") != json_body:
+            raise ValueError(f"在线样例 {self._key!r} 的 POST payload 不一致")
+        text = json.dumps(record["response"], ensure_ascii=False)
+        assert validator is None or validator(text)
+        return text
+
+    def get_text(self, url, params, headers, validator=None, read_timeout=None):
+        record = self._pending.pop(0)
+        if record.get("method") != "GET" or record.get("url") != url:
+            raise ValueError(f"在线样例 {self._key!r} 的 GET 请求不一致")
+        if record.get("params") != dict(params):
+            raise ValueError(f"在线样例 {self._key!r} 的 GET 参数不一致")
+        text = json.dumps(record["response"], ensure_ascii=False)
+        assert validator is None or validator(text)
+        return text
+
+
+def _live_custom_sample(
+    name: str, data: dict[str, Any], keys: str, rows: int
+) -> tuple[list[str], list[str]]:
+    """复用正式 fetch 逻辑回放 POST/GET 请求并生成文档样例。"""
+    provenance = data.get("_provenance")
+    if (
+        not isinstance(provenance, dict)
+        or provenance.get("capture_tool")
+        not in {
+            "tools/capture_live_interface_samples.py",
+            "tools/capture_hk_samples.py",
+            "tools/capture_p3_batch4_precheck_d.py",
+            "tools/capture_p3_batch4_precheck_c.py",
+            "tools/capture_p3_batch4_us_financial.py",
+            "tools/capture_c_us_quotes.py",
+        }
+        or not isinstance(provenance.get("sample_rule"), str)
+        or "captured live" not in provenance["sample_rule"]
+    ):
+        raise ValueError("在线样例缺少可验证的上游来源记录")
+    from em.channels.eastmoney.ashare_stocks.stock_analyst.stock_analyst_em import (
+        fetch_analyst,
+    )
+    from em.channels.eastmoney.ashare_stocks.stock_hot_rank.stock_hot_rank_em import (
+        fetch_hot_rank,
+    )
+    from em.channels.eastmoney.ashare_stocks.stock_news.stock_news_em import fetch_news
+    from em.domain.queries import (
+        HkFamousSpotQuery,
+        HkFinancialIndicatorQuery,
+        HkHotRankQuery,
+        HkProfileQuery,
+        StockAbComparisonQuery,
+        StockAhSpotQuery,
+        StockAnalystQuery,
+        StockAStopQuery,
+        StockBSpotQuery,
+        StockHotRankQuery,
+        StockNewsQuery,
+        UsFamousSpotQuery,
+        UsFinancialIndicatorQuery,
+        UsFinancialReportQuery,
+        UsKlineQuery,
+        UsMinuteQuery,
+        UsPinkSpotQuery,
+        UsStockSpotQuery,
+    )
+
+    if name == "stock_news_em":
+        fetch_impl, query_cls, frame_impl = (
+            fetch_news,
+            StockNewsQuery,
+            dataframe_module.to_stock_news_dataframe,
+        )
+    elif name == "stock_analyst_em":
+        fetch_impl, query_cls, frame_impl = (
+            fetch_analyst,
+            StockAnalystQuery,
+            dataframe_module.to_stock_analyst_dataframe,
+        )
+    elif name == "hk_hot_rank_em":
+        from em.channels.eastmoney.hk_market.hk_hot_rank.hk_hot_rank_em import (
+            fetch_hot_rank as fetch_hk_hot_rank,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_hk_hot_rank,
+            HkHotRankQuery,
+            dataframe_module.to_hk_hot_rank_dataframe,
+        )
+    elif name == "hk_profile_em":
+        from em.channels.eastmoney.hk_market.hk_profile.hk_profile_em import (
+            fetch_hk_profile,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_hk_profile,
+            HkProfileQuery,
+            dataframe_module.to_hk_profile_dataframe,
+        )
+    elif name == "hk_financial_indicator_em":
+        from em.channels.eastmoney.hk_market.hk_financial_indicator.hk_financial_indicator_em import (
+            fetch_hk_financial_indicator,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_hk_financial_indicator,
+            HkFinancialIndicatorQuery,
+            dataframe_module.to_hk_financial_indicator_dataframe,
+        )
+    elif name == "hk_famous_spot_em":
+        from em.channels.eastmoney.hk_market.hk_famous_spot.hk_famous_spot_em import (
+            fetch_hk_famous_spot,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_hk_famous_spot,
+            HkFamousSpotQuery,
+            dataframe_module.to_hk_stock_list_dataframe,
+        )
+    elif name == "stock_ab_comparison_em":
+        from em.channels.eastmoney.ashare_stocks.stock_ab_comparison.stock_ab_comparison_em import (
+            fetch_stock_ab_comparison,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_stock_ab_comparison,
+            StockAbComparisonQuery,
+            dataframe_module.to_stock_ab_comparison_dataframe,
+        )
+    elif name == "stock_ah_spot_em":
+        from em.channels.eastmoney.ashare_stocks.stock_ah_spot.stock_ah_spot_em import (
+            fetch_stock_ah_spot,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_stock_ah_spot,
+            StockAhSpotQuery,
+            dataframe_module.to_stock_ah_spot_dataframe,
+        )
+    elif name == "stock_b_spot_em":
+        from em.channels.eastmoney.ashare_stocks.stock_b_spot.stock_b_spot_em import (
+            fetch_stock_b_spot,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_stock_b_spot,
+            StockBSpotQuery,
+            dataframe_module.to_stock_b_spot_dataframe,
+        )
+    elif name == "stock_a_stop_em":
+        from em.channels.eastmoney.ashare_stocks.stock_a_stop.stock_a_stop_em import (
+            fetch_stock_a_stop,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_stock_a_stop,
+            StockAStopQuery,
+            dataframe_module.to_stock_a_stop_dataframe,
+        )
+    elif name == "us_stock_kline_em":
+        from em.channels.eastmoney.us_market.us_stock_kline.us_stock_kline_em import (
+            fetch_us_stock_kline,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_us_stock_kline,
+            UsKlineQuery,
+            dataframe_module.to_us_stock_kline_dataframe,
+        )
+    elif name == "us_stock_min_em":
+        from em.channels.eastmoney.us_market.us_stock_min.us_stock_min_em import (
+            fetch_us_stock_min,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_us_stock_min,
+            UsMinuteQuery,
+            dataframe_module.to_us_stock_min_dataframe,
+        )
+    elif name == "us_financial_indicator_em":
+        from em.channels.eastmoney.us_market.us_financial_indicator.us_financial_indicator_em import (
+            fetch_us_financial_indicator,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_us_financial_indicator,
+            UsFinancialIndicatorQuery,
+            dataframe_module.to_us_financial_indicator_dataframe,
+        )
+    elif name == "us_financial_report_em":
+        from em.channels.eastmoney.us_market.us_financial_report.us_financial_report_em import (
+            fetch_us_financial_report,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_us_financial_report,
+            UsFinancialReportQuery,
+            dataframe_module.to_us_financial_report_dataframe,
+        )
+    elif name == "us_famous_spot_em":
+        from em.channels.eastmoney.us_market.us_famous_spot.us_famous_spot_em import (
+            fetch_us_famous_spot,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_us_famous_spot,
+            UsFamousSpotQuery,
+            dataframe_module.to_us_famous_spot_dataframe,
+        )
+    elif name == "us_stock_spot_em":
+        from em.channels.eastmoney.us_market.us_stock_spot.us_stock_spot_em import (
+            fetch_us_stock_spot,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_us_stock_spot,
+            UsStockSpotQuery,
+            dataframe_module.to_us_stock_spot_dataframe,
+        )
+    elif name == "us_pink_spot_em":
+        from em.channels.eastmoney.us_market.us_pink_spot.us_pink_spot_em import (
+            fetch_us_pink_spot,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_us_pink_spot,
+            UsPinkSpotQuery,
+            dataframe_module.to_us_pink_spot_dataframe,
+        )
+    else:
+        fetch_impl, query_cls, frame_impl = (
+            fetch_hot_rank,
+            StockHotRankQuery,
+            dataframe_module.to_stock_hot_rank_dataframe,
+        )
+
+    domain_lines: list[str] = []
+    frame_lines: list[str] = []
+    for key in keys.split(","):
+        sample = data.get(key)
+        if not isinstance(sample, dict):
+            raise ValueError(f"在线样例缺少案例 {key!r}")
+        query_data = sample.get("query")
+        requests = sample.get("requests")
+        if not isinstance(query_data, dict) or not isinstance(requests, list):
+            raise ValueError(f"在线样例 {key!r} 缺少查询或请求记录")
+        pending = list(requests)
+        for request in pending:
+            response = request.get("response")
+            digest = hashlib.sha256(
+                json.dumps(response, ensure_ascii=False, separators=(",", ":")).encode()
+            ).hexdigest()
+            if digest != request.get("response_sha256"):
+                raise ValueError(f"在线样例 {key!r} 的响应哈希不匹配")
+
+        client = _CustomFixtureClient(pending, key)
+
+        query = query_cls(**query_data)
+        page = fetch_impl(client, query)  # type: ignore[arg-type]
+        if pending:
+            raise ValueError(f"在线样例 {key!r} 存在未使用的请求")
+        if not page.items:
+            raise ValueError(f"在线样例 {key!r} 映射后没有记录")
+        title = _sample_title(key)
+        heading = [title]
+        if hasattr(page, "fields"):
+            page_fields = page.fields
+            item_lines = [repr(item.as_dict()) for item in page.items[:rows]]
+        else:
+            page_fields = tuple(page.items[0].__dataclass_fields__) if page.items else ()
+            item_lines = [repr(item) for item in page.items[:rows]]
+        total_line = (
+            f"total: {page.total}" if hasattr(page, "total") else f"共 {len(page.items)} 条"
+        )
+        domain_lines.extend(
+            [
+                *heading,
+                total_line,
+                *item_lines,
+                "",
+            ]
+        )
+        if hasattr(query, "dataset"):
+            frame = frame_impl(page, query.dataset)
+        else:
+            frame = frame_impl(page)
+        if len(frame.columns) != len(page_fields):
+            raise ValueError(f"{key}: 数据示例必须保留全部返回字段")
+        rendered = _frame_text(
+            frame.head(rows).reset_index(drop=True), max_cols=None, line_width=None
+        )
+        frame_lines.extend([title, *(line.rstrip() for line in rendered.splitlines()), ""])
+    return domain_lines[:-1], frame_lines[:-1]
+
+
 def _generate_sample(name: str) -> tuple[list[str], list[str]]:
     """按 spec 从固定 fixture 生成领域模型与 DataFrame 数据示例。"""
     kind, fixture, key, rows = _SAMPLE_SPECS[name]
@@ -2238,6 +2862,8 @@ def _generate_sample(name: str) -> tuple[list[str], list[str]]:
         return _live_research_sample(name, data, key, rows)
     if kind == "live_fund_flow":
         return _live_fund_flow_sample(name, _sample_case(data, key, kind), rows)
+    if kind == "live_custom":
+        return _live_custom_sample(name, data, key, rows)
     if kind == "stock_info":
         info = to_stock_info(data["info"][key], "sh")
         return [repr(info)], _frame_text(to_stock_info_dataframe(info)).split("\n")

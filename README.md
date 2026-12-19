@@ -10,7 +10,7 @@
 [![Forks](https://img.shields.io/github/forks/emshare/emshare)](https://github.com/emshare/emshare/network/members)
 [![Issues](https://img.shields.io/github/issues/emshare/emshare)](https://github.com/emshare/emshare/issues)
 
-行情数据的 Python 接口：A 股 / 港股 / 指数 / 场内基金的行情列表、K 线、分时、资金流、板块、涨跌停股池、盘口异动、估值、分红回购、限售股解禁、停复牌、龙虎榜、大宗交易、业绩与财务报表、研报与盈利预测、机构调研与基金持仓，以及股东、股东行为、股权质押、沪深港通和 A 股公告查询。
+行情数据的 Python 接口：A 股 / 港股 / 美股 / B 股 / 指数 / 场内基金的行情列表、K 线、分时、资金流、板块、涨跌停股池、盘口异动、估值、分红回购、限售股解禁、停复牌、龙虎榜、大宗交易、业绩与财务报表、研报与盈利预测、机构调研与基金持仓，以及股东、股东行为、股权质押、沪深港通和 A 股公告查询。
 
 - 返回带类型标注的数据对象；装上 pandas 后，大多数接口有返回 `DataFrame`（中文列名）的 `df_` 版本，股东、质押、沪深港通的 `df_` 默认使用英文领域字段
 - 核心功能依赖 `requests` 和 `urllib3`
@@ -57,8 +57,8 @@ kline_by_name("贵州茅台")  # 不知道代码时按名称取 K 线
 | 类别 | 接口 |
 | --- | --- |
 | 行情列表 | `stock_list_all_em` 沪深京 A 股全市场快照（全量翻页）、`stock_list_em` 沪深京 A 股全市场列表 |
-| K 线与分时 | `board_kline_em` 板块（行业 / 概念 / 地域）历史 K 线、`stock_kline_em` 历史 K 线 |
-| 分时 | `stock_intraday_em` 当日逐笔成交、`stock_trends_em` 分时行情、`stock_zh_a_hist_pre_min_em` 含盘前分钟的当日分时 |
+| K 线与分时 | `board_kline_em` 板块（行业 / 概念 / 地域）历史 K 线、`stock_kline_em` 历史 K 线、`us_stock_kline_em` 美股历史 K 线 |
+| 分时 | `stock_intraday_em` 当日逐笔成交、`stock_trends_em` 分时行情、`stock_zh_a_hist_pre_min_em` 含盘前分钟的当日分时、`us_stock_min_em` 美股历史分钟 |
 | 资金流 | `board_fund_flow_component_em` 板块成分股资金流、`board_fund_flow_em` 板块（行业 / 概念 / 地域）历史资金流、`board_fund_flow_rank_em` 板块资金流排行、`index_fund_flow_em` 大盘历史资金流、`stock_fund_flow_em` 个股历史资金流、`stock_fund_flow_individual_rank_em` 个股资金流排行、`stock_fund_flow_main_em` 主力净流入排名 |
 | 板块 | `board_constituent_em` 板块成分股资金流、`board_industry_list_em` 板块列表（行业 / 概念 / 地域） |
 | 涨跌停股池 | `stock_limit_pool_em` 涨跌停股池 |
@@ -66,23 +66,23 @@ kline_by_name("贵州茅台")  # 不知道代码时按名称取 K 线
 | 龙虎榜 | `billboard_branch_active_em` 每日活跃营业部、`billboard_branch_rank_em` 营业部排行、`billboard_branch_stats_em` 营业部统计、`billboard_branch_trades_em` 营业部详情、`billboard_detail_em` 龙虎榜详情、`billboard_institution_em` 机构买卖每日统计、`billboard_institution_stats_em` 机构席位追踪、`billboard_stock_dates_em` 个股上榜日期、`billboard_stock_em` 个股龙虎榜详情、`billboard_stock_stats_em` 个股上榜统计 |
 | 大宗交易 | `block_trade_branch_active_em` 大宗交易活跃营业部统计、`block_trade_branch_rank_em` 大宗交易营业部排行、`block_trade_detail_em` 大宗交易每日明细、`block_trade_market_daily_em` 大宗交易市场统计、`block_trade_stock_daily_em` 大宗交易每日统计、`block_trade_stock_stats_em` 大宗交易活跃 A 股统计 |
 | 业绩 | `earnings_express_em` 业绩快报、`earnings_forecast_em` 业绩预告、`earnings_report_em` 业绩报告、`earnings_schedule_em` 预约披露时间 |
-| 财务报表 | `balance_sheet_em` 资产负债表、`cash_flow_statement_em` 现金流量表、`income_statement_em` 利润表、`stock_balance_sheet_em` A 股完整资产负债表、`stock_business_composition_em` A 股主营构成、`stock_cash_flow_statement_em` A 股完整现金流量表、`stock_financial_indicator_em` A 股主要财务指标、`stock_income_statement_em` A 股完整利润表、`stock_share_structure_em` A 股股本结构 |
+| 财务报表 | `balance_sheet_em` 资产负债表、`cash_flow_statement_em` 现金流量表、`income_statement_em` 利润表、`stock_balance_sheet_em` A 股完整资产负债表、`stock_business_composition_em` A 股主营构成、`stock_cash_flow_statement_em` A 股完整现金流量表、`stock_financial_indicator_em` A 股主要财务指标、`stock_income_statement_em` A 股完整利润表、`stock_share_structure_em` A 股股本结构、`us_financial_indicator_em` 美股历史主要指标、`us_financial_report_em` 美股三表 |
 | 公司行动 | `stock_dividend_em` A 股分红送配查询、`stock_repurchase_em` A 股回购计划与实施情况、`stock_restricted_release_em` A 股限售股解禁数据、`stock_suspension_em` A 股停复牌信息 |
 | 发行与 IPO | `stock_issuance_em` A 股发行与 IPO 审核数据 |
 | 公司事件 | `stock_company_event_em` 公司动态、重大合同与券商业绩月报 |
 | 公司分析 | `stock_goodwill_em` A 股商誉专题、`stock_peer_comparison_em` A 股同行比较 |
 | 市场账户 | `stock_account_em` 股票账户与两融账户统计 |
-| 研报与预测 | `institution_research_em` 机构调研、`stock_profit_forecast_em` 分析师盈利预测、`stock_research_report_em` 个股研报 |
+| 研报与预测 | `institution_research_em` 机构调研、`stock_analyst_em` 东方财富分析师、`stock_news_em` 东方财富资讯、`stock_profit_forecast_em` 分析师盈利预测、`stock_research_report_em` 个股研报 |
 | 基金与机构持仓 | `fund_holdings_em` 机构投资者与基金持仓、`fund_list_em` 场内基金列表 |
 | 股东 | `shareholder_behavior_em` 股东行为与董监高持股变动、`shareholder_data_em` 股东数据统一查询 |
 | 股权质押 | `pledge_data_em` 股权质押统一查询 |
-| 沪深港通 | `stock_connect_em` 沪深港通统一查询、`stock_hsgt_fund_min_em` 沪深港通资金分时、`stock_hsgt_sh_hk_spot_em` 港股通（沪>港）标的行情 |
+| 沪深港通 | `stock_connect_em` 沪深港通统一查询、`stock_hsgt_fund_min_em` 沪深港通资金分时、`stock_hsgt_sh_hk_spot_em` 港股通标的行情 |
 | 公告 | `stock_notices_em` A 股与科创板公告统一查询 |
-| 个股 | `stock_bid_ask_em` 个股五档盘口、`stock_cyq_em` 个股筹码分布、`stock_info_em` 个股基本信息、`stock_valuation_em` 个股历史估值 |
+| 个股 | `stock_a_stop_em` 两网及退市行情、`stock_ab_comparison_em` AB 股比价、`stock_ah_spot_em` AH 股比价、`stock_b_spot_em` B 股实时行情、`stock_bid_ask_em` 个股五档盘口、`stock_comment_em` 千股千评、`stock_cyq_em` 个股筹码分布、`stock_hot_rank_em` 个股人气榜、`stock_info_em` 个股基本信息、`stock_valuation_em` 个股历史估值、`us_famous_spot_em` 知名美股行情、`us_pink_spot_em` 美股粉单市场行情、`us_stock_spot_em` 美股全市场行情 |
 | 指数 | `index_list_em` 指数列表 |
-| 港股 | `hk_stock_list_em` 港股列表 |
+| 港股 | `hk_comparison_em` 港股同行比较、`hk_famous_spot_em` 知名港股行情、`hk_financial_indicator_em` 港股历史主要指标、`hk_financial_report_em` 港股三表、`hk_hot_rank_em` 港股个股人气榜、`hk_profile_em` 港股资料与最新指标、`hk_stock_list_em` 港股列表 |
 
-共 75 个接口，各有对应的 `df_` 版本。不必记名字，包内自带离线检索：
+共 96 个接口，各有对应的 `df_` 版本。不必记名字，包内自带离线检索：
 
 ```python
 import em

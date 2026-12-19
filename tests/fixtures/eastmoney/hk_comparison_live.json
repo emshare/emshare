@@ -1,0 +1,247 @@
+{
+  "_provenance": {
+    "source": "EastMoney Data Center",
+    "transport": "emshare HttpClient and EastMoneySource",
+    "capture_tool": "tools/capture_hk_samples.py",
+    "captured_at": "2026-12-18T02:24:01Z",
+    "sample_rule": "Each dataset case is captured live from the first page with pageSize=2; responses retained unchanged."
+  },
+  "compare_growth": {
+    "query": {
+      "dataset": "growth",
+      "code": "03900"
+    },
+    "captured_at": "2026-12-18T02:24:01Z",
+    "request": {
+      "url": "https://datacenter.eastmoney.com/securities/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_PCF10_INDUSTRY_HKGROWTH",
+        "columns": "SECUCODE,SECURITY_CODE,CORRE_SECURITY_CODE,CORRE_SECUCODE,CORRE_SECURITY_NAME,REPORT_DATE,TYPE_ID,TYPE_TYPE,TYPE_NAME,TYPE_NAME_EN,EPS_YOY,EPS_YOY_RANK,OPERATE_INCOME_YOY,OPINCOME_YOY_RANK,OPERATE_PROFIT_YOY,OPROFIT_YOY_RANK,TOTAL_ASSET_YOY,TOASSET_YOY_RANK",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "F10",
+        "client": "PC",
+        "filter": "(SECUCODE=\"03900.HK\")",
+        "quoteColumns": "",
+        "v": "04748497219912483"
+      }
+    },
+    "response": {
+      "version": "bfebfcc6ac6b4aed0ce9a559d0414a75",
+      "result": {
+        "pages": 137,
+        "data": [
+          {
+            "SECUCODE": "03900.HK",
+            "SECURITY_CODE": "03900",
+            "CORRE_SECURITY_CODE": "00720",
+            "CORRE_SECUCODE": "00720.HK",
+            "CORRE_SECURITY_NAME": "意达利控股",
+            "REPORT_DATE": "2026-06-30 00:00:00",
+            "TYPE_ID": "403009001",
+            "TYPE_TYPE": "2",
+            "TYPE_NAME": "地产",
+            "TYPE_NAME_EN": "Properties",
+            "EPS_YOY": 1441.71315587477,
+            "EPS_YOY_RANK": 1,
+            "OPERATE_INCOME_YOY": 34.196872274191,
+            "OPINCOME_YOY_RANK": 24,
+            "OPERATE_PROFIT_YOY": 404.387337149175,
+            "OPROFIT_YOY_RANK": 15,
+            "TOTAL_ASSET_YOY": -0.313779979557,
+            "TOASSET_YOY_RANK": 53
+          },
+          {
+            "SECUCODE": "03900.HK",
+            "SECURITY_CODE": "03900",
+            "CORRE_SECURITY_CODE": "03603",
+            "CORRE_SECUCODE": "03603.HK",
+            "CORRE_SECURITY_NAME": "信基沙溪",
+            "REPORT_DATE": "2026-06-30 00:00:00",
+            "TYPE_ID": "403009001",
+            "TYPE_TYPE": "2",
+            "TYPE_NAME": "地产",
+            "TYPE_NAME_EN": "Properties",
+            "EPS_YOY": 700,
+            "EPS_YOY_RANK": 3,
+            "OPERATE_INCOME_YOY": -7.54762292762,
+            "OPINCOME_YOY_RANK": 124,
+            "OPERATE_PROFIT_YOY": 3294.18685927307,
+            "OPROFIT_YOY_RANK": 2,
+            "TOTAL_ASSET_YOY": 30.492304719229,
+            "TOASSET_YOY_RANK": 1
+          }
+        ],
+        "count": 273
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "73b6645f9f90e3b81df31097d9c87dcb7d4a1da717f5cd31dba55a4c959a3d51"
+  },
+  "compare_valuation": {
+    "query": {
+      "dataset": "valuation",
+      "code": "03900"
+    },
+    "captured_at": "2026-12-18T02:24:01Z",
+    "request": {
+      "url": "https://datacenter.eastmoney.com/securities/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_PCF10_INDUSTRY_HKCVALUE",
+        "columns": "SECUCODE,SECURITY_CODE,CORRE_SECURITY_CODE,CORRE_SECUCODE,CORRE_SECURITY_NAME,REPORT_DATE,TYPE_ID,TYPE_TYPE,TYPE_NAME,TYPE_NAME_EN,PE_TTM,PE_TTM_RANK,PE_LYR,PE_LYR_RANK,PB_MQR,PB_MQR_RANK,PB_LYR,PB_LYR_RANK,PS_TTM,PS_TTM_RANK,PS_LYR,PS_LYR_RANK,PCE_TTM,PCE_TTM_RANK,PCE_LYR,PCE_LYR_RANK",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "F10",
+        "client": "PC",
+        "filter": "(SECUCODE=\"03900.HK\")",
+        "quoteColumns": "",
+        "v": "04748497219912483"
+      }
+    },
+    "response": {
+      "version": "cc603ef09035def38e72a01980390c8c",
+      "result": {
+        "pages": 131,
+        "data": [
+          {
+            "SECUCODE": "03900.HK",
+            "SECURITY_CODE": "03900",
+            "CORRE_SECURITY_CODE": "01638",
+            "CORRE_SECUCODE": "01638.HK",
+            "CORRE_SECURITY_NAME": "佳兆业集团",
+            "REPORT_DATE": "2026-12-17 00:00:00",
+            "TYPE_ID": "403009001",
+            "TYPE_TYPE": "2",
+            "TYPE_NAME": "地产",
+            "TYPE_NAME_EN": "Properties",
+            "PE_TTM": 0.002496617794,
+            "PE_TTM_RANK": 1,
+            "PE_LYR": 0.002507711881,
+            "PE_LYR_RANK": 1,
+            "PB_MQR": 0.060198397616,
+            "PB_MQR_RANK": 24,
+            "PB_LYR": 0.012071331698,
+            "PB_LYR_RANK": 4,
+            "PS_TTM": 0.016232362313,
+            "PS_TTM_RANK": 15,
+            "PS_LYR": 0.013872574992,
+            "PS_LYR_RANK": 18,
+            "PCE_TTM": 0.287808132477,
+            "PCE_TTM_RANK": 21,
+            "PCE_LYR": -0.457848276674,
+            "PCE_LYR_RANK": 242
+          },
+          {
+            "SECUCODE": "03900.HK",
+            "SECURITY_CODE": "03900",
+            "CORRE_SECURITY_CODE": "01628",
+            "CORRE_SECUCODE": "01628.HK",
+            "CORRE_SECURITY_NAME": "禹洲集团",
+            "REPORT_DATE": "2026-12-17 00:00:00",
+            "TYPE_ID": "403009001",
+            "TYPE_TYPE": "2",
+            "TYPE_NAME": "地产",
+            "TYPE_NAME_EN": "Properties",
+            "PE_TTM": 0.003941479223,
+            "PE_TTM_RANK": 2,
+            "PE_LYR": 0.004043182608,
+            "PE_LYR_RANK": 2,
+            "PB_MQR": 0.011234419173,
+            "PB_MQR_RANK": 2,
+            "PB_LYR": 0.007485949226,
+            "PB_LYR_RANK": 1,
+            "PS_TTM": 0.014117136666,
+            "PS_TTM_RANK": 10,
+            "PS_LYR": 0.014930211463,
+            "PS_LYR_RANK": 20,
+            "PCE_TTM": 0.073493150293,
+            "PCE_TTM_RANK": 6,
+            "PCE_LYR": -1.176878551084,
+            "PCE_LYR_RANK": 221
+          }
+        ],
+        "count": 262
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "4cc3e223d6e827c3acf5f5e96dfa1b5bc66995fa14cf54f5ec1c070ad0fcf0ea"
+  },
+  "compare_scale": {
+    "query": {
+      "dataset": "scale",
+      "code": "03900"
+    },
+    "captured_at": "2026-12-18T02:24:01Z",
+    "request": {
+      "url": "https://datacenter.eastmoney.com/securities/api/data/v1/get",
+      "params": {
+        "reportName": "RPT_PCF10_INDUSTRY_SCALE",
+        "columns": "SECUCODE,SECURITY_CODE,CORRE_SECURITY_CODE,CORRE_SECUCODE,CORRE_SECURITY_NAME,MAXSTDREPORTDATE,TYPE_ID,TYPE_TYPE,TYPE_NAME,TYPE_NAME_EN,HKSDQMV,HKSDQMV_RANK,HKTOTAL_MARKET_CAP,HKTOTAL_CAP_RANK,OPERATE_INCOME,OPERATE_INCOME_RANK,GROSS_PROFIT,GROSS_PROFIT_RANK",
+        "pageNumber": "1",
+        "pageSize": "2",
+        "source": "F10",
+        "client": "PC",
+        "filter": "(SECUCODE=\"03900.HK\")",
+        "quoteColumns": "",
+        "v": "04748497219912483"
+      }
+    },
+    "response": {
+      "version": "fca41d14a5819c0e72ab50afe1ffb474",
+      "result": {
+        "pages": 131,
+        "data": [
+          {
+            "SECUCODE": "03900.HK",
+            "SECURITY_CODE": "03900",
+            "CORRE_SECURITY_CODE": "80016",
+            "CORRE_SECUCODE": "80016.HK",
+            "CORRE_SECURITY_NAME": "新鸿基地产-R",
+            "MAXSTDREPORTDATE": "2026-12-17 00:00:00",
+            "TYPE_ID": "403009001",
+            "TYPE_TYPE": "2",
+            "TYPE_NAME": "地产",
+            "TYPE_NAME_EN": "Properties",
+            "HKSDQMV": 256308665235.3,
+            "HKSDQMV_RANK": 1,
+            "HKTOTAL_MARKET_CAP": 256308665235.3,
+            "HKTOTAL_CAP_RANK": 1,
+            "OPERATE_INCOME": null,
+            "OPERATE_INCOME_RANK": 255,
+            "GROSS_PROFIT": null,
+            "GROSS_PROFIT_RANK": 256
+          },
+          {
+            "SECUCODE": "03900.HK",
+            "SECURITY_CODE": "03900",
+            "CORRE_SECURITY_CODE": "00016",
+            "CORRE_SECUCODE": "00016.HK",
+            "CORRE_SECURITY_NAME": "新鸿基地产",
+            "MAXSTDREPORTDATE": "2026-12-17 00:00:00",
+            "TYPE_ID": "403009001",
+            "TYPE_TYPE": "2",
+            "TYPE_NAME": "地产",
+            "TYPE_NAME_EN": "Properties",
+            "HKSDQMV": 256092259004.438,
+            "HKSDQMV_RANK": 2,
+            "HKTOTAL_MARKET_CAP": 256092259004.438,
+            "HKTOTAL_CAP_RANK": 2,
+            "OPERATE_INCOME": null,
+            "OPERATE_INCOME_RANK": 256,
+            "GROSS_PROFIT": null,
+            "GROSS_PROFIT_RANK": 253
+          }
+        ],
+        "count": 262
+      },
+      "success": true,
+      "message": "ok",
+      "code": 0
+    },
+    "response_sha256": "bd91a58406666679d8aa54b92afbdc33677dcc09bdba0c7bc5eb8a1a87918ca9"
+  }
+}

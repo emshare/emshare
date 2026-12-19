@@ -70,3 +70,11 @@ def test_custom_columns_override() -> None:
     df = to_board_list_dataframe(_sample(), columns=custom)
     assert list(df.columns) == [f.upper() for f in BOARD_LIST_COLUMNS_ZH]
     assert df.iloc[0]["CODE"] == "BK1216"
+
+
+def test_partial_columns_override_preserves_default_labels() -> None:
+    df = to_board_list_dataframe(_sample(), columns={"code": "板块编号"})
+
+    assert list(df.columns) == ["板块编号", *list(BOARD_LIST_COLUMNS_ZH.values())[1:]]
+    assert df.iloc[0]["板块编号"] == "BK1216"
+    assert df.iloc[0]["板块名称"] == "医药生物"

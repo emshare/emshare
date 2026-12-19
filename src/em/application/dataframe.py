@@ -57,6 +57,8 @@ from em.domain.models import (
     StockInfo,
     StockNotice,
     TrendSeries,
+    UsKlineSeries,
+    UsMinuteSeries,
 )
 
 if TYPE_CHECKING:
@@ -124,6 +126,11 @@ _TREND_FIELD_ORDER = tuple(TRENDS_COLUMNS_ZH.keys())
 _FUND_FLOW_FIELD_ORDER = tuple(FUND_FLOW_COLUMNS_ZH.keys())
 
 
+def _column_names(defaults: dict[str, str], overrides: dict[str, str] | None) -> dict[str, str]:
+    """将自定义列名合并到完整的默认字段映射中。"""
+    return {**defaults, **(overrides or {})}
+
+
 def to_dataframe(
     page: QuotePage,
     columns: dict[str, str] | None = None,
@@ -139,7 +146,8 @@ def to_dataframe(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
 
-    naming = columns or COLUMNS_ZH
+    naming = _column_names(COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _FIELD_ORDER])
     ordered_cols = [naming[f] for f in _FIELD_ORDER]
     rows = [{naming[f]: getattr(q, f) for f in _FIELD_ORDER} for q in page.items]
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
@@ -160,7 +168,8 @@ def to_kline_dataframe(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
 
-    naming = columns or KLINES_COLUMNS_ZH
+    naming = _column_names(KLINES_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _KLINE_FIELD_ORDER])
     ordered_cols = [naming[f] for f in _KLINE_FIELD_ORDER]
     rows = [{naming[f]: getattr(k, f) for f in _KLINE_FIELD_ORDER} for k in series.items]
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
@@ -181,7 +190,8 @@ def to_trend_dataframe(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
 
-    naming = columns or TRENDS_COLUMNS_ZH
+    naming = _column_names(TRENDS_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _TREND_FIELD_ORDER])
     ordered_cols = [naming[f] for f in _TREND_FIELD_ORDER]
     rows = [{naming[f]: getattr(t, f) for f in _TREND_FIELD_ORDER} for t in series.items]
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
@@ -202,7 +212,8 @@ def to_fund_flow_dataframe(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
 
-    naming = columns or FUND_FLOW_COLUMNS_ZH
+    naming = _column_names(FUND_FLOW_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _FUND_FLOW_FIELD_ORDER])
     ordered_cols = [naming[f] for f in _FUND_FLOW_FIELD_ORDER]
     rows = [{naming[f]: getattr(x, f) for f in _FUND_FLOW_FIELD_ORDER} for x in series.items]
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
@@ -240,7 +251,8 @@ def to_board_fund_flow_dataframe(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
 
-    naming = columns or BOARD_FUND_FLOW_COLUMNS_ZH
+    naming = _column_names(BOARD_FUND_FLOW_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _BOARD_FUND_FLOW_FIELD_ORDER])
     ordered_cols = [naming[f] for f in _BOARD_FUND_FLOW_FIELD_ORDER]
     rows = [{naming[f]: getattr(x, f) for f in _BOARD_FUND_FLOW_FIELD_ORDER} for x in series.items]
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
@@ -282,7 +294,8 @@ def to_board_list_dataframe(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
 
-    naming = columns or BOARD_LIST_COLUMNS_ZH
+    naming = _column_names(BOARD_LIST_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _BOARD_LIST_FIELD_ORDER])
     ordered_cols = [naming[f] for f in _BOARD_LIST_FIELD_ORDER]
     rows = [{naming[f]: getattr(b, f) for f in _BOARD_LIST_FIELD_ORDER} for b in page.items]
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
@@ -324,7 +337,8 @@ def to_index_list_dataframe(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
 
-    naming = columns or INDEX_LIST_COLUMNS_ZH
+    naming = _column_names(INDEX_LIST_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _INDEX_LIST_FIELD_ORDER])
     ordered_cols = [naming[f] for f in _INDEX_LIST_FIELD_ORDER]
     rows = [{naming[f]: getattr(i, f) for f in _INDEX_LIST_FIELD_ORDER} for i in page.items]
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
@@ -363,7 +377,8 @@ def to_hk_stock_list_dataframe(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
 
-    naming = columns or HK_STOCK_LIST_COLUMNS_ZH
+    naming = _column_names(HK_STOCK_LIST_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _HK_STOCK_LIST_FIELD_ORDER])
     ordered_cols = [naming[f] for f in _HK_STOCK_LIST_FIELD_ORDER]
     rows = [{naming[f]: getattr(q, f) for f in _HK_STOCK_LIST_FIELD_ORDER} for q in page.items]
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
@@ -408,7 +423,8 @@ def to_fund_list_dataframe(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
 
-    naming = columns or FUND_LIST_COLUMNS_ZH
+    naming = _column_names(FUND_LIST_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _FUND_LIST_FIELD_ORDER])
     ordered_cols = [naming[f] for f in _FUND_LIST_FIELD_ORDER]
     rows = [{naming[f]: getattr(q, f) for f in _FUND_LIST_FIELD_ORDER} for q in page.items]
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
@@ -506,10 +522,14 @@ def to_limit_pool_dataframe(
         ) from exc
 
     fields = LIMIT_POOL_FIELDS_BY_TYPE.get(page.pool_type, LIMIT_POOL_FIELDS_BY_TYPE["limit_up"])
-    naming = columns or {
-        **LIMIT_POOL_COLUMNS_ZH,
-        **_LIMIT_POOL_LABEL_OVERRIDES.get(page.pool_type, {}),
-    }
+    naming = _column_names(
+        {
+            **LIMIT_POOL_COLUMNS_ZH,
+            **_LIMIT_POOL_LABEL_OVERRIDES.get(page.pool_type, {}),
+        },
+        columns,
+    )
+    _check_unique_columns([naming[field] for field in fields])
     ordered_cols = [naming[f] for f in fields]
     rows = [{naming[f]: getattr(s, f) for f in fields} for s in page.items]
     return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
@@ -655,7 +675,8 @@ def to_stock_changes_dataframe(
         ) from exc
 
     fields = stock_changes_fields(page.change_type)
-    naming = columns or STOCK_CHANGES_COLUMNS_ZH
+    naming = _column_names(STOCK_CHANGES_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in fields])
     rows = [
         {
             naming[f]: _change_label(c.change_type) if f == "change_type" else getattr(c, f)
@@ -694,7 +715,8 @@ def to_board_changes_dataframe(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
 
-    naming = columns or BOARD_CHANGES_COLUMNS_ZH
+    naming = _column_names(BOARD_CHANGES_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in BOARD_CHANGES_COLUMNS_ZH])
     rows: list[dict[str, object]] = []
     for b in page.items:
         row = {naming[f]: getattr(b, f) for f in BOARD_CHANGES_COLUMNS_ZH}
@@ -759,7 +781,7 @@ def to_billboard_detail_dataframe(
     page: ReportPage[BillboardEntry], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把龙虎榜详情转为 ``DataFrame``，列顺序与上游一致（另加“市场”）。"""
-    naming = columns or BILLBOARD_DETAIL_COLUMNS_ZH
+    naming = _column_names(BILLBOARD_DETAIL_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BILLBOARD_DETAIL_COLUMNS_ZH))
 
 
@@ -792,7 +814,7 @@ def to_billboard_stock_stats_dataframe(
     page: ReportPage[BillboardStockStats], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把个股上榜统计转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BILLBOARD_STOCK_STATS_COLUMNS_ZH
+    naming = _column_names(BILLBOARD_STOCK_STATS_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BILLBOARD_STOCK_STATS_COLUMNS_ZH))
 
 
@@ -826,7 +848,7 @@ def to_billboard_institution_dataframe(
     page: ReportPage[BillboardInstitutionTrade], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把机构买卖每日统计转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BILLBOARD_INSTITUTION_COLUMNS_ZH
+    naming = _column_names(BILLBOARD_INSTITUTION_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BILLBOARD_INSTITUTION_COLUMNS_ZH))
 
 
@@ -855,7 +877,7 @@ def to_billboard_institution_stats_dataframe(
     page: ReportPage[BillboardInstitutionStats], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把机构席位追踪转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BILLBOARD_INSTITUTION_STATS_COLUMNS_ZH
+    naming = _column_names(BILLBOARD_INSTITUTION_STATS_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BILLBOARD_INSTITUTION_STATS_COLUMNS_ZH))
 
 
@@ -879,7 +901,7 @@ def to_billboard_branch_active_dataframe(
     page: ReportPage[BillboardBranchActive], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把每日活跃营业部转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BILLBOARD_BRANCH_ACTIVE_COLUMNS_ZH
+    naming = _column_names(BILLBOARD_BRANCH_ACTIVE_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BILLBOARD_BRANCH_ACTIVE_COLUMNS_ZH))
 
 
@@ -909,7 +931,7 @@ def to_billboard_branch_rank_dataframe(
     page: ReportPage[BillboardBranchRank], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把营业部排行转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BILLBOARD_BRANCH_RANK_COLUMNS_ZH
+    naming = _column_names(BILLBOARD_BRANCH_RANK_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BILLBOARD_BRANCH_RANK_COLUMNS_ZH))
 
 
@@ -930,7 +952,7 @@ def to_billboard_branch_stats_dataframe(
     page: ReportPage[BillboardBranchStats], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把营业部统计转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BILLBOARD_BRANCH_STATS_COLUMNS_ZH
+    naming = _column_names(BILLBOARD_BRANCH_STATS_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BILLBOARD_BRANCH_STATS_COLUMNS_ZH))
 
 
@@ -962,7 +984,7 @@ def to_billboard_branch_trades_dataframe(
     page: ReportPage[BillboardBranchTrade], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把营业部详情转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BILLBOARD_BRANCH_TRADES_COLUMNS_ZH
+    naming = _column_names(BILLBOARD_BRANCH_TRADES_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BILLBOARD_BRANCH_TRADES_COLUMNS_ZH))
 
 
@@ -977,7 +999,7 @@ def to_billboard_stock_dates_dataframe(
     page: ReportPage[BillboardStockDate], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把个股上榜日期转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BILLBOARD_STOCK_DATES_COLUMNS_ZH
+    naming = _column_names(BILLBOARD_STOCK_DATES_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BILLBOARD_STOCK_DATES_COLUMNS_ZH))
 
 
@@ -1004,7 +1026,7 @@ def to_billboard_stock_dataframe(
     page: ReportPage[BillboardSeat], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把个股龙虎榜详情转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BILLBOARD_STOCK_COLUMNS_ZH
+    naming = _column_names(BILLBOARD_STOCK_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BILLBOARD_STOCK_COLUMNS_ZH))
 
 
@@ -1025,7 +1047,7 @@ def to_block_trade_market_daily_dataframe(
     page: ReportPage[BlockTradeMarketDaily], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把大宗交易市场统计转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BLOCK_TRADE_MARKET_DAILY_COLUMNS_ZH
+    naming = _column_names(BLOCK_TRADE_MARKET_DAILY_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BLOCK_TRADE_MARKET_DAILY_COLUMNS_ZH))
 
 
@@ -1058,7 +1080,7 @@ def to_block_trade_detail_dataframe(
     page: ReportPage[BlockTrade], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把大宗交易每日明细转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BLOCK_TRADE_DETAIL_COLUMNS_ZH
+    naming = _column_names(BLOCK_TRADE_DETAIL_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BLOCK_TRADE_DETAIL_COLUMNS_ZH))
 
 
@@ -1090,7 +1112,7 @@ def to_block_trade_stock_daily_dataframe(
     page: ReportPage[BlockTradeStockDaily], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把大宗交易每日统计转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BLOCK_TRADE_STOCK_DAILY_COLUMNS_ZH
+    naming = _column_names(BLOCK_TRADE_STOCK_DAILY_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BLOCK_TRADE_STOCK_DAILY_COLUMNS_ZH))
 
 
@@ -1120,7 +1142,7 @@ def to_block_trade_stock_stats_dataframe(
     page: ReportPage[BlockTradeStockStats], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把活跃 A 股统计转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BLOCK_TRADE_STOCK_STATS_COLUMNS_ZH
+    naming = _column_names(BLOCK_TRADE_STOCK_STATS_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BLOCK_TRADE_STOCK_STATS_COLUMNS_ZH))
 
 
@@ -1143,7 +1165,7 @@ def to_block_trade_branch_active_dataframe(
     page: ReportPage[BlockTradeBranchActive], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把活跃营业部统计转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BLOCK_TRADE_BRANCH_ACTIVE_COLUMNS_ZH
+    naming = _column_names(BLOCK_TRADE_BRANCH_ACTIVE_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BLOCK_TRADE_BRANCH_ACTIVE_COLUMNS_ZH))
 
 
@@ -1170,7 +1192,7 @@ def to_block_trade_branch_rank_dataframe(
     page: ReportPage[BlockTradeBranchRank], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把大宗交易营业部排行转为 ``DataFrame``，列顺序与上游一致。"""
-    naming = columns or BLOCK_TRADE_BRANCH_RANK_COLUMNS_ZH
+    naming = _column_names(BLOCK_TRADE_BRANCH_RANK_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BLOCK_TRADE_BRANCH_RANK_COLUMNS_ZH))
 
 
@@ -1204,7 +1226,7 @@ def to_earnings_report_dataframe(
     page: ReportPage[EarningsReport], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把业绩报告转为 ``DataFrame``（中文列名）。"""
-    naming = columns or EARNINGS_REPORT_COLUMNS_ZH
+    naming = _column_names(EARNINGS_REPORT_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(EARNINGS_REPORT_COLUMNS_ZH))
 
 
@@ -1235,7 +1257,7 @@ def to_earnings_express_dataframe(
     page: ReportPage[EarningsExpress], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把业绩快报转为 ``DataFrame``（中文列名）。"""
-    naming = columns or EARNINGS_EXPRESS_COLUMNS_ZH
+    naming = _column_names(EARNINGS_EXPRESS_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(EARNINGS_EXPRESS_COLUMNS_ZH))
 
 
@@ -1264,7 +1286,7 @@ def to_earnings_forecast_dataframe(
     page: ReportPage[EarningsForecast], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把业绩预告转为 ``DataFrame``（中文列名）。"""
-    naming = columns or EARNINGS_FORECAST_COLUMNS_ZH
+    naming = _column_names(EARNINGS_FORECAST_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(EARNINGS_FORECAST_COLUMNS_ZH))
 
 
@@ -1287,7 +1309,7 @@ def to_earnings_schedule_dataframe(
     page: ReportPage[EarningsSchedule], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把预约披露时间转为 ``DataFrame``（中文列名）。"""
-    naming = columns or EARNINGS_SCHEDULE_COLUMNS_ZH
+    naming = _column_names(EARNINGS_SCHEDULE_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(EARNINGS_SCHEDULE_COLUMNS_ZH))
 
 
@@ -1349,7 +1371,7 @@ def to_balance_sheet_dataframe(
     page: ReportPage[BalanceSheet], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把资产负债表转为 ``DataFrame``（中文列名）。"""
-    naming = columns or BALANCE_SHEET_COLUMNS_ZH
+    naming = _column_names(BALANCE_SHEET_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(BALANCE_SHEET_COLUMNS_ZH))
 
 
@@ -1398,7 +1420,7 @@ def to_income_statement_dataframe(
     page: ReportPage[IncomeStatement], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把利润表转为 ``DataFrame``（中文列名）。"""
-    naming = columns or INCOME_STATEMENT_COLUMNS_ZH
+    naming = _column_names(INCOME_STATEMENT_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(INCOME_STATEMENT_COLUMNS_ZH))
 
 
@@ -1451,7 +1473,7 @@ def to_cash_flow_statement_dataframe(
     page: ReportPage[CashFlowStatement], columns: dict[str, str] | None = None
 ) -> pd.DataFrame:
     """把现金流量表转为 ``DataFrame``（中文列名）。"""
-    naming = columns or CASH_FLOW_STATEMENT_COLUMNS_ZH
+    naming = _column_names(CASH_FLOW_STATEMENT_COLUMNS_ZH, columns)
     return _records_frame(page.items, naming, tuple(CASH_FLOW_STATEMENT_COLUMNS_ZH))
 
 
@@ -1466,7 +1488,7 @@ def to_data_record_dataframe(
         raise ImportError(
             "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
         ) from exc
-    naming = columns or {}
+    naming = _column_names({}, columns)
     output_columns = [naming.get(field, field) for field in page.fields]
     _check_unique_columns(output_columns)
     rows = [
@@ -2536,6 +2558,612 @@ def to_stock_account_dataframe(
     return _named_record_dataframe(page, defaults, columns)
 
 
+STOCK_COMMENT_MARKET_COLUMNS_ZH: dict[str, str] = {
+    "security_inner_code": "内部代码",
+    "code": "代码",
+    "secucode": "证券代码",
+    "trade_date": "交易日",
+    "name": "名称",
+    "superdeal_inflow": "超大单流入（元）",
+    "superdeal_outflow": "超大单流出（元）",
+    "prime_inflow": "主力净流入（元）",
+    "close": "最新价（元）",
+    "change_pct": "涨跌幅（%）",
+    "trade_market_code": "交易市场代码",
+    "turnover_rate": "换手率（%）",
+    "prime_cost": "主力成本（元）",
+    "pe_dynamic": "市盈率（动态）",
+    "prime_cost_20d": "20日主力成本（元）",
+    "prime_cost_60d": "60日主力成本（元）",
+    "institution_participation_pct": "机构参与度（%）",
+    "participation_type": "参与类型",
+    "bigdeal_inflow": "大单流入（元）",
+    "bigdeal_outflow": "大单流出（元）",
+    "buy_superdeal_ratio": "买入超大单占比",
+    "buy_bigdeal_ratio": "买入大单占比",
+    "ratio": "主买占比",
+    "ratio_3d": "3日主买占比",
+    "ratio_50d": "50日主买占比",
+    "total_score": "综合得分",
+    "rank_change": "排名较昨日变动",
+    "rank": "目前排名",
+    "focus": "关注指数",
+    "security_type_code": "证券类型代码",
+    "listing_state": "上市状态",
+}
+
+STOCK_COMMENT_INSTITUTION_COLUMNS_ZH = {
+    key: value for key, value in STOCK_COMMENT_MARKET_COLUMNS_ZH.items() if key != "listing_state"
+}
+STOCK_COMMENT_INSTITUTION_COLUMNS_ZH["participation_type_cn"] = "参与类型中文"
+
+STOCK_COMMENT_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "market": STOCK_COMMENT_MARKET_COLUMNS_ZH,
+    "desire": {
+        "security_inner_code": "内部代码",
+        "code": "代码",
+        "trade_date": "交易日",
+        "participation_wish": "参与意愿（%）",
+        "participation_wish_5d": "5日平均参与意愿（%）",
+        "participation_wish_change": "参与意愿变化（百分点）",
+        "participation_wish_5d_change": "5日平均变化（百分点）",
+    },
+    "focus": {
+        "secucode": "证券代码",
+        "code": "代码",
+        "name": "名称",
+        "trade_date": "交易日",
+        "market_focus": "关注指数",
+        "market_focus_rank": "关注指数排名",
+        "total_market": "全市场股票数",
+        "market_focus_change": "排名变化",
+        "close": "最新价（元）",
+    },
+    "score": {
+        "secucode": "证券代码",
+        "code": "代码",
+        "name": "名称",
+        "diagnose_date": "诊断日期",
+        "close": "收盘价（元）",
+        "total_score": "评分",
+    },
+    "institution": STOCK_COMMENT_INSTITUTION_COLUMNS_ZH,
+}
+
+
+def to_stock_comment_dataframe(
+    page: DataRecordPage,
+    dataset: str = "market",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """千股千评五个 dataset 的完整中文列；机构参与度统一为百分数。"""
+    defaults = STOCK_COMMENT_COLUMNS_ZH.get(dataset)
+    if defaults is None:
+        raise ValueError(f"未知千股千评数据集：{dataset}")
+    return _named_record_dataframe(page, defaults, columns)
+
+
+STOCK_HOT_RANK_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "rank": {
+        "rank": "当前排名",
+        "code": "代码",
+        "name": "名称",
+        "price": "最新价（元）",
+        "change_pct": "涨跌幅（%）",
+        "change_amount": "涨跌额（元）",
+    },
+    "up": {
+        "up_rank": "飙升排名",
+        "rank": "当前排名",
+        "rank_change": "排名较昨日变动",
+        "code": "代码",
+        "name": "名称",
+        "price": "最新价（元）",
+        "change_pct": "涨跌幅（%）",
+        "change_amount": "涨跌额（元）",
+    },
+    "history": {"calc_date": "日期", "rank": "排名", "code": "代码"},
+    "profile": {
+        "calc_time": "时间",
+        "code": "代码",
+        "fan_count": "粉丝数",
+        "new_fan_ratio_pct": "新晋粉丝占比（%）",
+        "new_fan_change_pct": "新晋粉丝变化（百分点）",
+        "loyal_fan_ratio_pct": "铁杆粉丝占比（%）",
+        "loyal_fan_change_pct": "铁杆粉丝变化（百分点）",
+    },
+    "realtime": {"calc_time": "时间", "rank": "排名"},
+    "latest": {
+        "market_type": "市场类型",
+        "market_all_count": "全市场股票数",
+        "calc_time": "计算时间",
+        "inner_code": "内部代码",
+        "code": "证券代码",
+        "rank": "当前排名",
+        "rank_change": "排名变化",
+        "history_rank_change": "历史排名变化",
+        "history_rank_change_rank": "历史排名变化名次",
+        "flag": "标记",
+    },
+    "relate": {
+        "calc_time": "计算时间",
+        "code": "股票代码",
+        "related_code": "相关股票代码",
+        "related_rate_pct": "相关度（%）",
+    },
+    "keyword": {
+        "calc_time": "计算时间",
+        "code": "股票代码",
+        "concept_name": "概念名称",
+        "concept_id": "概念代码",
+        "hit_count": "热度",
+    },
+}
+
+
+def to_stock_hot_rank_dataframe(
+    page: DataRecordPage,
+    dataset: str = "rank",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """个股人气榜八个 dataset 的完整中文列。"""
+    defaults = STOCK_HOT_RANK_COLUMNS_ZH.get(dataset)
+    if defaults is None:
+        raise ValueError(f"未知人气榜数据集：{dataset}")
+    return _named_record_dataframe(page, defaults, columns)
+
+
+HK_HOT_RANK_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "rank": {
+        "rank": "当前排名",
+        "code": "代码",
+        "name": "名称",
+        "price": "最新价（港元）",
+        "change_pct": "涨跌幅（%）",
+        "change_amount": "涨跌额（港元）",
+    },
+    "history": {"calc_date": "日期", "rank": "排名", "code": "代码"},
+    "realtime": {"calc_time": "时间", "rank": "排名"},
+    "latest": {
+        "market_type": "市场类型",
+        "market_all_count": "全市场股票数",
+        "calc_time": "计算时间",
+        "inner_code": "内部代码",
+        "code": "证券代码",
+        "rank": "当前排名",
+        "rank_change": "排名变化",
+        "history_rank_change": "历史排名变化",
+        "history_rank_change_rank": "历史排名变化名次",
+        "flag": "标记",
+    },
+}
+
+
+def to_hk_hot_rank_dataframe(
+    page: DataRecordPage,
+    dataset: str = "rank",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """港股人气榜四个 dataset 的完整中文列。"""
+    defaults = HK_HOT_RANK_COLUMNS_ZH.get(dataset)
+    if defaults is None:
+        raise ValueError(f"未知港股人气榜数据集：{dataset}")
+    return _named_record_dataframe(page, defaults, columns)
+
+
+HK_PROFILE_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "security": {
+        "secucode": "证券代码",
+        "code": "代码",
+        "name": "名称",
+        "security_type": "证券类型",
+        "listing_date": "上市日期",
+        "isin_code": "ISIN",
+        "board": "板块",
+        "trade_unit": "每手股数",
+        "trade_market": "交易所",
+        "sh_connect": "是否沪港通标的",
+        "sz_connect": "是否深港通标的",
+        "par_value": "每股面值",
+        "issue_price": "发行价",
+        "issue_num": "发行量（股）",
+        "year_settle_day": "年结日",
+    },
+    "company": {
+        "secucode": "证券代码",
+        "code": "代码",
+        "org_name": "公司名称",
+        "org_en_abbr": "英文名称",
+        "belong_industry": "所属行业",
+        "found_date": "成立日期",
+        "chairman": "董事长",
+        "secretary": "公司秘书",
+        "account_firm": "核数师",
+        "reg_address": "注册地址",
+        "address": "办公地址",
+        "year_settle_day": "年结日",
+        "emp_num": "员工人数",
+        "org_tel": "联系电话",
+        "org_fax": "传真",
+        "org_email": "E-MAIL",
+        "org_web": "公司网址",
+        "org_profile": "公司介绍",
+        "reg_place": "注册地",
+    },
+    "dividend": {
+        "code": "代码",
+        "update_date": "最新公告日期",
+        "report_type": "分配类型",
+        "year": "财政年度",
+        "plan_explain": "分红方案",
+        "ex_dividend_date": "除净日",
+        "transfer_end_date": "截至过户日",
+        "dividend_date": "发放日",
+    },
+    "indicator": {
+        "org_code": "机构代码",
+        "secucode": "证券代码",
+        "code": "代码",
+        "name": "名称",
+        "security_inner_code": "内部代码",
+        "report_date": "报告期",
+        "basic_eps": "基本每股收益（报告期币种/股）",
+        "per_netcash_operate": "每股经营现金流（报告期币种/股）",
+        "bps": "每股净资产（报告期币种/股）",
+        "bps_nediluted": "每股净资产（摊薄，报告期币种/股）",
+        "authorized_shares": "法定股本（股）",
+        "per_shares": "每手股数",
+        "issued_common_shares": "已发行股本（股）",
+        "hk_common_shares": "已发行股本-H股（股）",
+        "total_market_cap": "总市值（港元）",
+        "hk_market_cap": "港股市值（港元）",
+        "operate_income": "营业总收入（报告期币种）",
+        "operate_income_sq": "营业总收入（单季，报告期币种）",
+        "operate_income_qoq": "营业总收入滚动环比（%）",
+        "operate_income_qoq_sq": "营业总收入单季滚动环比（%）",
+        "holder_profit": "净利润（报告期币种）",
+        "holder_profit_sq": "净利润（单季，报告期币种）",
+        "holder_profit_qoq": "净利润滚动环比（%）",
+        "holder_profit_qoq_sq": "净利润单季滚动环比（%）",
+        "pe_ttm": "市盈率TTM",
+        "pe_ttm_sq": "市盈率TTM（单季）",
+        "pb_ttm": "市净率TTM",
+        "pb_ttm_sq": "市净率TTM（单季）",
+        "net_profit_ratio": "销售净利率（%）",
+        "net_profit_ratio_sq": "销售净利率（单季，%）",
+        "roe_avg": "股东权益回报率（%）",
+        "roe_avg_sq": "股东权益回报率（单季，%）",
+        "roa": "总资产回报率（%）",
+        "roa_sq": "总资产回报率（单季，%）",
+        "dividend_ttm": "每股股息TTM（港元）",
+        "dividend_lfy": "每股股息LFY（港元）",
+        "divi_ratio": "派息比率（%）",
+        "dividend_rate": "股息率TTM（%）",
+        "is_cny_code": "上游币种标记",
+        "currency": "财报币种",
+    },
+}
+
+
+def to_hk_profile_dataframe(
+    page: DataRecordPage,
+    dataset: str = "security",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """港股资料与最新指标四个 dataset 的完整中文列。"""
+    defaults = HK_PROFILE_COLUMNS_ZH.get(dataset)
+    if defaults is None:
+        raise ValueError(f"未知港股资料数据集：{dataset}")
+    return _named_record_dataframe(page, defaults, columns)
+
+
+HK_COMPARISON_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "growth": {
+        "secucode": "目标证券代码",
+        "code": "目标代码",
+        "peer_code": "对比代码",
+        "peer_secucode": "对比证券代码",
+        "peer_name": "对比名称",
+        "report_date": "报告期",
+        "type_id": "行业类型ID",
+        "type_type": "行业类型",
+        "industry_name": "行业名称",
+        "industry_name_en": "行业英文名",
+        "eps_yoy": "基本每股收益同比增长率（%）",
+        "eps_yoy_rank": "基本每股收益同比增长率排名",
+        "revenue_yoy": "营业收入同比增长率（%）",
+        "revenue_yoy_rank": "营业收入同比增长率排名",
+        "operating_profit_yoy": "营业利润同比增长率（%）",
+        "operating_profit_yoy_rank": "营业利润同比增长率排名",
+        "total_asset_yoy": "总资产同比增长率（%）",
+        "total_asset_yoy_rank": "总资产同比增长率排名",
+    },
+    "valuation": {
+        "secucode": "目标证券代码",
+        "code": "目标代码",
+        "peer_code": "对比代码",
+        "peer_secucode": "对比证券代码",
+        "peer_name": "对比名称",
+        "report_date": "估值日期",
+        "type_id": "行业类型ID",
+        "type_type": "行业类型",
+        "industry_name": "行业名称",
+        "industry_name_en": "行业英文名",
+        "pe_ttm": "市盈率TTM（倍）",
+        "pe_ttm_rank": "市盈率TTM排名",
+        "pe_lyr": "市盈率LYR（倍）",
+        "pe_lyr_rank": "市盈率LYR排名",
+        "pb_mrq": "市净率MRQ（倍）",
+        "pb_mrq_rank": "市净率MRQ排名",
+        "pb_lyr": "市净率LYR（倍）",
+        "pb_lyr_rank": "市净率LYR排名",
+        "ps_ttm": "市销率TTM（倍）",
+        "ps_ttm_rank": "市销率TTM排名",
+        "ps_lyr": "市销率LYR（倍）",
+        "ps_lyr_rank": "市销率LYR排名",
+        "pce_ttm": "市现率TTM（倍）",
+        "pce_ttm_rank": "市现率TTM排名",
+        "pce_lyr": "市现率LYR（倍）",
+        "pce_lyr_rank": "市现率LYR排名",
+    },
+    "scale": {
+        "secucode": "目标证券代码",
+        "code": "目标代码",
+        "peer_code": "对比代码",
+        "peer_secucode": "对比证券代码",
+        "peer_name": "对比名称",
+        "report_date": "最新标准报告期",
+        "type_id": "行业类型ID",
+        "type_type": "行业类型",
+        "industry_name": "行业名称",
+        "industry_name_en": "行业英文名",
+        "hk_market_value": "港股口径市值",
+        "hk_market_value_rank": "港股口径市值排名",
+        "total_market_cap": "总市值",
+        "total_market_cap_rank": "总市值排名",
+        "operate_income": "营业总收入",
+        "operate_income_rank": "营业总收入排名",
+        "net_profit": "净利润",
+        "net_profit_rank": "净利润排名",
+    },
+}
+
+
+def to_hk_comparison_dataframe(
+    page: DataRecordPage,
+    dataset: str = "growth",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """港股同行比较三个 dataset 的完整中文列。"""
+    defaults = HK_COMPARISON_COLUMNS_ZH.get(dataset)
+    if defaults is None:
+        raise ValueError(f"未知港股同行比较数据集：{dataset}")
+    return _named_record_dataframe(page, defaults, columns)
+
+
+_HK_FINANCIAL_INDICATOR_COLUMNS_ZH: dict[str, str] = {
+    "secucode": "证券代码",
+    "code": "股票代码",
+    "name": "股票简称",
+    "org_code": "机构代码",
+    "report_date": "报告期",
+    "date_type_code": "报告期类型代码",
+    "per_netcash_operate": "每股经营现金流（报告期币种/股）",
+    "per_oi": "每股营业收入（报告期币种/股）",
+    "bps": "每股净资产（报告期币种/股）",
+    "basic_eps": "基本每股收益（报告期币种/股）",
+    "diluted_eps": "稀释每股收益（报告期币种/股）",
+    "operate_income": "营业总收入（报告期币种）",
+    "operate_income_yoy": "营业总收入同比增长（%）",
+    "gross_profit": "毛利润（报告期币种）",
+    "gross_profit_yoy": "毛利润同比增长（%）",
+    "holder_profit": "归母净利润（报告期币种）",
+    "holder_profit_yoy": "归母净利润同比增长（%）",
+    "gross_profit_ratio": "毛利率（%）",
+    "eps_ttm": "每股收益TTM（报告期币种/股）",
+    "operate_income_qoq": "营业总收入滚动环比（%）",
+    "net_profit_ratio": "销售净利率（%）",
+    "roe_avg": "平均净资产收益率（%）",
+    "gross_profit_qoq": "毛利润滚动环比（%）",
+    "roa": "总资产净利率（%）",
+    "holder_profit_qoq": "归母净利润滚动环比（%）",
+    "roe_yearly": "年化净资产收益率（%）",
+    "roic_yearly": "年化投资回报率（%）",
+    "tax_ebt": "所得税/利润总额（%）",
+    "ocf_sales": "经营现金流/营业收入（%）",
+    "debt_asset_ratio": "资产负债率（%）",
+    "current_ratio": "流动比率（倍）",
+    "currentdebt_debt": "流动负债/总负债（%）",
+    "start_date": "报告开始日期",
+    "fiscal_year": "财年截止日",
+    "currency": "财报币种",
+    "is_cny_code": "上游币种标记",
+}
+
+HK_FINANCIAL_INDICATOR_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "annual": _HK_FINANCIAL_INDICATOR_COLUMNS_ZH,
+    "period": _HK_FINANCIAL_INDICATOR_COLUMNS_ZH,
+}
+
+
+def to_hk_financial_indicator_dataframe(
+    page: DataRecordPage,
+    dataset: str = "annual",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """港股历史主要指标年度 / 报告期 dataset 的完整中文列。"""
+    defaults = HK_FINANCIAL_INDICATOR_COLUMNS_ZH.get(dataset)
+    if defaults is None:
+        raise ValueError(f"未知港股历史指标数据集：{dataset}")
+    return _named_record_dataframe(page, defaults, columns)
+
+
+_HK_BALANCE_COLUMNS_ZH: dict[str, str] = {
+    "secucode": "证券代码",
+    "code": "股票代码",
+    "name": "股票简称",
+    "org_code": "机构代码",
+    "report_date": "报告期",
+    "date_type_code": "报告期类型代码",
+    "fiscal_year": "财年截止日",
+    "std_item_code": "项目代码",
+    "std_item_name": "项目名称",
+    "amount": "金额（报告期币种）",
+    "std_report_date": "标准报告期",
+}
+
+_HK_FLOW_COLUMNS_ZH: dict[str, str] = {
+    "secucode": "证券代码",
+    "code": "股票代码",
+    "name": "股票简称",
+    "org_code": "机构代码",
+    "report_date": "报告期",
+    "date_type_code": "报告期类型代码",
+    "fiscal_year": "财年截止日",
+    "start_date": "报告开始日期",
+    "std_item_code": "项目代码",
+    "std_item_name": "项目名称",
+    "amount": "金额（报告期币种）",
+}
+
+HK_FINANCIAL_REPORT_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "balance_annual": _HK_BALANCE_COLUMNS_ZH,
+    "balance_period": _HK_BALANCE_COLUMNS_ZH,
+    "income_annual": _HK_FLOW_COLUMNS_ZH,
+    "income_period": _HK_FLOW_COLUMNS_ZH,
+    "cashflow_annual": _HK_FLOW_COLUMNS_ZH,
+    "cashflow_period": _HK_FLOW_COLUMNS_ZH,
+}
+
+
+def to_hk_financial_report_dataframe(
+    page: DataRecordPage,
+    dataset: str = "balance_annual",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """港股三表六个 dataset 的完整中文列。"""
+    defaults = HK_FINANCIAL_REPORT_COLUMNS_ZH.get(dataset)
+    if defaults is None:
+        raise ValueError(f"未知港股三表数据集：{dataset}")
+    return _named_record_dataframe(page, defaults, columns)
+
+
+STOCK_NEWS_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "breakfast": {
+        "code": "资讯代码",
+        "published_at": "发布时间",
+        "title": "标题",
+        "summary": "摘要",
+        "media_name": "媒体名称",
+        "url": "链接",
+    },
+    "global": {
+        "code": "资讯代码",
+        "published_at": "发布时间",
+        "title": "标题",
+        "summary": "摘要",
+        "stock_list": "关联证券",
+    },
+    "stock": {
+        "code": "资讯代码",
+        "published_at": "发布时间",
+        "title": "标题",
+        "content": "正文",
+        "media_name": "媒体名称",
+        "url": "链接",
+    },
+}
+
+
+def to_stock_news_dataframe(
+    page: DataRecordPage,
+    dataset: str = "breakfast",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """资讯三个 dataset 的完整中文列。"""
+    defaults = STOCK_NEWS_COLUMNS_ZH.get(dataset)
+    if defaults is None:
+        raise ValueError(f"未知资讯数据集：{dataset}")
+    return _named_record_dataframe(page, defaults, columns)
+
+
+STOCK_ANALYST_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "rank": {
+        "analyst_id": "分析师ID",
+        "analyst_name": "分析师名称",
+        "update_date": "更新日期",
+        "year": "年度",
+        "org_name": "机构名称",
+        "org_code": "机构代码",
+        "index_value": "指数值",
+        "year_yield": "年度收益率（%）",
+        "yield_3m": "3月收益率（%）",
+        "yield_6m": "6月收益率（%）",
+        "yield_12m": "12月收益率（%）",
+        "stock_count": "证券数量",
+        "latest_stock_name": "最新跟踪证券",
+        "secucode": "证券代码",
+        "latest_stock_code": "最新证券代码",
+        "newest_stock_rating": "最新评级",
+        "industry_code": "行业代码",
+        "industry_name": "行业名称",
+    },
+    "latest": {
+        "rating_date": "评级日期",
+        "trade_market_code": "交易市场代码",
+        "analyst_id": "分析师ID",
+        "analyst_name": "分析师名称",
+        "trade_date": "交易日",
+        "stock_code": "股票代码",
+        "secucode": "证券代码",
+        "stock_name": "股票名称",
+        "change_date": "变更日期",
+        "rating_name": "评级名称",
+        "close_forward_adjprice": "成交价格（前复权）",
+        "new_price": "最新价格",
+        "current_change_pct": "阶段涨跌幅（%）",
+    },
+    "history": {
+        "trade_market_code": "交易市场代码",
+        "analyst_id": "分析师ID",
+        "analyst_name": "分析师名称",
+        "stock_code": "股票代码",
+        "secucode": "证券代码",
+        "stock_name": "股票名称",
+        "change_date": "变更日期",
+        "bfchange_date": "变更前日期",
+        "rating_name": "评级名称",
+        "reason": "变更原因",
+        "change_rate": "变更涨跌幅（%）",
+    },
+    "index": {
+        "analyst_id": "分析师ID",
+        "analyst_name": "分析师名称",
+        "org_code": "机构代码",
+        "org_name": "机构名称",
+        "index_pvalue": "指数基准值",
+        "index_value": "指数值",
+        "trade_date": "交易日",
+        "update_date": "更新日期",
+        "index_hvalue": "指数高值",
+        "index_change": "指数变化",
+        "index_change_pct": "指数涨跌幅（%）",
+    },
+}
+
+
+def to_stock_analyst_dataframe(
+    page: DataRecordPage,
+    dataset: str = "rank",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """分析师四个 dataset 的完整中文列。"""
+    defaults = STOCK_ANALYST_COLUMNS_ZH.get(dataset)
+    if defaults is None:
+        raise ValueError(f"未知分析师数据集：{dataset}")
+    return _named_record_dataframe(page, defaults, columns)
+
+
 STOCK_HSGT_FUND_MIN_COLUMNS_ZH: dict[str, dict[str, str]] = {
     "north": {
         "date": "日期",
@@ -2603,3 +3231,368 @@ def to_stock_cyq_dataframe(
     """筹码分布的完整中文列，空结果保留列头。"""
     naming = {**STOCK_CYQ_COLUMNS_ZH, **(columns or {})}
     return _records_frame(series.items, naming, _CYQ_FIELDS)
+
+
+STOCK_AB_COMPARISON_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "序号",
+    "b_code": "B股代码",
+    "b_name": "B股名称",
+    "b_price": "最新价B",
+    "b_change_pct": "涨跌幅B（%）",
+    "a_code": "A股代码",
+    "a_name": "A股名称",
+    "a_price": "最新价A（元）",
+    "a_change_pct": "涨跌幅A（%）",
+    "a_change": "涨跌额A（元）",
+    "ratio": "比价",
+}
+
+
+def to_stock_ab_comparison_dataframe(
+    page: DataRecordPage,
+    dataset: str = "all",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """全部 AB 股比价完整中文列；B 股最新价币种随沪/深 B 变化。"""
+    if dataset != "all":
+        raise ValueError(f"未知 AB 股比价数据集：{dataset!r}")
+    return _named_record_dataframe(page, STOCK_AB_COMPARISON_COLUMNS_ZH, columns)
+
+
+STOCK_AH_SPOT_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "序号",
+    "h_name": "H股名称",
+    "h_code": "H股代码",
+    "h_price_hkd": "最新价-HKD",
+    "h_change_pct": "H股-涨跌幅（%）",
+    "h_change_hkd": "H股-涨跌额（HKD）",
+    "a_code": "A股代码",
+    "a_name": "A股名称",
+    "a_price_rmb": "最新价-RMB",
+    "a_change_pct": "A股-涨跌幅（%）",
+    "ratio": "比价",
+    "premium_pct": "溢价（%）",
+}
+
+
+def to_stock_ah_spot_dataframe(
+    page: DataRecordPage,
+    dataset: str = "all",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """全部 AH 股比价完整中文列；H 股港元、A 股人民币。"""
+    if dataset != "all":
+        raise ValueError(f"未知 AH 股比价数据集：{dataset!r}")
+    return _named_record_dataframe(page, STOCK_AH_SPOT_COLUMNS_ZH, columns)
+
+
+STOCK_B_SPOT_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "序号",
+    "code": "代码",
+    "name": "名称",
+    "price": "最新价",
+    "change_pct": "涨跌幅（%）",
+    "change": "涨跌额",
+    "volume": "成交量（手）",
+    "turnover": "成交额",
+    "amplitude": "振幅（%）",
+    "high": "最高",
+    "low": "最低",
+    "open": "今开",
+    "pre_close": "昨收",
+    "volume_ratio": "量比",
+    "turnover_rate": "换手率（%）",
+    "pe_dynamic": "市盈率-动态",
+    "pb": "市净率",
+    "total_market_cap": "总市值",
+    "float_market_cap": "流通市值",
+    "change_speed": "涨速（%）",
+    "change_5m": "5分钟涨跌（%）",
+    "change_60d": "60日涨跌幅（%）",
+    "change_ytd": "年初至今涨跌幅（%）",
+}
+
+
+def to_stock_b_spot_dataframe(
+    page: DataRecordPage,
+    dataset: str = "all",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """沪深 B 股实时行情完整中文列；价格类币种随沪/深 B 变化。"""
+    if dataset != "all":
+        raise ValueError(f"未知 B 股行情数据集：{dataset!r}")
+    return _named_record_dataframe(page, STOCK_B_SPOT_COLUMNS_ZH, columns)
+
+
+STOCK_A_STOP_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "序号",
+    "code": "代码",
+    "name": "名称",
+    "price": "最新价",
+    "change_pct": "涨跌幅（%）",
+    "change": "涨跌额",
+    "volume": "成交量（手）",
+    "turnover": "成交额",
+    "amplitude": "振幅（%）",
+    "high": "最高",
+    "low": "最低",
+    "open": "今开",
+    "pre_close": "昨收",
+    "volume_ratio": "量比",
+    "turnover_rate": "换手率（%）",
+    "pe_dynamic": "市盈率-动态",
+    "pb": "市净率",
+}
+
+
+def to_stock_a_stop_dataframe(
+    page: DataRecordPage,
+    dataset: str = "all",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """两网及退市当前板块行情完整中文列。"""
+    if dataset != "all":
+        raise ValueError(f"未知两网及退市行情数据集：{dataset!r}")
+    return _named_record_dataframe(page, STOCK_A_STOP_COLUMNS_ZH, columns)
+
+
+US_STOCK_KLINE_COLUMNS_ZH: dict[str, str] = {
+    "date": "日期",
+    "open": "开盘（美元）",
+    "close": "收盘（美元）",
+    "high": "最高（美元）",
+    "low": "最低（美元）",
+    "volume": "成交量（股）",
+    "amount": "成交额（美元）",
+    "amplitude": "振幅（%）",
+    "change_pct": "涨跌幅（%）",
+    "change": "涨跌额（美元）",
+    "turnover_rate": "换手率（%）",
+}
+_US_STOCK_KLINE_ORDER = tuple(US_STOCK_KLINE_COLUMNS_ZH)
+
+
+def to_us_stock_kline_dataframe(
+    series: UsKlineSeries,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """美股 K 线完整中文列（美元/股口径），空序列保留列头。"""
+    naming = _column_names(US_STOCK_KLINE_COLUMNS_ZH, columns)
+    return _records_frame(series.items, naming, _US_STOCK_KLINE_ORDER)
+
+
+US_STOCK_MIN_COLUMNS_ZH: dict[str, str] = {
+    "time": "时间（北京时间）",
+    "open": "开盘（美元）",
+    "close": "收盘（美元）",
+    "high": "最高（美元）",
+    "low": "最低（美元）",
+    "volume": "成交量（股）",
+    "amount": "成交额（美元）",
+    "price": "最新价（美元）",
+}
+_US_STOCK_MIN_ORDER = tuple(US_STOCK_MIN_COLUMNS_ZH)
+
+
+def to_us_stock_min_dataframe(
+    series: UsMinuteSeries,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """美股最近窗口分钟完整中文列（北京时间、美元、股），空序列保留列头。"""
+    naming = _column_names(US_STOCK_MIN_COLUMNS_ZH, columns)
+    return _records_frame(series.items, naming, _US_STOCK_MIN_ORDER)
+
+
+US_FINANCIAL_INDICATOR_COLUMNS_ZH: dict[str, str] = {
+    "secucode": "证券代码（SECUCODE）",
+    "code": "股票代码",
+    "name": "股票简称",
+    "org_code": "机构代码",
+    "inner_code": "证券内部代码",
+    "accounting_standard": "会计准则",
+    "accounting_standard_code": "会计准则代码",
+    "notice_date": "公告日期",
+    "start_date": "报告起始日",
+    "report_date": "报告期",
+    "std_report_date": "标准报告期",
+    "fiscal_year": "财年截止日",
+    "currency": "报表币种",
+    "currency_code": "币种代码",
+    "date_type": "报告类型",
+    "date_type_code": "报告类型代码",
+    "report_type": "报告期标签",
+    "report_data_type": "报告期说明",
+    "orgtype": "公司类型",
+    "operate_income": "营业总收入（美元）",
+    "operate_income_yoy": "营业总收入同比（%）",
+    "gross_profit": "毛利润（美元）",
+    "gross_profit_yoy": "毛利润同比（%）",
+    "gross_profit_ratio": "毛利率（%）",
+    "net_profit_ratio": "净利率（%）",
+    "accounts_rece_tr": "应收账款周转率（次）",
+    "inventory_tr": "存货周转率（次）",
+    "total_assets_tr": "总资产周转率（次）",
+    "accounts_rece_tdays": "应收账款周转天数（天）",
+    "inventory_tdays": "存货周转天数（天）",
+    "total_assets_tdays": "总资产周转天数（天）",
+    "roe_avg": "平均净资产收益率（%）",
+    "roe_avg_yoy": "平均净资产收益率同比（%）",
+    "current_ratio": "流动比率（倍）",
+    "speed_ratio": "速动比率（倍）",
+    "ocf_liqdebt": "经营现金流/流动负债（倍）",
+    "debt_asset_ratio": "资产负债率（%）",
+    "debt_asset_ratio_yoy": "资产负债率同比（%）",
+    "current_ratio_yoy": "流动比率同比（%）",
+    "speed_ratio_yoy": "速动比率同比（%）",
+    "gross_profit_ratio_yoy": "毛利率同比（%）",
+    "net_profit_ratio_yoy": "净利率同比（%）",
+    "total_income": "总收入（美元）",
+    "total_income_yoy": "总收入同比（%）",
+    "premium_income": "保费收入（美元）",
+    "premium_income_yoy": "保费收入同比（%）",
+    "payout_ratio": "PAYOUT_RATIO（上游原值）",
+    "capital_ratio": "CAPITIAL_RATIO（上游原值）",
+    "roe": "净资产收益率（%）",
+    "roe_yoy": "净资产收益率同比（%）",
+    "debt_ratio": "负债率（%）",
+    "debt_ratio_yoy": "负债率同比（%）",
+    "parent_holder_netprofit": "归母净利润（美元）",
+    "parent_holder_netprofit_yoy": "归母净利润同比（%）",
+    "basic_eps": "基本每股收益（美元）",
+    "basic_eps_yoy": "基本每股收益同比（%）",
+    "diluted_eps": "稀释每股收益（美元）",
+    "roa": "总资产收益率（%）",
+    "roa_yoy": "总资产收益率同比（%）",
+    "equity_ratio": "股东权益比率（%）",
+}
+
+
+def to_us_financial_indicator_dataframe(
+    page: DataRecordPage,
+    dataset: str = "annual",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """美股历史主要指标完整中文列（60 列，普通与下划线 ticker 合并并集）。"""
+    if dataset not in {"annual", "single", "cumulative"}:
+        raise ValueError(f"未知美股财务指标数据集：{dataset!r}")
+    return _named_record_dataframe(page, US_FINANCIAL_INDICATOR_COLUMNS_ZH, columns)
+
+
+US_FINANCIAL_REPORT_COLUMNS_ZH: dict[str, str] = {
+    "secucode": "证券代码（SECUCODE）",
+    "code": "股票代码",
+    "name": "股票简称",
+    "report_date": "报告期",
+    "report_type": "报告类型",
+    "report": "报告期标签",
+    "std_item_code": "项目代码",
+    "amount": "金额（报表币种）",
+    "item_name": "项目名称",
+}
+
+US_FINANCIAL_REPORT_DATASETS = frozenset(
+    {
+        "balance_annual",
+        "balance_single",
+        "balance_cumulative",
+        "income_annual",
+        "income_single",
+        "income_cumulative",
+        "cashflow_annual",
+        "cashflow_single",
+        "cashflow_cumulative",
+    }
+)
+
+
+def to_us_financial_report_dataframe(
+    page: DataRecordPage,
+    dataset: str = "balance_annual",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """美股三表完整中文列（9 列）；金额单位随报表币种变化并在列名标注。"""
+    if dataset not in US_FINANCIAL_REPORT_DATASETS:
+        raise ValueError(f"未知美股三表数据集：{dataset!r}")
+    return _named_record_dataframe(page, US_FINANCIAL_REPORT_COLUMNS_ZH, columns)
+
+
+US_STOCK_SPOT_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "序号",
+    "name": "名称",
+    "price": "最新价（美元）",
+    "change": "涨跌额（美元）",
+    "change_pct": "涨跌幅（%）",
+    "open": "开盘价（美元）",
+    "high": "最高价（美元）",
+    "low": "最低价（美元）",
+    "pre_close": "昨收价（美元）",
+    "total_market_cap": "总市值（美元）",
+    "pe": "市盈率（倍）",
+    "volume": "成交量（股）",
+    "turnover": "成交额（美元）",
+    "amplitude": "振幅（%）",
+    "turnover_rate": "换手率（%）",
+    "code": "代码（secid）",
+}
+
+
+def to_us_stock_spot_dataframe(
+    page: DataRecordPage,
+    dataset: str = "all",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """美股全市场 16 列完整中文列；代码为 f13.f12，美元计价、成交量股。"""
+    if dataset != "all":
+        raise ValueError(f"未知美股全市场数据集：{dataset!r}")
+    return _named_record_dataframe(page, US_STOCK_SPOT_COLUMNS_ZH, columns)
+
+
+US_FAMOUS_SPOT_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "序号",
+    "name": "名称",
+    "price": "最新价（美元）",
+    "change": "涨跌额（美元）",
+    "change_pct": "涨跌幅（%）",
+    "open": "开盘价（美元）",
+    "high": "最高价（美元）",
+    "low": "最低价（美元）",
+    "pre_close": "昨收价（美元）",
+    "total_market_cap": "总市值（美元）",
+    "pe": "市盈率（倍）",
+    "code": "代码（secid）",
+}
+
+
+def to_us_famous_spot_dataframe(
+    page: DataRecordPage,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """知名美股 12 列完整中文列；六类均保留代码与市值口径。"""
+    return _named_record_dataframe(page, US_FAMOUS_SPOT_COLUMNS_ZH, columns)
+
+
+US_PINK_SPOT_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "序号",
+    "name": "名称",
+    "price": "最新价（美元）",
+    "change": "涨跌额（美元）",
+    "change_pct": "涨跌幅（%）",
+    "open": "开盘价（美元）",
+    "high": "最高价（美元）",
+    "low": "最低价（美元）",
+    "pre_close": "昨收价（美元）",
+    "total_market_cap": "总市值（美元）",
+    "pe": "市盈率（倍）",
+    "code": "代码（secid）",
+}
+
+
+def to_us_pink_spot_dataframe(
+    page: DataRecordPage,
+    dataset: str = "all",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """粉单市场 12 列完整中文列；fltt=1 缩放已在映射层还原。"""
+    if dataset != "all":
+        raise ValueError(f"未知美股粉单数据集：{dataset!r}")
+    return _named_record_dataframe(page, US_PINK_SPOT_COLUMNS_ZH, columns)

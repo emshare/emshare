@@ -14,7 +14,12 @@ T = TypeVar("T")
 
 @dataclass(frozen=True)
 class ClistRequest:
-    """clist 接口请求句柄：host/fs/fields/fid/分页。"""
+    """clist 接口请求句柄：host/fs/fields/fid/分页。
+
+    ``fltt`` 默认 1（价格放大）；港股通成分扩展字段使用 ``fltt="2"``（价格已是原值）。
+    ``compact`` 为 True 时使用上游同类接口的 8 参数形态（不含 invt/dect/wbp2u），
+    ``compact_invt`` 可在 compact 形态补回 ``invt``；``include_ut=False`` 时不下发 ``ut``。
+    """
 
     host: str
     fs: str
@@ -22,6 +27,14 @@ class ClistRequest:
     fid: str = "f3"
     page: int = 1
     page_size: int = 20
+    fltt: str = "1"
+    ut: str = config.UT
+    compact: bool = False
+    compact_invt: bool = False
+    include_ut: bool = True
+    invt: str = "2"
+    np: str = "1"
+    include_wbp2u: bool = True
 
     def __post_init__(self) -> None:
         positive_int(self.page, "page")
@@ -31,10 +44,25 @@ class ClistRequest:
         return f"{self.host}{config.CLIST_PATH}"
 
     def params(self) -> dict[str, Any]:
-        return {
-            "np": "1",
-            "fltt": "1",
-            "invt": "2",
+        if self.compact:
+            params: dict[str, Any] = {
+                "pn": str(self.page),
+                "pz": str(self.page_size),
+                "po": "1",
+                "np": self.np,
+                "ut": self.ut,
+                "fltt": self.fltt,
+                "fid": self.fid,
+                "fields": self.fields,
+                "fs": self.fs,
+            }
+            if self.compact_invt:
+                params["invt"] = self.invt
+            return params
+        params = {
+            "np": self.np,
+            "fltt": self.fltt,
+            "invt": self.invt,
             "fs": self.fs,
             "fields": self.fields,
             "fid": self.fid,
@@ -42,9 +70,14 @@ class ClistRequest:
             "pz": str(self.page_size),
             "po": "1",
             "dect": "1",
-            "ut": config.UT,
+            "ut": self.ut,
             "wbp2u": "|0|0|0|web",
         }
+        if not self.include_ut:
+            del params["ut"]
+        if not self.include_wbp2u:
+            del params["wbp2u"]
+        return params
 
 
 @dataclass(frozen=True)
@@ -85,6 +118,57 @@ class KlineRequest:
         else:
             params["beg"] = self.beg
         return params
+
+
+@dataclass(frozen=True)
+class UsKlineRequest:
+    """美股 K 线请求句柄：secid 显式形如 ``105.NVDA``，美元计价。"""
+
+    secid: str
+    klt: int
+    fqt: int
+    beg: str
+    end: str
+    period: str = "day"
+    adjust: str = "none"
+    lmt: str = config.US_KLINE_LMT
+    host: str = config.US_KLINE_HOST
+
+    def url(self) -> str:
+        return f"{self.host}{config.KLINE_PATH}"
+
+    def params(self) -> dict[str, Any]:
+        return {
+            "secid": self.secid,
+            "fields1": config.US_KLINE_FIELDS1,
+            "fields2": config.US_KLINE_FIELDS2,
+            "klt": str(self.klt),
+            "fqt": str(self.fqt),
+            "beg": self.beg,
+            "end": self.end,
+            "lmt": self.lmt,
+        }
+
+
+@dataclass(frozen=True)
+class UsMinuteRequest:
+    """美股最近窗口分钟请求句柄：secid 显式形如 ``105.TSLA``。"""
+
+    secid: str
+    ndays: int = config.US_MIN_NDAYS
+    host: str = config.US_MIN_HOST
+
+    def url(self) -> str:
+        return f"{self.host}{config.TRENDS_PATH}"
+
+    def params(self) -> dict[str, Any]:
+        return {
+            "fields1": config.US_MIN_FIELDS1,
+            "fields2": config.US_MIN_FIELDS2,
+            "iscr": "0",
+            "ndays": str(self.ndays),
+            "secid": self.secid,
+        }
 
 
 @dataclass(frozen=True)
@@ -308,9 +392,13 @@ class DatacenterRequest(Generic[T]):
     identity_columns: tuple[str, ...] = ()
     optional_columns: tuple[str, ...] = ()
     strict_pagination: bool = False
+    path: str = config.DATACENTER_PATH
+    source: str = "WEB"
+    client: str = "WEB"
+    version: str = ""
 
     def url(self) -> str:
-        return f"{self.host}{config.DATACENTER_PATH}"
+        return f"{self.host}{self.path}"
 
     def params(self) -> dict[str, Any]:
         params: dict[str, Any] = {
@@ -318,8 +406,8 @@ class DatacenterRequest(Generic[T]):
             "columns": ",".join(self.columns),
             "pageNumber": str(self.page),
             "pageSize": str(self.page_size),
-            "source": "WEB",
-            "client": "WEB",
+            "source": self.source,
+            "client": self.client,
         }
         if self.computed_columns:
             params["columns"] += ";" + ",".join(self.computed_columns)
@@ -330,6 +418,10 @@ class DatacenterRequest(Generic[T]):
             params["filter"] = self.filter
         if self.quote_columns:
             params["quoteColumns"] = self.quote_columns
+        elif self.version:
+            params["quoteColumns"] = ""
+        if self.version:
+            params["v"] = self.version
         return params
 
     def with_page(self, page: int) -> "DatacenterRequest[T]":

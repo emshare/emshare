@@ -151,11 +151,26 @@ from em.channels.eastmoney.ashare_shareholders.shareholder_behavior.shareholder_
 from em.channels.eastmoney.ashare_shareholders.shareholder_data.shareholder_data_em import (
     shareholder_request,
 )
+from em.channels.eastmoney.ashare_stocks.stock_a_stop.stock_a_stop_em import (
+    stock_a_stop_request,
+)
+from em.channels.eastmoney.ashare_stocks.stock_ab_comparison.stock_ab_comparison_em import (
+    stock_ab_comparison_request,
+)
+from em.channels.eastmoney.ashare_stocks.stock_ah_spot.stock_ah_spot_em import (
+    stock_ah_spot_request,
+)
+from em.channels.eastmoney.ashare_stocks.stock_b_spot.stock_b_spot_em import (
+    stock_b_spot_request,
+)
 from em.channels.eastmoney.ashare_stocks.stock_bid_ask.stock_bid_ask_em import (
     stock_bid_ask_request,
 )
 from em.channels.eastmoney.ashare_stocks.stock_changes.stock_changes_em import (
     stock_changes_request,
+)
+from em.channels.eastmoney.ashare_stocks.stock_comment.stock_comment_em import (
+    stock_comment_request,
 )
 from em.channels.eastmoney.ashare_stocks.stock_cyq.stock_cyq_em import stock_cyq_request
 from em.channels.eastmoney.ashare_stocks.stock_fund_flow.stock_fund_flow_em import (
@@ -186,6 +201,12 @@ from em.channels.eastmoney.fund_flow_rankings import (
 )
 from em.channels.eastmoney.fund_market.fund_holdings.fund_holdings_em import fund_holdings_request
 from em.channels.eastmoney.fund_market.fund_list.fund_list_em import fund_list_request
+from em.channels.eastmoney.hk_market.hk_comparison.hk_comparison_em import (
+    hk_comparison_request,
+)
+from em.channels.eastmoney.hk_market.hk_financial_report.hk_financial_report_em import (
+    hk_financial_report_request,
+)
 from em.channels.eastmoney.hk_market.hk_stock_list.hk_stock_list_em import hk_stock_list_request
 from em.channels.eastmoney.source import EastMoneySource
 from em.channels.eastmoney.stock_connect.stock_connect_em import stock_connect_request
@@ -194,6 +215,21 @@ from em.channels.eastmoney.stock_connect.stock_hsgt_fund_min.stock_hsgt_fund_min
 )
 from em.channels.eastmoney.stock_connect.stock_hsgt_sh_hk_spot.stock_hsgt_sh_hk_spot_em import (
     stock_hsgt_sh_hk_spot_request,
+)
+from em.channels.eastmoney.us_market.us_famous_spot.us_famous_spot_em import (
+    us_famous_spot_request,
+)
+from em.channels.eastmoney.us_market.us_pink_spot.us_pink_spot_em import (
+    us_pink_spot_request,
+)
+from em.channels.eastmoney.us_market.us_stock_kline.us_stock_kline_em import (
+    us_stock_kline_request,
+)
+from em.channels.eastmoney.us_market.us_stock_min.us_stock_min_em import (
+    us_stock_min_request,
+)
+from em.channels.eastmoney.us_market.us_stock_spot.us_stock_spot_em import (
+    us_stock_spot_request,
 )
 
 __all__ = [
@@ -233,6 +269,8 @@ __all__ = [
     "fund_flow_request",
     "fund_holdings_request",
     "fund_list_request",
+    "hk_comparison_request",
+    "hk_financial_report_request",
     "hk_stock_list_request",
     "income_statement_request",
     "index_fund_flow_request",
@@ -242,12 +280,17 @@ __all__ = [
     "pledge_request",
     "shareholder_behavior_request",
     "shareholder_request",
+    "stock_a_stop_request",
+    "stock_ab_comparison_request",
     "stock_account_request",
+    "stock_ah_spot_request",
+    "stock_b_spot_request",
     "stock_balance_sheet_request",
     "stock_bid_ask_request",
     "stock_business_composition_request",
     "stock_cash_flow_statement_request",
     "stock_changes_request",
+    "stock_comment_request",
     "stock_company_event_request",
     "stock_connect_request",
     "stock_cyq_request",
@@ -275,4 +318,9 @@ __all__ = [
     "stock_valuation_request",
     "stock_zh_a_hist_pre_min_request",
     "trends_request",
+    "us_famous_spot_request",
+    "us_pink_spot_request",
+    "us_stock_kline_request",
+    "us_stock_min_request",
+    "us_stock_spot_request",
 ]

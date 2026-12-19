@@ -94,6 +94,7 @@ _GROUP_RULES = (
     (r"^board_", "ashare_boards"),
     (r"^index_", "ashare_indices"),
     (r"^hk_", "hk_market"),
+    (r"^us_", "us_market"),
     (r"^fund_", "fund_market"),
     (r"^shareholder", "ashare_shareholders"),
     (r"^pledge", "ashare_pledge"),

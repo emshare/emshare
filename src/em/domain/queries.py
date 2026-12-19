@@ -39,6 +39,69 @@ class KlineQuery:
 
 
 @dataclass(frozen=True)
+class UsKlineQuery:
+    """美股历史 K 线查询（显式 secid，日/周/月，前/后/不复权）。
+
+    ``secid`` 必须是 ``f13.f12`` 形式（如 ``105.NVDA``）；美元计价、成交量为股。
+    """
+
+    secid: str = "105.NVDA"
+    period: str = "day"  # day / week / month
+    adjust: str = "none"  # none / qfq / hfq
+    beg: str = "19700101"
+    end: str = "22220101"
+
+
+@dataclass(frozen=True)
+class UsMinuteQuery:
+    """美股最近窗口分钟查询（secid 形如 ``105.TSLA``，仅最近 5 个交易日）。
+
+    ``start_date`` / ``end_date`` 只对返回的最近窗口做本地筛选，不扩大窗口。
+    """
+
+    secid: str = "105.TSLA"
+    start_date: str | None = None
+    end_date: str | None = None
+
+
+@dataclass(frozen=True)
+class UsStockSpotQuery:
+    """美股全市场实时行情查询（当前仅 all 一个数据集）。"""
+
+    dataset: str = "all"
+
+
+@dataclass(frozen=True)
+class UsPinkSpotQuery:
+    """美股粉单市场行情查询（当前仅 all 一个数据集）。"""
+
+    dataset: str = "all"
+
+
+@dataclass(frozen=True)
+class UsFamousSpotQuery:
+    """知名美股类别查询（六类：tech/finance/medical_food/media/auto_energy/manufacturing_retail）。"""
+
+    category: str = "tech"
+
+
+@dataclass(frozen=True)
+class UsFinancialIndicatorQuery:
+    """美股历史主要指标查询（年报 / 单季报 / 累计季报，按 ticker 解析 SECUCODE）。"""
+
+    code: str = "TSLA"
+    dataset: str = "annual"  # annual / single / cumulative
+
+
+@dataclass(frozen=True)
+class UsFinancialReportQuery:
+    """美股三表查询（资产负债表/综合损益表/现金流量表 × 年报/单季报/累计季报）。"""
+
+    code: str = "TSLA"
+    dataset: str = "balance_annual"
+
+
+@dataclass(frozen=True)
 class TrendQuery:
     """分时行情（trends2，ndays 日分时）。"""
 
@@ -83,7 +146,17 @@ class HsgtFundMinQuery:
 
 @dataclass(frozen=True)
 class HsgtHkSpotQuery:
-    """港股通（沪>港）标的行情快照；无业务筛选参数，保留查询句柄以统一签名。"""
+    """港股通标的行情快照。
+
+    ``market``：``sh`` 沪港通（默认，保留既有行为）/ ``sz`` 深港通 / ``all`` 合并。
+    """
+
+    market: str = "sh"
+
+
+@dataclass(frozen=True)
+class HkFamousSpotQuery:
+    """知名港股实时行情快照；无业务筛选参数，保留查询句柄以统一签名。"""
 
 
 @dataclass(frozen=True)
@@ -592,6 +665,147 @@ class StockAccountQuery:
     """
 
     dataset: str = "stock_account"
+
+
+@dataclass(frozen=True)
+class StockCommentQuery:
+    """千股千评查询（数据中心）。
+
+    ``dataset``：``market`` 市场横截面 / ``desire`` 参与意愿 / ``focus`` 关注指数 /
+    ``score`` 历史评分 / ``institution`` 机构参与度。除 ``market`` 外必须提供 6 位 A 股代码。
+    """
+
+    dataset: str = "market"
+    code: str | None = None
+
+
+@dataclass(frozen=True)
+class StockHotRankQuery:
+    """个股人气榜查询。
+
+    ``dataset``：``rank`` 人气榜 / ``up`` 飙升榜 / ``history`` 历史趋势 /
+    ``profile`` 粉丝特征 / ``realtime`` 实时变动 / ``latest`` 最新排名 /
+    ``relate`` 相关股票 / ``keyword`` 热门关键词。除 ``rank``/``up`` 外必须提供
+    ``SZ`` / ``SH`` / ``BJ`` 前缀加 6 位代码。
+    """
+
+    dataset: str = "rank"
+    code: str = "SZ000665"
+
+
+@dataclass(frozen=True)
+class HkHotRankQuery:
+    """港股个股人气榜查询。
+
+    ``dataset``：``rank`` 人气榜前 100 名 / ``history`` 历史趋势 /
+    ``realtime`` 实时变动 / ``latest`` 最新排名。除 ``rank`` 外必须提供
+    5 位港股代码（保留前导零）。
+    """
+
+    dataset: str = "rank"
+    code: str = "00700"
+
+
+@dataclass(frozen=True)
+class HkProfileQuery:
+    """港股资料与最新指标查询。
+
+    ``dataset``：``security`` 证券资料 / ``company`` 公司资料 / ``dividend`` 分红派息 /
+    ``indicator`` 最新指标。必须提供 5 位港股代码（保留前导零）。
+    """
+
+    dataset: str = "security"
+    code: str = "03900"
+
+
+@dataclass(frozen=True)
+class HkComparisonQuery:
+    """港股同行比较查询。
+
+    ``dataset``：``growth`` 成长性比较 / ``valuation`` 估值比较 / ``scale`` 规模比较。
+    必须提供 5 位港股代码（保留前导零）。
+    """
+
+    dataset: str = "growth"
+    code: str = "03900"
+
+
+@dataclass(frozen=True)
+class HkFinancialIndicatorQuery:
+    """港股历史主要指标查询。
+
+    ``dataset``：``annual`` 年度（DATE_TYPE_CODE=001）/ ``period`` 全部报告期。
+    必须提供 5 位港股代码（保留前导零）。
+    """
+
+    dataset: str = "annual"
+    code: str = "00700"
+
+
+@dataclass(frozen=True)
+class HkFinancialReportQuery:
+    """港股三表查询。
+
+    ``dataset``：``balance`` 资产负债表 / ``income`` 利润表 / ``cashflow`` 现金流量表，
+    后缀 ``_annual`` 年度（DATE_TYPE_CODE=001）或 ``_period`` 全部报告期。
+    必须提供 5 位港股代码（保留前导零）。
+    """
+
+    dataset: str = "balance_annual"
+    code: str = "00700"
+
+
+@dataclass(frozen=True)
+class StockAbComparisonQuery:
+    """AB 股比价快照查询（全部 AB 股比价，当前仅 all 一个数据集）。"""
+
+    dataset: str = "all"
+
+
+@dataclass(frozen=True)
+class StockAhSpotQuery:
+    """AH 股比价实时行情查询（全部 A+H，延迟约 15 分钟，当前仅 all 一个数据集）。"""
+
+    dataset: str = "all"
+
+
+@dataclass(frozen=True)
+class StockBSpotQuery:
+    """沪深 B 股实时行情查询（当前仅 all 一个数据集）。"""
+
+    dataset: str = "all"
+
+
+@dataclass(frozen=True)
+class StockAStopQuery:
+    """两网及退市当前板块行情查询（非全部历史退市名录，当前仅 all 一个数据集）。"""
+
+    dataset: str = "all"
+
+
+@dataclass(frozen=True)
+class StockNewsQuery:
+    """东方财富资讯查询。
+
+    ``dataset``：``breakfast`` 财经早餐 / ``global`` 全球财经快讯 /
+    ``stock`` 个股新闻。``stock`` 必须提供 ``keyword``。
+    """
+
+    dataset: str = "breakfast"
+    keyword: str | None = None
+
+
+@dataclass(frozen=True)
+class StockAnalystQuery:
+    """东方财富分析师查询。
+
+    ``dataset``：``rank`` 年度排行 / ``latest`` 最新跟踪成分股 /
+    ``history`` 历史跟踪成分股 / ``index`` 历史指数。
+    """
+
+    dataset: str = "rank"
+    year: str = "2024"
+    analyst_id: str = "11000200926"
 
 
 @dataclass(frozen=True)

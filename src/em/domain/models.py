@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Any, Generic, TypeVar
 
-from em.domain.units import Hkd, Lot, Pct, Point, Shares, Yuan
+from em.domain.units import Hkd, Lot, Pct, Point, Shares, Usd, Yuan
 
 T = TypeVar("T")
 
@@ -56,6 +56,60 @@ class KlineSeries:
     period: str  # day / week / month / 5m / 15m / 30m / 60m
     adjust: str  # qfq / hfq / none
     items: tuple[Kline, ...]
+
+
+@dataclass(frozen=True)
+class UsKline:
+    """美股单根 K 线：价格与成交额为美元，成交量单位为股，比率为 %。"""
+
+    date: str
+    open: Usd = None
+    close: Usd = None
+    high: Usd = None
+    low: Usd = None
+    volume: Shares = None
+    amount: Usd = None
+    amplitude: Pct = None
+    change_pct: Pct = None
+    change: Usd = None
+    turnover_rate: Pct = None
+
+
+@dataclass(frozen=True)
+class UsKlineSeries:
+    """美股证券在区间内的 K 线序列；美元计价、成交量为股。"""
+
+    code: str
+    name: str
+    market: int | None
+    period: str  # day / week / month
+    adjust: str  # none / qfq / hfq
+    items: tuple[UsKline, ...]
+
+
+@dataclass(frozen=True)
+class UsMinutePoint:
+    """美股一分钟行情：价格为美元，成交量为股，时间为北京时间文本。"""
+
+    time: str
+    open: Usd = None
+    close: Usd = None
+    high: Usd = None
+    low: Usd = None
+    volume: Shares = None
+    amount: Usd = None
+    price: Usd = None
+
+
+@dataclass(frozen=True)
+class UsMinuteSeries:
+    """美股最近窗口分钟序列；仅返回上游最近的交易日窗口。"""
+
+    code: str
+    name: str
+    market: int | None
+    pre_close: Usd
+    items: tuple[UsMinutePoint, ...]
 
 
 @dataclass(frozen=True)

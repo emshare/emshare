@@ -35,6 +35,23 @@ _DOCS = {
     "stock_goodwill_em": "docs/interfaces/eastmoney/ashare_company_analysis/stock_goodwill_em.md",
     "stock_peer_comparison_em": "docs/interfaces/eastmoney/ashare_company_analysis/stock_peer_comparison_em.md",
     "stock_account_em": "docs/interfaces/eastmoney/ashare_market/stock_account_em.md",
+    "stock_comment_em": "docs/interfaces/eastmoney/ashare_stocks/stock_comment_em.md",
+    "stock_hot_rank_em": "docs/interfaces/eastmoney/ashare_stocks/stock_hot_rank_em.md",
+    "stock_news_em": "docs/interfaces/eastmoney/ashare_stocks/stock_news_em.md",
+    "stock_analyst_em": "docs/interfaces/eastmoney/ashare_stocks/stock_analyst_em.md",
+    "hk_hot_rank_em": "docs/interfaces/eastmoney/hk_market/hk_hot_rank_em.md",
+    "hk_profile_em": "docs/interfaces/eastmoney/hk_market/hk_profile_em.md",
+    "hk_comparison_em": "docs/interfaces/eastmoney/hk_market/hk_comparison_em.md",
+    "hk_financial_indicator_em": "docs/interfaces/eastmoney/hk_market/hk_financial_indicator_em.md",
+    "hk_financial_report_em": "docs/interfaces/eastmoney/hk_market/hk_financial_report_em.md",
+    "stock_ab_comparison_em": "docs/interfaces/eastmoney/ashare_stocks/stock_ab_comparison_em.md",
+    "stock_ah_spot_em": "docs/interfaces/eastmoney/ashare_stocks/stock_ah_spot_em.md",
+    "stock_b_spot_em": "docs/interfaces/eastmoney/ashare_stocks/stock_b_spot_em.md",
+    "stock_a_stop_em": "docs/interfaces/eastmoney/ashare_stocks/stock_a_stop_em.md",
+    "us_financial_indicator_em": "docs/interfaces/eastmoney/us_market/us_financial_indicator_em.md",
+    "us_financial_report_em": "docs/interfaces/eastmoney/us_market/us_financial_report_em.md",
+    "us_stock_spot_em": "docs/interfaces/eastmoney/us_market/us_stock_spot_em.md",
+    "us_pink_spot_em": "docs/interfaces/eastmoney/us_market/us_pink_spot_em.md",
 }
 
 

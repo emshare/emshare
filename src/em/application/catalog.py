@@ -944,6 +944,16 @@ _DATA_RECORD_PAGE_FIELDS = (
         "翻完全部页的记录，保留上游排序；每项可用 as_dict() 读取",
     ),
 )
+_SORTED_DATA_RECORD_PAGE_FIELDS = (
+    ("fields", "tuple[str, ...]", "—", "当前 dataset 的领域字段顺序"),
+    ("total", "int", "—", "上游记录总数"),
+    (
+        "items",
+        "tuple[DataRecord, ...]",
+        "—",
+        "翻完全部页并按 f3 降序重编号的记录（空值排后）；每项可用 as_dict() 读取",
+    ),
+)
 _RECORD_PAGE_CONTAINER_FIELDS = (
     ("fields", "tuple[str, ...]", "—", "当前结果的领域字段顺序"),
     ("total", "int", "—", "上游查询的总记录数"),
@@ -1087,6 +1097,44 @@ _TREND_SERIES_FIELDS = (
     ("pre_price", "float | None", "元", "昨结算 / 盘前价"),
     ("ndays", "int", "—", "分时天数"),
     ("items", "tuple[Trend, ...]", "—", "分时点序列，按时间升序"),
+)
+_US_KLINE_FIELDS = (
+    ("date", "str", "—", "交易日期 YYYY-MM-DD"),
+    ("open", "float | None", "美元", "开盘价"),
+    ("close", "float | None", "美元", "收盘价"),
+    ("high", "float | None", "美元", "最高价"),
+    ("low", "float | None", "美元", "最低价"),
+    ("volume", "float | None", "股", "成交量（股，不是手）"),
+    ("amount", "float | None", "美元", "成交额"),
+    ("amplitude", "float | None", "%", "振幅"),
+    ("change_pct", "float | None", "%", "涨跌幅"),
+    ("change", "float | None", "美元", "涨跌额"),
+    ("turnover_rate", "float | None", "%", "换手率"),
+)
+_US_KLINE_SERIES_FIELDS = (
+    ("code", "str", "—", "股票代码（ticker，如 NVDA）"),
+    ("name", "str", "—", "证券简称"),
+    ("market", "int | None", "—", "行情市场号 f13（如 105）"),
+    ("period", "str", "—", "实际生效周期 day / week / month"),
+    ("adjust", "str", "—", "实际生效复权 none / qfq / hfq"),
+    ("items", "tuple[UsKline, ...]", "—", "K 线序列，按日期升序"),
+)
+_US_MIN_FIELDS = (
+    ("time", "str", "—", "时间（北京时间，YYYY-MM-DD HH:MM）"),
+    ("open", "float | None", "美元", "该分钟开盘"),
+    ("close", "float | None", "美元", "该分钟收盘"),
+    ("high", "float | None", "美元", "该分钟最高"),
+    ("low", "float | None", "美元", "该分钟最低"),
+    ("volume", "float | None", "股", "成交量（股，不是手）"),
+    ("amount", "float | None", "美元", "成交额"),
+    ("price", "float | None", "美元", "最新价"),
+)
+_US_MIN_SERIES_FIELDS = (
+    ("code", "str", "—", "股票代码（ticker，如 TSLA）"),
+    ("name", "str", "—", "证券简称"),
+    ("market", "int | None", "—", "行情市场号 f13（如 105）"),
+    ("pre_close", "float | None", "美元", "昨收"),
+    ("items", "tuple[UsMinutePoint, ...]", "—", "最近窗口分钟点，按时间升序"),
 )
 _INDEX_LIST_PAGE_FIELDS = (
     ("total", "int", "—", "该系列指数总数"),
@@ -1974,7 +2022,7 @@ _INTERFACES: tuple[Interface, ...] = (
         inputs=(
             Param("sort", "str", False, '"f3"', "排序字段（上游 f* 字段名）"),
             Param("page", "int", False, "1", "页码，从 1 起"),
-            Param("size", "int", False, "20", "每页条数，上游上限 50"),
+            Param("size", "int", False, "20", "每页条数，范围 1–100；上游上限 100"),
             Param(
                 "scope",
                 "str",
@@ -2028,6 +2076,64 @@ _INTERFACES: tuple[Interface, ...] = (
             "assert [q.code for q in page.items] == sorted(q.code for q in page.items)"
         ),
         dataframe_variant="df_stock_list_all_em",
+    ),
+    Interface(
+        name="us_stock_kline_em",
+        category="kline",
+        desc="美股历史 K 线（显式 secid，日/周/月，前/后/不复权；美元价格、成交量股）",
+        documented=True,
+        inputs=(
+            Param("secid", "str", False, '"105.NVDA"', "美股代码 f13.f12，如 105.NVDA / 105.BRK_A"),
+            Param("period", "str", False, '"day"', "周期：day 日 / week 周 / month 月，非法值报错"),
+            Param(
+                "adjust",
+                "str",
+                False,
+                '"none"',
+                "复权：none 不复权 / qfq 前复权 / hfq 后复权，非法值报错",
+            ),
+            Param("beg", "str", False, '"19700101"', "起始日期 YYYYMMDD，0 表示不限"),
+            Param("end", "str", False, '"22220101"', "结束日期 YYYYMMDD"),
+        ),
+        outputs=tuple(Field(*f) for f in _US_KLINE_FIELDS),
+        container_fields=tuple(Field(*f) for f in _US_KLINE_SERIES_FIELDS),
+        example=(
+            "from em import us_stock_kline_em\n"
+            "from em.domain.queries import UsKlineQuery\n\n"
+            "series = us_stock_kline_em(\n"
+            '    UsKlineQuery(secid="105.NVDA", period="day", adjust="qfq", beg="20240601", end="20240620")\n'
+            ")\n"
+            "print(series.code, series.name, len(series.items))\n"
+            "for k in series.items[:2]:\n"
+            "    print(k.date, k.open, k.close, k.change_pct)"
+        ),
+        dataframe_variant="df_us_stock_kline_em",
+    ),
+    Interface(
+        name="us_stock_min_em",
+        category="trends",
+        desc="美股最近窗口分钟行情（北京时间，仅最近 5 个交易日；美元价格、成交量股）",
+        documented=True,
+        inputs=(
+            Param("secid", "str", False, '"105.TSLA"', "美股代码 f13.f12，如 105.TSLA"),
+            Param(
+                "start_date", "str | None", False, "None", "本地筛选开始时间 YYYY-MM-DD HH:MM[:SS]"
+            ),
+            Param(
+                "end_date", "str | None", False, "None", "本地筛选结束时间 YYYY-MM-DD HH:MM[:SS]"
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _US_MIN_FIELDS),
+        container_fields=tuple(Field(*f) for f in _US_MIN_SERIES_FIELDS),
+        example=(
+            "from em import us_stock_min_em\n"
+            "from em.domain.queries import UsMinuteQuery\n\n"
+            'series = us_stock_min_em(UsMinuteQuery(secid="105.TSLA"))\n'
+            "print(series.code, series.name, len(series.items))\n"
+            "for t in series.items[:2]:\n"
+            "    print(t.time, t.open, t.close, t.price)"
+        ),
+        dataframe_variant="df_us_stock_min_em",
     ),
     Interface(
         name="stock_kline_em",
@@ -2310,6 +2416,190 @@ _INTERFACES: tuple[Interface, ...] = (
             "    print(i.code, i.market, i.name, i.price, i.change_pct)"
         ),
         dataframe_variant="df_index_list_em",
+    ),
+    Interface(
+        name="hk_hot_rank_em",
+        category="hk",
+        desc="港股个股人气榜：榜单、历史趋势、实时变动与最新排名；由 dataset 和 code 选择口径",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"rank"',
+                "rank 人气榜前 100 名 / history 历史趋势 / realtime 实时变动 / latest 最新排名",
+            ),
+            Param(
+                "code",
+                "str",
+                False,
+                '"00700"',
+                "5 位港股代码（保留前导零）；rank 不使用",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import hk_hot_rank_em\n"
+            "from em.domain.queries import HkHotRankQuery\n\n"
+            'page = hk_hot_rank_em(HkHotRankQuery(dataset="rank"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_hk_hot_rank_em",
+    ),
+    Interface(
+        name="hk_comparison_em",
+        category="hk",
+        desc="港股同行比较：成长性、估值与规模比较；由 dataset 和 code 选择口径",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"growth"',
+                "growth 成长性比较 / valuation 估值比较 / scale 规模比较",
+            ),
+            Param(
+                "code",
+                "str",
+                False,
+                '"03900"',
+                "5 位港股代码（保留前导零）",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import hk_comparison_em\n"
+            "from em.domain.queries import HkComparisonQuery\n\n"
+            'page = hk_comparison_em(HkComparisonQuery(dataset="growth", code="03900"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_hk_comparison_em",
+    ),
+    Interface(
+        name="hk_famous_spot_em",
+        category="hk",
+        desc="知名港股实时行情快照（价格与成交额港元、成交量股，单页上限 100 条自动翻完）",
+        documented=True,
+        inputs=(
+            Param(
+                "query",
+                "HkFamousSpotQuery | None",
+                False,
+                "None",
+                "无业务筛选参数，仅用于统一查询签名",
+            ),
+            Param("settings", "Settings | None", False, "None", "留空从环境变量读取"),
+        ),
+        outputs=tuple(Field(*f) for f in _HK_STOCK_LIST_FIELDS),
+        container_fields=tuple(Field(*f) for f in _HK_STOCK_PAGE_FIELDS),
+        example=(
+            "from em import hk_famous_spot_em\n"
+            "from em.domain.queries import HkFamousSpotQuery\n"
+            "\n"
+            "page = hk_famous_spot_em(HkFamousSpotQuery())\n"
+            "print(page.total, len(page.items))\n"
+            "for q in page.items[:3]:\n"
+            "    print(q.code, q.name, q.price, q.change_pct)"
+        ),
+        dataframe_variant="df_hk_famous_spot_em",
+    ),
+    Interface(
+        name="hk_financial_indicator_em",
+        category="hk",
+        desc="港股历史主要指标：年度或全部报告期；由 dataset 和 code 选择口径，币种取同报告期摘要",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"annual"',
+                "annual 年度（DATE_TYPE_CODE=001）/ period 全部报告期",
+            ),
+            Param(
+                "code",
+                "str",
+                False,
+                '"00700"',
+                "5 位港股代码（保留前导零）",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import hk_financial_indicator_em\n"
+            "from em.domain.queries import HkFinancialIndicatorQuery\n\n"
+            'page = hk_financial_indicator_em(HkFinancialIndicatorQuery(dataset="annual"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_hk_financial_indicator_em",
+    ),
+    Interface(
+        name="hk_financial_report_em",
+        category="hk",
+        desc="港股三表：资产负债表、利润表与现金流量表；按报表类型与年度/报告期选择",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"balance_annual"',
+                "balance_annual / balance_period / income_annual / income_period / "
+                "cashflow_annual / cashflow_period",
+            ),
+            Param(
+                "code",
+                "str",
+                False,
+                '"00700"',
+                "5 位港股代码（保留前导零）",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import hk_financial_report_em\n"
+            "from em.domain.queries import HkFinancialReportQuery\n\n"
+            'page = hk_financial_report_em(HkFinancialReportQuery(dataset="balance_annual"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_hk_financial_report_em",
+    ),
+    Interface(
+        name="hk_profile_em",
+        category="hk",
+        desc="港股资料与最新指标：证券资料、公司资料、分红派息与最新指标；由 dataset 和 code 选择口径",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"security"',
+                "security 证券资料 / company 公司资料 / dividend 分红派息 / indicator 最新指标",
+            ),
+            Param(
+                "code",
+                "str",
+                False,
+                '"03900"',
+                "5 位港股代码（保留前导零）",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import hk_profile_em\n"
+            "from em.domain.queries import HkProfileQuery\n\n"
+            'page = hk_profile_em(HkProfileQuery(dataset="security", code="03900"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_hk_profile_em",
     ),
     Interface(
         name="hk_stock_list_em",
@@ -3577,7 +3867,7 @@ _INTERFACES: tuple[Interface, ...] = (
     Interface(
         name="stock_hsgt_sh_hk_spot_em",
         category="stock_connect",
-        desc="港股通（沪>港）全部标的行情快照（价格港元、成交量股、成交额港元）",
+        desc="港股通全部标的行情快照（支持沪港通/深港通/合并，价格港元、成交量股、成交额港元）",
         documented=True,
         inputs=(
             Param(
@@ -3585,7 +3875,7 @@ _INTERFACES: tuple[Interface, ...] = (
                 "HsgtHkSpotQuery | None",
                 False,
                 "None",
-                "无业务筛选参数，仅用于统一查询签名",
+                "market：sh 沪港通（默认）/ sz 深港通 / all 合并；仅用于统一签名",
             ),
             Param("settings", "Settings | None", False, "None", "留空从环境变量读取"),
         ),
@@ -3626,6 +3916,297 @@ _INTERFACES: tuple[Interface, ...] = (
             "print(page.items[-1].as_dict())"
         ),
         dataframe_variant="df_stock_account_em",
+    ),
+    Interface(
+        name="stock_ab_comparison_em",
+        category="stock",
+        desc="AB 股比价：全部 AB 股成对行情；A 股人民币、B 股沪市美元/深市港元，比价取源站值",
+        documented=True,
+        inputs=(Param("dataset", "str", False, '"all"', "all 全部 AB 股比价"),),
+        outputs=tuple(Field(*f) for f in _SORTED_DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_ab_comparison_em\n"
+            "from em.domain.queries import StockAbComparisonQuery\n\n"
+            'page = stock_ab_comparison_em(StockAbComparisonQuery(dataset="all"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_ab_comparison_em",
+    ),
+    Interface(
+        name="stock_ah_spot_em",
+        category="stock",
+        desc="AH 股比价实时行情：A 股人民币、H 股港元，延迟约 15 分钟；含比价与溢价",
+        documented=True,
+        inputs=(Param("dataset", "str", False, '"all"', "all 全部 AH 股比价"),),
+        outputs=tuple(Field(*f) for f in _SORTED_DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_ah_spot_em\n"
+            "from em.domain.queries import StockAhSpotQuery\n\n"
+            'page = stock_ah_spot_em(StockAhSpotQuery(dataset="all"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_ah_spot_em",
+    ),
+    Interface(
+        name="stock_b_spot_em",
+        category="stock",
+        desc="B 股实时行情：沪 B 美元/深 B 港元，成交量手、成交额本地币种；停牌无成交为空",
+        documented=True,
+        inputs=(Param("dataset", "str", False, '"all"', "all 全部沪深 B 股"),),
+        outputs=tuple(Field(*f) for f in _SORTED_DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_b_spot_em\n"
+            "from em.domain.queries import StockBSpotQuery\n\n"
+            'page = stock_b_spot_em(StockBSpotQuery(dataset="all"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_b_spot_em",
+    ),
+    Interface(
+        name="stock_a_stop_em",
+        category="stock",
+        desc="两网及退市当前板块行情：非全部历史退市名录，价格与成交额人民币、成交量手",
+        documented=True,
+        inputs=(Param("dataset", "str", False, '"all"', "all 两网及退市当前板块"),),
+        outputs=tuple(Field(*f) for f in _SORTED_DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_a_stop_em\n"
+            "from em.domain.queries import StockAStopQuery\n\n"
+            'page = stock_a_stop_em(StockAStopQuery(dataset="all"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_a_stop_em",
+    ),
+    Interface(
+        name="stock_comment_em",
+        category="stock",
+        desc="千股千评：市场横截面、参与意愿、关注指数、历史评分与机构参与度；由 dataset 和 code 选择口径",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"market"',
+                "market 市场横截面（无需 code）/ desire 参与意愿 / focus 关注指数 / "
+                "score 历史评分 / institution 机构参与度",
+            ),
+            Param(
+                "code",
+                "str | None",
+                False,
+                "None",
+                "6 位 A 股代码；除 market 外必填",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_comment_em\n"
+            "from em.domain.queries import StockCommentQuery\n\n"
+            'page = stock_comment_em(StockCommentQuery(dataset="desire", code="600000"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_comment_em",
+    ),
+    Interface(
+        name="stock_news_em",
+        category="research",
+        desc="东方财富资讯：财经早餐、全球财经快讯与个股新闻搜索；由 dataset 和 keyword 选择来源",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"breakfast"',
+                "breakfast 财经早餐 / global 全球财经快讯 / stock 个股新闻",
+            ),
+            Param(
+                "keyword",
+                "str | None",
+                False,
+                "None",
+                "个股新闻关键词；stock dataset 必填",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_news_em\n"
+            "from em.domain.queries import StockNewsQuery\n\n"
+            'page = stock_news_em(StockNewsQuery(dataset="breakfast"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_news_em",
+    ),
+    Interface(
+        name="stock_analyst_em",
+        category="research",
+        desc="东方财富分析师：年度排行、最新/历史跟踪成分股与历史指数；由 dataset、year 和 analyst_id 选择口径",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"rank"',
+                "rank 年度排行 / latest 最新跟踪成分股 / history 历史跟踪成分股 / index 历史指数",
+            ),
+            Param("year", "str", False, '"2024"', "rank 的年度"),
+            Param("analyst_id", "str", False, '"11000200926"', "详情 dataset 的分析师 ID"),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_analyst_em\n"
+            "from em.domain.queries import StockAnalystQuery\n\n"
+            'page = stock_analyst_em(StockAnalystQuery(dataset="rank", year="2024"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_analyst_em",
+    ),
+    Interface(
+        name="stock_hot_rank_em",
+        category="stock",
+        desc="个股人气榜：榜单、飙升、历史趋势、粉丝特征、实时、最新、相关股票与热词；由 dataset 和 code 选择口径",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"rank"',
+                "rank 人气榜 / up 飙升榜 / history 历史趋势 / profile 粉丝特征 / "
+                "realtime 实时变动 / latest 最新排名 / relate 相关股票 / keyword 热门关键词",
+            ),
+            Param(
+                "code",
+                "str",
+                False,
+                '"SZ000665"',
+                "SZ/SH/BJ 加 6 位代码；rank/up 不使用",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import stock_hot_rank_em\n"
+            "from em.domain.queries import StockHotRankQuery\n\n"
+            'page = stock_hot_rank_em(StockHotRankQuery(dataset="rank"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_stock_hot_rank_em",
+    ),
+    Interface(
+        name="us_stock_spot_em",
+        category="stock",
+        desc="美股全市场实时行情：全部 140 页自动翻完，代码 f13.f12，价格美元、成交量股",
+        documented=True,
+        inputs=(Param("dataset", "str", False, '"all"', "all 全部美股行情"),),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import us_stock_spot_em\n"
+            "from em.domain.queries import UsStockSpotQuery\n\n"
+            'page = us_stock_spot_em(UsStockSpotQuery(dataset="all"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_us_stock_spot_em",
+    ),
+    Interface(
+        name="us_famous_spot_em",
+        category="stock",
+        desc="知名美股六类行情：科技/金融/医药食品/媒体/汽车能源/制造零售，代码 f13.f12、美元",
+        documented=True,
+        inputs=(
+            Param(
+                "category",
+                "str",
+                False,
+                '"tech"',
+                "tech/finance/medical_food/media/auto_energy/manufacturing_retail 或六类中文名",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import us_famous_spot_em\n"
+            "from em.domain.queries import UsFamousSpotQuery\n\n"
+            'page = us_famous_spot_em(UsFamousSpotQuery(category="tech"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_us_famous_spot_em",
+    ),
+    Interface(
+        name="us_pink_spot_em",
+        category="stock",
+        desc="美股粉单市场行情：10 页自动翻完，fltt=1 下价格÷1000、涨跌幅÷100 还原，代码 f13.f12",
+        documented=True,
+        inputs=(Param("dataset", "str", False, '"all"', "all 全部粉单市场行情"),),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import us_pink_spot_em\n"
+            "from em.domain.queries import UsPinkSpotQuery\n\n"
+            'page = us_pink_spot_em(UsPinkSpotQuery(dataset="all"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_us_pink_spot_em",
+    ),
+    Interface(
+        name="us_financial_indicator_em",
+        category="financial_statements",
+        desc="美股历史主要指标：年报/单季报/累计季报；由 dataset 和 code 选择，普通与下划线 ticker 双分支",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"annual"',
+                "annual 年报 / single 单季报 / cumulative 累计季报",
+            ),
+            Param("code", "str", False, '"TSLA"', "美股 ticker（如 TSLA、BRK_A，不接受点号形式）"),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import us_financial_indicator_em\n"
+            "from em.domain.queries import UsFinancialIndicatorQuery\n\n"
+            'page = us_financial_indicator_em(UsFinancialIndicatorQuery(code="TSLA", dataset="annual"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_us_financial_indicator_em",
+    ),
+    Interface(
+        name="us_financial_report_em",
+        category="financial_statements",
+        desc="美股三表：资产负债表/综合损益表/现金流量表 × 年报/单季报/累计季报；由 dataset 和 code 选择",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"balance_annual"',
+                "balance/income/cashflow 与 annual/single/cumulative 组合（9 个数据集）",
+            ),
+            Param("code", "str", False, '"TSLA"', "美股 ticker（如 TSLA、BRK_A，不接受点号形式）"),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import us_financial_report_em\n"
+            "from em.domain.queries import UsFinancialReportQuery\n\n"
+            'page = us_financial_report_em(UsFinancialReportQuery(code="TSLA", dataset="balance_annual"))\n'
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_us_financial_report_em",
     ),
     Interface(
         name="stock_financial_indicator_em",
@@ -4222,6 +4803,12 @@ _PAGING: dict[str, Paging] = {
     "earnings_schedule_em": _paging("paginated", 500),
     "fund_holdings_em": _paging("paginated", 500),
     "fund_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
+    "hk_comparison_em": _paging("paginated", 500),
+    "hk_famous_spot_em": _paging("paginated", 100, default=100),
+    "hk_financial_indicator_em": _paging("per_dataset", 500),
+    "hk_financial_report_em": _paging("paginated", 500),
+    "hk_hot_rank_em": _paging("per_dataset", 100),
+    "hk_profile_em": _paging("per_dataset", 500),
     "hk_stock_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
     "income_statement_em": _paging("paginated", 500),
     "index_fund_flow_em": _paging("single_call"),
@@ -4237,11 +4824,24 @@ _PAGING: dict[str, Paging] = {
     "stock_peer_comparison_em": _paging("single_call"),
     "stock_connect_em": _paging("per_dataset", 500, 1000, 2000),
     "stock_account_em": _paging("paginated", 500),
+    "stock_a_stop_em": _paging("paginated", 100, default=100),
+    "stock_ab_comparison_em": _paging("paginated", 100, default=100),
+    "stock_ah_spot_em": _paging("paginated", 100, default=100),
+    "stock_b_spot_em": _paging("paginated", 100, default=100),
+    "stock_comment_em": _paging("per_dataset", 30, 500),
+    "stock_hot_rank_em": _paging("per_dataset", 100),
+    "stock_news_em": _paging("per_dataset", 100, 200),
+    "stock_analyst_em": _paging("per_dataset", 50, 500),
     "stock_cyq_em": _paging("single_call"),
     "stock_hsgt_fund_min_em": _paging("single_call"),
     "stock_hsgt_sh_hk_spot_em": _paging("paginated", 100, default=100),
     "stock_intraday_em": _paging("single_call"),
     "stock_dividend_em": _paging("paginated", 500),
+    "us_famous_spot_em": _paging("single_call"),
+    "us_pink_spot_em": _paging("paginated", 100, default=100),
+    "us_stock_spot_em": _paging("paginated", 100, default=100),
+    "us_financial_indicator_em": _paging("per_dataset", 500),
+    "us_financial_report_em": _paging("paginated", 500),
     "stock_financial_indicator_em": _paging("paginated", 50),
     "stock_balance_sheet_em": _paging("paginated", 500),
     "stock_income_statement_em": _paging("paginated", 500),
@@ -4254,6 +4854,8 @@ _PAGING: dict[str, Paging] = {
     "stock_info_em": _paging("single_call"),
     "stock_issuance_em": _paging("paginated", 500),
     "stock_kline_em": _paging("single_call"),
+    "us_stock_kline_em": _paging("single_call"),
+    "us_stock_min_em": _paging("single_call"),
     "stock_limit_pool_em": _paging("single_call"),
     "stock_list_all_em": _paging("paginated", 100, default=100),
     "stock_list_em": _paging("paginated", 20, 100, default=20, automatic=False),

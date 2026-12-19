@@ -322,22 +322,22 @@ def test_list_categories() -> None:
         {"类目": "company_event", "接口数": 1},
         {"类目": "corporate_action", "接口数": 4},
         {"类目": "earnings", "接口数": 4},
-        {"类目": "financial_statements", "接口数": 9},
+        {"类目": "financial_statements", "接口数": 11},
         {"类目": "fund", "接口数": 2},
         {"类目": "fund_flow", "接口数": 7},
-        {"类目": "hk", "接口数": 1},
+        {"类目": "hk", "接口数": 7},
         {"类目": "index", "接口数": 1},
         {"类目": "issuance", "接口数": 1},
-        {"类目": "kline", "接口数": 2},
+        {"类目": "kline", "接口数": 3},
         {"类目": "market", "接口数": 2},
         {"类目": "notice", "接口数": 1},
         {"类目": "pledge", "接口数": 1},
         {"类目": "pool", "接口数": 1},
-        {"类目": "research", "接口数": 3},
+        {"类目": "research", "接口数": 5},
         {"类目": "shareholder", "接口数": 2},
-        {"类目": "stock", "接口数": 4},
+        {"类目": "stock", "接口数": 13},
         {"类目": "stock_connect", "接口数": 3},
-        {"类目": "trends", "接口数": 3},
+        {"类目": "trends", "接口数": 4},
     ]
 
 
@@ -361,7 +361,16 @@ def test_interface_info_index_list() -> None:
 
 def test_search_hk_stock_list_by_keyword() -> None:
     rows = search("港股")
-    assert rows and rows[0]["接口名"] == "hk_stock_list_em"
+    names = [row["接口名"] for row in rows]
+    assert "hk_stock_list_em" in names
+    assert {
+        "hk_hot_rank_em",
+        "hk_profile_em",
+        "hk_comparison_em",
+        "hk_financial_indicator_em",
+        "hk_financial_report_em",
+        "hk_famous_spot_em",
+    } <= set(names)
 
 
 def test_interface_info_hk_stock_list() -> None:
@@ -713,7 +722,7 @@ def test_interface_info_financials_cover_model_fields(
     assert [f["name"] for f in info["outputs"]] == [f.name for f in fields(getattr(models, model))]
     assert all(f["unit"] in ("元", "%", "—") and f["desc"] for f in info["outputs"])
     assert f"{name}(" in info["example"]
-    assert search(keyword)[0]["接口名"] == name
+    assert name in [row["接口名"] for row in search(keyword)]
 
 
 def test_financials_scope_param_lists_every_value() -> None:
@@ -724,7 +733,7 @@ def test_financials_scope_param_lists_every_value() -> None:
     units = {f["name"]: f["unit"] for f in interface_info("cash_flow_statement_em")["outputs"]}
     assert units["operating_net"] == "元" and units["operating_net_share"] == "%"
     assert len(search("earnings", category="earnings")) == 4
-    assert len(search("statement", category="financial_statements")) == 9  # 类目名也参与匹配
+    assert len(search("statement", category="financial_statements")) == 11  # 类目名也参与匹配
 
 
 def test_search_board_kline_by_keyword() -> None:

@@ -1,4 +1,8 @@
-"""沪深京 A 股列表 scope 筛选的请求构建行为锁（不触网）。"""
+"""沪深京 A 股列表 scope 筛选与分页上限行为锁（证据读取，不触网）。"""
+
+import hashlib
+import json
+from pathlib import Path
 
 import pytest
 
@@ -68,3 +72,54 @@ def test_stock_list_request_rejects_invalid_pagination() -> None:
     ):
         with pytest.raises(ValueError):
             stock_list_request(query)
+
+
+def test_stock_list_request_enforces_live_verified_page_size_limit() -> None:
+    request = stock_list_request(MarketQuery(size=100))
+    assert request.params()["pz"] == "100"
+
+    with pytest.raises(ValueError, match="不能超过 100"):
+        stock_list_request(MarketQuery(size=101))
+
+
+def test_page_size_boundary_fixture_preserves_live_responses() -> None:
+    fixture_path = (
+        Path(__file__).resolve().parents[1]
+        / "fixtures/eastmoney/stock_list_page_size_boundary.json"
+    )
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    assert fixture["_provenance"]["source"] == "EastMoney pushguest clist"
+    cases = {case["query"]["size"]: case for case in fixture["cases"]}
+    assert set(cases) == {100, 101}
+
+    responses: dict[int, list[dict[str, object]]] = {}
+    for size, case in cases.items():
+        raw = case["response_body"]
+        assert hashlib.sha256(raw.encode("utf-8")).hexdigest() == case["response_sha256"]
+        request = case["request"]
+        assert request["url"] == "https://pushguest.eastmoney.com/api/qt/clist/get"
+        params = request["params"]
+        assert set(params) == {
+            "np",
+            "fltt",
+            "invt",
+            "fs",
+            "fields",
+            "fid",
+            "pn",
+            "pz",
+            "po",
+            "dect",
+            "ut",
+            "wbp2u",
+        }
+        assert params["pz"] == str(size)
+        assert case["query"] == {"size": size}
+        assert case["captured_at_utc"]
+        payload = json.loads(raw)
+        rows = payload["data"]["diff"]
+        assert len(rows) == case["mapped_items"] == 100
+        assert payload["data"]["total"] == case["total"] == 5586
+        responses[size] = rows
+
+    assert [row["f12"] for row in responses[100]] == [row["f12"] for row in responses[101]]
