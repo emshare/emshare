@@ -798,6 +798,10 @@ def test_init_env_writes_the_packaged_template(empty_cwd, capsys) -> None:
     assert str(target) in out
     assert "EM_PROXY_API" in out
     assert "EM_PROXY_NUM" in out
+    assert "https://www.xiequ.cn/index.html?f0b90f67" in out
+    assert "1000 个免费短效 IP" in out
+    assert "深度优化" in out
+    assert "https://www.xiequ.cn/index.html?f0b90f67" in target.read_text(encoding="utf-8")
 
 
 @pytest.mark.skipif(not hasattr(__import__("os"), "getuid"), reason="POSIX 权限位")

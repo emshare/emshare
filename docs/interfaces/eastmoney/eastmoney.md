@@ -355,7 +355,7 @@ print(tables["outputs"])
 
 ## 配置
 
-运行期配置从环境变量读取，构造期 fail-fast 校验。`import em` 时会自动把运行目录下 `.env` 里 `EM_` 开头的变量读进环境（已设置的优先；`EM_ENV_FILE` 可指定路径或设为 `none` 关闭），`emshare --init-env` 可生成带逐项说明的模板：
+运行期配置从环境变量读取，构造期 fail-fast 校验。`import em` 时会自动把运行目录下 `.env` 里 `EM_` 开头的变量读进环境（已设置的优先；`EM_ENV_FILE` 可指定路径或设为 `none` 关闭），`emshare --init-env` 可生成带逐项说明的模板。动态代理可在携趣注册（<https://www.xiequ.cn/index.html?f0b90f67>），已针对携趣渠道做深度优化；注册后每天有 1000 个免费短效 IP 可用（具体以官方为准），也可使用其他返回纯文本 `ip:port` 列表的供应商：
 
 | 环境变量 | 类型 | 默认值 | 描述 |
 | --- | --- | --- | --- |

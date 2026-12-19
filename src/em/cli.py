@@ -864,6 +864,11 @@ def _init_env() -> int:
     )
     print("                （接口需返回纯文本，每行一个 ip:port）")
     print("  EM_PROXY_NUM  与该接口每次返回的 IP 数一致")
+    print(f"代理注册（携趣动态 IP）：{hints.PROXY_SIGNUP_URL}")
+    print(
+        "  已针对携趣渠道做深度优化；注册后每天有 1000 个免费短效 IP 可用（具体以官方为准），"
+        "也可使用其他供应商的提取接口。"
+    )
     print("import em 与 emshare 命令都会自动读取它；直连正常时不走代理，被封后才自动切换。")
     if not paths:
         print(

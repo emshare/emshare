@@ -25,6 +25,7 @@ from em.domain.queries import KlineQuery
 
 _REAL_API = "http://api.example.com/get?uid=real&vkey=real&num=5"
 _PLACEHOLDER_API = "http://api.xiequ.cn/VAD/GetIp.aspx?uid=YOUR_UID&vkey=YOUR_VKEY&num=5"
+_SIGNUP_URL = "https://www.xiequ.cn/index.html?f0b90f67"
 
 
 @pytest.fixture(autouse=True)
@@ -84,6 +85,9 @@ def test_missing_source_says_what_to_configure() -> None:
     assert "EM_PROXY_API=" in hint
     assert "ip:port" in hint  # 接口返回格式
     assert "EM_PROXY_NUM=" in hint
+    assert _SIGNUP_URL in hint  # 不仅说要配，还要说去哪注册代理
+    assert "1000 个免费短效 IP" in hint
+    assert "深度优化" in hint
     assert "emshare --init-env" in hint
     assert "import em" in hint  # 说明库调用也会读 .env
     assert ".env.example" not in hint  # 装完包后拿不到的文件
@@ -94,6 +98,7 @@ def test_placeholder_source_is_called_out() -> None:
     assert hint is not None
     assert "占位符" in hint
     assert "YOUR_UID" in hint
+    assert _SIGNUP_URL in hint
     assert "--init-env" not in hint  # 文件已经有了，不该再叫人生成
     assert "直连" not in hint  # 占位符源仍会被拿去回源，不能断言全程直连
 
@@ -111,6 +116,7 @@ def test_disabled_proxy_is_called_out(settings: Settings) -> None:
     assert "关闭" in hint
     assert "EM_PROXY_ENABLED=1" in hint
     assert "EM_PROXY_MODE=auto" in hint
+    assert _SIGNUP_URL in hint
 
 
 # --- 提示里对 .env 现状的说明 ---
