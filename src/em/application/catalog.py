@@ -2079,7 +2079,7 @@ _INTERFACES: tuple[Interface, ...] = (
     ),
     Interface(
         name="us_stock_kline_em",
-        category="kline",
+        category="us",
         desc="美股历史 K 线（显式 secid，日/周/月，前/后/不复权；美元价格、成交量股）",
         documented=True,
         inputs=(
@@ -2111,7 +2111,7 @@ _INTERFACES: tuple[Interface, ...] = (
     ),
     Interface(
         name="us_stock_min_em",
-        category="trends",
+        category="us",
         desc="美股最近窗口分钟行情（北京时间，仅最近 5 个交易日；美元价格、成交量股）",
         documented=True,
         inputs=(
@@ -4104,7 +4104,7 @@ _INTERFACES: tuple[Interface, ...] = (
     ),
     Interface(
         name="us_stock_spot_em",
-        category="stock",
+        category="us",
         desc="美股全市场实时行情：全部 140 页自动翻完，代码 f13.f12，价格美元、成交量股",
         documented=True,
         inputs=(Param("dataset", "str", False, '"all"', "all 全部美股行情"),),
@@ -4120,7 +4120,7 @@ _INTERFACES: tuple[Interface, ...] = (
     ),
     Interface(
         name="us_famous_spot_em",
-        category="stock",
+        category="us",
         desc="知名美股六类行情：科技/金融/医药食品/媒体/汽车能源/制造零售，代码 f13.f12、美元",
         documented=True,
         inputs=(
@@ -4144,7 +4144,7 @@ _INTERFACES: tuple[Interface, ...] = (
     ),
     Interface(
         name="us_pink_spot_em",
-        category="stock",
+        category="us",
         desc="美股粉单市场行情：10 页自动翻完，fltt=1 下价格÷1000、涨跌幅÷100 还原，代码 f13.f12",
         documented=True,
         inputs=(Param("dataset", "str", False, '"all"', "all 全部粉单市场行情"),),
@@ -4160,7 +4160,7 @@ _INTERFACES: tuple[Interface, ...] = (
     ),
     Interface(
         name="us_financial_indicator_em",
-        category="financial_statements",
+        category="us",
         desc="美股历史主要指标：年报/单季报/累计季报；由 dataset 和 code 选择，普通与下划线 ticker 双分支",
         documented=True,
         inputs=(
@@ -4185,7 +4185,7 @@ _INTERFACES: tuple[Interface, ...] = (
     ),
     Interface(
         name="us_financial_report_em",
-        category="financial_statements",
+        category="us",
         desc="美股三表：资产负债表/综合损益表/现金流量表 × 年报/单季报/累计季报；由 dataset 和 code 选择",
         documented=True,
         inputs=(

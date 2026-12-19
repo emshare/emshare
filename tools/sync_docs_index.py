@@ -48,6 +48,7 @@ _CATEGORY_ORDER = (
     "stock",
     "index",
     "hk",
+    "us",
 )
 _CATEGORY_LABELS = {
     "market": "行情列表",
@@ -75,6 +76,7 @@ _CATEGORY_LABELS = {
     "stock": "个股",
     "index": "指数",
     "hk": "港股",
+    "us": "美股",
 }
 
 
