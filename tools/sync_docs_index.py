@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import re
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -186,6 +187,14 @@ def sync_readme(text: str, records: list[dict[str, str]]) -> str:
 
 
 def sync_overview(text: str, records: list[dict[str, str]]) -> str:
+    count = len(records)
+    heading = f"当前已注册 **{count} 个取数入口及其 {count} 个 DataFrame 包装**。"
+    text = re.sub(
+        r"当前已注册 \*\*\d+ 个取数入口及其 \d+ 个 DataFrame 包装\*\*。",
+        heading,
+        text,
+        count=1,
+    )
     body = _render_overview(records)
     return _replace_between(text, "## 接口一览表\n\n", "## 相关", body, keep_end=True)
 
