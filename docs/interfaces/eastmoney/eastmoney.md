@@ -188,7 +188,7 @@ from em import (
 | 板块（行业 / 概念 / 地域）历史 K 线 | [board_kline_em.md](./ashare_boards/board_kline_em.md) | `channels/eastmoney/ashare_boards/board_kline/board_kline_em.py` | `board_kline_em` / `df_board_kline_em` |
 | 历史 K 线 | [stock_kline_em.md](./ashare_stocks/stock_kline_em.md) | `channels/eastmoney/ashare_stocks/stock_kline/stock_kline_em.py` | `stock_kline_em` / `df_stock_kline_em` |
 | 当日逐笔成交 | [stock_intraday_em.md](./ashare_stocks/stock_intraday_em.md) | `channels/eastmoney/ashare_stocks/stock_intraday/stock_intraday_em.py` | `stock_intraday_em` / `df_stock_intraday_em` |
-| 分时行情 | [stock_trends_em.md](./ashare_stocks/stock_trends_em.md) | `channels/eastmoney/ashare_stocks/stock_trends/stock_trends_em.py` | `stock_trends_em` / `df_stock_trends_em` |
+| 分时行情（个股 / 指数 / 港股 / 板块） | [stock_trends_em.md](./ashare_stocks/stock_trends_em.md) | `channels/eastmoney/ashare_stocks/stock_trends/stock_trends_em.py` | `stock_trends_em` / `df_stock_trends_em` |
 | 含盘前分钟的当日分时 | [stock_zh_a_hist_pre_min_em.md](./ashare_stocks/stock_zh_a_hist_pre_min_em.md) | `channels/eastmoney/ashare_stocks/stock_zh_a_hist_pre_min/stock_zh_a_hist_pre_min_em.py` | `stock_zh_a_hist_pre_min_em` / `df_stock_zh_a_hist_pre_min_em` |
 | 板块成分股资金流 | [board_fund_flow_component_em.md](./ashare_boards/board_fund_flow_component_em.md) | `channels/eastmoney/ashare_boards/board_fund_flow_component/board_fund_flow_component_em.py` | `board_fund_flow_component_em` / `df_board_fund_flow_component_em` |
 | 板块（行业 / 概念 / 地域）历史资金流 | [board_fund_flow_em.md](./ashare_boards/board_fund_flow_em.md) | `channels/eastmoney/ashare_boards/board_fund_flow/board_fund_flow_em.py` | `board_fund_flow_em` / `df_board_fund_flow_em` |

@@ -21,7 +21,7 @@
 - `beg` / `end` 必须是有效 `YYYYMMDD`（`beg="0"` 除外），`beg` 晚于 `end` 时在本地报错，不向上游透传。
 - `period` / `adjust` 传未知值时回退 `day` / `qfq`；分钟级周期（`5m`/`15m`/`30m`/`60m`）的 `date` 字段为 `YYYY-MM-DD HH:MM` 时间戳，数据量远大于日级，建议用 `beg`/`end` 限定区间。
 - 价格单位为元，成交量单位为手，成交额单位为元；`market="hk"` 时价格与成交额单位为**港元**、成交量单位为**股**。
-- `market` 支持 `sz` / `sh` / `bj`，以及 `csi` 中证指数（secid 前缀 `2`）与 `hk` 港股（前缀 `116`），可直接衔接 `index_list_em` / `fund_list_em` / `hk_stock_list_em` 的结果。`csi` / `hk` 只加给 K 线：分时与资金流仍只认沪深京，CLI 对 `trends` / `fundflow` 预设传这两个值会直接报错。
+- `market` 支持 `sz` / `sh` / `bj`，以及 `csi` 中证指数（secid 前缀 `2`）与 `hk` 港股（前缀 `116`），可直接衔接 `index_list_em` / `fund_list_em` / `hk_stock_list_em` 的结果。`csi` 只加给 K 线，分时与资金流不认该值；`hk` 除 K 线外也可用于 `stock_trends_em` 港股分时；`bk` 板块只用于 `stock_trends_em` 分时。CLI 会拒绝预设与市场不匹配的组合（如 `trends --market csi`、`fundflow --market hk`）。
 
 ## 输入参数 `KlineQuery`
 

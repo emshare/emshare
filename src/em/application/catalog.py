@@ -2183,11 +2183,23 @@ _INTERFACES: tuple[Interface, ...] = (
     Interface(
         name="stock_trends_em",
         category="trends",
-        desc="个股/指数分时行情（trends2，ndays 日分时）",
+        desc="个股/指数/港股/板块分时行情（trends2，ndays 日分时）",
         documented=True,
         inputs=(
-            Param("code", "str", False, '"000001"', "证券代码，如 000001"),
-            Param("market", "str", False, '"sz"', "市场：sz 深市 / sh 沪市 / bj 北交所"),
+            Param(
+                "code",
+                "str",
+                False,
+                '"000001"',
+                "证券代码，如 000001；板块传 BKxxxx，港股传 5 位代码",
+            ),
+            Param(
+                "market",
+                "str",
+                False,
+                '"sz"',
+                "市场：sz 深市 / sh 沪市 / bj 北交所 / hk 港股 / bk 板块",
+            ),
             Param("ndays", "int", False, "1", "分时天数：1 当日 / 5 五日"),
             Param("iscr", "int", False, "0", "是否含前收盘"),
             Param("iscca", "int", False, "0", "是否含成交额累计"),

@@ -48,6 +48,7 @@ from em.channels.eastmoney.config import (
     KLT_PERIODS,
     MARKET_IDS,
     NOTICE_TYPE_CODES,
+    TREND_MARKET_IDS,
 )
 from em.channels.eastmoney.datacenter import date_span
 from em.channels.eastmoney.fund_market.fund_list import FUND_TYPE_FS
@@ -544,8 +545,8 @@ _BILLBOARD_DETAIL_COLUMNS: tuple[_ReportColumn, ...] = (
 )
 
 
-# 这些预设的 secid 只认沪深京（csi / hk 仅 K 线支持）
-_SZ_SH_BJ_PRESETS = ("trends", "fundflow", "stockinfo", "bidask")
+# 这些预设的 secid 只认沪深京；trends 额外支持 hk / bk，kline 额外支持 csi / hk
+_SZ_SH_BJ_PRESETS = ("fundflow", "stockinfo", "bidask")
 
 # 新接口 preset 可用 dataset；--dataset 留空时由 main 取各预设默认值
 _PRESET_DATASETS = {
@@ -738,9 +739,12 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     )
     ap.add_argument(
         "--market",
-        choices=list(KLINE_MARKET_IDS),
+        choices=[*KLINE_MARKET_IDS, "bk"],
         default="sz",
-        help="市场（kline/trends/fundflow/stockinfo/bidask 预设；csi 中证指数 / hk 港股仅 kline 支持）",
+        help=(
+            "市场（kline/trends/fundflow/stockinfo/bidask 预设；csi 中证指数仅 kline，"
+            "hk 港股支持 kline / trends，bk 板块仅 trends）"
+        ),
     )
     ap.add_argument(
         "--period",
@@ -779,9 +783,15 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     )
     ap.add_argument("--pz", type=int, default=None, help="每页条数")
     args = ap.parse_args(argv)
-    # 分时 / 资金流 / 个股信息 / 盘口的 secid 映射只认沪深京：放行 csi / hk 会被静默当成深市代码去查
+    # 各预设的 secid 市场前缀不同：csi 仅 K 线，bk 仅分时，hk 支持 K 线/分时
     if args.preset in _SZ_SH_BJ_PRESETS and args.market not in MARKET_IDS:
-        ap.error(f"--market {args.market} 仅 kline 预设支持，{args.preset} 只支持 sz / sh / bj")
+        ap.error(
+            f"--market {args.market} 仅 kline / trends 预设支持，{args.preset} 只支持 sz / sh / bj"
+        )
+    if args.preset == "kline" and args.market not in KLINE_MARKET_IDS:
+        ap.error(f"--market {args.market} 仅 trends 预设支持，kline 只支持 sz / sh / bj / csi / hk")
+    if args.preset == "trends" and args.market not in TREND_MARKET_IDS:
+        ap.error(f"--market {args.market} 仅 kline 预设支持，trends 只支持 sz / sh / bj / hk / bk")
     if args.date:
         try:
             resolve_date(args.date)

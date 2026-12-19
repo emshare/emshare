@@ -46,9 +46,9 @@
 - 源码：`src/em/channels/eastmoney/ashare_stocks/stock_intraday/stock_intraday_em.py`
 
 
-### `分时行情`
+### `分时行情（个股 / 指数 / 港股 / 板块）`
 接口：`stock_trends_em`, `df_stock_trends_em`->（DataFrame版）
-描述：个股/指数分时行情（trends2，ndays 日分时）
+描述：个股/指数/港股/板块分时行情（trends2，ndays 日分时）
 
 - 详情：[stock_trends_em.md](./ashare_stocks/stock_trends_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_stocks/stock_trends/stock_trends_em.py`

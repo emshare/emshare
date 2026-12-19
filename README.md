@@ -58,7 +58,7 @@ kline_by_name("贵州茅台")  # 不知道代码时按名称取 K 线
 | --- | --- |
 | 行情列表 | `stock_list_all_em` 沪深京 A 股全市场快照（全量翻页）、`stock_list_em` 沪深京 A 股全市场列表 |
 | K 线与分时 | `board_kline_em` 板块（行业 / 概念 / 地域）历史 K 线、`stock_kline_em` 历史 K 线 |
-| 分时 | `stock_intraday_em` 当日逐笔成交、`stock_trends_em` 分时行情、`stock_zh_a_hist_pre_min_em` 含盘前分钟的当日分时 |
+| 分时 | `stock_intraday_em` 当日逐笔成交、`stock_trends_em` 分时行情（个股 / 指数 / 港股 / 板块）、`stock_zh_a_hist_pre_min_em` 含盘前分钟的当日分时 |
 | 资金流 | `board_fund_flow_component_em` 板块成分股资金流、`board_fund_flow_em` 板块（行业 / 概念 / 地域）历史资金流、`board_fund_flow_rank_em` 板块资金流排行、`index_fund_flow_em` 大盘历史资金流、`stock_fund_flow_em` 个股历史资金流、`stock_fund_flow_individual_rank_em` 个股资金流排行、`stock_fund_flow_main_em` 主力净流入排名 |
 | 板块 | `board_constituent_em` 板块成分股资金流、`board_industry_list_em` 板块列表（行业 / 概念 / 地域） |
 | 涨跌停股池 | `stock_limit_pool_em` 涨跌停股池 |
