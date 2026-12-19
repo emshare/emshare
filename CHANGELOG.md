@@ -2,11 +2,11 @@
 
 版本号遵循语义化版本。PyPI 发行名为 `emshare`，导入名为 `em`。
 
-## [Unreleased]
+## [0.1.12] - 2026-12-19
 
 - `stock_trends_em` 的 `market` 扩展支持 `hk` 港股与 `bk` 板块，覆盖上游港股与板块 1 分钟分时分支；1 分钟仅最近交易日窗口，板块/港股单位与 A 股有别，详见文档。
 - CLI 的 `trends` 预设同步支持 `--market hk` / `--market bk`，并拒绝预设与市场不匹配的组合（如 `kline --market bk`、`trends --market csi`）。
-- 4 个港股接口（`hk_hot_rank_em`、`hk_profile_em`、`hk_financial_indicator_em`、`hk_famous_spot_em`）的请求构造与取数收敛到 `registry` 请求抽象与 `EastMoneySource`，原渠道函数保留为兼容包装。
+- 4 个港股接口（`hk_hot_rank_em`、`hk_profile_em`、`hk_financial_indicator_em`、`hk_famous_spot_em`）的请求构造与异常处理路径统一，公开参数与返回结构不变，原渠道函数保留为兼容包装。
 
 ## [0.1.11] - 2026-12-18
 
