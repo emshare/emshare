@@ -3008,7 +3008,7 @@ _HK_BALANCE_COLUMNS_ZH: dict[str, str] = {
     "fiscal_year": "财年截止日",
     "std_item_code": "项目代码",
     "std_item_name": "项目名称",
-    "amount": "金额",
+    "amount": "金额（报告期币种）",
     "std_report_date": "标准报告期",
 }
 
@@ -3023,7 +3023,7 @@ _HK_FLOW_COLUMNS_ZH: dict[str, str] = {
     "start_date": "报告开始日期",
     "std_item_code": "项目代码",
     "std_item_name": "项目名称",
-    "amount": "金额",
+    "amount": "金额（报告期币种）",
 }
 
 HK_FINANCIAL_REPORT_COLUMNS_ZH: dict[str, dict[str, str]] = {

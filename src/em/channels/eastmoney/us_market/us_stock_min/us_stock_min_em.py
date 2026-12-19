@@ -76,18 +76,23 @@ def _filter_points(
 ) -> UsMinuteSeries:
     if start is None and end is None:
         return series
-    items = tuple(
-        point
-        for point in series.items
-        if (start is None or _parse_window_time(point.time, "time") >= start)  # type: ignore[operator]
-        and (end is None or _parse_window_time(point.time, "time") <= end)  # type: ignore[operator]
-    )
+    kept = []
+    for point in series.items:
+        try:
+            timestamp = datetime.strptime(point.time, "%Y-%m-%d %H:%M")
+        except ValueError:
+            timestamp = datetime.strptime(point.time, "%Y-%m-%d %H:%M:%S")
+        if start is not None and timestamp < start:
+            continue
+        if end is not None and timestamp > end:
+            continue
+        kept.append(point)
     return UsMinuteSeries(
         code=series.code,
         name=series.name,
         market=series.market,
         pre_close=series.pre_close,
-        items=items,
+        items=tuple(kept),
     )
 
 

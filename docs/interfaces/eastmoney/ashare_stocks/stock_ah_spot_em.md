@@ -30,7 +30,7 @@
 | --- | --- | --- |
 | `fields` | `tuple[str, ...]` | 当前 dataset 的领域字段顺序 |
 | `total` | `int` | 上游记录总数 |
-| `items` | `tuple[DataRecord, ...]` | 翻完全部页的记录，保留上游排序；每项可用 as_dict() 读取 |
+| `items` | `tuple[DataRecord, ...]` | 翻完全部页并按 f3 降序重编号的记录（空值排后）；每项可用 as_dict() 读取 |
 
 ## DataFrame 列
 

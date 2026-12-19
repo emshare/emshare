@@ -38,6 +38,24 @@ _FIELDS = (
     "pe_dynamic",
     "pb",
 )
+_SOURCE_FIELDS = (
+    "f12",
+    "f14",
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "f15",
+    "f16",
+    "f17",
+    "f18",
+    "f10",
+    "f8",
+    "f9",
+    "f23",
+)
 
 
 def _map_row(row: dict[str, Any], sequence: int) -> tuple[Any, ...]:
@@ -96,6 +114,7 @@ def fetch_stock_a_stop(client: HttpClient, query: StockAStopQuery | None = None)
         subject="两网及退市行情快照",
         fields=_FIELDS,
         mapper=_map_row,
+        required_fields=_SOURCE_FIELDS,
     )
 
 

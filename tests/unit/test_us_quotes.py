@@ -590,3 +590,44 @@ def test_quote_dataframes_columns_custom_empty_and_public(monkeypatch) -> None:
     public_pink = em.us_pink_spot_em(UsPinkSpotQuery("all"), Settings())
     assert public_pink.total == 1 and public_pink.items[0].as_dict()["price"] == pytest.approx(0.1)
     assert list(em.df_us_pink_spot_em(UsPinkSpotQuery("all"), Settings()).columns) == pink_columns
+
+
+def test_famous_spot_rejects_malformed_payloads() -> None:
+    from em.core.errors import InvalidContentError
+
+    class _Client:
+        def __init__(self, response: dict) -> None:
+            self.response = response
+
+        def get_text(self, *_args, **_kwargs):
+            return json.dumps(self.response, ensure_ascii=False)
+
+    with pytest.raises(IncompleteSnapshotError, match="total=0"):
+        fetch_us_famous_spot(
+            _Client({"rc": 0, "data": {"total": 0, "diff": {"0": {"f12": "X"}}}}),
+            UsFamousSpotQuery(),
+        )
+    with pytest.raises(InvalidContentError, match="索引"):
+        fetch_us_famous_spot(
+            _Client({"rc": 0, "data": {"total": 1, "diff": {"bad": {"f12": "X"}}}}),
+            UsFamousSpotQuery(),
+        )
+    with pytest.raises(InvalidContentError, match="非对象行"):
+        fetch_us_famous_spot(
+            _Client({"rc": 0, "data": {"total": 1, "diff": [1]}}),
+            UsFamousSpotQuery(),
+        )
+
+
+def test_famous_spot_rejects_missing_upstream_column() -> None:
+    from em.core.errors import InvalidContentError
+
+    class _Client:
+        def get_text(self, *_args, **_kwargs):
+            return json.dumps(
+                {"rc": 0, "data": {"total": 1, "diff": [{"f12": "X"}]}},
+                ensure_ascii=False,
+            )
+
+    with pytest.raises(InvalidContentError, match="缺少上游列"):
+        fetch_us_famous_spot(_Client(), UsFamousSpotQuery())

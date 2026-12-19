@@ -640,3 +640,93 @@ def test_d_dataframe_columns_custom_empty_and_dataset_validation(
     assert list(public_frame.columns) == expected_columns
     assert isinstance(public_page, DataRecordPage)
     assert public_page.fields == page.fields
+
+
+def test_clist_snapshot_business_rc_error_is_not_transport_retry() -> None:
+    from em.core.errors import InvalidContentError
+
+    class _Client:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def get_text(self, url, params, headers, validator=None, read_timeout=None):
+            self.calls += 1
+            body = json.dumps({"rc": 102, "message": "bad fs", "data": None})
+            assert validator is None or validator(body) is True
+            return body
+
+    client = _Client()
+    request = registry.stock_b_spot_request(StockBSpotQuery(), page_size=2)
+    with pytest.raises(InvalidContentError, match="rc=102"):
+        fetch_clist_snapshot(
+            client,
+            request,
+            subject="测试快照",
+            fields=("sequence", "code"),
+            mapper=lambda row, seq: (seq, row.get("f12")),
+        )
+    assert client.calls == 1
+
+
+def test_clist_snapshot_total_zero_with_rows_is_rejected() -> None:
+    request = registry.stock_b_spot_request(StockBSpotQuery(), page_size=2)
+    with pytest.raises(IncompleteSnapshotError, match="total=0"):
+        fetch_clist_snapshot(
+            _RawClient([{"rc": 0, "data": {"total": 0, "diff": [_row("000001", 1)]}}]),
+            request,
+            subject="测试快照",
+            fields=("sequence", "code"),
+            mapper=lambda row, seq: (seq, row.get("f12")),
+        )
+
+
+def test_clist_snapshot_composite_identity_accepts_numeric_zero_market() -> None:
+    rows = [
+        {"f13": 0, "f12": "000001", "f14": "A", "f3": 1.0},
+        {"f13": 1, "f12": "000002", "f14": "B", "f3": 2.0},
+    ]
+    request = registry.stock_b_spot_request(StockBSpotQuery(), page_size=2)
+    page = fetch_clist_snapshot(
+        _RawClient([_payload(2, rows)]),
+        request,
+        subject="测试快照",
+        fields=("sequence", "market", "code"),
+        mapper=lambda row, seq: (seq, row.get("f13"), row.get("f12")),
+        identity_field=("f13", "f12"),
+        sort_desc_by=None,
+    )
+    assert page.items[0].values == (1, 0, "000001")
+    assert page.items[1].values == (2, 1, "000002")
+
+
+def test_ab_comparison_rejects_unknown_or_missing_b_market_code() -> None:
+    from em.core.errors import InvalidContentError
+
+    for b_code in (None, "", "123456"):
+        row = {
+            "f12": "600000",
+            "f14": "浦发银行",
+            "f2": 10.0,
+            "f3": 1.0,
+            "f4": 0.1,
+            "f199": 1.0,
+            "f196": 100.0,
+            "f197": 1.0,
+            "f201": b_code,
+            "f203": "",
+        }
+        with pytest.raises(InvalidContentError, match="B 股代码"):
+            fetch_stock_ab_comparison(
+                _RawClient([{"rc": 0, "data": {"total": 1, "diff": [row]}}]),
+                StockAbComparisonQuery(),
+            )
+
+
+def test_clist_snapshot_missing_required_column_raises() -> None:
+    from em.core.errors import InvalidContentError
+
+    with pytest.raises(InvalidContentError, match="缺少上游列"):
+        fetch_stock_b_spot(
+            _RawClient([{"rc": 0, "data": {"total": 1, "diff": [{"f12": "900948"}]}}]),
+            StockBSpotQuery(),
+        )

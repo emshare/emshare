@@ -7,9 +7,9 @@ from dataclasses import replace
 from typing import Any
 
 from em.channels.eastmoney import config
-from em.channels.eastmoney.mapping import is_ok, parse_jsonp
+from em.channels.eastmoney.mapping import parse_jsonp
 from em.channels.eastmoney.request import ClistRequest
-from em.core.errors import IncompleteSnapshotError
+from em.core.errors import IncompleteSnapshotError, InvalidContentError
 from em.core.transport import HttpClient
 from em.domain.models import DataRecord, DataRecordPage
 from em.domain.units import as_float
@@ -18,14 +18,18 @@ RowMapper = Callable[[dict[str, Any], int], tuple[Any, ...]]
 
 
 def _is_valid(text: str) -> bool:
-    return is_ok(parse_jsonp(text))
+    """传输层只判断可解析为 JSON 对象；业务 rc 错误留给页面解析显式报错，不当作代理劫持重试。"""
+    return isinstance(parse_jsonp(text), dict)
 
 
 def _fetch_page(client: HttpClient, request: ClistRequest, subject: str) -> dict[str, Any]:
     text = client.get_text(request.url(), request.params(), config.HEADERS, validator=_is_valid)
     payload = parse_jsonp(text)
-    if not isinstance(payload, dict) or payload.get("rc") != 0:
-        raise ValueError(f"{subject}响应失败：{str(payload)[:120]}")
+    if not isinstance(payload, dict):
+        raise InvalidContentError(f"{subject}响应不是有效 JSON 对象")
+    if payload.get("rc") != 0:
+        message = str(payload.get("message") or "")[:120]
+        raise InvalidContentError(f"{subject}响应失败：rc={payload.get('rc')!r} {message}".rstrip())
     return payload
 
 
@@ -63,6 +67,7 @@ def fetch_clist_snapshot(
     mapper: RowMapper,
     identity_field: str | tuple[str, ...] = "f12",
     sort_desc_by: str | None = "f3",
+    required_fields: tuple[str, ...] = (),
 ) -> DataRecordPage:
     """按上游 100 条/页翻完全部页，校验总数、页长与证券代码唯一。
 
@@ -71,9 +76,27 @@ def fetch_clist_snapshot(
     不符或跨页重复均抛 ``IncompleteSnapshotError``，并在 ``partial`` 保留已映射记录。
     """
     first = _fetch_page(client, request, subject)
-    block = first.get("data") or {}
+    raw_block = first.get("data")
+    if raw_block is None:
+        block: dict[str, Any] = {}
+    elif isinstance(raw_block, dict):
+        block = raw_block
+    else:
+        raise InvalidContentError(f"{subject}响应 data 不是对象")
     total = int(block.get("total") or 0)
-    if total <= 0:
+    if total < 0:
+        raise InvalidContentError(f"{subject}响应 total 非法：{total}")
+    if total == 0:
+        diff = block.get("diff")
+        if diff not in (None, []):
+            if not isinstance(diff, list):
+                raise InvalidContentError(f"{subject}响应 data.diff 不是列表")
+            raise IncompleteSnapshotError(
+                DataRecordPage(fields=fields, total=0, items=()),
+                0,
+                total,
+                subject=f"{subject}（total=0 但返回 {len(diff)} 行）",
+            )
         return DataRecordPage(fields=fields, total=0, items=())
     page_size = request.page_size
     pages = (total + page_size - 1) // page_size
@@ -86,9 +109,13 @@ def fetch_clist_snapshot(
     identity_fields = (identity_field,) if isinstance(identity_field, str) else identity_field
 
     def _identity(row: dict[str, Any]) -> str:
-        parts = [str(row.get(field) or "") for field in identity_fields]
-        if any(not part for part in parts):
-            return ""
+        parts: list[str] = []
+        for field in identity_fields:
+            raw = row.get(field)
+            part = "" if raw is None else str(raw).strip()
+            if not part or part == "-":
+                return ""
+            parts.append(part)
         return ".".join(parts)
 
     def append_page(payload: dict[str, Any], expected: int) -> None:
@@ -101,6 +128,9 @@ def fetch_clist_snapshot(
         for row in diff:
             if not isinstance(row, dict):
                 raise IncompleteSnapshotError(partial(), len(rows), total, subject=subject)
+            missing = [field for field in required_fields if field not in row]
+            if missing:
+                raise InvalidContentError(f"{subject}响应行缺少上游列：{', '.join(missing[:8])}")
             code = _identity(row)
             if not code or code in seen:
                 raise IncompleteSnapshotError(partial(), len(rows), total, subject=subject)

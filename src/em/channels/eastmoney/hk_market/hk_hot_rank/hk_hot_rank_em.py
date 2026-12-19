@@ -17,6 +17,7 @@ from em.core.errors import InvalidContentError
 from em.core.transport import HttpClient
 from em.domain.models import DataRecord, DataRecordPage
 from em.domain.queries import HkHotRankQuery
+from em.domain.units import as_float
 
 _DATASETS = {"rank", "history", "realtime", "latest"}
 _CODE_RE = re.compile(r"^\d{5}$")
@@ -40,21 +41,16 @@ _LATEST_FIELDS = (
 
 def _is_hot_payload(text: str) -> bool:
     payload = parse_jsonp(text)
-    return isinstance(payload, dict) and payload.get("code") == 0
+    return isinstance(payload, dict)
 
 
 def _is_quote_payload(text: str) -> bool:
     payload = parse_jsonp(text)
-    return isinstance(payload, dict) and payload.get("rc") == 0
+    return isinstance(payload, dict)
 
 
 def _number(value: Any) -> float | None:
-    if value in (None, "-", ""):
-        return None
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return None
+    return as_float(value)
 
 
 def _hk_code(value: Any) -> str:
@@ -116,8 +112,15 @@ def _quote_map(client: HttpClient, rows: list[Any]) -> dict[str, dict[str, Any]]
         config.HEADERS,
         validator=_is_quote_payload,
     )
-    payload = parse_jsonp(text) or {}
-    rows_out = (payload.get("data") or {}).get("diff") or []
+    payload = parse_jsonp(text)
+    if not isinstance(payload, dict) or payload.get("rc") != 0:
+        raise InvalidContentError(f"港股人气榜行情响应失败：{str(payload)[:120]}")
+    data = payload.get("data")
+    if data is not None and not isinstance(data, dict):
+        raise InvalidContentError("港股人气榜行情响应 data 不是对象")
+    rows_out = (data or {}).get("diff") or []
+    if not isinstance(rows_out, list):
+        raise InvalidContentError("港股人气榜行情响应 data.diff 不是列表")
     return {
         str(item.get("f12")): item
         for item in rows_out
@@ -131,6 +134,17 @@ def _record(fields: tuple[str, ...], values: tuple[Any, ...]) -> DataRecord:
 
 def _page(fields: tuple[str, ...], items: list[DataRecord]) -> DataRecordPage:
     return DataRecordPage(fields, len(items), tuple(items))
+
+
+def _list_rows(payload: dict[str, Any], dataset: str) -> list[dict[str, Any]]:
+    data = payload.get("data")
+    if data is None:
+        return []
+    if not isinstance(data, list):
+        raise InvalidContentError(f"港股人气榜 {dataset} 的 data 不是列表")
+    if any(not isinstance(row, dict) for row in data):
+        raise InvalidContentError(f"港股人气榜 {dataset} 的 data 含非对象行")
+    return data
 
 
 def _rank_items(client: HttpClient, rows: list[Any]) -> list[DataRecord]:
@@ -175,37 +189,40 @@ def fetch_hot_rank(client: HttpClient, query: HkHotRankQuery) -> DataRecordPage:
 
     if dataset == "rank":
         payload = _post(client, config.STOCK_HK_RANK_ALL_CURRENT_PATH, _rank_payload())
-        rows = payload.get("data") or []
+        rows = _list_rows(payload, dataset)
         return _page(_RANK_FIELDS, _rank_items(client, rows))
 
     if dataset == "history":
         payload = _post(client, config.STOCK_HK_RANK_HISTORY_PATH, _rank_payload(code))
-        rows = payload.get("data") or []
+        rows = _list_rows(payload, dataset)
         return _page(
             _HISTORY_FIELDS,
             [
                 _record(_HISTORY_FIELDS, (row.get("calcTime"), row.get("rank"), code))
                 for row in rows
-                if isinstance(row, dict)
             ],
         )
 
     if dataset == "realtime":
         payload = _post(client, config.STOCK_HK_RANK_CURRENT_PATH, _rank_payload(code))
-        rows = payload.get("data") or []
+        rows = _list_rows(payload, dataset)
         return _page(
             _REALTIME_FIELDS,
-            [
-                _record(_REALTIME_FIELDS, (row.get("calcTime"), row.get("rank")))
-                for row in rows
-                if isinstance(row, dict)
-            ],
+            [_record(_REALTIME_FIELDS, (row.get("calcTime"), row.get("rank"))) for row in rows],
         )
 
     payload = _post(client, config.STOCK_HK_RANK_CURRENT_LATEST_PATH, _rank_payload(code))
-    row = payload.get("data") or {}
-    if not isinstance(row, dict) or not row:
+    data = payload.get("data")
+    if data is None or data == {}:
         return _page(_LATEST_FIELDS, [])
+    if not isinstance(data, dict):
+        raise InvalidContentError("港股人气榜 latest 的 data 不是对象")
+    row = data
+    response_code = _hk_code(row.get("srcSecurityCode"))
+    if response_code != code:
+        raise InvalidContentError(
+            f"港股人气榜 latest 返回证券 {response_code!r} 与请求 {code!r} 不一致"
+        )
     return _page(
         _LATEST_FIELDS,
         [
@@ -216,7 +233,7 @@ def fetch_hot_rank(client: HttpClient, query: HkHotRankQuery) -> DataRecordPage:
                     row.get("marketAllCount"),
                     row.get("calcTime"),
                     row.get("innerCode"),
-                    _hk_code(row.get("srcSecurityCode")),
+                    response_code,
                     row.get("rank"),
                     row.get("rankChange"),
                     row.get("hisRankChange"),

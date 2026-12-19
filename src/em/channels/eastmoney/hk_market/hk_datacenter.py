@@ -12,11 +12,17 @@ from em.channels.eastmoney.datacenter import (
     is_busy,
     is_query_error,
     record_request,
+    text,
     to_report_chunk,
 )
 from em.channels.eastmoney.mapping import parse_jsonp
 from em.channels.eastmoney.request import DatacenterRequest
-from em.core.errors import IncompleteReportError, QueryRejectedError, UpstreamBusyError
+from em.core.errors import (
+    IncompleteReportError,
+    InvalidContentError,
+    QueryRejectedError,
+    UpstreamBusyError,
+)
 from em.core.transport import HttpClient
 from em.domain.models import DataRecord, DataRecordPage
 
@@ -50,8 +56,7 @@ def f10_record_request(
         )
     return record_request(
         report,
-        columns,
-        derived_columns=output_columns,
+        (*columns, *output_columns),
         filter=filter,
         sort=sort,
         page_size=page_size,
@@ -135,24 +140,40 @@ def fetch_datacenter_records(
         partial = DataRecordPage(result_fields, total, items)
         return IncompleteReportError(request.report, partial, fetched, total, reason)
 
+    chunks: list[tuple[tuple[DataRecord, ...], tuple[str, ...], tuple[str, ...]]] = []
+
+    def collected_items() -> tuple[DataRecord, ...]:
+        return tuple(item for items, _, _ in chunks for item in items)
+
     total, pages, first_items, first_keys, first_ids = page_response(request)
-    if pages <= 0 or total <= 0:
+    if total < 0 or pages < 0:
+        raise incomplete("总数或页数为负", max(total, 0), (), 0)
+    expected_pages = (total + request.page_size - 1) // request.page_size if total > 0 else 0
+    if pages != expected_pages:
+        raise incomplete(
+            f"页数与总数不一致：pages={pages}，期望 {expected_pages}",
+            max(total, 0),
+            first_items,
+            len(first_items),
+        )
+    if total == 0:
+        if first_items:
+            raise incomplete("total=0 但返回了记录", 0, first_items, len(first_items))
         return DataRecordPage(result_fields, 0, ())
     expected_first = min(request.page_size, total)
     if len(first_items) != expected_first:
         raise incomplete("首页条数与上游总数不一致", total, first_items, len(first_items))
-    chunks: list[tuple[tuple[DataRecord, ...], tuple[str, ...], tuple[str, ...]]] = [
-        (first_items, first_keys, first_ids)
-    ]
+    chunks.append((first_items, first_keys, first_ids))
     for page in range(2, pages + 1):
         page_total, page_pages, page_items, page_keys, page_ids = page_response(
             request.with_page(page)
         )
-        collected = tuple(item for items, _, _ in chunks for item in items)
         if page_total != total or page_pages != pages:
+            collected = collected_items()
             raise incomplete("翻页期间总数或页数变化", total, collected, len(collected))
         expected = min(request.page_size, max(0, total - (page - 1) * request.page_size))
         if len(page_items) != expected:
+            collected = collected_items()
             raise incomplete(f"第 {page} 页条数与上游总数不一致", total, collected, len(collected))
         chunks.append((page_items, page_keys, page_ids))
     items = tuple(item for chunk_items, _, _ in chunks for item in chunk_items)
@@ -170,7 +191,11 @@ def fetch_datacenter_records(
 
 
 def fetch_hk_report_currencies(client: HttpClient, code: str) -> dict[str, str]:
-    """读取港股财报摘要的报告期币种映射（报告期 YYYY-MM-DD → 币种中文名）。"""
+    """读取港股财报摘要的全部报告期币种（报告期 YYYY-MM-DD → 币种中文名）。
+
+    逐页读取摘要并校验 ``count/pages/页长``；同一报告期出现不同币种时显式报错，
+    避免不同会计准则/报告类型行按响应顺序静默覆盖。
+    """
     request = f10_raw_request(
         "RPT_CUSTOM_HKSK_APPFN_CASHFLOW_SUMMARY",
         (
@@ -187,8 +212,45 @@ def fetch_hk_report_currencies(client: HttpClient, code: str) -> dict[str, str]:
         filter=f'(SECUCODE="{code}.HK")',
         page_size=config.DATACENTER_PAGE_SIZE,
     )
-    data = fetch_raw_datacenter(client, request)
-    rows = (data.get("result") or {}).get("data") or []
+    rows: list[Any] = []
+    total = 0
+    pages = 0
+    page = 1
+    while True:
+        current = request if page == 1 else request.with_page(page)
+        data = fetch_raw_datacenter(client, current)
+        raw_result = data.get("result")
+        if raw_result is None:
+            raw_result = {}
+        if not isinstance(raw_result, dict):
+            raise InvalidContentError("港股财报摘要 result 不是对象")
+        page_total = int(raw_result.get("count") or 0)
+        page_pages = int(raw_result.get("pages") or 0)
+        page_rows = raw_result.get("data") or []
+        if not isinstance(page_rows, list):
+            raise InvalidContentError("港股财报摘要 result.data 不是列表")
+        if page_total < 0 or page_pages < 0:
+            raise InvalidContentError("港股财报摘要 count/pages 非法")
+        expected_pages = (
+            (page_total + request.page_size - 1) // request.page_size if page_total > 0 else 0
+        )
+        if page_pages != expected_pages:
+            raise InvalidContentError(
+                f"港股财报摘要页数与总数不一致：pages={page_pages}，期望 {expected_pages}"
+            )
+        if page == 1:
+            total, pages = page_total, page_pages
+            if total == 0 and page_rows:
+                raise InvalidContentError("港股财报摘要 total=0 但返回了记录")
+        elif page_total != total or page_pages != pages:
+            raise InvalidContentError("港股财报摘要翻页期间总数或页数变化")
+        expected_rows = min(request.page_size, total - (page - 1) * request.page_size)
+        if len(page_rows) != max(0, expected_rows):
+            raise InvalidContentError(f"港股财报摘要第 {page} 页条数与总数不一致")
+        rows.extend(page_rows)
+        if page >= pages:
+            break
+        page += 1
     currencies: dict[str, str] = {}
     for row in rows:
         if not isinstance(row, dict):
@@ -199,10 +261,19 @@ def fetch_hk_report_currencies(client: HttpClient, code: str) -> dict[str, str]:
         for report in reports:
             if not isinstance(report, dict):
                 continue
-            report_date = str(report.get("REPORT_DATE") or "")[:10]
-            currency = report.get("CURRENCY")
-            if report_date and currency is not None and str(currency).strip():
-                currencies[report_date] = str(currency).strip()
+            report_date = text(report.get("REPORT_DATE"))
+            if not report_date:
+                continue
+            report_date = report_date[:10].replace("/", "-")
+            currency = text(report.get("CURRENCY"))
+            if not currency:
+                continue
+            previous = currencies.get(report_date)
+            if previous is not None and previous != currency:
+                raise InvalidContentError(
+                    f"港股财报摘要同一报告期 {report_date} 币种冲突：{previous!r} / {currency!r}"
+                )
+            currencies[report_date] = currency
     return currencies
 
 

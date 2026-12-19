@@ -32,20 +32,32 @@ from em.domain.queries import HkProfileQuery
 
 _DATASETS = {"security", "company", "dividend", "indicator"}
 _CODE_RE = re.compile(r"^\d{5}$")
+_DATE_TOKEN_RE = re.compile(r"\d{4}[/-]\d{1,2}[/-]\d{1,2}")
 _RANGE_SPLIT_RE = re.compile(r"\s*[-~]\s*")
 
 
 def _hk_date(value: Any) -> str | None:
     """``YYYY/MM/DD`` 或 ``YYYY-MM-DD HH:MM:SS`` → ``YYYY-MM-DD``。"""
     s = text(value)
-    return s[:10].replace("/", "-") if s else None
+    if not s:
+        return None
+    match = _DATE_TOKEN_RE.search(s)
+    if match:
+        return match.group(0).replace("/", "-")
+    return s[:10].replace("/", "-")
 
 
 def _hk_date_range(value: Any) -> str | None:
-    """区间日期规范化：``YYYY/MM/DD-YYYY/MM/DD`` → ``YYYY-MM-DD~YYYY-MM-DD``。"""
+    """区间日期规范化：识别 ``/`` 或 ``-`` 完整日期，输出 ``YYYY-MM-DD~YYYY-MM-DD``。
+
+    不再按单个 ``-`` 盲目拆分 ISO 日期（``2025-06-27`` 不会再被拆成三段）。
+    """
     s = text(value)
     if not s:
         return None
+    tokens = _DATE_TOKEN_RE.findall(s)
+    if tokens:
+        return "~".join(token.replace("/", "-") for token in tokens)
     parts = [part for part in _RANGE_SPLIT_RE.split(s) if part]
     return "~".join(part[:10].replace("/", "-") for part in parts)
 

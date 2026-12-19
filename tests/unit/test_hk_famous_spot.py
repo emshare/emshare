@@ -116,3 +116,22 @@ def test_famous_spot_dataframe_columns_custom_and_empty() -> None:
     assert renamed.iloc[0]["最新价（港元）"] == pytest.approx(502.5)
     empty = to_hk_stock_list_dataframe(HkStockListPage(total=0, items=()))
     assert empty.empty and list(empty.columns) == list(frame.columns)
+
+
+def test_famous_spot_total_zero_with_rows_raises() -> None:
+    from em.core.errors import IncompleteSnapshotError
+
+    raw = {
+        "rc": 0,
+        "data": {
+            "total": 0,
+            "diff": [{"f12": "02513", "f14": "智谱", "f2": 1.0}],
+        },
+    }
+
+    class _Client:
+        def get_text(self, *_args, **_kwargs):
+            return json.dumps(raw, ensure_ascii=False)
+
+    with pytest.raises(IncompleteSnapshotError, match="total=0"):
+        fetch_hk_famous_spot(_Client(), HkFamousSpotQuery())

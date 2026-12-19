@@ -130,6 +130,8 @@ def fetch_hk_financial_indicator(
     for item in page.items:
         report_date = item.as_dict().get("report_date")
         currency = currencies.get(str(report_date))
+        if currency is None:
+            raise InvalidContentError(f"港股财报摘要缺少报告期 {report_date!r} 的币种")
         items.append(
             DataRecord(
                 _FINAL_FIELDS,

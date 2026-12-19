@@ -33,6 +33,20 @@ US_FAMOUS_SPOT_FIELDS = (
     "pe",
     "code",
 )
+_SOURCE_FIELDS = (
+    "f14",
+    "f2",
+    "f4",
+    "f3",
+    "f17",
+    "f15",
+    "f16",
+    "f18",
+    "f20",
+    "f9",
+    "f13",
+    "f12",
+)
 _CATEGORY_KEYS = tuple(config.US_FAMOUS_CATEGORIES)
 
 
@@ -109,21 +123,49 @@ def fetch_us_famous_spot(
     payload: Any = parse_jsonp(text)
     if not isinstance(payload, dict) or not is_ok(payload):
         raise InvalidContentError(f"知名美股响应失败：{str(payload)[:120]}")
-    block = payload.get("data") or {}
-    total = int(block.get("total") or 0)
-    diff = block.get("diff") or {}
-    if isinstance(diff, dict):
-        rows = [
-            value
-            for _, value in sorted(diff.items(), key=lambda item: int(item[0]))
-            if isinstance(value, dict)
-        ]
-    elif isinstance(diff, list):
-        rows = [row for row in diff if isinstance(row, dict)]
+    raw_block = payload.get("data")
+    if raw_block is None:
+        block: dict[str, Any] = {}
+    elif isinstance(raw_block, dict):
+        block = raw_block
     else:
-        rows = []
-    if total <= 0:
+        raise InvalidContentError("知名美股响应 data 不是对象")
+    total = int(block.get("total") or 0)
+    diff = block.get("diff")
+    if diff is None:
+        diff = {}
+    if isinstance(diff, dict):
+        try:
+            sorted_items = sorted(
+                ((int(key), value) for key, value in diff.items()),
+                key=lambda item: item[0],
+            )
+        except (TypeError, ValueError) as exc:
+            raise InvalidContentError(f"知名美股 diff 索引不是整数键：{str(diff)[:120]}") from exc
+        if any(not isinstance(value, dict) for _, value in sorted_items):
+            raise InvalidContentError("知名美股 diff 含非对象行")
+        rows = [value for _, value in sorted_items]
+    elif isinstance(diff, list):
+        if any(not isinstance(row, dict) for row in diff):
+            raise InvalidContentError("知名美股 diff 含非对象行")
+        rows = list(diff)
+    else:
+        raise InvalidContentError("知名美股 diff 既不是 dict 也不是 list")
+    if total < 0:
+        raise InvalidContentError(f"知名美股响应 total 非法：{total}")
+    if total == 0:
+        if rows:
+            raise IncompleteSnapshotError(
+                DataRecordPage(US_FAMOUS_SPOT_FIELDS, 0, ()),
+                0,
+                total,
+                subject=f"知名美股行情（total=0 但返回 {len(rows)} 行）",
+            )
         return DataRecordPage(US_FAMOUS_SPOT_FIELDS, 0, ())
+    for row in rows:
+        missing = [field for field in _SOURCE_FIELDS if field not in row]
+        if missing:
+            raise InvalidContentError(f"知名美股响应行缺少上游列：{', '.join(missing[:8])}")
     items = tuple(_map_famous_row(row, index) for index, row in enumerate(rows, start=1))
     if len(items) != total:
         partial = DataRecordPage(US_FAMOUS_SPOT_FIELDS, total, items)

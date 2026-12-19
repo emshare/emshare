@@ -270,3 +270,14 @@ def test_us_series_dataframes_columns_custom_empty_and_public(monkeypatch) -> No
     assert len(minute_public.items) == 1955
     mdf_public = em.df_us_stock_min_em(UsMinuteQuery(**min_sample["query"]), Settings())
     assert list(mdf_public.columns) == min_columns
+
+
+def test_us_series_mappings_reject_bad_data_shape() -> None:
+    with pytest.raises(InvalidContentError, match="data"):
+        to_us_kline_series({"rc": 0, "data": None})
+    with pytest.raises(InvalidContentError, match="klines"):
+        to_us_kline_series({"rc": 0, "data": {"klines": "bad"}})
+    with pytest.raises(InvalidContentError, match="data"):
+        to_us_minute_series({"rc": 0, "data": []})
+    with pytest.raises(InvalidContentError, match="trends"):
+        to_us_minute_series({"rc": 0, "data": {"trends": {}}})

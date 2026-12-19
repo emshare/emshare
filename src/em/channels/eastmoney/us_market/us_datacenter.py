@@ -173,24 +173,40 @@ def fetch_us_datacenter_records(
         partial = DataRecordPage(result_fields, total, items)
         return IncompleteReportError(request.report, partial, fetched, total, reason)
 
+    chunks: list[tuple[tuple[DataRecord, ...], tuple[str, ...], tuple[str, ...]]] = []
+
+    def collected_items() -> tuple[DataRecord, ...]:
+        return tuple(item for items, _, _ in chunks for item in items)
+
     total, pages, first_items, first_keys, first_ids = page_response(request)
-    if pages <= 0 or total <= 0:
+    if total < 0 or pages < 0:
+        raise incomplete("总数或页数为负", max(total, 0), (), 0)
+    expected_pages = (total + request.page_size - 1) // request.page_size if total > 0 else 0
+    if pages != expected_pages:
+        raise incomplete(
+            f"页数与总数不一致：pages={pages}，期望 {expected_pages}",
+            max(total, 0),
+            first_items,
+            len(first_items),
+        )
+    if total == 0:
+        if first_items:
+            raise incomplete("total=0 但返回了记录", 0, first_items, len(first_items))
         return DataRecordPage(result_fields, 0, ())
     expected_first = min(request.page_size, total)
     if len(first_items) != expected_first:
         raise incomplete("首页条数与上游总数不一致", total, first_items, len(first_items))
-    chunks: list[tuple[tuple[DataRecord, ...], tuple[str, ...], tuple[str, ...]]] = [
-        (first_items, first_keys, first_ids)
-    ]
+    chunks.append((first_items, first_keys, first_ids))
     for page in range(2, pages + 1):
         page_total, page_pages, page_items, page_keys, page_ids = page_response(
             request.with_page(page)
         )
-        collected = tuple(item for items, _, _ in chunks for item in items)
         if page_total != total or page_pages != pages:
+            collected = collected_items()
             raise incomplete("翻页期间总数或页数变化", total, collected, len(collected))
         expected = min(request.page_size, max(0, total - (page - 1) * request.page_size))
         if len(page_items) != expected:
+            collected = collected_items()
             raise incomplete(f"第 {page} 页条数与上游总数不一致", total, collected, len(collected))
         chunks.append((page_items, page_keys, page_ids))
     items = tuple(item for chunk_items, _, _ in chunks for item in chunk_items)

@@ -14,6 +14,7 @@ from em.channels.eastmoney import config
 from em.channels.eastmoney.ashare_stocks.clist_snapshot import fetch_clist_snapshot
 from em.channels.eastmoney.datacenter import validate_required_text
 from em.channels.eastmoney.request import ClistRequest
+from em.core.errors import InvalidContentError
 from em.core.transport import HttpClient
 from em.domain.models import DataRecordPage
 from em.domain.queries import StockAbComparisonQuery
@@ -32,10 +33,28 @@ _FIELDS = (
     "a_change",
     "ratio",
 )
+_SOURCE_FIELDS = (
+    "f201",
+    "f203",
+    "f196",
+    "f197",
+    "f12",
+    "f14",
+    "f2",
+    "f3",
+    "f4",
+    "f199",
+)
 
 
 def _b_price_factor(code: str) -> float:
-    return 1000.0 if code.startswith("900") else 100.0
+    if not code:
+        raise InvalidContentError("AB 股比价记录缺少 B 股代码（f201）")
+    if code.startswith("900"):
+        return 1000.0
+    if code.startswith(("200", "201")):
+        return 100.0
+    raise InvalidContentError(f"无法识别 B 股代码所属市场：{code!r}")
 
 
 def _map_row(row: dict[str, Any], sequence: int) -> tuple[Any, ...]:
@@ -89,6 +108,7 @@ def fetch_stock_ab_comparison(
         subject="AB 股比价快照",
         fields=_FIELDS,
         mapper=_map_row,
+        required_fields=_SOURCE_FIELDS,
     )
 
 

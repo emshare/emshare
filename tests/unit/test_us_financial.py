@@ -487,3 +487,37 @@ def test_financial_dataframes_columns_custom_empty_public_and_error(monkeypatch)
         )
         == report_columns
     )
+
+
+def test_us_datacenter_rejects_bad_page_metadata_and_zero_total_rows() -> None:
+    from em.channels.eastmoney.us_market.us_datacenter import (
+        fetch_us_datacenter_records,
+    )
+
+    def page(total: int, pages: int, rows: list[list[object]]) -> dict:
+        keys = ("SECUCODE", "DATE_TYPE_CODE", "REPORT_DATE", "STD_ITEM_CODE", "AMOUNT")
+        return {
+            "code": 0,
+            "success": True,
+            "result": {
+                "count": total,
+                "pages": pages,
+                "data": [dict(zip(keys, row, strict=True)) for row in rows],
+            },
+        }
+
+    row_a = ["000001.SZ", "001", "2025-12-31", "001", 10.0]
+    req = DatacenterRequest(
+        report="RPT_TEST",
+        columns=("SECUCODE", "DATE_TYPE_CODE", "REPORT_DATE", "STD_ITEM_CODE", "AMOUNT"),
+        mapper=lambda row: DataRecord(
+            ("secucode", "report_date"), (row.get("SECUCODE"), row.get("REPORT_DATE"))
+        ),
+        result_fields=("secucode", "report_date"),
+        identity_columns=("SECUCODE", "DATE_TYPE_CODE", "REPORT_DATE", "STD_ITEM_CODE"),
+        page_size=2,
+    )
+    with pytest.raises(IncompleteReportError, match="页数"):
+        fetch_us_datacenter_records(_StaticClient([page(2, 5, [row_a, row_a])]), req)
+    with pytest.raises(IncompleteReportError, match="total=0"):
+        fetch_us_datacenter_records(_StaticClient([page(0, 0, [row_a])]), req)

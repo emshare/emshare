@@ -944,6 +944,16 @@ _DATA_RECORD_PAGE_FIELDS = (
         "翻完全部页的记录，保留上游排序；每项可用 as_dict() 读取",
     ),
 )
+_SORTED_DATA_RECORD_PAGE_FIELDS = (
+    ("fields", "tuple[str, ...]", "—", "当前 dataset 的领域字段顺序"),
+    ("total", "int", "—", "上游记录总数"),
+    (
+        "items",
+        "tuple[DataRecord, ...]",
+        "—",
+        "翻完全部页并按 f3 降序重编号的记录（空值排后）；每项可用 as_dict() 读取",
+    ),
+)
 _RECORD_PAGE_CONTAINER_FIELDS = (
     ("fields", "tuple[str, ...]", "—", "当前结果的领域字段顺序"),
     ("total", "int", "—", "上游查询的总记录数"),
@@ -3913,7 +3923,7 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="AB 股比价：全部 AB 股成对行情；A 股人民币、B 股沪市美元/深市港元，比价取源站值",
         documented=True,
         inputs=(Param("dataset", "str", False, '"all"', "all 全部 AB 股比价"),),
-        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        outputs=tuple(Field(*f) for f in _SORTED_DATA_RECORD_PAGE_FIELDS),
         example=(
             "from em import stock_ab_comparison_em\n"
             "from em.domain.queries import StockAbComparisonQuery\n\n"
@@ -3929,7 +3939,7 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="AH 股比价实时行情：A 股人民币、H 股港元，延迟约 15 分钟；含比价与溢价",
         documented=True,
         inputs=(Param("dataset", "str", False, '"all"', "all 全部 AH 股比价"),),
-        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        outputs=tuple(Field(*f) for f in _SORTED_DATA_RECORD_PAGE_FIELDS),
         example=(
             "from em import stock_ah_spot_em\n"
             "from em.domain.queries import StockAhSpotQuery\n\n"
@@ -3945,7 +3955,7 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="B 股实时行情：沪 B 美元/深 B 港元，成交量手、成交额本地币种；停牌无成交为空",
         documented=True,
         inputs=(Param("dataset", "str", False, '"all"', "all 全部沪深 B 股"),),
-        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        outputs=tuple(Field(*f) for f in _SORTED_DATA_RECORD_PAGE_FIELDS),
         example=(
             "from em import stock_b_spot_em\n"
             "from em.domain.queries import StockBSpotQuery\n\n"
@@ -3961,7 +3971,7 @@ _INTERFACES: tuple[Interface, ...] = (
         desc="两网及退市当前板块行情：非全部历史退市名录，价格与成交额人民币、成交量手",
         documented=True,
         inputs=(Param("dataset", "str", False, '"all"', "all 两网及退市当前板块"),),
-        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        outputs=tuple(Field(*f) for f in _SORTED_DATA_RECORD_PAGE_FIELDS),
         example=(
             "from em import stock_a_stop_em\n"
             "from em.domain.queries import StockAStopQuery\n\n"

@@ -193,8 +193,10 @@ def test_financial_dataframes_full_columns_custom_and_empty() -> None:
     frame = to_hk_financial_report_dataframe(page, query.dataset)
     assert len(frame.columns) == 11
     assert frame.iloc[0]["项目名称"] == "物业厂房及设备"
-    renamed = to_hk_financial_report_dataframe(page, query.dataset, {"amount": "金额（元）"})
-    assert renamed.columns[9] == "金额（元）"
+    renamed = to_hk_financial_report_dataframe(
+        page, query.dataset, {"amount": "金额（报告期币种）"}
+    )
+    assert renamed.columns[9] == "金额（报告期币种）"
     empty_page = DataRecordPage(page.fields, 0, ())
     empty = to_hk_financial_report_dataframe(empty_page, query.dataset)
     assert empty.empty and list(empty.columns) == list(frame.columns)

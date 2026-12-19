@@ -175,7 +175,15 @@ def test_validation_and_empty_page() -> None:
                     }
                 )
             return json.dumps(
-                {"code": 0, "success": True, "result": {"data": [{"REPORT_LIST": []}]}}
+                {
+                    "code": 0,
+                    "success": True,
+                    "result": {
+                        "count": 1,
+                        "pages": 1,
+                        "data": [{"REPORT_LIST": []}],
+                    },
+                }
             )
 
     with pytest.raises(InvalidContentError, match="币种"):
@@ -214,3 +222,17 @@ def test_dataframe_full_columns_custom_and_empty() -> None:
     assert indicator.iloc[0]["财报币种"] == "人民币"
     with pytest.raises(ValueError, match="未知港股资料数据集"):
         to_hk_profile_dataframe(page, "bad")
+
+
+def test_hk_date_helpers_keep_iso_hyphen_dates() -> None:
+    from em.channels.eastmoney.hk_market.hk_profile.hk_profile_em import (
+        _hk_date,
+        _hk_date_range,
+    )
+
+    assert _hk_date("2025-06-27 00:00:00") == "2025-06-27"
+    assert _hk_date("2025/06/27") == "2025-06-27"
+    assert _hk_date_range("2025-06-27") == "2025-06-27"
+    assert _hk_date_range("2025-06-27-2025-07-02") == "2025-06-27~2025-07-02"
+    assert _hk_date_range("2025/06/27~2025/07/02") == "2025-06-27~2025-07-02"
+    assert _hk_date_range("2025-06-27 00:00:00 至 2025-07-02 00:00:00") == "2025-06-27~2025-07-02"

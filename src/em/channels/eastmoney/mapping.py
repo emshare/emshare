@@ -185,8 +185,16 @@ def to_us_kline_series(
     ``klines`` 每项仍为逗号分隔的 11 列：日期、开、收、高、低、成交量、成交额、
     振幅、涨跌幅、涨跌额、换手率；不做 100 倍缩放，复权差异由上游 ``fqt`` 生效。
     """
-    block = data.get("data") or {}
-    items = tuple(_to_us_kline(line) for line in (block.get("klines") or []))
+    raw_block = data.get("data")
+    if not isinstance(raw_block, dict):
+        raise InvalidContentError("美股 K 线响应缺少 data 对象")
+    block = raw_block
+    raw_lines = block.get("klines")
+    if raw_lines is None:
+        raw_lines = []
+    if not isinstance(raw_lines, list):
+        raise InvalidContentError("美股 K 线响应 data.klines 不是列表")
+    items = tuple(_to_us_kline(line) for line in raw_lines)
     return UsKlineSeries(
         code=str(block.get("code", "")),
         name=str(block.get("name", "")),
@@ -222,8 +230,16 @@ def to_us_minute_series(data: dict[str, Any]) -> UsMinuteSeries:
     每行依次为 ``时间,开盘,收盘,最高,最低,成交量,成交额,最新价``，时间为北京时间；
     价格为美元、成交量为股，不沿用 A 股分时的均价/手数语义。
     """
-    block = data.get("data") or {}
-    items = tuple(_to_us_minute_point(line) for line in (block.get("trends") or []))
+    raw_block = data.get("data")
+    if not isinstance(raw_block, dict):
+        raise InvalidContentError("美股分钟响应缺少 data 对象")
+    block = raw_block
+    raw_lines = block.get("trends")
+    if raw_lines is None:
+        raw_lines = []
+    if not isinstance(raw_lines, list):
+        raise InvalidContentError("美股分钟响应 data.trends 不是列表")
+    items = tuple(_to_us_minute_point(line) for line in raw_lines)
     return UsMinuteSeries(
         code=str(block.get("code", "")),
         name=str(block.get("name", "")),

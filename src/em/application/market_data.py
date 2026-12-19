@@ -2559,7 +2559,7 @@ def stock_hsgt_sh_hk_spot_em(
         rest = []
     for page_number, chunk in zip(range(2, pages + 1), rest, strict=True):
         expected = min(page_size, total - (page_number - 1) * page_size)
-        if len(chunk.items) != expected:
+        if chunk.total != total or len(chunk.items) != expected:
             raise IncompleteSnapshotError(
                 HkStockListPage(total=total, items=tuple(items)),
                 len(items),

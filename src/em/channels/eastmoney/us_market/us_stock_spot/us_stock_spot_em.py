@@ -37,6 +37,24 @@ US_STOCK_SPOT_FIELDS = (
     "turnover_rate",
     "code",
 )
+_SOURCE_FIELDS = (
+    "f14",
+    "f2",
+    "f4",
+    "f3",
+    "f17",
+    "f15",
+    "f16",
+    "f18",
+    "f20",
+    "f9",
+    "f5",
+    "f6",
+    "f7",
+    "f8",
+    "f13",
+    "f12",
+)
 
 
 def _validate(query: UsStockSpotQuery) -> None:
@@ -115,6 +133,7 @@ def fetch_us_stock_spot(
         mapper=_map_spot_row,
         identity_field=("f13", "f12"),
         sort_desc_by=None,
+        required_fields=_SOURCE_FIELDS,
     )
 
 

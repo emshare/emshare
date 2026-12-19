@@ -44,6 +44,30 @@ _FIELDS = (
     "change_60d",
     "change_ytd",
 )
+_SOURCE_FIELDS = (
+    "f12",
+    "f14",
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "f15",
+    "f16",
+    "f17",
+    "f18",
+    "f10",
+    "f8",
+    "f9",
+    "f23",
+    "f20",
+    "f21",
+    "f22",
+    "f11",
+    "f24",
+    "f25",
+)
 
 
 def _map_row(row: dict[str, Any], sequence: int) -> tuple[Any, ...]:
@@ -108,6 +132,7 @@ def fetch_stock_b_spot(client: HttpClient, query: StockBSpotQuery | None = None)
         subject="B 股行情快照",
         fields=_FIELDS,
         mapper=_map_row,
+        required_fields=_SOURCE_FIELDS,
     )
 
 

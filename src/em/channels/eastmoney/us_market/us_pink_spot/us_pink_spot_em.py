@@ -33,6 +33,20 @@ US_PINK_SPOT_FIELDS = (
     "pe",
     "code",
 )
+_SOURCE_FIELDS = (
+    "f14",
+    "f2",
+    "f4",
+    "f3",
+    "f17",
+    "f15",
+    "f16",
+    "f18",
+    "f20",
+    "f9",
+    "f13",
+    "f12",
+)
 
 
 def _validate(query: UsPinkSpotQuery) -> None:
@@ -106,6 +120,7 @@ def fetch_us_pink_spot(client: HttpClient, query: UsPinkSpotQuery | None = None)
         mapper=_map_pink_row,
         identity_field=("f13", "f12"),
         sort_desc_by=None,
+        required_fields=_SOURCE_FIELDS,
     )
 
 

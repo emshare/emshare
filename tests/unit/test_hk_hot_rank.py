@@ -135,3 +135,36 @@ def test_dataframe_columns_custom_and_empty() -> None:
     assert list(empty.columns) == list(frame.columns)
     with pytest.raises(ValueError, match="未知港股人气榜数据集"):
         to_hk_hot_rank_dataframe(page, "bad")
+
+
+def test_hot_rank_number_rejects_non_finite_and_bool() -> None:
+    from em.channels.eastmoney.hk_market.hk_hot_rank.hk_hot_rank_em import _number
+
+    assert _number("NaN") is None
+    assert _number("Infinity") is None
+    assert _number(True) is None
+    assert _number("-") is None
+    assert _number("3.5") == pytest.approx(3.5)
+
+
+def test_hot_rank_rejects_bad_data_shape_and_latest_code_mismatch() -> None:
+    from em.core.errors import InvalidContentError
+
+    class _BadShape:
+        def post_text(self, *_args, **_kwargs):
+            return json.dumps({"code": 0, "data": {"not": "list"}})
+
+    with pytest.raises(InvalidContentError, match="data 不是列表"):
+        fetch_hot_rank(_BadShape(), HkHotRankQuery(dataset="history", code="00700"))
+
+    class _WrongCode:
+        def post_text(self, *_args, **_kwargs):
+            return json.dumps(
+                {
+                    "code": 0,
+                    "data": {"srcSecurityCode": "HK|09988", "rank": 1},
+                }
+            )
+
+    with pytest.raises(InvalidContentError, match="不一致"):
+        fetch_hot_rank(_WrongCode(), HkHotRankQuery(dataset="latest", code="00700"))

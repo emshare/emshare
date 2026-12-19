@@ -2338,7 +2338,7 @@ _HK_BALANCE_FIELDS = (
     DatasetField("fiscal_year", "FISCAL_YEAR", "—", "财年截止日（MM-DD）"),
     DatasetField("std_item_code", "STD_ITEM_CODE", "—", "项目代码"),
     DatasetField("std_item_name", "STD_ITEM_NAME", "—", "项目名称"),
-    DatasetField("amount", "AMOUNT", "元", "金额（按报告期财报币种）"),
+    DatasetField("amount", "AMOUNT", "报告期币种", "金额（按报告期财报币种）"),
     DatasetField("std_report_date", "STD_REPORT_DATE", "—", "标准报告期"),
 )
 
@@ -2353,7 +2353,7 @@ _HK_FLOW_FIELDS = (
     DatasetField("start_date", "START_DATE", "—", "报告开始日期"),
     DatasetField("std_item_code", "STD_ITEM_CODE", "—", "项目代码"),
     DatasetField("std_item_name", "STD_ITEM_NAME", "—", "项目名称"),
-    DatasetField("amount", "AMOUNT", "元", "金额（按报告期财报币种）"),
+    DatasetField("amount", "AMOUNT", "报告期币种", "金额（按报告期财报币种）"),
 )
 
 DATASETS.update(

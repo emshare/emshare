@@ -33,6 +33,19 @@ _FIELDS = (
     "ratio",
     "premium_pct",
 )
+_SOURCE_FIELDS = (
+    "f14",
+    "f12",
+    "f2",
+    "f3",
+    "f4",
+    "f191",
+    "f193",
+    "f186",
+    "f187",
+    "f189",
+    "f188",
+)
 
 
 def _map_row(row: dict[str, Any], sequence: int) -> tuple[Any, ...]:
@@ -86,6 +99,7 @@ def fetch_stock_ah_spot(
         subject="AH 股比价快照",
         fields=_FIELDS,
         mapper=_map_row,
+        required_fields=_SOURCE_FIELDS,
     )
 
 
