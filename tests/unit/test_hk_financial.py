@@ -205,3 +205,17 @@ def test_financial_dataframes_full_columns_custom_and_empty() -> None:
     assert empty.empty and list(empty.columns) == list(frame.columns)
     with pytest.raises(ValueError, match="未知港股三表数据集"):
         to_hk_financial_report_dataframe(page, "bad")
+
+
+def test_registry_exposes_hk_financial_indicator_request() -> None:
+    from em.application import registry
+    from em.channels.eastmoney.hk_market.hk_financial_indicator.hk_financial_indicator_em import (
+        HkFinancialIndicatorRequest,
+        hk_financial_indicator_request,
+    )
+
+    assert registry.hk_financial_indicator_request is hk_financial_indicator_request
+    request = hk_financial_indicator_request(
+        HkFinancialIndicatorQuery(dataset="annual", code="00700")
+    )
+    assert request == HkFinancialIndicatorRequest(dataset="annual", code="00700")

@@ -58,7 +58,7 @@ kline_by_name("贵州茅台")  # 不知道代码时按名称取 K 线
 | --- | --- |
 | 行情列表 | `stock_list_all_em` 沪深京 A 股全市场快照（全量翻页）、`stock_list_em` 沪深京 A 股全市场列表 |
 | K 线与分时 | `board_kline_em` 板块（行业 / 概念 / 地域）历史 K 线、`stock_kline_em` 历史 K 线 |
-| 分时 | `stock_intraday_em` 当日逐笔成交、`stock_trends_em` 分时行情、`stock_zh_a_hist_pre_min_em` 含盘前分钟的当日分时 |
+| 分时 | `stock_intraday_em` 当日逐笔成交、`stock_trends_em` 分时行情（个股 / 指数 / 港股 / 板块）、`stock_zh_a_hist_pre_min_em` 含盘前分钟的当日分时 |
 | 资金流 | `board_fund_flow_component_em` 板块成分股资金流、`board_fund_flow_em` 板块（行业 / 概念 / 地域）历史资金流、`board_fund_flow_rank_em` 板块资金流排行、`index_fund_flow_em` 大盘历史资金流、`stock_fund_flow_em` 个股历史资金流、`stock_fund_flow_individual_rank_em` 个股资金流排行、`stock_fund_flow_main_em` 主力净流入排名 |
 | 板块 | `board_constituent_em` 板块成分股资金流、`board_industry_list_em` 板块列表（行业 / 概念 / 地域） |
 | 涨跌停股池 | `stock_limit_pool_em` 涨跌停股池 |
@@ -128,7 +128,7 @@ except em.EmError as exc:
 
 ## 被封 IP 时：配置代理
 
-不配置也能用，默认直连。如果请求持续失败（连接被断开，或返回 403 / 429），多半是出口 IP 被封，这时需要你自己提供一个动态代理的提取接口：
+不配置也能用，默认直连。如果请求持续失败（连接被断开，或返回 403 / 429），多半是出口 IP 被封，这时需要你自己提供一个动态代理的提取接口。代理可在携趣注册：<https://www.xiequ.cn/index.html?f0b90f67>。已针对携趣渠道做深度优化；注册后每天有 1000 个免费短效 IP 可用（具体以官方为准），也可使用其他返回纯文本 `ip:port` 列表的供应商。
 
 ```bash
 emshare --init-env      # 在当前目录生成带注释的 .env 模板

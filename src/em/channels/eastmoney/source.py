@@ -24,6 +24,22 @@ from em.channels.eastmoney.fund_market.fund_holdings.fund_holdings_em import (
     is_fund_market_envelope,
     parse_fund_market_page,
 )
+from em.channels.eastmoney.hk_market.hk_famous_spot.hk_famous_spot_em import (
+    HkFamousSpotRequest,
+    fetch_hk_famous_spot_request,
+)
+from em.channels.eastmoney.hk_market.hk_financial_indicator.hk_financial_indicator_em import (
+    HkFinancialIndicatorRequest,
+    fetch_hk_financial_indicator_request,
+)
+from em.channels.eastmoney.hk_market.hk_hot_rank.hk_hot_rank_em import (
+    HkHotRankRequest,
+    fetch_hk_hot_rank_request,
+)
+from em.channels.eastmoney.hk_market.hk_profile.hk_profile_em import (
+    HkProfileRequest,
+    fetch_hk_profile_request,
+)
 from em.channels.eastmoney.mapping import (
     is_ok,
     is_security_not_found,
@@ -71,6 +87,7 @@ from em.domain.models import (
     BoardFundFlowSeries,
     BoardListPage,
     DataRecord,
+    DataRecordPage,
     FundFlowSeries,
     FundListPage,
     HkStockListPage,
@@ -238,6 +255,18 @@ class EastMoneySource:
     def fetch_hk_stock_list(self, request: ClistRequest) -> HkStockListPage:
         data = _fetch_json(self._client, request)
         return to_hk_stock_list_page(data, request.fltt)
+
+    def fetch_hk_hot_rank(self, request: HkHotRankRequest) -> DataRecordPage:
+        return fetch_hk_hot_rank_request(self._client, request)
+
+    def fetch_hk_profile(self, request: HkProfileRequest) -> DataRecordPage:
+        return fetch_hk_profile_request(self._client, request)
+
+    def fetch_hk_financial_indicator(self, request: HkFinancialIndicatorRequest) -> DataRecordPage:
+        return fetch_hk_financial_indicator_request(self._client, request)
+
+    def fetch_hk_famous_spot(self, request: HkFamousSpotRequest) -> HkStockListPage:
+        return fetch_hk_famous_spot_request(self._client, request)
 
     def fetch_fund_list(self, request: ClistRequest) -> FundListPage:
         data = _fetch_json(self._client, request)

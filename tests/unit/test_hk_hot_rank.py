@@ -219,3 +219,15 @@ def test_hot_rank_uses_declared_total_supplement_and_rejects_duplicate_key() -> 
 
     with pytest.raises(InvalidContentError, match="重复记录键"):
         fetch_hot_rank(_DuplicateClient(), HkHotRankQuery(dataset="history", code="00700"))
+
+
+def test_registry_exposes_hot_rank_request() -> None:
+    from em.application import registry
+    from em.channels.eastmoney.hk_market.hk_hot_rank.hk_hot_rank_em import (
+        HkHotRankRequest,
+        hk_hot_rank_request,
+    )
+
+    assert registry.hk_hot_rank_request is hk_hot_rank_request
+    request = hk_hot_rank_request(HkHotRankQuery(dataset="history", code="00700"))
+    assert request == HkHotRankRequest(dataset="history", code="00700")

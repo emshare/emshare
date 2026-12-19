@@ -135,3 +135,14 @@ def test_famous_spot_total_zero_with_rows_raises() -> None:
 
     with pytest.raises(IncompleteSnapshotError, match="total=0"):
         fetch_hk_famous_spot(_Client(), HkFamousSpotQuery())
+
+
+def test_registry_exposes_hk_famous_spot_request() -> None:
+    from em.application import registry
+    from em.channels.eastmoney.hk_market.hk_famous_spot.hk_famous_spot_em import (
+        HkFamousSpotRequest,
+        hk_famous_spot_request,
+    )
+
+    assert registry.hk_famous_spot_request is hk_famous_spot_request
+    assert hk_famous_spot_request(HkFamousSpotQuery()) == HkFamousSpotRequest(page_size=100)

@@ -9,10 +9,15 @@ from em.core.settings import Settings
 
 # 模板里的占位符（YOUR_UID / YOUR_VKEY）：生成 .env 之后没改就是这个样子
 _PLACEHOLDER = "YOUR_"
+# 动态代理注册入口：报错与 --init-env 共用，避免使用者只知道要配代理却不知道去哪注册
+PROXY_SIGNUP_URL = "https://www.xiequ.cn/index.html?f0b90f67"
 # 代理源的最少配置：地址 + 每批数量。数量默认 1，接口一次返回多个时不改就是付了钱没用上
 _REQUIRED = (
     "     EM_PROXY_API=<代理提取接口的地址，需返回纯文本，每行一个 ip:port>",
     "     EM_PROXY_NUM=<该接口每次返回的 IP 数>",
+    f"    代理注册（携趣动态 IP）：{PROXY_SIGNUP_URL}",
+    "    已针对携趣渠道做深度优化；注册后每天有 1000 个免费短效 IP 可用（具体以官方为准），",
+    "    也可使用其他供应商的提取接口。",
 )
 
 

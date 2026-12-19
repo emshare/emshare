@@ -31,8 +31,9 @@ from em.domain.models import (
     QuotePage,
     ReportPage,
     StockNotice,
+    TrendSeries,
 )
-from em.domain.queries import MarketQuery
+from em.domain.queries import MarketQuery, TrendQuery
 
 
 def _items(n: int) -> tuple[Kline, ...]:
@@ -234,14 +235,44 @@ def test_main_kline_accepts_csi_and_hk(monkeypatch) -> None:
     assert [(q.code, q.market) for q in seen] == [("932000", "csi"), ("00700", "hk")]
 
 
-@pytest.mark.parametrize("preset", ["trends", "fundflow"])
-@pytest.mark.parametrize("market", ["csi", "hk"])
+@pytest.mark.parametrize("preset", ["fundflow", "stockinfo", "bidask"])
+@pytest.mark.parametrize("market", ["csi", "hk", "bk"])
 def test_main_rejects_kline_only_markets(preset: str, market: str, capsys) -> None:
-    # 分时 / 资金流的 secid 只认沪深京：放行会被静默当成深市代码去查
+    # 资金流 / 个股信息 / 盘口的 secid 只认沪深京：放行会被静默当成深市代码去查
     with pytest.raises(SystemExit) as exc:
-        main(["--preset", preset, "--code", "00700", "--market", market])
+        main(["--preset", preset, "--code", "600000", "--market", market])
     assert exc.value.code == 2
-    assert "仅 kline 预设支持" in capsys.readouterr().err
+    assert "仅 kline / trends 预设支持" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("preset", "market", "code"),
+    [("trends", "csi", "932000"), ("trends", "csi", "000001"), ("kline", "bk", "BK0438")],
+)
+def test_main_rejects_wrong_market_for_preset(preset: str, market: str, code: str, capsys) -> None:
+    with pytest.raises(SystemExit) as exc:
+        main(["--preset", preset, "--code", code, "--market", market])
+    assert exc.value.code == 2
+    err = capsys.readouterr().err
+    assert "仅" in err and "预设支持" in err
+
+
+@pytest.mark.parametrize(
+    ("market", "code"),
+    [("hk", "00700"), ("bk", "BK0438")],
+)
+def test_main_trends_supports_hk_and_board(market: str, code: str, monkeypatch) -> None:
+    seen: list[TrendQuery] = []
+
+    def fake_trends(query: TrendQuery) -> TrendSeries:
+        seen.append(query)
+        return TrendSeries(
+            code=query.code, name="x", pre_close=1.0, pre_price=1.0, ndays=1, items=()
+        )
+
+    monkeypatch.setattr("em.cli.stock_trends_em", fake_trends)
+    assert main(["--preset", "trends", "--code", code, "--market", market]) == 0
+    assert [(q.code, q.market) for q in seen] == [(code, market)]
 
 
 def test_main_limitpool_rejects_malformed_date(capsys) -> None:
@@ -798,6 +829,10 @@ def test_init_env_writes_the_packaged_template(empty_cwd, capsys) -> None:
     assert str(target) in out
     assert "EM_PROXY_API" in out
     assert "EM_PROXY_NUM" in out
+    assert "https://www.xiequ.cn/index.html?f0b90f67" in out
+    assert "1000 个免费短效 IP" in out
+    assert "深度优化" in out
+    assert "https://www.xiequ.cn/index.html?f0b90f67" in target.read_text(encoding="utf-8")
 
 
 @pytest.mark.skipif(not hasattr(__import__("os"), "getuid"), reason="POSIX 权限位")

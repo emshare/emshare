@@ -12,8 +12,12 @@ from em.domain.queries import TrendQuery
 
 
 def secid_of(query: TrendQuery) -> str:
-    """把「市场 + 代码」拼成东财 secid；未知市场回退深市。"""
-    return f"{config.MARKET_IDS.get(query.market, '0')}.{query.code}"
+    """把「市场 + 代码」拼成东财 secid；未知市场回退深市。
+
+    除沪深京外，支持 ``bk`` 板块（90.BKxxxx）与 ``hk`` 港股（116.xxxxx），
+    分别覆盖上游板块 1 分钟分时与港股 1 分钟分时分支。
+    """
+    return f"{config.TREND_MARKET_IDS.get(query.market, '0')}.{query.code}"
 
 
 def trends_request(query: TrendQuery) -> TrendsRequest:

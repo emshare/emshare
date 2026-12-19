@@ -16,7 +16,7 @@
 
 板块是指数，复权对其无意义：实测 `fqt=0` 与 `fqt=1` 返回完全一致，因此本接口不提供 `adjust` 参数，固定按不复权（`fqt=0`）请求，返回的 `KlineSeries.adjust` 恒为 `none`。
 
-对应上游同类接口（日 / 周 / 月与 5 到 60 分钟周期；1 分钟周期走上游 `trends2`，本接口不含）。
+对应上游同类接口（日 / 周 / 月与 5 到 60 分钟周期；1 分钟周期走上游 `trends2`，字段为分时口径而非 OHLC K 线，由 `stock_trends_em(TrendQuery(code="BKxxxx", market="bk"))` 提供）。
 
 ## 限量
 

@@ -176,16 +176,6 @@ from em.channels.eastmoney.ashare_stocks.stock_hot_rank.stock_hot_rank_em import
 )
 from em.channels.eastmoney.ashare_stocks.stock_news.stock_news_em import fetch_news
 from em.channels.eastmoney.datacenter import date_span
-from em.channels.eastmoney.hk_market.hk_famous_spot.hk_famous_spot_em import (
-    fetch_hk_famous_spot,
-)
-from em.channels.eastmoney.hk_market.hk_financial_indicator.hk_financial_indicator_em import (
-    fetch_hk_financial_indicator,
-)
-from em.channels.eastmoney.hk_market.hk_hot_rank.hk_hot_rank_em import (
-    fetch_hot_rank as fetch_hk_hot_rank,
-)
-from em.channels.eastmoney.hk_market.hk_profile.hk_profile_em import fetch_hk_profile
 from em.channels.eastmoney.network import disconnect_may_be_limited
 from em.channels.eastmoney.us_market.us_famous_spot.us_famous_spot_em import (
     fetch_us_famous_spot,
@@ -2245,7 +2235,8 @@ def hk_hot_rank_em(
 ) -> DataRecordPage:
     """查询港股人气榜、历史趋势、实时变动或最新排名。"""
     query = query or HkHotRankQuery()
-    return fetch_hk_hot_rank(_build_client(settings or Settings.from_env()), query)
+    source = registry.EastMoneySource(_build_client(settings or Settings.from_env()))
+    return source.fetch_hk_hot_rank(registry.hk_hot_rank_request(query))
 
 
 def df_hk_hot_rank_em(
@@ -2263,7 +2254,8 @@ def hk_profile_em(
 ) -> DataRecordPage:
     """查询港股证券资料、公司资料、分红派息或最新指标。"""
     query = query or HkProfileQuery()
-    return fetch_hk_profile(_build_client(settings or Settings.from_env()), query)
+    source = registry.EastMoneySource(_build_client(settings or Settings.from_env()))
+    return source.fetch_hk_profile(registry.hk_profile_request(query))
 
 
 def df_hk_profile_em(
@@ -2300,7 +2292,8 @@ def hk_financial_indicator_em(
 ) -> DataRecordPage:
     """查询港股历史主要指标（年度或全部报告期，币种来自同报告期摘要）。"""
     query = query or HkFinancialIndicatorQuery()
-    return fetch_hk_financial_indicator(_build_client(settings or Settings.from_env()), query)
+    source = registry.EastMoneySource(_build_client(settings or Settings.from_env()))
+    return source.fetch_hk_financial_indicator(registry.hk_financial_indicator_request(query))
 
 
 def df_hk_financial_indicator_em(
@@ -2341,7 +2334,8 @@ def hk_famous_spot_em(
 ) -> HkStockListPage:
     """抓取知名港股实时行情快照，翻完全部页并校验代码唯一。"""
     query = query or HkFamousSpotQuery()
-    return fetch_hk_famous_spot(_build_client(settings or Settings.from_env()), query)
+    source = registry.EastMoneySource(_build_client(settings or Settings.from_env()))
+    return source.fetch_hk_famous_spot(registry.hk_famous_spot_request(query))
 
 
 def df_hk_famous_spot_em(

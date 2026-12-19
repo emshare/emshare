@@ -245,3 +245,15 @@ def test_hk_profile_indicator_labels_use_report_currency() -> None:
     assert "每股经营现金流（报告期币种/股）" in frame.columns
     assert "营业总收入（报告期币种）" in frame.columns
     assert "净利润（报告期币种）" in frame.columns
+
+
+def test_registry_exposes_hk_profile_request() -> None:
+    from em.application import registry
+    from em.channels.eastmoney.hk_market.hk_profile.hk_profile_em import (
+        HkProfileRequest,
+        hk_profile_request,
+    )
+
+    assert registry.hk_profile_request is hk_profile_request
+    request = hk_profile_request(HkProfileQuery(dataset="security", code="03900"))
+    assert request == HkProfileRequest(dataset="security", code="03900")

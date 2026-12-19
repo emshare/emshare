@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import math
+from dataclasses import dataclass
 from typing import Any
 
 from em.channels.eastmoney import config
@@ -20,6 +21,19 @@ from em.domain.models import HkQuote, HkStockListPage
 from em.domain.queries import HkFamousSpotQuery
 
 _SUBJECT = "知名港股快照"
+
+
+@dataclass(frozen=True)
+class HkFamousSpotRequest:
+    """知名港股快照请求句柄：单页上限 100 条。"""
+
+    page_size: int = config.HK_FAMOUS_PAGE_SIZE
+
+
+def hk_famous_spot_request(query: HkFamousSpotQuery | None = None) -> HkFamousSpotRequest:
+    """校验并构造知名港股快照请求；查询当前无可变参数。"""
+    del query
+    return HkFamousSpotRequest(page_size=config.HK_FAMOUS_PAGE_SIZE)
 
 
 def famous_spot_request(page: int = 1, page_size: int = config.HK_FAMOUS_PAGE_SIZE) -> ClistRequest:
@@ -61,12 +75,11 @@ def _fetch_page(
     return to_hk_stock_list_page(payload), payload
 
 
-def fetch_hk_famous_spot(
-    client: HttpClient, query: HkFamousSpotQuery | None = None
+def fetch_hk_famous_spot_request(
+    client: HttpClient, request: HkFamousSpotRequest
 ) -> HkStockListPage:
-    """翻完知名港股全部页并校验总数、页长与代码唯一；单页上限 100 条。"""
-    del query
-    page_size = config.HK_FAMOUS_PAGE_SIZE
+    """按已校验请求翻完知名港股全部页并校验总数、页长与代码唯一。"""
+    page_size = request.page_size
     first, first_payload = _fetch_page(client, 1, page_size)
     total = first.total
     if total < 0:
@@ -121,4 +134,17 @@ def fetch_hk_famous_spot(
     return HkStockListPage(total=total, items=tuple(items))
 
 
-__all__ = ["famous_spot_request", "fetch_hk_famous_spot"]
+def fetch_hk_famous_spot(
+    client: HttpClient, query: HkFamousSpotQuery | None = None
+) -> HkStockListPage:
+    """兼容入口：构造请求后翻完知名港股全部页。"""
+    return fetch_hk_famous_spot_request(client, hk_famous_spot_request(query))
+
+
+__all__ = [
+    "HkFamousSpotRequest",
+    "famous_spot_request",
+    "fetch_hk_famous_spot",
+    "fetch_hk_famous_spot_request",
+    "hk_famous_spot_request",
+]

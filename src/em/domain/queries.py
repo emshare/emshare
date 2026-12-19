@@ -106,7 +106,7 @@ class TrendQuery:
     """分时行情（trends2，ndays 日分时）。"""
 
     code: str = "000001"
-    market: str = "sz"  # sz 深市 / sh 沪市 / bj 北交所
+    market: str = "sz"  # sz 深市 / sh 沪市 / bj 北交所 / bk 板块 / hk 港股
     ndays: int = 1  # 分时天数，1 当日 / 5 五日
     iscr: int = 0  # 是否含前收盘
     iscca: int = 0  # 是否含成交额累计
