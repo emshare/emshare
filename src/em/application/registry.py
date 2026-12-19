@@ -204,9 +204,17 @@ from em.channels.eastmoney.fund_market.fund_list.fund_list_em import fund_list_r
 from em.channels.eastmoney.hk_market.hk_comparison.hk_comparison_em import (
     hk_comparison_request,
 )
+from em.channels.eastmoney.hk_market.hk_famous_spot.hk_famous_spot_em import (
+    hk_famous_spot_request,
+)
+from em.channels.eastmoney.hk_market.hk_financial_indicator.hk_financial_indicator_em import (
+    hk_financial_indicator_request,
+)
 from em.channels.eastmoney.hk_market.hk_financial_report.hk_financial_report_em import (
     hk_financial_report_request,
 )
+from em.channels.eastmoney.hk_market.hk_hot_rank.hk_hot_rank_em import hk_hot_rank_request
+from em.channels.eastmoney.hk_market.hk_profile.hk_profile_em import hk_profile_request
 from em.channels.eastmoney.hk_market.hk_stock_list.hk_stock_list_em import hk_stock_list_request
 from em.channels.eastmoney.source import EastMoneySource
 from em.channels.eastmoney.stock_connect.stock_connect_em import stock_connect_request
@@ -270,7 +278,11 @@ __all__ = [
     "fund_holdings_request",
     "fund_list_request",
     "hk_comparison_request",
+    "hk_famous_spot_request",
+    "hk_financial_indicator_request",
     "hk_financial_report_request",
+    "hk_hot_rank_request",
+    "hk_profile_request",
     "hk_stock_list_request",
     "income_statement_request",
     "index_fund_flow_request",

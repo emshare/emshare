@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from typing import Any
 
 from em.channels.eastmoney import config
@@ -34,6 +35,14 @@ _DATASETS = {"security", "company", "dividend", "indicator"}
 _CODE_RE = re.compile(r"^\d{5}$")
 _DATE_TOKEN_RE = re.compile(r"\d{4}[/-]\d{1,2}[/-]\d{1,2}")
 _RANGE_SPLIT_RE = re.compile(r"\s*[-~]\s*")
+
+
+@dataclass(frozen=True)
+class HkProfileRequest:
+    """港股资料请求句柄：dataset 与 5 位港股代码。"""
+
+    dataset: str
+    code: str
 
 
 def _hk_date(value: Any) -> str | None:
@@ -195,11 +204,17 @@ def _indicator_page(client: HttpClient, code: str) -> DataRecordPage:
     return DataRecordPage(_INDICATOR_FIELDS, page.total, tuple(items))
 
 
-def fetch_hk_profile(client: HttpClient, query: HkProfileQuery) -> DataRecordPage:
-    """按 dataset 读取港股证券资料、公司资料、分红派息或最新指标。"""
+def hk_profile_request(query: HkProfileQuery) -> HkProfileRequest:
+    """校验并构造港股资料请求。"""
     dataset, code = _validate(query)
+    return HkProfileRequest(dataset=dataset, code=code)
+
+
+def fetch_hk_profile_request(client: HttpClient, request: HkProfileRequest) -> DataRecordPage:
+    """按已校验的请求读取港股证券资料、公司资料、分红派息或最新指标。"""
+    dataset, code = request.dataset, request.code
     if dataset == "security":
-        request = f10_record_request(
+        dc_request = f10_record_request(
             "RPT_HKF10_INFO_SECURITYINFO",
             _SECURITY_COLUMNS,
             filter=f'(SECUCODE="{code}.HK")',
@@ -207,9 +222,9 @@ def fetch_hk_profile(client: HttpClient, query: HkProfileQuery) -> DataRecordPag
             identity_columns=("SECUCODE",),
             strict_pagination=True,
         )
-        return fetch_datacenter_records(client, request)
+        return fetch_datacenter_records(client, dc_request)
     if dataset == "company":
-        request = f10_record_request(
+        dc_request = f10_record_request(
             "RPT_HKF10_INFO_ORGPROFILE",
             _COMPANY_COLUMNS,
             filter=f'(SECUCODE="{code}.HK")',
@@ -217,9 +232,9 @@ def fetch_hk_profile(client: HttpClient, query: HkProfileQuery) -> DataRecordPag
             identity_columns=("SECUCODE",),
             strict_pagination=True,
         )
-        return fetch_datacenter_records(client, request)
+        return fetch_datacenter_records(client, dc_request)
     if dataset == "dividend":
-        request = f10_record_request(
+        dc_request = f10_record_request(
             "RPT_HKF10_MAIN_DIVBASIC",
             _DIVIDEND_COLUMNS,
             filter=f'(SECURITY_CODE="{code}")(IS_BFP="0")',
@@ -234,8 +249,13 @@ def fetch_hk_profile(client: HttpClient, query: HkProfileQuery) -> DataRecordPag
             ),
             strict_pagination=True,
         )
-        return fetch_datacenter_records(client, request)
+        return fetch_datacenter_records(client, dc_request)
     return _indicator_page(client, code)
 
 
-__all__ = ["fetch_hk_profile"]
+def fetch_hk_profile(client: HttpClient, query: HkProfileQuery) -> DataRecordPage:
+    """兼容入口：校验查询后按 dataset 读取港股资料。"""
+    return fetch_hk_profile_request(client, hk_profile_request(query))
+
+
+__all__ = ["HkProfileRequest", "fetch_hk_profile", "fetch_hk_profile_request", "hk_profile_request"]

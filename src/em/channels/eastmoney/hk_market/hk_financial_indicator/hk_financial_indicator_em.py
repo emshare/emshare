@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from typing import Any
 
 from em.channels.eastmoney import config
@@ -32,6 +33,15 @@ from em.domain.queries import HkFinancialIndicatorQuery
 
 _DATASETS = {"annual", "period"}
 _CODE_RE = re.compile(r"^\d{5}$")
+
+
+@dataclass(frozen=True)
+class HkFinancialIndicatorRequest:
+    """港股历史指标请求句柄：dataset（annual / period）与 5 位港股代码。"""
+
+    dataset: str
+    code: str
+
 
 _INDICATOR_COLUMNS = (
     Column("secucode", "SECUCODE", text),
@@ -117,15 +127,20 @@ def _indicator_request(dataset: str, code: str) -> DatacenterRequest[DataRecord]
     )
 
 
-def fetch_hk_financial_indicator(
-    client: HttpClient, query: HkFinancialIndicatorQuery
-) -> DataRecordPage:
-    """按年度或全部报告期读取港股历史主要指标，并用摘要币种覆盖。"""
+def hk_financial_indicator_request(query: HkFinancialIndicatorQuery) -> HkFinancialIndicatorRequest:
+    """校验并构造港股历史指标请求。"""
     dataset, code = _validate(query)
-    page = fetch_datacenter_records(client, _indicator_request(dataset, code))
+    return HkFinancialIndicatorRequest(dataset=dataset, code=code)
+
+
+def fetch_hk_financial_indicator_request(
+    client: HttpClient, request: HkFinancialIndicatorRequest
+) -> DataRecordPage:
+    """按已校验请求读取港股历史主要指标，并用摘要币种覆盖。"""
+    page = fetch_datacenter_records(client, _indicator_request(request.dataset, request.code))
     if not page.items:
         return DataRecordPage(_FINAL_FIELDS, 0, ())
-    currencies = fetch_hk_report_currencies(client, code)
+    currencies = fetch_hk_report_currencies(client, request.code)
     items: list[DataRecord] = []
     for item in page.items:
         report_date = item.as_dict().get("report_date")
@@ -141,4 +156,16 @@ def fetch_hk_financial_indicator(
     return DataRecordPage(_FINAL_FIELDS, page.total, tuple(items))
 
 
-__all__ = ["fetch_hk_financial_indicator"]
+def fetch_hk_financial_indicator(
+    client: HttpClient, query: HkFinancialIndicatorQuery
+) -> DataRecordPage:
+    """兼容入口：校验查询后读取港股历史主要指标。"""
+    return fetch_hk_financial_indicator_request(client, hk_financial_indicator_request(query))
+
+
+__all__ = [
+    "HkFinancialIndicatorRequest",
+    "fetch_hk_financial_indicator",
+    "fetch_hk_financial_indicator_request",
+    "hk_financial_indicator_request",
+]

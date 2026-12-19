@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any
 
 from em.channels.eastmoney import config
@@ -22,6 +23,26 @@ from em.domain.units import as_float
 
 _DATASETS = {"rank", "history", "realtime", "latest"}
 _CODE_RE = re.compile(r"^\d{5}$")
+
+
+@dataclass(frozen=True)
+class HkHotRankRequest:
+    """港股人气榜请求句柄：dataset 与（非榜单时的）5 位港股代码。"""
+
+    dataset: str
+    code: str | None = None
+
+
+def hk_hot_rank_request(query: HkHotRankQuery) -> HkHotRankRequest:
+    """校验并构造港股人气榜请求。"""
+    dataset = query.dataset
+    if not isinstance(dataset, str) or dataset not in _DATASETS:
+        raise ValueError(f"未知港股人气榜数据集：{dataset!r}")
+    code = query.code
+    if dataset != "rank" and (not isinstance(code, str) or not _CODE_RE.fullmatch(code)):
+        raise ValueError(f"{dataset} 的 code 必须是 5 位港股代码（保留前导零），收到 {code!r}")
+    return HkHotRankRequest(dataset=dataset, code=None if dataset == "rank" else code)
+
 
 _RANK_FIELDS = ("rank", "code", "name", "price", "change_pct", "change_amount")
 _HISTORY_FIELDS = ("calc_date", "rank", "code")
@@ -244,14 +265,10 @@ def _rank_items(client: HttpClient, rows: list[Any]) -> list[DataRecord]:
     return items
 
 
-def fetch_hot_rank(client: HttpClient, query: HkHotRankQuery) -> DataRecordPage:
-    """按 dataset 取港股人气榜数据；榜单会补一次 ``push2`` 行情请求。"""
-    dataset = query.dataset
-    if not isinstance(dataset, str) or dataset not in _DATASETS:
-        raise ValueError(f"未知港股人气榜数据集：{dataset!r}")
-    code = query.code
-    if dataset != "rank" and (not isinstance(code, str) or not _CODE_RE.fullmatch(code)):
-        raise ValueError(f"{dataset} 的 code 必须是 5 位港股代码（保留前导零），收到 {code!r}")
+def fetch_hk_hot_rank_request(client: HttpClient, request: HkHotRankRequest) -> DataRecordPage:
+    """按已校验的请求取港股人气榜数据；榜单会补一次 ``push2`` 行情请求。"""
+    dataset = request.dataset
+    code = request.code
 
     if dataset == "rank":
         rows = _fetch_rows(
@@ -326,4 +343,9 @@ def fetch_hot_rank(client: HttpClient, query: HkHotRankQuery) -> DataRecordPage:
     )
 
 
-__all__ = ["fetch_hot_rank"]
+def fetch_hot_rank(client: HttpClient, query: HkHotRankQuery) -> DataRecordPage:
+    """兼容入口：校验查询后按 dataset 取港股人气榜数据。"""
+    return fetch_hk_hot_rank_request(client, hk_hot_rank_request(query))
+
+
+__all__ = ["HkHotRankRequest", "fetch_hk_hot_rank_request", "fetch_hot_rank", "hk_hot_rank_request"]
