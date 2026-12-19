@@ -178,6 +178,9 @@ def test_financial_dataframes_full_columns_custom_and_empty() -> None:
     indicator_frame = to_hk_financial_indicator_dataframe(annual, "annual")
     assert len(indicator_frame.columns) == 36
     assert indicator_frame.iloc[0]["财报币种"] == "人民币"
+    assert "每股经营现金流（报告期币种/股）" in indicator_frame.columns
+    assert "营业总收入（报告期币种）" in indicator_frame.columns
+    assert "归母净利润（报告期币种）" in indicator_frame.columns
     assert (
         to_hk_financial_indicator_dataframe(annual, "annual", {"name": "简称"}).iloc[0]["简称"]
         == "腾讯控股"

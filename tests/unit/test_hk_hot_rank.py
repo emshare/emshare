@@ -168,3 +168,54 @@ def test_hot_rank_rejects_bad_data_shape_and_latest_code_mismatch() -> None:
 
     with pytest.raises(InvalidContentError, match="不一致"):
         fetch_hot_rank(_WrongCode(), HkHotRankQuery(dataset="latest", code="00700"))
+
+
+def test_hot_rank_uses_declared_total_supplement_and_rejects_duplicate_key() -> None:
+    from em.core.errors import InvalidContentError
+
+    class _PagedClient:
+        def __init__(self) -> None:
+            self.calls: list[int] = []
+
+        def post_text(self, _url, payload, _headers, validator=None, read_timeout=None):
+            self.calls.append(payload["pageNo"])
+            if len(self.calls) == 1:
+                body = {
+                    "code": 0,
+                    "total": 2,
+                    "data": [{"calcTime": "2025-01-01", "rank": 2}],
+                }
+            else:
+                body = {
+                    "code": 0,
+                    "total": 2,
+                    "data": [{"calcTime": "2025-01-02", "rank": 1}],
+                }
+            text = json.dumps(body, ensure_ascii=False)
+            assert validator is None or validator(text)
+            return text
+
+    paged = _PagedClient()
+    page = fetch_hot_rank(paged, HkHotRankQuery(dataset="history", code="00700"))
+    assert paged.calls == [1, 2]
+    assert page.total == 2
+    assert [item.as_dict()["calc_date"] for item in page.items] == [
+        "2025-01-01",
+        "2025-01-02",
+    ]
+
+    class _DuplicateClient:
+        def post_text(self, _url, _payload, _headers, validator=None, read_timeout=None):
+            body = {
+                "code": 0,
+                "data": [
+                    {"calcTime": "2025-01-01", "rank": 2},
+                    {"calcTime": "2025-01-01", "rank": 1},
+                ],
+            }
+            text = json.dumps(body, ensure_ascii=False)
+            assert validator is None or validator(text)
+            return text
+
+    with pytest.raises(InvalidContentError, match="重复记录键"):
+        fetch_hot_rank(_DuplicateClient(), HkHotRankQuery(dataset="history", code="00700"))

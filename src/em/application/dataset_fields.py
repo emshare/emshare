@@ -2081,12 +2081,17 @@ DATASETS.update(
                     DatasetField("name", "SECURITY_NAME_ABBR", "—", "股票简称"),
                     DatasetField("security_inner_code", "SECURITY_INNER_CODE", "—", "证券内部代码"),
                     DatasetField("report_date", "REPORT_DATE", "—", "报告期"),
-                    DatasetField("basic_eps", "BASIC_EPS", "元/股", "基本每股收益"),
+                    DatasetField("basic_eps", "BASIC_EPS", "报告期币种/股", "基本每股收益"),
                     DatasetField(
-                        "per_netcash_operate", "PER_NETCASH_OPERATE", "元/股", "每股经营现金流"
+                        "per_netcash_operate",
+                        "PER_NETCASH_OPERATE",
+                        "报告期币种/股",
+                        "每股经营现金流",
                     ),
-                    DatasetField("bps", "BPS", "元/股", "每股净资产"),
-                    DatasetField("bps_nediluted", "BPS_NEDILUTED", "元/股", "每股净资产（摊薄）"),
+                    DatasetField("bps", "BPS", "报告期币种/股", "每股净资产"),
+                    DatasetField(
+                        "bps_nediluted", "BPS_NEDILUTED", "报告期币种/股", "每股净资产（摊薄）"
+                    ),
                     DatasetField(
                         "authorized_shares", "COMMON_ACS", "股", "法定股本（上游列 COMMON_ACS）"
                     ),
@@ -2098,12 +2103,12 @@ DATASETS.update(
                     DatasetField("total_market_cap", "TOTAL_MARKET_CAP", "港元", "总市值"),
                     DatasetField("hk_market_cap", "HKSK_MARKET_CAP", "港元", "港股市值"),
                     DatasetField(
-                        "operate_income", "OPERATE_INCOME", "元", "营业总收入（财报币种）"
+                        "operate_income", "OPERATE_INCOME", "报告期币种", "营业总收入（财报币种）"
                     ),
                     DatasetField(
                         "operate_income_sq",
                         "OPERATE_INCOME_SQ",
-                        "元",
+                        "报告期币种",
                         "营业总收入单季值（上游 SQ）",
                     ),
                     DatasetField(
@@ -2115,9 +2120,14 @@ DATASETS.update(
                         "%",
                         "营业总收入单季滚动环比增长（上游 SQ）",
                     ),
-                    DatasetField("holder_profit", "HOLDER_PROFIT", "元", "净利润（财报币种）"),
                     DatasetField(
-                        "holder_profit_sq", "HOLDER_PROFIT_SQ", "元", "净利润单季值（上游 SQ）"
+                        "holder_profit", "HOLDER_PROFIT", "报告期币种", "净利润（财报币种）"
+                    ),
+                    DatasetField(
+                        "holder_profit_sq",
+                        "HOLDER_PROFIT_SQ",
+                        "报告期币种",
+                        "净利润单季值（上游 SQ）",
                     ),
                     DatasetField(
                         "holder_profit_qoq", "HOLDER_PROFIT_QOQ", "%", "净利润滚动环比增长"
@@ -2296,19 +2306,24 @@ _HK_FINANCIAL_INDICATOR_FIELDS = (
     DatasetField("org_code", "ORG_CODE", "—", "机构代码"),
     DatasetField("report_date", "REPORT_DATE", "—", "报告期"),
     DatasetField("date_type_code", "DATE_TYPE_CODE", "—", "报告期类型代码（001 年度）"),
-    DatasetField("per_netcash_operate", "PER_NETCASH_OPERATE", "元/股", "每股经营现金流"),
-    DatasetField("per_oi", "PER_OI", "元/股", "每股营业收入"),
-    DatasetField("bps", "BPS", "元/股", "每股净资产"),
-    DatasetField("basic_eps", "BASIC_EPS", "元/股", "基本每股收益"),
-    DatasetField("diluted_eps", "DILUTED_EPS", "元/股", "稀释每股收益"),
-    DatasetField("operate_income", "OPERATE_INCOME", "元", "营业总收入（财报币种）"),
+    DatasetField(
+        "per_netcash_operate",
+        "PER_NETCASH_OPERATE",
+        "报告期币种/股",
+        "每股经营现金流",
+    ),
+    DatasetField("per_oi", "PER_OI", "报告期币种/股", "每股营业收入"),
+    DatasetField("bps", "BPS", "报告期币种/股", "每股净资产"),
+    DatasetField("basic_eps", "BASIC_EPS", "报告期币种/股", "基本每股收益"),
+    DatasetField("diluted_eps", "DILUTED_EPS", "报告期币种/股", "稀释每股收益"),
+    DatasetField("operate_income", "OPERATE_INCOME", "报告期币种", "营业总收入（财报币种）"),
     DatasetField("operate_income_yoy", "OPERATE_INCOME_YOY", "%", "营业总收入同比增长"),
-    DatasetField("gross_profit", "GROSS_PROFIT", "元", "毛利润（财报币种）"),
+    DatasetField("gross_profit", "GROSS_PROFIT", "报告期币种", "毛利润（财报币种）"),
     DatasetField("gross_profit_yoy", "GROSS_PROFIT_YOY", "%", "毛利润同比增长"),
-    DatasetField("holder_profit", "HOLDER_PROFIT", "元", "归母净利润（财报币种）"),
+    DatasetField("holder_profit", "HOLDER_PROFIT", "报告期币种", "归母净利润（财报币种）"),
     DatasetField("holder_profit_yoy", "HOLDER_PROFIT_YOY", "%", "归母净利润同比增长"),
     DatasetField("gross_profit_ratio", "GROSS_PROFIT_RATIO", "%", "毛利率"),
-    DatasetField("eps_ttm", "EPS_TTM", "元/股", "TTM 每股收益"),
+    DatasetField("eps_ttm", "EPS_TTM", "报告期币种/股", "TTM 每股收益"),
     DatasetField("operate_income_qoq", "OPERATE_INCOME_QOQ", "%", "营业总收入滚动环比增长"),
     DatasetField("net_profit_ratio", "NET_PROFIT_RATIO", "%", "销售净利率"),
     DatasetField("roe_avg", "ROE_AVG", "%", "平均净资产收益率"),

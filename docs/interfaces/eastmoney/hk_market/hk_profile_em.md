@@ -44,7 +44,7 @@
 
 ## DataFrame 列
 
-按 `dataset` 输出完整中文列：security 15 列、company 19 列、dividend 8 列、indicator 40 列，顺序与 `fields` 一致。价格与市值单位为港元，比例与增长率为百分数，最新指标金额按报告期币种；空结果仍保留全部列头。传 `columns={"name": "证券简称"}` 可按领域字段覆盖列名。
+按 `dataset` 输出完整中文列：security 15 列、company 19 列、dividend 8 列、indicator 40 列，顺序与 `fields` 一致。价格与市值单位为港元，比例与增长率为百分数，最新指标金额与每股指标按报告期币种（每股为报告期币种/股）；空结果仍保留全部列头。传 `columns={"name": "证券简称"}` 可按领域字段覆盖列名。
 
 ## 字段映射
 
@@ -125,22 +125,22 @@
 | `name` | `SECURITY_NAME_ABBR` | — | 股票简称 |
 | `security_inner_code` | `SECURITY_INNER_CODE` | — | 证券内部代码 |
 | `report_date` | `REPORT_DATE` | — | 报告期 |
-| `basic_eps` | `BASIC_EPS` | 元/股 | 基本每股收益 |
-| `per_netcash_operate` | `PER_NETCASH_OPERATE` | 元/股 | 每股经营现金流 |
-| `bps` | `BPS` | 元/股 | 每股净资产 |
-| `bps_nediluted` | `BPS_NEDILUTED` | 元/股 | 每股净资产（摊薄） |
+| `basic_eps` | `BASIC_EPS` | 报告期币种/股 | 基本每股收益 |
+| `per_netcash_operate` | `PER_NETCASH_OPERATE` | 报告期币种/股 | 每股经营现金流 |
+| `bps` | `BPS` | 报告期币种/股 | 每股净资产 |
+| `bps_nediluted` | `BPS_NEDILUTED` | 报告期币种/股 | 每股净资产（摊薄） |
 | `authorized_shares` | `COMMON_ACS` | 股 | 法定股本（上游列 COMMON_ACS） |
 | `per_shares` | `PER_SHARES` | 股 | 每手股数（上游字符串转数值） |
 | `issued_common_shares` | `ISSUED_COMMON_SHARES` | 股 | 已发行股本 |
 | `hk_common_shares` | `HK_COMMON_SHARES` | 股 | 已发行股本-H 股 |
 | `total_market_cap` | `TOTAL_MARKET_CAP` | 港元 | 总市值 |
 | `hk_market_cap` | `HKSK_MARKET_CAP` | 港元 | 港股市值 |
-| `operate_income` | `OPERATE_INCOME` | 元 | 营业总收入（财报币种） |
-| `operate_income_sq` | `OPERATE_INCOME_SQ` | 元 | 营业总收入单季值（上游 SQ） |
+| `operate_income` | `OPERATE_INCOME` | 报告期币种 | 营业总收入（财报币种） |
+| `operate_income_sq` | `OPERATE_INCOME_SQ` | 报告期币种 | 营业总收入单季值（上游 SQ） |
 | `operate_income_qoq` | `OPERATE_INCOME_QOQ` | % | 营业总收入滚动环比增长 |
 | `operate_income_qoq_sq` | `OPERATE_INCOME_QOQ_SQ` | % | 营业总收入单季滚动环比增长（上游 SQ） |
-| `holder_profit` | `HOLDER_PROFIT` | 元 | 净利润（财报币种） |
-| `holder_profit_sq` | `HOLDER_PROFIT_SQ` | 元 | 净利润单季值（上游 SQ） |
+| `holder_profit` | `HOLDER_PROFIT` | 报告期币种 | 净利润（财报币种） |
+| `holder_profit_sq` | `HOLDER_PROFIT_SQ` | 报告期币种 | 净利润单季值（上游 SQ） |
 | `holder_profit_qoq` | `HOLDER_PROFIT_QOQ` | % | 净利润滚动环比增长 |
 | `holder_profit_qoq_sq` | `HOLDER_PROFIT_QOQ_SQ` | % | 净利润单季滚动环比增长（上游 SQ） |
 | `pe_ttm` | `PE_TTM` | 倍 | 市盈率 TTM |
@@ -220,8 +220,8 @@ df = df_hk_profile_em(HkProfileQuery(dataset="security", code="03900"))
 1  03900  2024-06-14  年度分配  2023  每股派人民币0.43元(相当于港币0.472元)  2024-06-19  2024-06-21~2024-06-25  2024-07-31
 
 最新指标（indicator）
-       机构代码      证券代码     代码    名称        内部代码         报告期  基本每股收益（元）  每股经营现金流（元）  每股净资产（元）  每股净资产（摊薄，元）       法定股本（股）  每手股数      已发行股本（股）   已发行股本-H股（股）       总市值（港元）      港股市值（港元）         营业总收入     营业总收入（单季）  营业总收入滚动环比（%）  营业总收入单季滚动环比（%）         净利润      净利润（单季）  净利润滚动环比（%）  净利润单季滚动环比（%）      市盈率TTM  市盈率TTM（单季）    市净率TTM  市净率TTM（单季）  销售净利率（%）  销售净利率（单季，%）  股东权益回报率（%）  股东权益回报率（单季，%）  总资产回报率（%）  总资产回报率（单季，%） 每股股息TTM（港元） 每股股息LFY（港元） 派息比率（%） 股息率TTM（%） 上游币种标记 财报币种
-0  10097256  03900.HK  03900  绿城中国  1000145041  2026-06-30       0.03    3.578893  13.81573     13.81573  1.000000e+10   500  2.539599e+09  2.539599e+09  1.202500e+10  1.202500e+10  3.948142e+10  5.336826e+10     -8.961209      -10.213916  81715000.0  209907000.0  -180.58009   -114.943944 -209.144097   -74.29641  0.297674    0.545616  0.224799     2.270029    0.232573       0.583899   0.018266      0.040922        None        None    None      None      0  人民币
+       机构代码      证券代码     代码    名称        内部代码         报告期  基本每股收益（报告期币种/股）  每股经营现金流（报告期币种/股）  每股净资产（报告期币种/股）  每股净资产（摊薄，报告期币种/股）       法定股本（股）  每手股数      已发行股本（股）   已发行股本-H股（股）       总市值（港元）      港股市值（港元）  营业总收入（报告期币种）  营业总收入（单季，报告期币种）  营业总收入滚动环比（%）  营业总收入单季滚动环比（%）  净利润（报告期币种）  净利润（单季，报告期币种）  净利润滚动环比（%）  净利润单季滚动环比（%）      市盈率TTM  市盈率TTM（单季）    市净率TTM  市净率TTM（单季）  销售净利率（%）  销售净利率（单季，%）  股东权益回报率（%）  股东权益回报率（单季，%）  总资产回报率（%）  总资产回报率（单季，%） 每股股息TTM（港元） 每股股息LFY（港元） 派息比率（%） 股息率TTM（%） 上游币种标记 财报币种
+0  10097256  03900.HK  03900  绿城中国  1000145041  2026-06-30             0.03          3.578893        13.81573           13.81573  1.000000e+10   500  2.539599e+09  2.539599e+09  1.202500e+10  1.202500e+10  3.948142e+10     5.336826e+10     -8.961209      -10.213916  81715000.0    209907000.0  -180.58009   -114.943944 -209.144097   -74.29641  0.297674    0.545616  0.224799     2.270029    0.232573       0.583899   0.018266      0.040922        None        None    None      None      0  人民币
 ```
 
 > 黄金样本：`tests/fixtures/eastmoney/hk_profile_live.json` ｜ 最近人工校验：2026-12-18

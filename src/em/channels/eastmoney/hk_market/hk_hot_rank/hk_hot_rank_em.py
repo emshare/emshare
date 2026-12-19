@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from typing import Any
 
 from em.channels.eastmoney import config
@@ -76,12 +77,14 @@ def _post(client: HttpClient, path: str, payload: dict[str, Any]) -> dict[str, A
     return data
 
 
-def _rank_payload(code: str | None = None, *, page_size: int = 100) -> dict[str, Any]:
+def _rank_payload(
+    code: str | None = None, *, page_size: int = 100, page_no: int = 1
+) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "appId": config.STOCK_RANK_APP_ID,
         "globalId": config.STOCK_RANK_GLOBAL_ID,
         "marketType": config.HK_STOCK_RANK_MARKET_TYPE,
-        "pageNo": 1,
+        "pageNo": page_no,
         "pageSize": page_size,
     }
     if code is not None:
@@ -147,6 +150,69 @@ def _list_rows(payload: dict[str, Any], dataset: str) -> list[dict[str, Any]]:
     return data
 
 
+def _declared_total(payload: dict[str, Any]) -> int | None:
+    """读取可选的分页总数元数据；当前上游单窗口响应不带该字段。"""
+    for key in ("total", "count", "totalCount"):
+        value = payload.get(key)
+        if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+            return value
+    return None
+
+
+def _fetch_rows(
+    client: HttpClient,
+    *,
+    path: str,
+    code: str | None,
+    dataset: str,
+    key_getter: Callable[[dict[str, Any]], Any],
+) -> list[dict[str, Any]]:
+    """取一个数据集的完整窗口；若上游未来带 total/count 分页元数据则自动补页。
+
+    当前上游忽略 ``pageNo``（history 固定返回窗口 120 条，真实榜单第 2 页为空），
+    因此无总数元数据时严格保持单次请求，并校验天然唯一键避免静默重复。
+    """
+    page_size = 100
+    payload = _post(client, path, _rank_payload(code, page_size=page_size))
+    rows = _list_rows(payload, dataset)
+    declared = _declared_total(payload)
+    page_no = 1
+    max_pages = 1 if declared is None else max(1, (declared + page_size - 1) // page_size) + 1
+    while declared is not None and len(rows) < declared:
+        page_no += 1
+        if page_no > max_pages:
+            raise InvalidContentError(
+                f"港股人气榜 {dataset} 分页不足：期望 {declared} 条，仅取到 {len(rows)} 条"
+            )
+        next_payload = _post(
+            client,
+            path,
+            _rank_payload(code, page_size=page_size, page_no=page_no),
+        )
+        next_total = _declared_total(next_payload)
+        if next_total is not None and next_total != declared:
+            raise InvalidContentError(
+                f"港股人气榜 {dataset} 翻页期间总数变化：{declared} → {next_total}"
+            )
+        more = _list_rows(next_payload, dataset)
+        if not more:
+            raise InvalidContentError(
+                f"港股人气榜 {dataset} 第 {page_no} 页为空，已取 {len(rows)}/{declared} 条"
+            )
+        rows.extend(more)
+    if declared is not None and len(rows) != declared:
+        raise InvalidContentError(
+            f"港股人气榜 {dataset} 返回条数 {len(rows)} 与声明总数 {declared} 不一致"
+        )
+    seen: set[Any] = set()
+    for row in rows:
+        key = key_getter(row)
+        if key in (None, "") or key in seen:
+            raise InvalidContentError(f"港股人气榜 {dataset} 出现缺失或重复记录键：{key!r}")
+        seen.add(key)
+    return rows
+
+
 def _rank_items(client: HttpClient, rows: list[Any]) -> list[DataRecord]:
     quotes = _quote_map(client, rows)
     items: list[DataRecord] = []
@@ -188,13 +254,23 @@ def fetch_hot_rank(client: HttpClient, query: HkHotRankQuery) -> DataRecordPage:
         raise ValueError(f"{dataset} 的 code 必须是 5 位港股代码（保留前导零），收到 {code!r}")
 
     if dataset == "rank":
-        payload = _post(client, config.STOCK_HK_RANK_ALL_CURRENT_PATH, _rank_payload())
-        rows = _list_rows(payload, dataset)
+        rows = _fetch_rows(
+            client,
+            path=config.STOCK_HK_RANK_ALL_CURRENT_PATH,
+            code=None,
+            dataset=dataset,
+            key_getter=lambda row: _hk_code(row.get("sc")),
+        )
         return _page(_RANK_FIELDS, _rank_items(client, rows))
 
     if dataset == "history":
-        payload = _post(client, config.STOCK_HK_RANK_HISTORY_PATH, _rank_payload(code))
-        rows = _list_rows(payload, dataset)
+        rows = _fetch_rows(
+            client,
+            path=config.STOCK_HK_RANK_HISTORY_PATH,
+            code=code,
+            dataset=dataset,
+            key_getter=lambda row: row.get("calcTime"),
+        )
         return _page(
             _HISTORY_FIELDS,
             [
@@ -204,8 +280,13 @@ def fetch_hot_rank(client: HttpClient, query: HkHotRankQuery) -> DataRecordPage:
         )
 
     if dataset == "realtime":
-        payload = _post(client, config.STOCK_HK_RANK_CURRENT_PATH, _rank_payload(code))
-        rows = _list_rows(payload, dataset)
+        rows = _fetch_rows(
+            client,
+            path=config.STOCK_HK_RANK_CURRENT_PATH,
+            code=code,
+            dataset=dataset,
+            key_getter=lambda row: row.get("calcTime"),
+        )
         return _page(
             _REALTIME_FIELDS,
             [_record(_REALTIME_FIELDS, (row.get("calcTime"), row.get("rank"))) for row in rows],

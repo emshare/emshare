@@ -8,21 +8,15 @@ from typing import Any
 from em.channels.eastmoney import config
 from em.channels.eastmoney.datacenter import (
     Column,
-    is_answer,
-    is_busy,
     is_query_error,
     record_request,
     text,
     to_report_chunk,
+    validate_datacenter,
 )
 from em.channels.eastmoney.mapping import parse_jsonp
 from em.channels.eastmoney.request import DatacenterRequest
-from em.core.errors import (
-    IncompleteReportError,
-    InvalidContentError,
-    QueryRejectedError,
-    UpstreamBusyError,
-)
+from em.core.errors import IncompleteReportError, InvalidContentError, QueryRejectedError
 from em.core.transport import HttpClient
 from em.domain.models import DataRecord, DataRecordPage
 
@@ -95,20 +89,13 @@ def f10_raw_request(
     )
 
 
-def _validate_datacenter(text: str) -> bool:
-    data = parse_jsonp(text)
-    if is_busy(data):
-        raise UpstreamBusyError("数据中心返回 9701 服务器繁忙")
-    return is_answer(data)
-
-
 def fetch_raw_datacenter(client: HttpClient, request: DatacenterRequest[Any]) -> dict[str, Any]:
     """取一页原始数据中心响应并拒绝查询错误；返回完整响应体。"""
     text = client.get_text(
         request.url(),
         request.params(),
         config.HEADERS,
-        _validate_datacenter,
+        validate_datacenter,
         read_timeout=config.DATACENTER_READ_TIMEOUT_SEC,
     )
     data = parse_jsonp(text)

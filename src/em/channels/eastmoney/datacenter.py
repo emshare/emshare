@@ -13,7 +13,7 @@ from typing import Any, Generic, TypeVar
 
 from em.channels.eastmoney import config
 from em.channels.eastmoney.request import DatacenterRequest, unique_columns
-from em.core.errors import InvalidContentError
+from em.core.errors import InvalidContentError, UpstreamBusyError
 from em.domain.models import DataRecord
 from em.domain.units import YUAN_PER_WAN, YUAN_PER_YI, as_float
 
@@ -569,6 +569,16 @@ def is_answer(data: Any) -> bool:
 
 def is_query_error(data: dict[str, Any]) -> bool:
     return _code(data) in config.DATACENTER_QUERY_ERRORS
+
+
+def validate_datacenter(text: str) -> bool:
+    """数据中心传输层校验：9701 单独抛 ``UpstreamBusyError``，其余按协议判断。"""
+    from em.channels.eastmoney.mapping import parse_jsonp
+
+    data = parse_jsonp(text)
+    if is_busy(data):
+        raise UpstreamBusyError("数据中心返回 9701 服务器繁忙")
+    return is_answer(data)
 
 
 @dataclass(frozen=True)

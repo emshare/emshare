@@ -14,9 +14,9 @@ from em.channels.eastmoney.ashare_shareholders.shareholder_behavior.shareholder_
 from em.channels.eastmoney.datacenter import (
     ReportChunk,
     is_answer,
-    is_busy,
     is_query_error,
     to_report_chunk,
+    validate_datacenter,
 )
 from em.channels.eastmoney.fund_market.fund_holdings.fund_holdings_em import (
     FundMarketPage,
@@ -157,11 +157,8 @@ def _is_valid_datacenter(text: str) -> bool:
 
 
 def _validate_datacenter(text: str) -> bool:
-    """数据中心传输层校验：9701 单独抛 ``UpstreamBusyError``，其余非法响应仍返回 False。"""
-    data = parse_jsonp(text)
-    if is_busy(data):
-        raise UpstreamBusyError("数据中心返回 9701 服务器繁忙")
-    return is_answer(data)
+    """兼容既有私有入口：转调公共 ``validate_datacenter``。"""
+    return validate_datacenter(text)
 
 
 def _is_valid_notice(text: str) -> bool:

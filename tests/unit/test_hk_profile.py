@@ -236,3 +236,12 @@ def test_hk_date_helpers_keep_iso_hyphen_dates() -> None:
     assert _hk_date_range("2025-06-27-2025-07-02") == "2025-06-27~2025-07-02"
     assert _hk_date_range("2025/06/27~2025/07/02") == "2025-06-27~2025-07-02"
     assert _hk_date_range("2025-06-27 00:00:00 至 2025-07-02 00:00:00") == "2025-06-27~2025-07-02"
+
+
+def test_hk_profile_indicator_labels_use_report_currency() -> None:
+    page = _page("indicator")
+    frame = to_hk_profile_dataframe(page, "indicator")
+    assert "基本每股收益（报告期币种/股）" in frame.columns
+    assert "每股经营现金流（报告期币种/股）" in frame.columns
+    assert "营业总收入（报告期币种）" in frame.columns
+    assert "净利润（报告期币种）" in frame.columns
