@@ -61,13 +61,14 @@ def fetch_clist_snapshot(
     subject: str,
     fields: tuple[str, ...],
     mapper: RowMapper,
-    identity_field: str = "f12",
+    identity_field: str | tuple[str, ...] = "f12",
     sort_desc_by: str | None = "f3",
 ) -> DataRecordPage:
     """按上游 100 条/页翻完全部页，校验总数、页长与证券代码唯一。
 
-    身份键取主证券代码 ``f12``；缺页、总数漂移、行列长度不符或跨页重复均抛
-    ``IncompleteSnapshotError``，并在 ``partial`` 保留已映射的记录。
+    身份键默认取主证券代码 ``f12``；多市场合并且 ticker 可能重复时传列元组
+    （如美股全市场 ``("f13", "f12")`` 组成 f13.f12）。缺页、总数漂移、行列长度
+    不符或跨页重复均抛 ``IncompleteSnapshotError``，并在 ``partial`` 保留已映射记录。
     """
     first = _fetch_page(client, request, subject)
     block = first.get("data") or {}
@@ -82,6 +83,14 @@ def fetch_clist_snapshot(
     def partial() -> DataRecordPage:
         return _page(fields, total, rows, mapper, sort_desc_by)
 
+    identity_fields = (identity_field,) if isinstance(identity_field, str) else identity_field
+
+    def _identity(row: dict[str, Any]) -> str:
+        parts = [str(row.get(field) or "") for field in identity_fields]
+        if any(not part for part in parts):
+            return ""
+        return ".".join(parts)
+
     def append_page(payload: dict[str, Any], expected: int) -> None:
         block = payload.get("data") or {}
         if int(block.get("total") or 0) != total:
@@ -92,7 +101,7 @@ def fetch_clist_snapshot(
         for row in diff:
             if not isinstance(row, dict):
                 raise IncompleteSnapshotError(partial(), len(rows), total, subject=subject)
-            code = str(row.get(identity_field) or "")
+            code = _identity(row)
             if not code or code in seen:
                 raise IncompleteSnapshotError(partial(), len(rows), total, subject=subject)
             seen.add(code)

@@ -185,8 +185,7 @@
 from em import us_financial_report_em
 from em.domain.queries import UsFinancialReportQuery
 
-query = UsFinancialReportQuery(code="TSLA", dataset="balance_annual")
-page = us_financial_report_em(query)
+page = us_financial_report_em(UsFinancialReportQuery(code="TSLA", dataset="balance_annual"))
 print(page.fields, page.total)
 print(page.items[0].as_dict())
 ```
@@ -246,8 +245,9 @@ total: 1049
 
 ```python
 from em import df_us_financial_report_em
+from em.domain.queries import UsFinancialReportQuery
 
-df = df_us_financial_report_em(query)
+df = df_us_financial_report_em(UsFinancialReportQuery(code="TSLA", dataset="balance_annual"))
 ```
 
 ## 数据示例（DataFrame）

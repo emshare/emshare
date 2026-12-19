@@ -1,9 +1,9 @@
 """东方财富美股全市场实时行情（140 页自动翻完，代码统一 f13.f12，美元/股）。
 
 目标地址：https://quote.eastmoney.com/center/gridlist.html#us_stocks
-字段样本：tests/fixtures/eastmoney/us_stock_spot_live.json（首/末页真实响应证据）
+字段样本：tests/fixtures/eastmoney/us_stock_spot_live.json（完整 140 页真实响应）
 限量：每页 100 条自动翻完全部页；仅 all 数据集，价格美元、成交量股
-最近人工校验：2026-12-18
+最近人工校验：2026-12-19
 """
 
 from __future__ import annotations
@@ -113,6 +113,7 @@ def fetch_us_stock_spot(
         subject="美股全市场行情",
         fields=US_STOCK_SPOT_FIELDS,
         mapper=_map_spot_row,
+        identity_field=("f13", "f12"),
         sort_desc_by=None,
     )
 

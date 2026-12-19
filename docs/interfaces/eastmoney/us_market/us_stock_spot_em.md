@@ -16,7 +16,7 @@
 
 ## 限量 / 参数规则
 
-上游每页 100 条，共 140 页（13909 只）；应用层自动翻完全部页，页总数/页长/总数不一致或跨页代码重复时抛 `IncompleteSnapshotError` 且不返回残缺快照。`dataset` 仅支持 `all`，非法值显式报错；无数据时返回空页并保留完整 16 列字段定义。列表中价格/成交额按美元、成交量按股；不输出未核实的扩展列。
+上游每页 100 条，共 140 页（13924 只）；应用层自动翻完全部页，页总数/页长/总数不一致或跨页 `f13.f12` 代码重复时抛 `IncompleteSnapshotError` 且不返回残缺快照。多市场合并下同一 ticker 可能出现在不同 `f13`，身份键取 `f13.f12` 而非单独 `f12`。`dataset` 仅支持 `all`，非法值显式报错；无数据时返回空页并保留完整 16 列字段定义。列表中价格/成交额按美元、成交量按股；不输出未核实的扩展列。
 
 ## 输入参数 `UsStockSpotQuery`
 
@@ -71,38 +71,40 @@
 from em import us_stock_spot_em
 from em.domain.queries import UsStockSpotQuery
 
-query = UsStockSpotQuery(dataset="all")
-page = us_stock_spot_em(query)
+page = us_stock_spot_em(UsStockSpotQuery(dataset="all"))
 print(page.fields, page.total)
 print(page.items[0].as_dict())
 ```
 
 ## 数据示例（领域模型）
 
-> 来源：东方财富 clist（72.push2），采集于 2026-12-13；完整 140 页快照的首页 100 条与末页 9 条真实响应证据（fixture 保留首末页与哈希，分页总数 13909）。[原始请求与响应](../../../../tests/fixtures/eastmoney/us_stock_spot_live.json)。
+> 来源：东方财富 clist（72.push2），采集于 2026-12-19；完整 140 页快照全部真实响应（共 13924 只，末页 24 条），fixture 保留逐页请求参数、响应与哈希。[原始请求与响应](../../../../tests/fixtures/eastmoney/us_stock_spot_live.json)。
 
-以下取真实首页前两条，不足两条按实际展示；`total` 是采集时的总数。公开接口按每页 100 条自动翻完全部 140 页（13909 只）并校验代码唯一；fixture 保留首页 100 条与末页 9 条真实响应及哈希。DataFrame 使用接口默认中文列，宽表按列分栏显示全部字段。
+以下取真实首页前两条，不足两条按实际展示；`total` 是采集时的总数。公开接口按每页 100 条自动翻完全部 140 页并校验 `f13.f12` 代码唯一。DataFrame 使用接口默认中文列，宽表按列分栏显示全部字段。
 
 ```text
-total: 13909
-{'sequence': 1, 'name': '长安能源', 'price': 0.28, 'change': -0.024, 'change_pct': -7.89, 'open': 0.3, 'high': 0.3, 'low': 0.269, 'pre_close': 0.304, 'total_market_cap': 1758714.0, 'pe': -0.55, 'volume': 640942.0, 'turnover': 179828.0, 'amplitude': 10.36, 'turnover_rate': 10.44, 'code': '105.ZYN'}
-{'sequence': 2, 'name': 'JBDI Holdings Ltd-A', 'price': 2.41, 'change': -0.08, 'change_pct': -3.21, 'open': 2.6, 'high': 2.6, 'low': 2.4, 'pre_close': 2.49, 'total_market_cap': 22930051.0, 'pe': 191.08, 'volume': 15597.0, 'turnover': 38835.0, 'amplitude': 8.03, 'turnover_rate': 0.16, 'code': '105.ZYMX'}
+全部记录（all）
+total: 13924
+{'sequence': 1, 'name': '长安能源', 'price': 2.54, 'change': -0.04, 'change_pct': -1.55, 'open': 2.755, 'high': 3.09, 'low': 2.5, 'pre_close': 2.58, 'total_market_cap': 1329507.0, 'pe': -0.41, 'volume': 81195.0, 'turnover': 224954.0, 'amplitude': 22.87, 'turnover_rate': 15.87, 'code': '105.ZYN'}
+{'sequence': 2, 'name': 'JBDI Holdings Ltd-A', 'price': 2.36, 'change': -0.06, 'change_pct': -2.48, 'open': 2.36, 'high': 2.42, 'low': 2.243, 'pre_close': 2.42, 'total_market_cap': 22454324.0, 'pe': 187.12, 'volume': 21709.0, 'turnover': 50915.0, 'amplitude': 7.33, 'turnover_rate': 0.23, 'code': '105.ZYMX'}
 ```
 
 ## 接口示例（DataFrame）
 
 ```python
 from em import df_us_stock_spot_em
+from em.domain.queries import UsStockSpotQuery
 
-df = df_us_stock_spot_em(query)
+df = df_us_stock_spot_em(UsStockSpotQuery(dataset="all"))
 ```
 
 ## 数据示例（DataFrame）
 
 ```text
-   序号                   名称  最新价（美元）  涨跌额（美元）  涨跌幅（%）  开盘价（美元）  最高价（美元）  最低价（美元）  昨收价（美元）     总市值（美元）  市盈率（倍）    成交量（股）   成交额（美元）  振幅（%）  换手率（%） 代码（secid）
-0   1                 长安能源     0.28   -0.024   -7.89      0.3      0.3    0.269    0.304   1758714.0   -0.55  640942.0  179828.0  10.36   10.44   105.ZYN
-1   2  JBDI Holdings Ltd-A     2.41   -0.080   -3.21      2.6      2.6    2.400    2.490  22930051.0  191.08   15597.0   38835.0   8.03    0.16  105.ZYMX
+全部记录（all）
+   序号                   名称  最新价（美元）  涨跌额（美元）  涨跌幅（%）  开盘价（美元）  最高价（美元）  最低价（美元）  昨收价（美元）     总市值（美元）  市盈率（倍）   成交量（股）   成交额（美元）  振幅（%）  换手率（%） 代码（secid）
+0   1                 长安能源     2.54    -0.04   -1.55    2.755     3.09    2.500     2.58   1329507.0   -0.41  81195.0  224954.0  22.87   15.87   105.ZYN
+1   2  JBDI Holdings Ltd-A     2.36    -0.06   -2.48    2.360     2.42    2.243     2.42  22454324.0  187.12  21709.0   50915.0   7.33    0.23  105.ZYMX
 ```
 
 > 黄金样本：`tests/fixtures/eastmoney/us_stock_spot_live.json` ｜ 最近人工校验：2026-12-18

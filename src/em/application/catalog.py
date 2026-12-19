@@ -2090,8 +2090,9 @@ _INTERFACES: tuple[Interface, ...] = (
         example=(
             "from em import us_stock_kline_em\n"
             "from em.domain.queries import UsKlineQuery\n\n"
-            'query = UsKlineQuery(secid="105.NVDA", period="day", adjust="qfq", beg="20240601", end="20240620")\n'
-            "series = us_stock_kline_em(query)\n"
+            "series = us_stock_kline_em(\n"
+            '    UsKlineQuery(secid="105.NVDA", period="day", adjust="qfq", beg="20240601", end="20240620")\n'
+            ")\n"
             "print(series.code, series.name, len(series.items))\n"
             "for k in series.items[:2]:\n"
             "    print(k.date, k.open, k.close, k.change_pct)"
@@ -4101,8 +4102,7 @@ _INTERFACES: tuple[Interface, ...] = (
         example=(
             "from em import us_stock_spot_em\n"
             "from em.domain.queries import UsStockSpotQuery\n\n"
-            'query = UsStockSpotQuery(dataset="all")\n'
-            "page = us_stock_spot_em(query)\n"
+            'page = us_stock_spot_em(UsStockSpotQuery(dataset="all"))\n'
             "print(page.fields, page.total)\n"
             "print(page.items[0].as_dict())"
         ),
@@ -4126,8 +4126,7 @@ _INTERFACES: tuple[Interface, ...] = (
         example=(
             "from em import us_famous_spot_em\n"
             "from em.domain.queries import UsFamousSpotQuery\n\n"
-            'query = UsFamousSpotQuery(category="tech")\n'
-            "page = us_famous_spot_em(query)\n"
+            'page = us_famous_spot_em(UsFamousSpotQuery(category="tech"))\n'
             "print(page.fields, page.total)\n"
             "print(page.items[0].as_dict())"
         ),
@@ -4143,8 +4142,7 @@ _INTERFACES: tuple[Interface, ...] = (
         example=(
             "from em import us_pink_spot_em\n"
             "from em.domain.queries import UsPinkSpotQuery\n\n"
-            'query = UsPinkSpotQuery(dataset="all")\n'
-            "page = us_pink_spot_em(query)\n"
+            'page = us_pink_spot_em(UsPinkSpotQuery(dataset="all"))\n'
             "print(page.fields, page.total)\n"
             "print(page.items[0].as_dict())"
         ),
@@ -4169,8 +4167,7 @@ _INTERFACES: tuple[Interface, ...] = (
         example=(
             "from em import us_financial_indicator_em\n"
             "from em.domain.queries import UsFinancialIndicatorQuery\n\n"
-            'query = UsFinancialIndicatorQuery(code="TSLA", dataset="annual")\n'
-            "page = us_financial_indicator_em(query)\n"
+            'page = us_financial_indicator_em(UsFinancialIndicatorQuery(code="TSLA", dataset="annual"))\n'
             "print(page.fields, page.total)\n"
             "print(page.items[0].as_dict())"
         ),
@@ -4195,8 +4192,7 @@ _INTERFACES: tuple[Interface, ...] = (
         example=(
             "from em import us_financial_report_em\n"
             "from em.domain.queries import UsFinancialReportQuery\n\n"
-            'query = UsFinancialReportQuery(code="TSLA", dataset="balance_annual")\n'
-            "page = us_financial_report_em(query)\n"
+            'page = us_financial_report_em(UsFinancialReportQuery(code="TSLA", dataset="balance_annual"))\n'
             "print(page.fields, page.total)\n"
             "print(page.items[0].as_dict())"
         ),

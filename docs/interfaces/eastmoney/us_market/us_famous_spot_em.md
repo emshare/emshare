@@ -42,8 +42,7 @@
 from em import us_famous_spot_em
 from em.domain.queries import UsFamousSpotQuery
 
-query = UsFamousSpotQuery(category="tech")
-page = us_famous_spot_em(query)
+page = us_famous_spot_em(UsFamousSpotQuery(category="tech"))
 print(page.fields, page.total)
 print(page.items[0].as_dict())
 ```
@@ -88,8 +87,9 @@ total: 19
 
 ```python
 from em import df_us_famous_spot_em
+from em.domain.queries import UsFamousSpotQuery
 
-df = df_us_famous_spot_em(query)
+df = df_us_famous_spot_em(UsFamousSpotQuery(category="tech"))
 ```
 
 ## 数据示例（DataFrame）

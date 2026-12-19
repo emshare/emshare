@@ -248,8 +248,7 @@
 from em import us_financial_indicator_em
 from em.domain.queries import UsFinancialIndicatorQuery
 
-query = UsFinancialIndicatorQuery(code="TSLA", dataset="annual")
-page = us_financial_indicator_em(query)
+page = us_financial_indicator_em(UsFinancialIndicatorQuery(code="TSLA", dataset="annual"))
 print(page.fields, page.total)
 print(page.items[0].as_dict())
 ```
@@ -279,8 +278,9 @@ total: 37
 
 ```python
 from em import df_us_financial_indicator_em
+from em.domain.queries import UsFinancialIndicatorQuery
 
-df = df_us_financial_indicator_em(query)
+df = df_us_financial_indicator_em(UsFinancialIndicatorQuery(code="TSLA", dataset="annual"))
 ```
 
 ## 数据示例（DataFrame）

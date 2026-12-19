@@ -338,78 +338,124 @@ def test_famous_rejects_total_mismatch_with_partial() -> None:
     assert exc.value.total == 3 and len(exc.value.partial.items) == 1
 
 
-def test_spot_and_pink_first_last_evidence_mapping() -> None:
-    spot = _load("us_stock_spot_live.json")["all"]
+def test_spot_and_pink_full_fixture_replay_and_values() -> None:
+    spot_data = _load("us_stock_spot_live.json")
+    assert spot_data["_provenance"]["capture_tool"] == "tools/capture_c_us_quotes.py"
+    spot = spot_data["all"]
     assert spot["query"] == {"dataset": "all"}
-    assert spot["pages"] == 140
-    assert spot["request"] == {
+    assert len(spot["requests"]) == 140
+    assert {
+        "url": spot["requests"][0]["url"],
+        "params": spot["requests"][0]["params"],
+    } == {
         "url": _CHECKS["us_spot_p1"]["url"],
         "params": _CHECKS["us_spot_p1"]["params"],
     }
-    assert spot["last_request"] == {
+    assert {
+        "url": spot["requests"][-1]["url"],
+        "params": spot["requests"][-1]["params"],
+    } == {
         "url": _CHECKS["us_spot_last"]["url"],
         "params": _CHECKS["us_spot_last"]["params"],
     }
-    page = to_us_spot_page(spot["response"])
+    first_block = spot["requests"][0]["response"]["data"]
+    last_block = spot["requests"][-1]["response"]["data"]
+    assert first_block["total"] == 13924 and len(first_block["diff"]) == 100
+    assert last_block["total"] == 13924 and len(last_block["diff"]) == 24
+    assert f"{last_block['diff'][-1]['f13']}.{last_block['diff'][-1]['f12']}" == "106.A"
+    page = fetch_us_stock_spot(_ReplayClient(spot["requests"]), UsStockSpotQuery(**spot["query"]))
     assert page.fields == US_STOCK_SPOT_FIELDS
-    assert page.total == 13909 and len(page.items) == 100
+    assert page.total == 13924 and len(page.items) == 13924
     assert page.items[0].as_dict() == {
         "sequence": 1,
         "name": "长安能源",
-        "price": pytest.approx(0.28),
-        "change": pytest.approx(-0.024),
-        "change_pct": pytest.approx(-7.89),
-        "open": pytest.approx(0.3),
-        "high": pytest.approx(0.3),
-        "low": pytest.approx(0.269),
-        "pre_close": pytest.approx(0.304),
-        "total_market_cap": pytest.approx(1_758_714.0),
-        "pe": pytest.approx(-0.55),
-        "volume": pytest.approx(640_942.0),
-        "turnover": pytest.approx(179_828.0),
-        "amplitude": pytest.approx(10.36),
-        "turnover_rate": pytest.approx(10.44),
+        "price": pytest.approx(2.54),
+        "change": pytest.approx(-0.04),
+        "change_pct": pytest.approx(-1.55),
+        "open": pytest.approx(2.755),
+        "high": pytest.approx(3.09),
+        "low": pytest.approx(2.5),
+        "pre_close": pytest.approx(2.58),
+        "total_market_cap": pytest.approx(1_329_507.0),
+        "pe": pytest.approx(-0.41),
+        "volume": pytest.approx(81_195.0),
+        "turnover": pytest.approx(224_954.0),
+        "amplitude": pytest.approx(22.87),
+        "turnover_rate": pytest.approx(15.87),
         "code": "105.ZYN",
     }
-    last_block = spot["last_response"]["data"]
-    assert last_block["total"] == 13909 and len(last_block["diff"]) == 9
-    assert f"{last_block['diff'][-1]['f13']}.{last_block['diff'][-1]['f12']}" == "106.A"
+    last = page.items[-1].as_dict()
+    assert last == {
+        "sequence": 13924,
+        "name": "安捷伦",
+        "price": pytest.approx(184.58),
+        "change": pytest.approx(-0.61),
+        "change_pct": pytest.approx(-0.33),
+        "open": pytest.approx(184.52),
+        "high": pytest.approx(187.29),
+        "low": pytest.approx(183.99),
+        "pre_close": pytest.approx(185.19),
+        "total_market_cap": pytest.approx(52_023_765_021.0),
+        "pe": pytest.approx(35.71),
+        "volume": pytest.approx(3_723_146.0),
+        "turnover": pytest.approx(687_969_984.0),
+        "amplitude": pytest.approx(1.78),
+        "turnover_rate": pytest.approx(1.32),
+        "code": "106.A",
+    }
 
-    pink = _load("us_pink_spot_live.json")["all"]
-    assert pink["pages"] == 10 and pink["query"] == {"dataset": "all"}
-    assert pink["request"] == {
+    pink_data = _load("us_pink_spot_live.json")
+    assert pink_data["_provenance"]["capture_tool"] == "tools/capture_c_us_quotes.py"
+    pink = pink_data["all"]
+    assert pink["query"] == {"dataset": "all"} and len(pink["requests"]) == 10
+    assert {
+        "url": pink["requests"][0]["url"],
+        "params": pink["requests"][0]["params"],
+    } == {
         "url": _CHECKS["us_pink_p1"]["url"],
         "params": _CHECKS["us_pink_p1"]["params"],
     }
-    assert pink["last_request"] == {
+    assert {
+        "url": pink["requests"][-1]["url"],
+        "params": pink["requests"][-1]["params"],
+    } == {
         "url": _CHECKS["us_pink_last"]["url"],
         "params": _CHECKS["us_pink_last"]["params"],
     }
-    ppage = to_us_pink_page(pink["response"])
+    assert len(pink["requests"][0]["response"]["data"]["diff"]) == 100
+    assert len(pink["requests"][-1]["response"]["data"]["diff"]) == 80
+    ppage = fetch_us_pink_spot(_ReplayClient(pink["requests"]), UsPinkSpotQuery(**pink["query"]))
     assert ppage.fields == US_PINK_SPOT_FIELDS
-    assert ppage.total == 981 and len(ppage.items) == 100
+    assert ppage.total == 980 and len(ppage.items) == 980
     assert ppage.items[0].as_dict() == {
         "sequence": 1,
-        "name": "Heramba Electric plc Wt",
+        "name": "Harrison Global Holdings Inc",
         "price": pytest.approx(0.1),
-        "change": pytest.approx(0.099),
-        "change_pct": pytest.approx(9900.0),
-        "open": pytest.approx(0.1),
+        "change": pytest.approx(0.097),
+        "change_pct": pytest.approx(3233.33),
+        "open": pytest.approx(0.002),
         "high": pytest.approx(0.1),
-        "low": pytest.approx(0.1),
-        "pre_close": pytest.approx(0.001),
-        "total_market_cap": pytest.approx(0.0),
-        "pe": pytest.approx(0.0),
-        "code": "153.PITWF",
+        "low": pytest.approx(0.002),
+        "pre_close": pytest.approx(0.003),
+        "total_market_cap": pytest.approx(495_832.0),
+        "pe": pytest.approx(-18.0),
+        "code": "153.BLMZF",
     }
-    last_pink = to_us_pink_page(pink["last_response"])
-    last_row = last_pink.items[-1].as_dict()
-    assert len(pink["last_response"]["data"]["diff"]) == 81
-    assert last_row["code"] == "153.CMBMF"
-    assert last_row["price"] == pytest.approx(0.003)
-    assert last_row["change"] == pytest.approx(-0.196)
-    assert last_row["change_pct"] == pytest.approx(-98.49)
-    assert last_row["pre_close"] == pytest.approx(0.199)
+    last_row = ppage.items[-1].as_dict()
+    assert last_row == {
+        "sequence": 980,
+        "name": "华夏博雅",
+        "price": pytest.approx(0.002),
+        "change": pytest.approx(-0.248),
+        "change_pct": pytest.approx(-99.2),
+        "open": pytest.approx(0.002),
+        "high": pytest.approx(0.1),
+        "low": pytest.approx(0.002),
+        "pre_close": pytest.approx(0.25),
+        "total_market_cap": pytest.approx(673.0),
+        "pe": pytest.approx(0.0),
+        "code": "153.CLEUF",
+    }
 
 
 def test_spot_pink_full_pagination_order_and_scale() -> None:
@@ -433,6 +479,13 @@ def test_spot_pink_full_pagination_order_and_scale() -> None:
     assert ppage.items[0].as_dict()["price"] == pytest.approx(0.1)
     assert ppage.items[100].as_dict()["change_pct"] == pytest.approx(9900.0)
     assert ppage.items[100].as_dict()["price"] == pytest.approx(0.2)
+
+
+def test_spot_allows_same_ticker_on_different_us_markets() -> None:
+    client = _PagedClient([_row("DUP", 105, 1.5, 100.0), _row("DUP", 106, 2.5, 200.0)])
+    page = fetch_us_stock_spot(client, UsStockSpotQuery())
+    assert page.total == 2
+    assert [item.as_dict()["code"] for item in page.items] == ["105.DUP", "106.DUP"]
 
 
 def test_spot_pink_reject_duplicate_cross_page_and_nonpositive_total() -> None:
@@ -468,15 +521,15 @@ def test_quote_dataframes_columns_custom_empty_and_public(monkeypatch) -> None:
         dataframe.to_us_famous_spot_dataframe(fpage, {"code": famous_columns[0]})
 
     spot_sample = _load("us_stock_spot_live.json")["all"]
-    spage = to_us_spot_page(spot_sample["response"])
+    spage = to_us_spot_page(spot_sample["requests"][0]["response"])
     spot_columns = list(dataframe.US_STOCK_SPOT_COLUMNS_ZH.values())
     sdf = dataframe.to_us_stock_spot_dataframe(spage, "all")
     assert list(sdf.columns) == spot_columns and len(sdf.columns) == 16
     assert sdf.iloc[0]["名称"] == "长安能源"
-    assert sdf.iloc[0]["成交量（股）"] == pytest.approx(640_942.0)
-    assert sdf.iloc[0]["成交额（美元）"] == pytest.approx(179_828.0)
+    assert sdf.iloc[0]["成交量（股）"] == pytest.approx(81_195.0)
+    assert sdf.iloc[0]["成交额（美元）"] == pytest.approx(224_954.0)
     assert sdf.iloc[0]["代码（secid）"] == "105.ZYN"
-    assert sdf.iloc[0]["最新价（美元）"] == pytest.approx(0.28)
+    assert sdf.iloc[0]["最新价（美元）"] == pytest.approx(2.54)
     srem = dataframe.to_us_stock_spot_dataframe(spage, "all", {"code": "代码"})
     assert srem.columns[-1] == "代码"
     sempty = dataframe.to_us_stock_spot_dataframe(
@@ -489,14 +542,14 @@ def test_quote_dataframes_columns_custom_empty_and_public(monkeypatch) -> None:
         dataframe.to_us_stock_spot_dataframe(spage, "all", {"code": spot_columns[0]})
 
     pink_sample = _load("us_pink_spot_live.json")["all"]
-    ppage = to_us_pink_page(pink_sample["response"])
+    ppage = to_us_pink_page(pink_sample["requests"][0]["response"])
     pink_columns = list(dataframe.US_PINK_SPOT_COLUMNS_ZH.values())
     pdf = dataframe.to_us_pink_spot_dataframe(ppage, "all")
     assert list(pdf.columns) == pink_columns and len(pdf.columns) == 12
-    assert pdf.iloc[0]["名称"] == "Heramba Electric plc Wt"
+    assert pdf.iloc[0]["名称"] == "Harrison Global Holdings Inc"
     assert pdf.iloc[0]["最新价（美元）"] == pytest.approx(0.1)
-    assert pdf.iloc[0]["涨跌幅（%）"] == pytest.approx(9900.0)
-    assert pdf.iloc[0]["代码（secid）"] == "153.PITWF"
+    assert pdf.iloc[0]["涨跌幅（%）"] == pytest.approx(3233.33)
+    assert pdf.iloc[0]["代码（secid）"] == "153.BLMZF"
     prem = dataframe.to_us_pink_spot_dataframe(ppage, "all", {"price": "价格"})
     assert prem.columns[2] == "价格"
     pempty = dataframe.to_us_pink_spot_dataframe(DataRecordPage(US_PINK_SPOT_FIELDS, 0, ()), "all")

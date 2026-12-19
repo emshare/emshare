@@ -1,9 +1,9 @@
 """东方财富美股粉单市场行情（10 页自动翻完；fltt=1 下 ÷1000/÷100 还原）。
 
 目标地址：https://quote.eastmoney.com/center/gridlist.html#us_pink
-字段样本：tests/fixtures/eastmoney/us_pink_spot_live.json（首/末页真实响应证据）
+字段样本：tests/fixtures/eastmoney/us_pink_spot_live.json（完整 10 页真实响应）
 限量：每页 100 条共 10 页；仅 all 数据集，价格美元、大量 0/空值保留为空
-最近人工校验：2026-12-18
+最近人工校验：2026-12-19
 """
 
 from __future__ import annotations
@@ -104,6 +104,7 @@ def fetch_us_pink_spot(client: HttpClient, query: UsPinkSpotQuery | None = None)
         subject="美股粉单行情",
         fields=US_PINK_SPOT_FIELDS,
         mapper=_map_pink_row,
+        identity_field=("f13", "f12"),
         sort_desc_by=None,
     )
 

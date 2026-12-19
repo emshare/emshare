@@ -65,8 +65,9 @@
 from em import us_stock_kline_em
 from em.domain.queries import UsKlineQuery
 
-query = UsKlineQuery(secid="105.NVDA", period="day", adjust="qfq", beg="20240601", end="20240620")
-series = us_stock_kline_em(query)
+series = us_stock_kline_em(
+    UsKlineQuery(secid="105.NVDA", period="day", adjust="qfq", beg="20240601", end="20240620")
+)
 print(series.code, series.name, len(series.items))
 for k in series.items[:2]:
     print(k.date, k.open, k.close, k.change_pct)
@@ -87,8 +88,11 @@ UsKline(date='2024-06-04', open=114.886, close=115.607, high=115.77, low=113.215
 
 ```python
 from em import df_us_stock_kline_em
+from em.domain.queries import UsKlineQuery
 
-df = df_us_stock_kline_em(query)
+df = df_us_stock_kline_em(
+    UsKlineQuery(secid="105.NVDA", period="day", adjust="qfq", beg="20240601", end="20240620")
+)
 ```
 
 ## 数据示例（DataFrame）
