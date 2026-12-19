@@ -2,6 +2,19 @@
 
 版本号遵循语义化版本。PyPI 发行名为 `emshare`，导入名为 `em`。
 
+## [0.1.11] - 2026-12-18
+
+- 新增 21 个接口，均提供对应 `df_` 版本：
+  - A 股情绪与资讯：`stock_hot_rank_em`（人气榜/飙升/历史/粉丝特征/实时/最新/关联/热词）、`stock_comment_em`（千股千评/参与意愿/关注指数/历史评分/机构参与度）、`stock_news_em`（财经早餐/全球快讯/个股新闻）、`stock_analyst_em`（分析师排行/跟踪成分/历史指数）。
+  - 港股：`hk_hot_rank_em`、`hk_profile_em`、`hk_comparison_em`、`hk_financial_indicator_em`、`hk_financial_report_em`、`hk_famous_spot_em`。
+  - 美股：`us_stock_spot_em`（全市场 140 页全量）、`us_famous_spot_em`（六类知名美股）、`us_pink_spot_em`（粉单全量并还原缩放）、`us_stock_kline_em`（显式 secid 日/周/月与复权）、`us_stock_min_em`（最近 5 个交易日分钟）、`us_financial_indicator_em`、`us_financial_report_em`（三表 × 年报/单季/累计）。
+  - B 股与比价：`stock_ab_comparison_em`、`stock_ah_spot_em`、`stock_b_spot_em`、`stock_a_stop_em`。
+- `stock_hsgt_sh_hk_spot_em` 扩展 `market` 支持 `sh` / `sz` / `all`，覆盖沪、深及全部港股通标的完整快照。
+- 美股列表代码统一为 `f13.f12`，同一 ticker 跨市场不再误判重复；全市场与粉单自动翻完全部页并校验总数、页长和代码唯一性。
+- 港股与美股 F10 历史指标、三表按 dataset 过滤并自动翻完全部页，统一校验总数、页长、记录身份与响应结构；港股指标币种改由同报告期财报摘要覆盖并检测冲突，三表及指标金额单位按报告期币种说明。
+- 加固港股人气榜分页元数据与唯一键检测、AB/AH/B 股/两网及退市与美股列表的上游列完整性校验；拒绝未知 B 股市场、非法分页元数据、重复或缺失记录及业务错误被当作网络故障重试。
+- 说明：港股人气榜 `rank` 为前 100 名，`history`/`realtime`/`latest` 按单只港股返回当前窗口；美股分钟仅最近 5 个交易日；两网及退市为当前板块行情而非全部历史名录。
+
 ## [0.1.10] - 2026-12-13
 
 - 新增 10 个接口：A 股新股发行与 IPO 审核（`stock_issuance_em`）、公司动态与重大合同（`stock_company_event_em`）、商誉明细与减值预期（`stock_goodwill_em`）、同行比较（`stock_peer_comparison_em`）、股票与两融账户统计（`stock_account_em`）、筹码分布（`stock_cyq_em`）、当日逐笔（`stock_intraday_em`）、盘前分时（`stock_zh_a_hist_pre_min_em`）、沪深港通资金分时（`stock_hsgt_fund_min_em`）、沪港通标的快照（`stock_hsgt_sh_hk_spot_em`）；均提供 `df_` 版本。
