@@ -29,8 +29,6 @@ from em.domain.models import UsKlineSeries, UsMinuteSeries
 from em.domain.queries import UsKlineQuery, UsMinuteQuery
 
 _FIXTURE_DIR = Path(__file__).resolve().parents[1] / "fixtures/eastmoney"
-_PRE = json.loads((_FIXTURE_DIR / "p3_batch4_precheck_c.json").read_text(encoding="utf-8"))
-_CHECKS = {check["key"]: check for check in _PRE["checks"]}
 
 
 class _ReplayClient:
@@ -56,9 +54,9 @@ def test_us_kline_request_matches_precheck_contract() -> None:
         secid="105.NVDA", period="day", adjust="qfq", beg="20240601", end="20240620"
     )
     request = us_stock_kline_request(query)
-    check = _CHECKS["us_hist_nvda_daily_qfq"]
-    assert request.url() == check["url"]
-    assert request.params() == check["params"]
+    sample_request = _fixture("us_stock_kline_live.json", "nvda_daily_qfq")["requests"][0]
+    assert request.url() == sample_request["url"]
+    assert request.params() == sample_request["params"]
     assert request.params()["secid"] == "105.NVDA"
     assert request.params()["klt"] == "101"
     assert request.params()["fqt"] == "1"
@@ -124,17 +122,27 @@ def test_us_kline_live_sample_and_split_adjusted_regression() -> None:
     assert first.change == pytest.approx(5.367)
     assert first.turnover_rate == pytest.approx(1.78)
     # 2024-06-20 不复权 130.78 / 前复权 129.96 / 后复权 62852.937，跨拆股复权确实生效
-    none_series = to_us_kline_series(_CHECKS["us_hist_nvda_daily_none"]["response"], "day", "none")
-    qfq_series = to_us_kline_series(_CHECKS["us_hist_nvda_daily_qfq"]["response"], "day", "qfq")
-    hfq_series = to_us_kline_series(_CHECKS["us_hist_nvda_daily_hfq"]["response"], "day", "hfq")
+    none_series = to_us_kline_series(
+        _fixture("us_kline_variants_live.json", "nvda_daily_none")["response"], "day", "none"
+    )
+    qfq_series = to_us_kline_series(
+        _fixture("us_kline_variants_live.json", "nvda_daily_qfq")["response"], "day", "qfq"
+    )
+    hfq_series = to_us_kline_series(
+        _fixture("us_kline_variants_live.json", "nvda_daily_hfq")["response"], "day", "hfq"
+    )
     assert none_series.items[0].close == pytest.approx(1150.0)
     assert qfq_series.items[0].close == pytest.approx(114.17)
     assert hfq_series.items[0].close == pytest.approx(55273.738)
     assert none_series.items[-1].close == pytest.approx(130.78)
     assert qfq_series.items[-1].close == pytest.approx(129.96)
     assert hfq_series.items[-1].close == pytest.approx(62852.937)
-    weekly = to_us_kline_series(_CHECKS["us_hist_nvda_weekly"]["response"], "week", "none")
-    monthly = to_us_kline_series(_CHECKS["us_hist_nvda_monthly"]["response"], "month", "none")
+    weekly = to_us_kline_series(
+        _fixture("us_kline_variants_live.json", "nvda_weekly")["response"], "week", "none"
+    )
+    monthly = to_us_kline_series(
+        _fixture("us_kline_variants_live.json", "nvda_monthly")["response"], "month", "none"
+    )
     assert len(weekly.items) == 52
     assert len(monthly.items) == 24
     assert weekly.items[0].date == "2024-01-05"
@@ -144,12 +152,12 @@ def test_us_kline_live_sample_and_split_adjusted_regression() -> None:
 def test_us_minute_request_and_sample_timezone_values() -> None:
     query = UsMinuteQuery(secid="105.TSLA")
     request = us_stock_min_request(query)
-    check = _CHECKS["us_hist_tsla_min"]
-    assert request.url() == check["url"]
-    assert request.params() == check["params"]
+    sample = _fixture("us_stock_min_live.json", "tsla_5d")
+    sample_request = sample["requests"][0]
+    assert request.url() == sample_request["url"]
+    assert request.params() == sample_request["params"]
     assert request.params()["ndays"] == "5"
     assert request.params()["secid"] == "105.TSLA"
-    sample = _fixture("us_stock_min_live.json", "tsla_5d")
     series = fetch_us_stock_min(_ReplayClient(sample["requests"]), query)
     assert isinstance(series, UsMinuteSeries)
     assert (series.code, series.name, series.market) == ("TSLA", "特斯拉", 105)

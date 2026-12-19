@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -35,8 +36,6 @@ from em.domain.models import DataRecordPage
 from em.domain.queries import UsFamousSpotQuery, UsPinkSpotQuery, UsStockSpotQuery
 
 _FIXTURE_DIR = Path(__file__).resolve().parents[1] / "fixtures" / "eastmoney"
-_PRE = json.loads((_FIXTURE_DIR / "p3_batch4_precheck_c.json").read_text(encoding="utf-8"))
-_CHECKS = {check["key"]: check for check in _PRE["checks"]}
 
 
 class _ReplayClient:
@@ -135,11 +134,18 @@ def _row_pink(ticker: str, f2: int) -> dict[str, Any]:
     }
 
 
-def test_quote_requests_match_precheck_params_and_urls() -> None:
-    checks = [
-        (us_stock_spot_request(UsStockSpotQuery()), "us_spot_p1"),
-        (us_pink_spot_request(UsPinkSpotQuery()), "us_pink_p1"),
-    ]
+def test_quote_requests_match_live_fixture_params_and_urls() -> None:
+    spot = _load("us_stock_spot_live.json")["all"]["requests"][0]
+    spot_request = us_stock_spot_request(UsStockSpotQuery())
+    assert spot_request.url() == spot["url"]
+    assert spot_request.params() == spot["params"]
+
+    pink = _load("us_pink_spot_live.json")["all"]["requests"][0]
+    pink_request = us_pink_spot_request(UsPinkSpotQuery())
+    assert pink_request.url() == pink["url"]
+    assert pink_request.params() == pink["params"]
+
+    famous_data = _load("us_famous_spot_live.json")
     catmap = {
         "tech": "科技类",
         "finance": "金融类",
@@ -149,11 +155,10 @@ def test_quote_requests_match_precheck_params_and_urls() -> None:
         "manufacturing_retail": "制造零售类",
     }
     for category, chinese in catmap.items():
-        checks.append((us_famous_spot_request(UsFamousSpotQuery(category)), f"us_famous_{chinese}"))
-    for request, key in checks:
-        check = _CHECKS[key]
-        assert request.url() == check["url"]
-        assert request.params() == check["params"]
+        sample = famous_data[category]["requests"][0]
+        request = us_famous_spot_request(UsFamousSpotQuery(chinese))
+        assert request.url() == sample["url"]
+        assert request.params() == sample["params"]
 
 
 def test_quote_request_options_match_exact_precheck_styles() -> None:
@@ -344,20 +349,16 @@ def test_spot_and_pink_full_fixture_replay_and_values() -> None:
     spot = spot_data["all"]
     assert spot["query"] == {"dataset": "all"}
     assert len(spot["requests"]) == 140
+    spot_request = us_stock_spot_request(UsStockSpotQuery())
     assert {
         "url": spot["requests"][0]["url"],
         "params": spot["requests"][0]["params"],
-    } == {
-        "url": _CHECKS["us_spot_p1"]["url"],
-        "params": _CHECKS["us_spot_p1"]["params"],
-    }
+    } == {"url": spot_request.url(), "params": spot_request.params()}
+    spot_last_request = replace(spot_request, page=140)
     assert {
         "url": spot["requests"][-1]["url"],
         "params": spot["requests"][-1]["params"],
-    } == {
-        "url": _CHECKS["us_spot_last"]["url"],
-        "params": _CHECKS["us_spot_last"]["params"],
-    }
+    } == {"url": spot_last_request.url(), "params": spot_last_request.params()}
     first_block = spot["requests"][0]["response"]["data"]
     last_block = spot["requests"][-1]["response"]["data"]
     assert first_block["total"] == 13924 and len(first_block["diff"]) == 100
@@ -408,20 +409,16 @@ def test_spot_and_pink_full_fixture_replay_and_values() -> None:
     assert pink_data["_provenance"]["capture_tool"] == "tools/capture_c_us_quotes.py"
     pink = pink_data["all"]
     assert pink["query"] == {"dataset": "all"} and len(pink["requests"]) == 10
+    pink_request = us_pink_spot_request(UsPinkSpotQuery())
     assert {
         "url": pink["requests"][0]["url"],
         "params": pink["requests"][0]["params"],
-    } == {
-        "url": _CHECKS["us_pink_p1"]["url"],
-        "params": _CHECKS["us_pink_p1"]["params"],
-    }
+    } == {"url": pink_request.url(), "params": pink_request.params()}
+    pink_last_request = replace(pink_request, page=10)
     assert {
         "url": pink["requests"][-1]["url"],
         "params": pink["requests"][-1]["params"],
-    } == {
-        "url": _CHECKS["us_pink_last"]["url"],
-        "params": _CHECKS["us_pink_last"]["params"],
-    }
+    } == {"url": pink_last_request.url(), "params": pink_last_request.params()}
     assert len(pink["requests"][0]["response"]["data"]["diff"]) == 100
     assert len(pink["requests"][-1]["response"]["data"]["diff"]) == 80
     ppage = fetch_us_pink_spot(_ReplayClient(pink["requests"]), UsPinkSpotQuery(**pink["query"]))
