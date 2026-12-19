@@ -3514,3 +3514,85 @@ def to_us_financial_report_dataframe(
     if dataset not in US_FINANCIAL_REPORT_DATASETS:
         raise ValueError(f"未知美股三表数据集：{dataset!r}")
     return _named_record_dataframe(page, US_FINANCIAL_REPORT_COLUMNS_ZH, columns)
+
+
+US_STOCK_SPOT_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "序号",
+    "name": "名称",
+    "price": "最新价（美元）",
+    "change": "涨跌额（美元）",
+    "change_pct": "涨跌幅（%）",
+    "open": "开盘价（美元）",
+    "high": "最高价（美元）",
+    "low": "最低价（美元）",
+    "pre_close": "昨收价（美元）",
+    "total_market_cap": "总市值（美元）",
+    "pe": "市盈率（倍）",
+    "volume": "成交量（股）",
+    "turnover": "成交额（美元）",
+    "amplitude": "振幅（%）",
+    "turnover_rate": "换手率（%）",
+    "code": "代码（secid）",
+}
+
+
+def to_us_stock_spot_dataframe(
+    page: DataRecordPage,
+    dataset: str = "all",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """美股全市场 16 列完整中文列；代码为 f13.f12，美元计价、成交量股。"""
+    if dataset != "all":
+        raise ValueError(f"未知美股全市场数据集：{dataset!r}")
+    return _named_record_dataframe(page, US_STOCK_SPOT_COLUMNS_ZH, columns)
+
+
+US_FAMOUS_SPOT_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "序号",
+    "name": "名称",
+    "price": "最新价（美元）",
+    "change": "涨跌额（美元）",
+    "change_pct": "涨跌幅（%）",
+    "open": "开盘价（美元）",
+    "high": "最高价（美元）",
+    "low": "最低价（美元）",
+    "pre_close": "昨收价（美元）",
+    "total_market_cap": "总市值（美元）",
+    "pe": "市盈率（倍）",
+    "code": "代码（secid）",
+}
+
+
+def to_us_famous_spot_dataframe(
+    page: DataRecordPage,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """知名美股 12 列完整中文列；六类均保留代码与市值口径。"""
+    return _named_record_dataframe(page, US_FAMOUS_SPOT_COLUMNS_ZH, columns)
+
+
+US_PINK_SPOT_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "序号",
+    "name": "名称",
+    "price": "最新价（美元）",
+    "change": "涨跌额（美元）",
+    "change_pct": "涨跌幅（%）",
+    "open": "开盘价（美元）",
+    "high": "最高价（美元）",
+    "low": "最低价（美元）",
+    "pre_close": "昨收价（美元）",
+    "total_market_cap": "总市值（美元）",
+    "pe": "市盈率（倍）",
+    "code": "代码（secid）",
+}
+
+
+def to_us_pink_spot_dataframe(
+    page: DataRecordPage,
+    dataset: str = "all",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """粉单市场 12 列完整中文列；fltt=1 缩放已在映射层还原。"""
+    if dataset != "all":
+        raise ValueError(f"未知美股粉单数据集：{dataset!r}")
+    return _named_record_dataframe(page, US_PINK_SPOT_COLUMNS_ZH, columns)

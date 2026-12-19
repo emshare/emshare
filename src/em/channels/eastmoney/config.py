@@ -57,6 +57,37 @@ STOCK_A_STOP_FIELDS = (
 STOCK_A_STOP_FID = "f3"
 STOCK_LIST_PAGE_SIZE = 100
 
+# 美股列表（clist；现货/粉单/知名类，代码统一输出 f13.f12）
+US_SPOT_HOST = "https://72.push2.eastmoney.com"
+US_SPOT_FS = "m:105,m:106,m:107"
+US_SPOT_FID = "f12"
+US_SPOT_PAGE_SIZE = 100
+US_PINK_HOST = "https://23.push2.eastmoney.com"
+US_PINK_FS = "m:153"
+US_PINK_FID = "f3"
+US_FAMOUS_HOST = "https://69.push2.eastmoney.com"
+US_FAMOUS_PAGE_SIZE = 500
+US_LIST_FIELDS = (
+    "f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f12,f13,f14,f15,f16,f17,f18,f20,f21,"
+    "f23,f24,f25,f26,f22,f33,f11,f62,f128,f136,f115,f152"
+)
+US_FAMOUS_CATEGORIES = {
+    "tech": ("科技类", "0216"),
+    "finance": ("金融类", "0217"),
+    "medical_food": ("医药食品类", "0218"),
+    "media": ("媒体类", "0220"),
+    "auto_energy": ("汽车能源类", "0219"),
+    "manufacturing_retail": ("制造零售类", "0221"),
+}
+US_FAMOUS_ALIASES = {
+    "科技类": "tech",
+    "金融类": "finance",
+    "医药食品类": "medical_food",
+    "媒体类": "media",
+    "汽车能源类": "auto_energy",
+    "制造零售类": "manufacturing_retail",
+}
+
 # 美股 K 线（push2his 子域；美元计价、成交量为股）
 US_KLINE_HOST = "https://63.push2his.eastmoney.com"
 US_KLINE_FIELDS1 = "f1,f2,f3,f4,f5,f6"

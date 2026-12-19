@@ -268,6 +268,9 @@ from em import (
 | 个股人气榜 | [stock_hot_rank_em.md](./ashare_stocks/stock_hot_rank_em.md) | `channels/eastmoney/ashare_stocks/stock_hot_rank/stock_hot_rank_em.py` | `stock_hot_rank_em` / `df_stock_hot_rank_em` |
 | 个股基本信息 | [stock_info_em.md](./ashare_stocks/stock_info_em.md) | `channels/eastmoney/ashare_stocks/stock_info/stock_info_em.py` | `stock_info_em` / `df_stock_info_em` |
 | 个股历史估值 | [stock_valuation_em.md](./ashare_stocks/stock_valuation_em.md) | `channels/eastmoney/ashare_stocks/stock_valuation/stock_valuation_em.py` | `stock_valuation_em` / `df_stock_valuation_em` |
+| 知名美股行情 | [us_famous_spot_em.md](./us_market/us_famous_spot_em.md) | `channels/eastmoney/us_market/us_famous_spot/us_famous_spot_em.py` | `us_famous_spot_em` / `df_us_famous_spot_em` |
+| 美股粉单市场行情 | [us_pink_spot_em.md](./us_market/us_pink_spot_em.md) | `channels/eastmoney/us_market/us_pink_spot/us_pink_spot_em.py` | `us_pink_spot_em` / `df_us_pink_spot_em` |
+| 美股全市场行情 | [us_stock_spot_em.md](./us_market/us_stock_spot_em.md) | `channels/eastmoney/us_market/us_stock_spot/us_stock_spot_em.py` | `us_stock_spot_em` / `df_us_stock_spot_em` |
 | 指数列表 | [index_list_em.md](./ashare_indices/index_list_em.md) | `channels/eastmoney/ashare_indices/index_list/index_list_em.py` | `index_list_em` / `df_index_list_em` |
 | 港股同行比较 | [hk_comparison_em.md](./hk_market/hk_comparison_em.md) | `channels/eastmoney/hk_market/hk_comparison/hk_comparison_em.py` | `hk_comparison_em` / `df_hk_comparison_em` |
 | 知名港股行情 | [hk_famous_spot_em.md](./hk_market/hk_famous_spot_em.md) | `channels/eastmoney/hk_market/hk_famous_spot/hk_famous_spot_em.py` | `hk_famous_spot_em` / `df_hk_famous_spot_em` |

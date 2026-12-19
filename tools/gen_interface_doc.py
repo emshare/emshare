@@ -372,6 +372,18 @@ _DOC_REGISTRY = {
         "src/em/channels/eastmoney/us_market/us_stock_min/us_stock_min_em.py",
         "docs/interfaces/eastmoney/us_market/us_stock_min_em.md",
     ),
+    "us_stock_spot_em": (
+        "src/em/channels/eastmoney/us_market/us_stock_spot/us_stock_spot_em.py",
+        "docs/interfaces/eastmoney/us_market/us_stock_spot_em.md",
+    ),
+    "us_famous_spot_em": (
+        "src/em/channels/eastmoney/us_market/us_famous_spot/us_famous_spot_em.py",
+        "docs/interfaces/eastmoney/us_market/us_famous_spot_em.md",
+    ),
+    "us_pink_spot_em": (
+        "src/em/channels/eastmoney/us_market/us_pink_spot/us_pink_spot_em.py",
+        "docs/interfaces/eastmoney/us_market/us_pink_spot_em.md",
+    ),
     "us_financial_indicator_em": (
         "src/em/channels/eastmoney/us_market/us_financial_indicator/us_financial_indicator_em.py",
         "docs/interfaces/eastmoney/us_market/us_financial_indicator_em.md",
@@ -745,6 +757,24 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
         "balance_annual,balance_single,balance_cumulative,"
         "income_annual,income_single,income_cumulative,"
         "cashflow_annual,cashflow_single,cashflow_cumulative",
+        2,
+    ),
+    "us_stock_spot_em": (
+        "live_custom",
+        "us_stock_spot_live.json",
+        "all",
+        2,
+    ),
+    "us_famous_spot_em": (
+        "live_custom",
+        "us_famous_spot_live.json",
+        "tech,finance,medical_food,media,auto_energy,manufacturing_retail",
+        2,
+    ),
+    "us_pink_spot_em": (
+        "live_custom",
+        "us_pink_spot_live.json",
+        "all",
         2,
     ),
     "stock_news_em": (
@@ -1190,6 +1220,9 @@ _LIVE_QUERY_TYPES = {
     "us_stock_min_em": "UsMinuteQuery",
     "us_financial_indicator_em": "UsFinancialIndicatorQuery",
     "us_financial_report_em": "UsFinancialReportQuery",
+    "us_stock_spot_em": "UsStockSpotQuery",
+    "us_famous_spot_em": "UsFamousSpotQuery",
+    "us_pink_spot_em": "UsPinkSpotQuery",
     "stock_hot_rank_em": "StockHotRankQuery",
     "hk_hot_rank_em": "HkHotRankQuery",
     "hk_profile_em": "HkProfileQuery",
@@ -1328,6 +1361,13 @@ _SAMPLE_TITLES = {
     "income_cumulative": "利润表-累计季报（income_cumulative）",
     "cashflow_single": "现金流量表-单季报（cashflow_single）",
     "cashflow_cumulative": "现金流量表-累计季报（cashflow_cumulative）",
+    "tech": "知名美股-科技类（tech）",
+    "finance": "知名美股-金融类（finance）",
+    "medical_food": "知名美股-医药食品类（medical_food）",
+    "media": "知名美股-媒体类（media）",
+    "auto_energy": "知名美股-汽车能源类（auto_energy）",
+    "manufacturing_retail": "知名美股-制造零售类（manufacturing_retail）",
+    "all": "全部记录（all）",
     "profile": "粉丝特征（profile）",
     "realtime": "实时变动（realtime）",
     "latest": "最新排名（latest）",
@@ -2035,6 +2075,108 @@ def _merge_bj_sample(request: Any, sample: dict[str, Any], page: Any) -> Any:
     return merge_apply_pages(page, secondary_page, primary_is_bj=True)
 
 
+def _us_quote_first_last_sample(
+    name: str, data: dict[str, Any], keys: str, rows: int
+) -> tuple[list[str], list[str]]:
+    """重放美股全市场/粉单首末页证据并展示真实首页记录（公开接口实际翻完所有页）。"""
+    provenance = data.get("_provenance")
+    if (
+        not isinstance(provenance, dict)
+        or provenance.get("source") != "EastMoney clist"
+        or provenance.get("capture_tool") != "tools/capture_p3_batch4_precheck_c.py"
+        or not isinstance(provenance.get("sample_rule"), str)
+        or "captured live" not in provenance["sample_rule"]
+    ):
+        raise ValueError("美股列表样例缺少可验证的上游来源记录")
+    _sample_timestamp({}, provenance)
+    if name == "us_stock_spot_em":
+        from em.channels.eastmoney.us_market.us_stock_spot.us_stock_spot_em import (
+            to_us_spot_page as parse_page,
+        )
+
+        frame_read = dataframe_module.to_us_stock_spot_dataframe
+    else:
+        from em.channels.eastmoney.us_market.us_pink_spot.us_pink_spot_em import (
+            to_us_pink_page as parse_page,
+        )
+
+        frame_read = dataframe_module.to_us_pink_spot_dataframe
+    request_builder = getattr(registry, f"{name.removesuffix('_em')}_request")
+    query_type = getattr(query_models, _LIVE_QUERY_TYPES[name])
+    domain_lines: list[str] = []
+    frame_lines: list[str] = []
+    for key in keys.split(","):
+        sample = data.get(key)
+        if not isinstance(sample, dict):
+            raise ValueError(f"美股列表样例缺少案例 {key!r}")
+        response = sample.get("response")
+        request_data = sample.get("request")
+        if not isinstance(response, dict) or not isinstance(request_data, dict):
+            raise ValueError(f"美股列表样例 {key!r} 缺少真实请求或响应")
+        query = query_type(**sample.get("query", {}))
+        request = request_builder(query)
+        if (
+            request_data.get("url") != request.url()
+            or request_data.get("params") != request.params()
+        ):
+            raise ValueError(f"美股列表样例 {key!r} 与正式请求构造器不一致")
+        digest = hashlib.sha256(
+            json.dumps(response, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        if digest != sample.get("response_sha256"):
+            raise ValueError(f"美股列表样例 {key!r} 的首页响应哈希不匹配")
+        block = response.get("data") or {}
+        total = int(block.get("total") or 0)
+        pages = int(sample.get("pages") or 0)
+        expected_pages = (total + request.page_size - 1) // request.page_size if total else 0
+        if pages != expected_pages:
+            raise ValueError(f"美股列表样例 {key!r} 页数与上游总数不一致")
+        page = parse_page(response)
+        if page.total != total or len(page.items) != min(request.page_size, total):
+            raise ValueError(f"美股列表样例 {key!r} 首页条数与上游总数不一致")
+        last_request = replace(request, page=pages)
+        if sample.get("last_request") != {
+            "url": last_request.url(),
+            "params": last_request.params(),
+        }:
+            raise ValueError(f"美股列表样例 {key!r} 末页请求与分页不一致")
+        last_response = sample.get("last_response")
+        if not isinstance(last_response, dict):
+            raise ValueError(f"美股列表样例 {key!r} 缺少末页响应")
+        last_digest = hashlib.sha256(
+            json.dumps(last_response, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        if last_digest != sample.get("last_response_sha256"):
+            raise ValueError(f"美股列表样例 {key!r} 的末页响应哈希不匹配")
+        last_block = last_response.get("data") or {}
+        last_rows = last_block.get("diff")
+        expected_last = total - (pages - 1) * request.page_size
+        if (
+            int(last_block.get("total") or 0) != total
+            or not isinstance(last_rows, list)
+            or len(last_rows) != expected_last
+        ):
+            raise ValueError(f"美股列表样例 {key!r} 末页条数与上游总数不一致")
+        title = _sample_title(key)
+        heading = [title] if "," in keys else []
+        domain_lines.extend(
+            [
+                *heading,
+                f"total: {page.total}",
+                *(repr(item.as_dict()) for item in page.items[:rows]),
+                "",
+            ]
+        )
+        frame = frame_read(page, query.dataset).head(rows).reset_index(drop=True)
+        if len(frame.columns) != len(page.fields):
+            raise ValueError(f"{key}: 数据示例必须保留全部返回字段")
+        rendered = _frame_text(
+            frame, max_cols=None, max_colwidth=None, line_width=_SAMPLE_FRAME_WIDTH
+        )
+        frame_lines.extend([*heading, *(line.rstrip() for line in rendered.splitlines()), ""])
+    return domain_lines[:-1], frame_lines[:-1]
+
+
 def _live_report_sample(
     name: str, data: dict[str, Any], keys: str, rows: int
 ) -> tuple[list[str], list[str]]:
@@ -2540,6 +2682,8 @@ def _live_custom_sample(
     name: str, data: dict[str, Any], keys: str, rows: int
 ) -> tuple[list[str], list[str]]:
     """复用正式 fetch 逻辑回放 POST/GET 请求并生成文档样例。"""
+    if name in {"us_stock_spot_em", "us_pink_spot_em"}:
+        return _us_quote_first_last_sample(name, data, keys, rows)
     provenance = data.get("_provenance")
     if (
         not isinstance(provenance, dict)
@@ -2574,6 +2718,7 @@ def _live_custom_sample(
         StockBSpotQuery,
         StockHotRankQuery,
         StockNewsQuery,
+        UsFamousSpotQuery,
         UsFinancialIndicatorQuery,
         UsFinancialReportQuery,
         UsKlineQuery,
@@ -2711,6 +2856,16 @@ def _live_custom_sample(
             fetch_us_financial_report,
             UsFinancialReportQuery,
             dataframe_module.to_us_financial_report_dataframe,
+        )
+    elif name == "us_famous_spot_em":
+        from em.channels.eastmoney.us_market.us_famous_spot.us_famous_spot_em import (
+            fetch_us_famous_spot,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_us_famous_spot,
+            UsFamousSpotQuery,
+            dataframe_module.to_us_famous_spot_dataframe,
         )
     else:
         fetch_impl, query_cls, frame_impl = (

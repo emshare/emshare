@@ -335,7 +335,7 @@ def test_list_categories() -> None:
         {"类目": "pool", "接口数": 1},
         {"类目": "research", "接口数": 5},
         {"类目": "shareholder", "接口数": 2},
-        {"类目": "stock", "接口数": 10},
+        {"类目": "stock", "接口数": 13},
         {"类目": "stock_connect", "接口数": 3},
         {"类目": "trends", "接口数": 4},
     ]

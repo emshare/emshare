@@ -2624,3 +2624,54 @@ DATASETS.update(
         ),
     }
 )
+
+_US_STOCK_SPOT_FIELDS = (
+    DatasetField("sequence", "index", "—", "按上游逐页返回顺序编号（1 起）"),
+    DatasetField("name", "f14", "—", "证券名称"),
+    DatasetField("price", "f2", "美元", "最新价"),
+    DatasetField("change", "f4", "美元", "涨跌额"),
+    DatasetField("change_pct", "f3", "%", "涨跌幅"),
+    DatasetField("open", "f17", "美元", "开盘价"),
+    DatasetField("high", "f15", "美元", "最高价"),
+    DatasetField("low", "f16", "美元", "最低价"),
+    DatasetField("pre_close", "f18", "美元", "昨收价"),
+    DatasetField("total_market_cap", "f20", "美元", "总市值"),
+    DatasetField("pe", "f9", "倍", "市盈率"),
+    DatasetField("volume", "f5", "股", "成交量（股）"),
+    DatasetField("turnover", "f6", "美元", "成交额（美元）"),
+    DatasetField("amplitude", "f7", "%", "振幅"),
+    DatasetField("turnover_rate", "f8", "%", "换手率"),
+    DatasetField(
+        "code",
+        "f13.f12",
+        "—",
+        "代码（市场号.证券代码，如 105.NVDA）",
+    ),
+)
+
+_US_PINK_SPOT_FIELDS = (
+    DatasetField("sequence", "index", "—", "按上游逐页返回顺序编号（1 起）"),
+    DatasetField("name", "f14", "—", "证券名称"),
+    DatasetField("price", "f2÷1000", "美元", "最新价（fltt=1 原值 ÷1000 还原）"),
+    DatasetField("change", "f4÷1000", "美元", "涨跌额（fltt=1 原值 ÷1000 还原）"),
+    DatasetField("change_pct", "f3÷100", "%", "涨跌幅（fltt=1 原值 ÷100 还原）"),
+    DatasetField("open", "f17÷1000", "美元", "开盘价（fltt=1 原值 ÷1000 还原）"),
+    DatasetField("high", "f15÷1000", "美元", "最高价（fltt=1 原值 ÷1000 还原）"),
+    DatasetField("low", "f16÷1000", "美元", "最低价（fltt=1 原值 ÷1000 还原）"),
+    DatasetField("pre_close", "f18÷1000", "美元", "昨收价（fltt=1 原值 ÷1000 还原）"),
+    DatasetField("total_market_cap", "f20", "美元", "总市值（原值；大量 0/空值保留）"),
+    DatasetField("pe", "f9", "倍", "市盈率（大量 0/空值保留）"),
+    DatasetField(
+        "code",
+        "f13.f12",
+        "—",
+        "代码（市场号.证券代码，如 153.PITWF）",
+    ),
+)
+
+DATASETS.update(
+    {
+        "us_stock_spot_em": (Dataset("all", None, _US_STOCK_SPOT_FIELDS),),
+        "us_pink_spot_em": (Dataset("all", None, _US_PINK_SPOT_FIELDS),),
+    }
+)

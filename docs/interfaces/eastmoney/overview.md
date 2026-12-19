@@ -686,6 +686,30 @@
 - 源码：`src/em/channels/eastmoney/ashare_stocks/stock_valuation/stock_valuation_em.py`
 
 
+### `知名美股行情`
+接口：`us_famous_spot_em`, `df_us_famous_spot_em`->（DataFrame版）
+描述：知名美股六类行情：科技/金融/医药食品/媒体/汽车能源/制造零售，代码 f13.f12、美元
+
+- 详情：[us_famous_spot_em.md](./us_market/us_famous_spot_em.md)
+- 源码：`src/em/channels/eastmoney/us_market/us_famous_spot/us_famous_spot_em.py`
+
+
+### `美股粉单市场行情`
+接口：`us_pink_spot_em`, `df_us_pink_spot_em`->（DataFrame版）
+描述：美股粉单市场行情：10 页自动翻完，fltt=1 下价格÷1000、涨跌幅÷100 还原，代码 f13.f12
+
+- 详情：[us_pink_spot_em.md](./us_market/us_pink_spot_em.md)
+- 源码：`src/em/channels/eastmoney/us_market/us_pink_spot/us_pink_spot_em.py`
+
+
+### `美股全市场行情`
+接口：`us_stock_spot_em`, `df_us_stock_spot_em`->（DataFrame版）
+描述：美股全市场实时行情：全部 140 页自动翻完，代码 f13.f12，价格美元、成交量股
+
+- 详情：[us_stock_spot_em.md](./us_market/us_stock_spot_em.md)
+- 源码：`src/em/channels/eastmoney/us_market/us_stock_spot/us_stock_spot_em.py`
+
+
 ### `指数列表`
 接口：`index_list_em`, `df_index_list_em`->（DataFrame版）
 描述：指数列表（沪深重要指数/上证系列/深证系列/中证系列，含点位、成交量与量比）

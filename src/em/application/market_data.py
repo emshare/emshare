@@ -94,10 +94,13 @@ from em.application.dataframe import (
     to_stock_suspension_dataframe,
     to_stock_valuation_dataframe,
     to_trend_dataframe,
+    to_us_famous_spot_dataframe,
     to_us_financial_indicator_dataframe,
     to_us_financial_report_dataframe,
+    to_us_pink_spot_dataframe,
     to_us_stock_kline_dataframe,
     to_us_stock_min_dataframe,
+    to_us_stock_spot_dataframe,
 )
 from em.application.fund_flows import (
     board_fund_flow_component_em as board_fund_flow_component_em,
@@ -184,17 +187,26 @@ from em.channels.eastmoney.hk_market.hk_hot_rank.hk_hot_rank_em import (
 )
 from em.channels.eastmoney.hk_market.hk_profile.hk_profile_em import fetch_hk_profile
 from em.channels.eastmoney.network import disconnect_may_be_limited
+from em.channels.eastmoney.us_market.us_famous_spot.us_famous_spot_em import (
+    fetch_us_famous_spot,
+)
 from em.channels.eastmoney.us_market.us_financial_indicator.us_financial_indicator_em import (
     fetch_us_financial_indicator,
 )
 from em.channels.eastmoney.us_market.us_financial_report.us_financial_report_em import (
     fetch_us_financial_report,
 )
+from em.channels.eastmoney.us_market.us_pink_spot.us_pink_spot_em import (
+    fetch_us_pink_spot,
+)
 from em.channels.eastmoney.us_market.us_stock_kline.us_stock_kline_em import (
     fetch_us_stock_kline,
 )
 from em.channels.eastmoney.us_market.us_stock_min.us_stock_min_em import (
     fetch_us_stock_min,
+)
+from em.channels.eastmoney.us_market.us_stock_spot.us_stock_spot_em import (
+    fetch_us_stock_spot,
 )
 from em.core import budget as budget_module
 from em.core.errors import (
@@ -342,10 +354,13 @@ from em.domain.queries import (
     StockSuspensionQuery,
     StockValuationQuery,
     TrendQuery,
+    UsFamousSpotQuery,
     UsFinancialIndicatorQuery,
     UsFinancialReportQuery,
     UsKlineQuery,
     UsMinuteQuery,
+    UsPinkSpotQuery,
+    UsStockSpotQuery,
 )
 
 if TYPE_CHECKING:
@@ -856,6 +871,59 @@ def df_stock_kline_em(
 ) -> pd.DataFrame:
     """``stock_kline_em`` 的 DataFrame 版（上游常用风格中文列名）。"""
     return to_kline_dataframe(stock_kline_em(query, settings), columns)
+
+
+def us_stock_spot_em(
+    query: UsStockSpotQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """美股全市场实时行情（全部页，代码为 f13.f12，美元计价）。"""
+    query = query or UsStockSpotQuery()
+    return fetch_us_stock_spot(_build_client(settings or Settings.from_env()), query)
+
+
+def df_us_stock_spot_em(
+    query: UsStockSpotQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``us_stock_spot_em`` 的 DataFrame 版，完整 16 列中文列名。"""
+    query = query or UsStockSpotQuery()
+    return to_us_stock_spot_dataframe(us_stock_spot_em(query, settings), query.dataset, columns)
+
+
+def us_famous_spot_em(
+    query: UsFamousSpotQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """知名美股六类之一（tech/finance/medical_food/media/auto_energy/manufacturing_retail）。"""
+    query = query or UsFamousSpotQuery()
+    return fetch_us_famous_spot(_build_client(settings or Settings.from_env()), query)
+
+
+def df_us_famous_spot_em(
+    query: UsFamousSpotQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``us_famous_spot_em`` 的 DataFrame 版，完整 12 列中文列名。"""
+    return to_us_famous_spot_dataframe(us_famous_spot_em(query, settings), columns)
+
+
+def us_pink_spot_em(
+    query: UsPinkSpotQuery | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """美股粉单市场行情（全量 10 页，价格/涨跌幅按 fltt=1 还原）。"""
+    query = query or UsPinkSpotQuery()
+    return fetch_us_pink_spot(_build_client(settings or Settings.from_env()), query)
+
+
+def df_us_pink_spot_em(
+    query: UsPinkSpotQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``us_pink_spot_em`` 的 DataFrame 版，完整 12 列中文列名。"""
+    query = query or UsPinkSpotQuery()
+    return to_us_pink_spot_dataframe(us_pink_spot_em(query, settings), query.dataset, columns)
 
 
 def us_financial_indicator_em(

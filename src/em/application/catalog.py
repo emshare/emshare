@@ -4092,6 +4092,65 @@ _INTERFACES: tuple[Interface, ...] = (
         dataframe_variant="df_stock_hot_rank_em",
     ),
     Interface(
+        name="us_stock_spot_em",
+        category="stock",
+        desc="美股全市场实时行情：全部 140 页自动翻完，代码 f13.f12，价格美元、成交量股",
+        documented=True,
+        inputs=(Param("dataset", "str", False, '"all"', "all 全部美股行情"),),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import us_stock_spot_em\n"
+            "from em.domain.queries import UsStockSpotQuery\n\n"
+            'query = UsStockSpotQuery(dataset="all")\n'
+            "page = us_stock_spot_em(query)\n"
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_us_stock_spot_em",
+    ),
+    Interface(
+        name="us_famous_spot_em",
+        category="stock",
+        desc="知名美股六类行情：科技/金融/医药食品/媒体/汽车能源/制造零售，代码 f13.f12、美元",
+        documented=True,
+        inputs=(
+            Param(
+                "category",
+                "str",
+                False,
+                '"tech"',
+                "tech/finance/medical_food/media/auto_energy/manufacturing_retail 或六类中文名",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import us_famous_spot_em\n"
+            "from em.domain.queries import UsFamousSpotQuery\n\n"
+            'query = UsFamousSpotQuery(category="tech")\n'
+            "page = us_famous_spot_em(query)\n"
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_us_famous_spot_em",
+    ),
+    Interface(
+        name="us_pink_spot_em",
+        category="stock",
+        desc="美股粉单市场行情：10 页自动翻完，fltt=1 下价格÷1000、涨跌幅÷100 还原，代码 f13.f12",
+        documented=True,
+        inputs=(Param("dataset", "str", False, '"all"', "all 全部粉单市场行情"),),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import us_pink_spot_em\n"
+            "from em.domain.queries import UsPinkSpotQuery\n\n"
+            'query = UsPinkSpotQuery(dataset="all")\n'
+            "page = us_pink_spot_em(query)\n"
+            "print(page.fields, page.total)\n"
+            "print(page.items[0].as_dict())"
+        ),
+        dataframe_variant="df_us_pink_spot_em",
+    ),
+    Interface(
         name="us_financial_indicator_em",
         category="financial_statements",
         desc="美股历史主要指标：年报/单季报/累计季报；由 dataset 和 code 选择，普通与下划线 ticker 双分支",
@@ -4772,6 +4831,9 @@ _PAGING: dict[str, Paging] = {
     "stock_hsgt_sh_hk_spot_em": _paging("paginated", 100, default=100),
     "stock_intraday_em": _paging("single_call"),
     "stock_dividend_em": _paging("paginated", 500),
+    "us_famous_spot_em": _paging("single_call"),
+    "us_pink_spot_em": _paging("paginated", 100, default=100),
+    "us_stock_spot_em": _paging("paginated", 100, default=100),
     "us_financial_indicator_em": _paging("per_dataset", 500),
     "us_financial_report_em": _paging("paginated", 500),
     "stock_financial_indicator_em": _paging("paginated", 50),

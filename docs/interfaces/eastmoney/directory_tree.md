@@ -107,6 +107,9 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 │   ├── hk_financial_report/    # 港股三表      │   ├── hk_financial_report_em.md
 │   └── hk_famous_spot/         # 知名港股      │   └── hk_famous_spot_em.md
 ├── us_market/                  # 美股市场      ├── us_market/
+│   ├── us_stock_spot/          # 美股全市场    │   ├── us_stock_spot_em.md
+│   ├── us_famous_spot/         # 知名美股六类  │   ├── us_famous_spot_em.md
+│   ├── us_pink_spot/           # 美股粉单市场  │   ├── us_pink_spot_em.md
 │   ├── us_stock_kline/         # 美股历史 K 线  │   ├── us_stock_kline_em.md
 │   ├── us_stock_min/           # 美股分钟      │   ├── us_stock_min_em.md
 │   ├── us_financial_indicator/ # 美股历史指标  │   ├── us_financial_indicator_em.md

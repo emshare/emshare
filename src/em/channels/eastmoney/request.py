@@ -32,6 +32,9 @@ class ClistRequest:
     compact: bool = False
     compact_invt: bool = False
     include_ut: bool = True
+    invt: str = "2"
+    np: str = "1"
+    include_wbp2u: bool = True
 
     def __post_init__(self) -> None:
         positive_int(self.page, "page")
@@ -46,7 +49,7 @@ class ClistRequest:
                 "pn": str(self.page),
                 "pz": str(self.page_size),
                 "po": "1",
-                "np": "1",
+                "np": self.np,
                 "ut": self.ut,
                 "fltt": self.fltt,
                 "fid": self.fid,
@@ -54,12 +57,12 @@ class ClistRequest:
                 "fs": self.fs,
             }
             if self.compact_invt:
-                params["invt"] = "2"
+                params["invt"] = self.invt
             return params
         params = {
-            "np": "1",
+            "np": self.np,
             "fltt": self.fltt,
-            "invt": "2",
+            "invt": self.invt,
             "fs": self.fs,
             "fields": self.fields,
             "fid": self.fid,
@@ -72,6 +75,8 @@ class ClistRequest:
         }
         if not self.include_ut:
             del params["ut"]
+        if not self.include_wbp2u:
+            del params["wbp2u"]
         return params
 
 

@@ -65,6 +65,27 @@ class UsMinuteQuery:
 
 
 @dataclass(frozen=True)
+class UsStockSpotQuery:
+    """美股全市场实时行情查询（当前仅 all 一个数据集）。"""
+
+    dataset: str = "all"
+
+
+@dataclass(frozen=True)
+class UsPinkSpotQuery:
+    """美股粉单市场行情查询（当前仅 all 一个数据集）。"""
+
+    dataset: str = "all"
+
+
+@dataclass(frozen=True)
+class UsFamousSpotQuery:
+    """知名美股类别查询（六类：tech/finance/medical_food/media/auto_energy/manufacturing_retail）。"""
+
+    category: str = "tech"
+
+
+@dataclass(frozen=True)
 class UsFinancialIndicatorQuery:
     """美股历史主要指标查询（年报 / 单季报 / 累计季报，按 ticker 解析 SECUCODE）。"""
 
