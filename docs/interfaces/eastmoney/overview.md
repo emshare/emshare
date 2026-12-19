@@ -38,14 +38,6 @@
 - 源码：`src/em/channels/eastmoney/ashare_stocks/stock_kline/stock_kline_em.py`
 
 
-### `美股历史 K 线`
-接口：`us_stock_kline_em`, `df_us_stock_kline_em`->（DataFrame版）
-描述：美股历史 K 线（显式 secid，日/周/月，前/后/不复权；美元价格、成交量股）
-
-- 详情：[us_stock_kline_em.md](./us_market/us_stock_kline_em.md)
-- 源码：`src/em/channels/eastmoney/us_market/us_stock_kline/us_stock_kline_em.py`
-
-
 ### `当日逐笔成交`
 接口：`stock_intraday_em`, `df_stock_intraday_em`->（DataFrame版）
 描述：当日逐笔成交快照（details，一次返回采集时点前的当日全部逐笔）
@@ -68,14 +60,6 @@
 
 - 详情：[stock_zh_a_hist_pre_min_em.md](./ashare_stocks/stock_zh_a_hist_pre_min_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_stocks/stock_zh_a_hist_pre_min/stock_zh_a_hist_pre_min_em.py`
-
-
-### `美股历史分钟`
-接口：`us_stock_min_em`, `df_us_stock_min_em`->（DataFrame版）
-描述：美股最近窗口分钟行情（北京时间，仅最近 5 个交易日；美元价格、成交量股）
-
-- 详情：[us_stock_min_em.md](./us_market/us_stock_min_em.md)
-- 源码：`src/em/channels/eastmoney/us_market/us_stock_min/us_stock_min_em.py`
 
 
 ### `板块成分股资金流`
@@ -406,22 +390,6 @@
 - 源码：`src/em/channels/eastmoney/ashare_financial_statements/stock_share_structure/stock_share_structure_em.py`
 
 
-### `美股历史主要指标`
-接口：`us_financial_indicator_em`, `df_us_financial_indicator_em`->（DataFrame版）
-描述：美股历史主要指标：年报/单季报/累计季报；由 dataset 和 code 选择，普通与下划线 ticker 双分支
-
-- 详情：[us_financial_indicator_em.md](./us_market/us_financial_indicator_em.md)
-- 源码：`src/em/channels/eastmoney/us_market/us_financial_indicator/us_financial_indicator_em.py`
-
-
-### `美股三表`
-接口：`us_financial_report_em`, `df_us_financial_report_em`->（DataFrame版）
-描述：美股三表：资产负债表/综合损益表/现金流量表 × 年报/单季报/累计季报；由 dataset 和 code 选择
-
-- 详情：[us_financial_report_em.md](./us_market/us_financial_report_em.md)
-- 源码：`src/em/channels/eastmoney/us_market/us_financial_report/us_financial_report_em.py`
-
-
 ### `A 股分红送配查询`
 接口：`stock_dividend_em`, `df_stock_dividend_em`->（DataFrame版）
 描述：A 股分红送配市场预案与指定股票历史分红详情；由 dataset 选择口径
@@ -686,30 +654,6 @@
 - 源码：`src/em/channels/eastmoney/ashare_stocks/stock_valuation/stock_valuation_em.py`
 
 
-### `知名美股行情`
-接口：`us_famous_spot_em`, `df_us_famous_spot_em`->（DataFrame版）
-描述：知名美股六类行情：科技/金融/医药食品/媒体/汽车能源/制造零售，代码 f13.f12、美元
-
-- 详情：[us_famous_spot_em.md](./us_market/us_famous_spot_em.md)
-- 源码：`src/em/channels/eastmoney/us_market/us_famous_spot/us_famous_spot_em.py`
-
-
-### `美股粉单市场行情`
-接口：`us_pink_spot_em`, `df_us_pink_spot_em`->（DataFrame版）
-描述：美股粉单市场行情：10 页自动翻完，fltt=1 下价格÷1000、涨跌幅÷100 还原，代码 f13.f12
-
-- 详情：[us_pink_spot_em.md](./us_market/us_pink_spot_em.md)
-- 源码：`src/em/channels/eastmoney/us_market/us_pink_spot/us_pink_spot_em.py`
-
-
-### `美股全市场行情`
-接口：`us_stock_spot_em`, `df_us_stock_spot_em`->（DataFrame版）
-描述：美股全市场实时行情：全部 140 页自动翻完，代码 f13.f12，价格美元、成交量股
-
-- 详情：[us_stock_spot_em.md](./us_market/us_stock_spot_em.md)
-- 源码：`src/em/channels/eastmoney/us_market/us_stock_spot/us_stock_spot_em.py`
-
-
 ### `指数列表`
 接口：`index_list_em`, `df_index_list_em`->（DataFrame版）
 描述：指数列表（沪深重要指数/上证系列/深证系列/中证系列，含点位、成交量与量比）
@@ -772,6 +716,62 @@
 
 - 详情：[hk_stock_list_em.md](./hk_market/hk_stock_list_em.md)
 - 源码：`src/em/channels/eastmoney/hk_market/hk_stock_list/hk_stock_list_em.py`
+
+
+### `知名美股行情`
+接口：`us_famous_spot_em`, `df_us_famous_spot_em`->（DataFrame版）
+描述：知名美股六类行情：科技/金融/医药食品/媒体/汽车能源/制造零售，代码 f13.f12、美元
+
+- 详情：[us_famous_spot_em.md](./us_market/us_famous_spot_em.md)
+- 源码：`src/em/channels/eastmoney/us_market/us_famous_spot/us_famous_spot_em.py`
+
+
+### `美股历史主要指标`
+接口：`us_financial_indicator_em`, `df_us_financial_indicator_em`->（DataFrame版）
+描述：美股历史主要指标：年报/单季报/累计季报；由 dataset 和 code 选择，普通与下划线 ticker 双分支
+
+- 详情：[us_financial_indicator_em.md](./us_market/us_financial_indicator_em.md)
+- 源码：`src/em/channels/eastmoney/us_market/us_financial_indicator/us_financial_indicator_em.py`
+
+
+### `美股三表`
+接口：`us_financial_report_em`, `df_us_financial_report_em`->（DataFrame版）
+描述：美股三表：资产负债表/综合损益表/现金流量表 × 年报/单季报/累计季报；由 dataset 和 code 选择
+
+- 详情：[us_financial_report_em.md](./us_market/us_financial_report_em.md)
+- 源码：`src/em/channels/eastmoney/us_market/us_financial_report/us_financial_report_em.py`
+
+
+### `美股粉单市场行情`
+接口：`us_pink_spot_em`, `df_us_pink_spot_em`->（DataFrame版）
+描述：美股粉单市场行情：10 页自动翻完，fltt=1 下价格÷1000、涨跌幅÷100 还原，代码 f13.f12
+
+- 详情：[us_pink_spot_em.md](./us_market/us_pink_spot_em.md)
+- 源码：`src/em/channels/eastmoney/us_market/us_pink_spot/us_pink_spot_em.py`
+
+
+### `美股历史 K 线`
+接口：`us_stock_kline_em`, `df_us_stock_kline_em`->（DataFrame版）
+描述：美股历史 K 线（显式 secid，日/周/月，前/后/不复权；美元价格、成交量股）
+
+- 详情：[us_stock_kline_em.md](./us_market/us_stock_kline_em.md)
+- 源码：`src/em/channels/eastmoney/us_market/us_stock_kline/us_stock_kline_em.py`
+
+
+### `美股历史分钟`
+接口：`us_stock_min_em`, `df_us_stock_min_em`->（DataFrame版）
+描述：美股最近窗口分钟行情（北京时间，仅最近 5 个交易日；美元价格、成交量股）
+
+- 详情：[us_stock_min_em.md](./us_market/us_stock_min_em.md)
+- 源码：`src/em/channels/eastmoney/us_market/us_stock_min/us_stock_min_em.py`
+
+
+### `美股全市场行情`
+接口：`us_stock_spot_em`, `df_us_stock_spot_em`->（DataFrame版）
+描述：美股全市场实时行情：全部 140 页自动翻完，代码 f13.f12，价格美元、成交量股
+
+- 详情：[us_stock_spot_em.md](./us_market/us_stock_spot_em.md)
+- 源码：`src/em/channels/eastmoney/us_market/us_stock_spot/us_stock_spot_em.py`
 
 ## 相关
 
