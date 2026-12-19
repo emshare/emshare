@@ -60,6 +60,7 @@ from em.application.dataframe import (
     to_limit_pool_dataframe,
     to_shareholder_behavior_dataframe,
     to_shareholder_data_dataframe,
+    to_shareholder_top10_dataframe,
     to_stock_a_stop_dataframe,
     to_stock_ab_comparison_dataframe,
     to_stock_account_dataframe,
@@ -312,6 +313,7 @@ from em.domain.queries import (
     PreMinTrendQuery,
     ShareholderBehaviorQuery,
     ShareholderQuery,
+    ShareholderTop10Query,
     StockAbComparisonQuery,
     StockAccountQuery,
     StockAhSpotQuery,
@@ -2097,6 +2099,27 @@ def df_shareholder_data_em(
     query = query or ShareholderQuery()
     return to_shareholder_data_dataframe(
         shareholder_data_em(query, settings), query.dataset, columns
+    )
+
+
+def shareholder_top10_em(
+    query: ShareholderTop10Query | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询 F10 单股十大股东或十大流通股东。"""
+    query = query or ShareholderTop10Query()
+    source = registry.EastMoneySource(_build_client(settings or Settings.from_env()))
+    return source.fetch_shareholder_top10(registry.shareholder_top10_request(query))
+
+
+def df_shareholder_top10_em(
+    query: ShareholderTop10Query | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``shareholder_top10_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
+    query = query or ShareholderTop10Query()
+    return to_shareholder_top10_dataframe(
+        shareholder_top10_em(query, settings), query.dataset, columns
     )
 
 

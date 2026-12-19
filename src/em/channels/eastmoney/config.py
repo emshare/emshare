@@ -297,6 +297,7 @@ CHANGE_TYPE_CODES = {
 NOTICE_HOST = "https://np-anotice-stock.eastmoney.com"
 # 旧版 F10 财务分析（单季现金流量表）
 EMWEB_HOST = "https://emweb.securities.eastmoney.com"
+SHAREHOLDER_F10_PAGE_PATH = "/PC_HSF10/ShareholderResearch"
 NOTICE_PATH = "/api/security/ann"
 NOTICE_DETAIL_URL = "https://data.eastmoney.com/notices/detail/{code}/{art_code}.html"
 # 公告板块：A 股 / 科创板（ann_type 参数）

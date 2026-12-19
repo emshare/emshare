@@ -1,0 +1,316 @@
+{
+  "_provenance": {
+    "source": "EastMoney F10",
+    "transport": "emshare HttpClient and EastMoneySource",
+    "capture_tool": "tools/capture_shareholder_top10.py",
+    "captured_at": "2026-12-19T09:06:36Z",
+    "sample_rule": "Actual upstream response captured live; full response and request retained."
+  },
+  "top_holding": {
+    "query": {
+      "dataset": "holding",
+      "code": "600519",
+      "report_date": "20260930"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "url": "https://emweb.securities.eastmoney.com/PC_HSF10/ShareholderResearch/PageSDGD",
+        "params": {
+          "code": "SH600519",
+          "date": "2026-09-30"
+        },
+        "response": {
+          "sdgd": [
+            {
+              "SECUCODE": "600519.SH",
+              "SECURITY_CODE": "600519",
+              "END_DATE": "2026-09-30 00:00:00",
+              "HOLDER_RANK": 1,
+              "HOLDER_NAME": "中国贵州茅台酒厂(集团)有限责任公司",
+              "SHARES_TYPE": "流通A股",
+              "HOLD_NUM": 681282935,
+              "HOLD_NUM_RATIO": 54.5,
+              "HOLD_NUM_CHANGE": "不变",
+              "CHANGE_RATIO": null
+            },
+            {
+              "SECUCODE": "600519.SH",
+              "SECURITY_CODE": "600519",
+              "END_DATE": "2026-09-30 00:00:00",
+              "HOLDER_RANK": 2,
+              "HOLDER_NAME": "贵州省国有资本运营有限责任公司",
+              "SHARES_TYPE": "流通A股",
+              "HOLD_NUM": 56996777,
+              "HOLD_NUM_RATIO": 4.56,
+              "HOLD_NUM_CHANGE": "不变",
+              "CHANGE_RATIO": null
+            },
+            {
+              "SECUCODE": "600519.SH",
+              "SECURITY_CODE": "600519",
+              "END_DATE": "2026-09-30 00:00:00",
+              "HOLDER_RANK": 3,
+              "HOLDER_NAME": "香港中央结算有限公司",
+              "SHARES_TYPE": "流通A股",
+              "HOLD_NUM": 55263682,
+              "HOLD_NUM_RATIO": 4.42,
+              "HOLD_NUM_CHANGE": "1552026",
+              "CHANGE_RATIO": 2.88955157
+            },
+            {
+              "SECUCODE": "600519.SH",
+              "SECURITY_CODE": "600519",
+              "END_DATE": "2026-09-30 00:00:00",
+              "HOLDER_RANK": 4,
+              "HOLDER_NAME": "贵州茅台酒厂(集团)技术开发有限公司",
+              "SHARES_TYPE": "流通A股",
+              "HOLD_NUM": 27849688,
+              "HOLD_NUM_RATIO": 2.23,
+              "HOLD_NUM_CHANGE": "不变",
+              "CHANGE_RATIO": null
+            },
+            {
+              "SECUCODE": "600519.SH",
+              "SECURITY_CODE": "600519",
+              "END_DATE": "2026-09-30 00:00:00",
+              "HOLDER_RANK": 5,
+              "HOLDER_NAME": "中国人寿保险股份有限公司-传统-普通保险产品-005L-CT001沪",
+              "SHARES_TYPE": "流通A股",
+              "HOLD_NUM": 5128691,
+              "HOLD_NUM_RATIO": 0.41,
+              "HOLD_NUM_CHANGE": "-455206",
+              "CHANGE_RATIO": -8.15212028
+            },
+            {
+              "SECUCODE": "600519.SH",
+              "SECURITY_CODE": "600519",
+              "END_DATE": "2026-09-30 00:00:00",
+              "HOLDER_RANK": 6,
+              "HOLDER_NAME": "中国银行股份有限公司-招商中证白酒指数分级证券投资基金",
+              "SHARES_TYPE": "流通A股",
+              "HOLD_NUM": 4928377,
+              "HOLD_NUM_RATIO": 0.39,
+              "HOLD_NUM_CHANGE": "365918",
+              "CHANGE_RATIO": 8.02019262
+            },
+            {
+              "SECUCODE": "600519.SH",
+              "SECURITY_CODE": "600519",
+              "END_DATE": "2026-09-30 00:00:00",
+              "HOLDER_RANK": 7,
+              "HOLDER_NAME": "国丰兴华(北京)私募基金管理有限公司-鸿鹄志远(上海)私募投资基金有限公司",
+              "SHARES_TYPE": "流通A股",
+              "HOLD_NUM": 4073882,
+              "HOLD_NUM_RATIO": 0.33,
+              "HOLD_NUM_CHANGE": "不变",
+              "CHANGE_RATIO": null
+            },
+            {
+              "SECUCODE": "600519.SH",
+              "SECURITY_CODE": "600519",
+              "END_DATE": "2026-09-30 00:00:00",
+              "HOLDER_RANK": 8,
+              "HOLDER_NAME": "华泰证券资管-华泰新启元FOF单一资产管理计划-华泰价值睿远单一资产管理计划",
+              "SHARES_TYPE": "流通A股",
+              "HOLD_NUM": 4028852,
+              "HOLD_NUM_RATIO": 0.32,
+              "HOLD_NUM_CHANGE": "不变",
+              "CHANGE_RATIO": null
+            },
+            {
+              "SECUCODE": "600519.SH",
+              "SECURITY_CODE": "600519",
+              "END_DATE": "2026-09-30 00:00:00",
+              "HOLDER_RANK": 9,
+              "HOLDER_NAME": "大成基金-大成基金启盛FOF单一资产管理计划-大成基金恒鑫单一资产管理计划",
+              "SHARES_TYPE": "流通A股",
+              "HOLD_NUM": 3727997,
+              "HOLD_NUM_RATIO": 0.3,
+              "HOLD_NUM_CHANGE": "12000",
+              "CHANGE_RATIO": 0.32292814
+            },
+            {
+              "SECUCODE": "600519.SH",
+              "SECURITY_CODE": "600519",
+              "END_DATE": "2026-09-30 00:00:00",
+              "HOLDER_RANK": 10,
+              "HOLDER_NAME": "贵州金融控股集团有限责任公司(贵州贵民投资集团有限责任公司)",
+              "SHARES_TYPE": "流通A股",
+              "HOLD_NUM": 3487220,
+              "HOLD_NUM_RATIO": 0.28,
+              "HOLD_NUM_CHANGE": "不变",
+              "CHANGE_RATIO": null
+            }
+          ]
+        },
+        "response_sha256": "f2bc583278ecf7cc42456666b9ca0ed66fbf50c5b34854f3b9bfeaf28dc429d8"
+      }
+    ]
+  },
+  "top_free_holding": {
+    "query": {
+      "dataset": "free_holding",
+      "code": "600519",
+      "report_date": "20260930"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "url": "https://emweb.securities.eastmoney.com/PC_HSF10/ShareholderResearch/PageSDLTGD",
+        "params": {
+          "code": "SH600519",
+          "date": "2026-09-30"
+        },
+        "response": {
+          "sdltgd": [
+            {
+              "SECUCODE": "600519.SH",
+              "SECURITY_CODE": "600519",
+              "END_DATE": "2026-09-30 00:00:00",
+              "HOLDER_RANK": 1,
+              "HOLDER_NAME": "中国贵州茅台酒厂(集团)有限责任公司",
+              "HOLDER_TYPE": "其它",
+              "SHARES_TYPE": "A股",
+              "HOLD_NUM": 681282935,
+              "FREE_HOLDNUM_RATIO": 54.499077056651,
+              "HOLD_NUM_CHANGE": "不变",
+              "CHANGE_RATIO": null
+            },
+            {
+              "SECUCODE": "600519.SH",
+              "SECURITY_CODE": "600519",
+              "END_DATE": "2026-09-30 00:00:00",
+              "HOLDER_RANK": 2,
+              "HOLDER_NAME": "贵州省国有资本运营有限责任公司",
+              "HOLDER_TYPE": "投资公司",
+              "SHARES_TYPE": "A股",
+              "HOLD_NUM": 56996777,
+              "FREE_HOLDNUM_RATIO": 4.559444515814,
+              "HOLD_NUM_CHANGE": "不变",
+              "CHANGE_RATIO": null
+            },
+            {
+              "SECUCODE": "600519.SH",
+              "SECURITY_CODE": "600519",
+              "END_DATE": "2026-09-30 00:00:00",
+              "HOLDER_RANK": 3,
+              "HOLDER_NAME": "香港中央结算有限公司",
+              "HOLDER_TYPE": "其它",
+              "SHARES_TYPE": "A股",
+              "HOLD_NUM": 55263682,
+              "FREE_HOLDNUM_RATIO": 4.42080596625,
+              "HOLD_NUM_CHANGE": "1552026",
+              "CHANGE_RATIO": 2.88955157
+            },
+            {
+              "SECUCODE": "600519.SH",
+              "SECURITY_CODE": "600519",
+              "END_DATE": "2026-09-30 00:00:00",
+              "HOLDER_RANK": 4,
+              "HOLDER_NAME": "贵州茅台酒厂(集团)技术开发有限公司",
+              "HOLDER_TYPE": "其它",
+              "SHARES_TYPE": "A股",
+              "HOLD_NUM": 27849688,
+              "FREE_HOLDNUM_RATIO": 2.227829605501,
+              "HOLD_NUM_CHANGE": "不变",
+              "CHANGE_RATIO": null
+            },
+            {
+              "SECUCODE": "600519.SH",
+              "SECURITY_CODE": "600519",
+              "END_DATE": "2026-09-30 00:00:00",
+              "HOLDER_RANK": 5,
+              "HOLDER_NAME": "中国人寿保险股份有限公司-传统-普通保险产品-005L-CT001沪",
+              "HOLDER_TYPE": "保险产品",
+              "SHARES_TYPE": "A股",
+              "HOLD_NUM": 5128691,
+              "FREE_HOLDNUM_RATIO": 0.410268497344,
+              "HOLD_NUM_CHANGE": "-455206",
+              "CHANGE_RATIO": -8.15212028
+            },
+            {
+              "SECUCODE": "600519.SH",
+              "SECURITY_CODE": "600519",
+              "END_DATE": "2026-09-30 00:00:00",
+              "HOLDER_RANK": 6,
+              "HOLDER_NAME": "中国银行股份有限公司-招商中证白酒指数分级证券投资基金",
+              "HOLDER_TYPE": "证券投资基金",
+              "SHARES_TYPE": "A股",
+              "HOLD_NUM": 4928377,
+              "FREE_HOLDNUM_RATIO": 0.394244423409,
+              "HOLD_NUM_CHANGE": "365918",
+              "CHANGE_RATIO": 8.02019262
+            },
+            {
+              "SECUCODE": "600519.SH",
+              "SECURITY_CODE": "600519",
+              "END_DATE": "2026-09-30 00:00:00",
+              "HOLDER_RANK": 7,
+              "HOLDER_NAME": "国丰兴华(北京)私募基金管理有限公司-鸿鹄志远(上海)私募投资基金有限公司",
+              "HOLDER_TYPE": "私募基金",
+              "SHARES_TYPE": "A股",
+              "HOLD_NUM": 4073882,
+              "FREE_HOLDNUM_RATIO": 0.325889285687,
+              "HOLD_NUM_CHANGE": "不变",
+              "CHANGE_RATIO": null
+            },
+            {
+              "SECUCODE": "600519.SH",
+              "SECURITY_CODE": "600519",
+              "END_DATE": "2026-09-30 00:00:00",
+              "HOLDER_RANK": 8,
+              "HOLDER_NAME": "华泰证券资管-华泰新启元FOF单一资产管理计划-华泰价值睿远单一资产管理计划",
+              "HOLDER_TYPE": "集合理财计划",
+              "SHARES_TYPE": "A股",
+              "HOLD_NUM": 4028852,
+              "FREE_HOLDNUM_RATIO": 0.322287120839,
+              "HOLD_NUM_CHANGE": "不变",
+              "CHANGE_RATIO": null
+            },
+            {
+              "SECUCODE": "600519.SH",
+              "SECURITY_CODE": "600519",
+              "END_DATE": "2026-09-30 00:00:00",
+              "HOLDER_RANK": 9,
+              "HOLDER_NAME": "大成基金-大成基金启盛FOF单一资产管理计划-大成基金恒鑫单一资产管理计划",
+              "HOLDER_TYPE": "基金资产管理计划",
+              "SHARES_TYPE": "A股",
+              "HOLD_NUM": 3727997,
+              "FREE_HOLDNUM_RATIO": 0.298220291941,
+              "HOLD_NUM_CHANGE": "12000",
+              "CHANGE_RATIO": 0.32292814
+            },
+            {
+              "SECUCODE": "600519.SH",
+              "SECURITY_CODE": "600519",
+              "END_DATE": "2026-09-30 00:00:00",
+              "HOLDER_RANK": 10,
+              "HOLDER_NAME": "贵州金融控股集团有限责任公司(贵州贵民投资集团有限责任公司)",
+              "HOLDER_TYPE": "投资公司",
+              "SHARES_TYPE": "A股",
+              "HOLD_NUM": 3487220,
+              "FREE_HOLDNUM_RATIO": 0.278959389308,
+              "HOLD_NUM_CHANGE": "不变",
+              "CHANGE_RATIO": null
+            }
+          ],
+          "ltgf": [
+            {
+              "SECUCODE": "600519.SH",
+              "SECURITY_CODE": "600519",
+              "END_DATE": "2026-09-30 00:00:00",
+              "HOLD_NUM_COUNT": 846768101,
+              "LIMITED_SHARES": 0,
+              "OTHER_UNLIMITED_SHARES": 403313500,
+              "HOLD_NUM_RATIO": 67.74,
+              "LIMITED_SHARES_RATIO": 0,
+              "UNLIMITED_SHARES_RATIO": 32.26
+            }
+          ]
+        },
+        "response_sha256": "97bdcc7ffb6119827286b9b1d24b20ffb20e150e6adaee4eca4496a9952e0308"
+      }
+    ]
+  }
+}

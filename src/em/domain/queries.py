@@ -657,6 +657,20 @@ class ShareholderQuery:
 
 
 @dataclass(frozen=True)
+class ShareholderTop10Query:
+    """F10 单股十大股东 / 十大流通股东查询。
+
+    ``dataset``：``holding`` 十大股东 / ``free_holding`` 十大流通股东。
+    ``code`` 必须是 6 位 A 股代码（自动补 SH / SZ / BJ 市场前缀）。
+    ``report_date`` 为季末 YYYYMMDD（0331 / 0630 / 0930 / 1231），留空取最近已结束季末。
+    """
+
+    dataset: str = "holding"
+    code: str = "600519"
+    report_date: str | None = None
+
+
+@dataclass(frozen=True)
 class StockAccountQuery:
     """市场账户统计查询（数据中心）。
 

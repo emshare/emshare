@@ -208,6 +208,10 @@ _DOC_REGISTRY = {
         "src/em/channels/eastmoney/ashare_shareholders/shareholder_data/shareholder_data_em.py",
         "docs/interfaces/eastmoney/ashare_shareholders/shareholder_data_em.md",
     ),
+    "shareholder_top10_em": (
+        "src/em/channels/eastmoney/ashare_shareholders/shareholder_top10/shareholder_top10_em.py",
+        "docs/interfaces/eastmoney/ashare_shareholders/shareholder_top10_em.md",
+    ),
     "stock_account_em": (
         "src/em/channels/eastmoney/ashare_market/stock_account/stock_account_em.py",
         "docs/interfaces/eastmoney/ashare_market/stock_account_em.md",
@@ -653,6 +657,12 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
         "replay",
         "unified_reports_comprehensive.json",
         "shareholder_count,shareholder_count_history",
+        2,
+    ),
+    "shareholder_top10_em": (
+        "live_custom",
+        "shareholder_top10_live.json",
+        "top_holding,top_free_holding",
         2,
     ),
     "stock_account_em": (
@@ -1238,6 +1248,7 @@ _LIVE_QUERY_TYPES = {
     "stock_hsgt_fund_min_em": "HsgtFundMinQuery",
     "stock_hsgt_sh_hk_spot_em": "HsgtHkSpotQuery",
     "shareholder_data_em": "ShareholderQuery",
+    "shareholder_top10_em": "ShareholderTop10Query",
     "stock_notices_em": "StockNoticeQuery",
 }
 
@@ -1259,6 +1270,8 @@ _SAMPLE_TITLES = {
     "shareholder_management_person": "人员持股变动明细（management_person）",
     "shareholder_count": "全市场股东户数（count）",
     "shareholder_count_history": "个股股东户数全历史（count_history）",
+    "top_holding": "十大股东（holding）",
+    "top_free_holding": "十大流通股东（free_holding）",
     "financial_indicator_report": "按报告期主要财务指标（report）",
     "financial_indicator_quarterly": "按单季度主要财务指标（quarterly）",
     "balance_report": "完整资产负债表（report）",
@@ -2591,6 +2604,7 @@ def _live_custom_sample(
             "tools/capture_p3_batch4_precheck_c.py",
             "tools/capture_p3_batch4_us_financial.py",
             "tools/capture_c_us_quotes.py",
+            "tools/capture_shareholder_top10.py",
         }
         or not isinstance(provenance.get("sample_rule"), str)
         or "captured live" not in provenance["sample_rule"]
@@ -2608,6 +2622,7 @@ def _live_custom_sample(
         HkFinancialIndicatorQuery,
         HkHotRankQuery,
         HkProfileQuery,
+        ShareholderTop10Query,
         StockAbComparisonQuery,
         StockAhSpotQuery,
         StockAnalystQuery,
@@ -2655,6 +2670,16 @@ def _live_custom_sample(
             fetch_hk_profile,
             HkProfileQuery,
             dataframe_module.to_hk_profile_dataframe,
+        )
+    elif name == "shareholder_top10_em":
+        from em.channels.eastmoney.ashare_shareholders.shareholder_top10.shareholder_top10_em import (
+            fetch_shareholder_top10,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_shareholder_top10,
+            ShareholderTop10Query,
+            dataframe_module.to_shareholder_top10_dataframe,
         )
     elif name == "hk_financial_indicator_em":
         from em.channels.eastmoney.hk_market.hk_financial_indicator.hk_financial_indicator_em import (

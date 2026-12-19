@@ -151,6 +151,9 @@ from em.channels.eastmoney.ashare_shareholders.shareholder_behavior.shareholder_
 from em.channels.eastmoney.ashare_shareholders.shareholder_data.shareholder_data_em import (
     shareholder_request,
 )
+from em.channels.eastmoney.ashare_shareholders.shareholder_top10.shareholder_top10_em import (
+    shareholder_top10_request,
+)
 from em.channels.eastmoney.ashare_stocks.stock_a_stop.stock_a_stop_em import (
     stock_a_stop_request,
 )
@@ -292,6 +295,7 @@ __all__ = [
     "pledge_request",
     "shareholder_behavior_request",
     "shareholder_request",
+    "shareholder_top10_request",
     "stock_a_stop_request",
     "stock_ab_comparison_request",
     "stock_account_request",

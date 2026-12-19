@@ -249,6 +249,7 @@ from em import (
 | 场内基金列表 | [fund_list_em.md](./fund_market/fund_list_em.md) | `channels/eastmoney/fund_market/fund_list/fund_list_em.py` | `fund_list_em` / `df_fund_list_em` |
 | 股东行为与董监高持股变动 | [shareholder_behavior_em.md](./ashare_shareholders/shareholder_behavior_em.md) | `channels/eastmoney/ashare_shareholders/shareholder_behavior/shareholder_behavior_em.py` | `shareholder_behavior_em` / `df_shareholder_behavior_em` |
 | 股东数据统一查询 | [shareholder_data_em.md](./ashare_shareholders/shareholder_data_em.md) | `channels/eastmoney/ashare_shareholders/shareholder_data/shareholder_data_em.py` | `shareholder_data_em` / `df_shareholder_data_em` |
+| F10 十大股东 | [shareholder_top10_em.md](./ashare_shareholders/shareholder_top10_em.md) | `channels/eastmoney/ashare_shareholders/shareholder_top10/shareholder_top10_em.py` | `shareholder_top10_em` / `df_shareholder_top10_em` |
 | 股权质押统一查询 | [pledge_data_em.md](./ashare_pledge/pledge_data_em.md) | `channels/eastmoney/ashare_pledge/pledge_data/pledge_data_em.py` | `pledge_data_em` / `df_pledge_data_em` |
 | 沪深港通统一查询 | [stock_connect_em.md](./stock_connect/stock_connect_em.md) | `channels/eastmoney/stock_connect/stock_connect_em.py` | `stock_connect_em` / `df_stock_connect_em` |
 | 沪深港通资金分时 | [stock_hsgt_fund_min_em.md](./stock_connect/stock_hsgt_fund_min_em.md) | `channels/eastmoney/stock_connect/stock_hsgt_fund_min/stock_hsgt_fund_min_em.py` | `stock_hsgt_fund_min_em` / `df_stock_hsgt_fund_min_em` |

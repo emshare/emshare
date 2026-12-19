@@ -2278,6 +2278,46 @@ SHAREHOLDER_DATA_COLUMNS_ZH = {
     "count_history": SHAREHOLDER_COUNT_HISTORY_COLUMNS_ZH,
 }
 
+SHAREHOLDER_TOP10_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "holding": {
+        "secucode": "证券代码",
+        "code": "股票代码",
+        "report_date": "报告期",
+        "rank": "名次",
+        "holder_name": "股东名称",
+        "share_type": "股份类型",
+        "shares": "持股数（股）",
+        "shares_ratio": "占总股本持股比例（%）",
+        "shares_change": "增减",
+        "shares_change_pct": "变动比率（%）",
+    },
+    "free_holding": {
+        "secucode": "证券代码",
+        "code": "股票代码",
+        "report_date": "报告期",
+        "rank": "名次",
+        "holder_name": "股东名称",
+        "holder_type": "股东性质",
+        "share_type": "股份类型",
+        "shares": "持股数（股）",
+        "shares_ratio": "占总流通股本持股比例（%）",
+        "shares_change": "增减",
+        "shares_change_pct": "变动比率（%）",
+    },
+}
+
+
+def to_shareholder_top10_dataframe(
+    page: DataRecordPage,
+    dataset: str = "holding",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """F10 十大股东 / 十大流通股东的完整中文列 DataFrame。"""
+    defaults = SHAREHOLDER_TOP10_COLUMNS_ZH.get(dataset)
+    if defaults is None:
+        raise ValueError(f"dataset 必须是 holding / free_holding，收到 {dataset!r}")
+    return _named_record_dataframe(page, defaults, columns)
+
 
 SHAREHOLDER_BEHAVIOR_COLUMNS_ZH: dict[str, dict[str, str]] = {
     "free_analysis": {

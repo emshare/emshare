@@ -90,7 +90,8 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 │   └── institution_research/   # 机构调研      │   └── institution_research_em.md
 ├── ashare_shareholders/         # 股东数据      ├── ashare_shareholders/
 │   ├── shareholder_data/        # 统一查询      │   ├── shareholder_data_em.md
-│   └── shareholder_behavior/    # 股东行为      │   └── shareholder_behavior_em.md
+│   ├── shareholder_behavior/    # 股东行为      │   ├── shareholder_behavior_em.md
+│   └── shareholder_top10/       # 十大股东      │   └── shareholder_top10_em.md
 ├── ashare_pledge/               # 股权质押      ├── ashare_pledge/
 │   └── pledge_data/             # 统一查询      │   └── pledge_data_em.md
 ├── ashare_notices/              # A 股公告      ├── ashare_notices/

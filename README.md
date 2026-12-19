@@ -74,7 +74,7 @@ kline_by_name("贵州茅台")  # 不知道代码时按名称取 K 线
 | 市场账户 | `stock_account_em` 股票账户与两融账户统计 |
 | 研报与预测 | `institution_research_em` 机构调研、`stock_analyst_em` 东方财富分析师、`stock_news_em` 东方财富资讯、`stock_profit_forecast_em` 分析师盈利预测、`stock_research_report_em` 个股研报 |
 | 基金与机构持仓 | `fund_holdings_em` 机构投资者与基金持仓、`fund_list_em` 场内基金列表 |
-| 股东 | `shareholder_behavior_em` 股东行为与董监高持股变动、`shareholder_data_em` 股东数据统一查询 |
+| 股东 | `shareholder_behavior_em` 股东行为与董监高持股变动、`shareholder_data_em` 股东数据统一查询、`shareholder_top10_em` F10 十大股东 |
 | 股权质押 | `pledge_data_em` 股权质押统一查询 |
 | 沪深港通 | `stock_connect_em` 沪深港通统一查询、`stock_hsgt_fund_min_em` 沪深港通资金分时、`stock_hsgt_sh_hk_spot_em` 港股通标的行情 |
 | 公告 | `stock_notices_em` A 股与科创板公告统一查询 |
@@ -83,7 +83,7 @@ kline_by_name("贵州茅台")  # 不知道代码时按名称取 K 线
 | 港股 | `hk_comparison_em` 港股同行比较、`hk_famous_spot_em` 知名港股行情、`hk_financial_indicator_em` 港股历史主要指标、`hk_financial_report_em` 港股三表、`hk_hot_rank_em` 港股个股人气榜、`hk_profile_em` 港股资料与最新指标、`hk_stock_list_em` 港股列表 |
 | 美股 | `us_famous_spot_em` 知名美股行情、`us_financial_indicator_em` 美股历史主要指标、`us_financial_report_em` 美股三表、`us_pink_spot_em` 美股粉单市场行情、`us_stock_kline_em` 美股历史 K 线、`us_stock_min_em` 美股历史分钟、`us_stock_spot_em` 美股全市场行情 |
 
-共 96 个接口，各有对应的 `df_` 版本。不必记名字，包内自带离线检索：
+共 97 个接口，各有对应的 `df_` 版本。不必记名字，包内自带离线检索：
 
 ```python
 import em

@@ -2,7 +2,7 @@
 
 > 目录结构：[directory_tree.md](./directory_tree.md)
 
-当前已注册 **96 个取数入口及其 96 个 DataFrame 包装**。股东、质押、沪深港通、分红和限售股解禁的统一入口通过 `dataset` 选择数据集；以下列出本包当前提供的入口。
+当前已注册 **97 个取数入口及其 97 个 DataFrame 包装**。股东、质押、沪深港通、分红和限售股解禁的统一入口通过 `dataset` 选择数据集；以下列出本包当前提供的入口。
 
 ## 接口一览表
 
@@ -132,6 +132,14 @@
 
 - 详情：[board_industry_list_em.md](./ashare_boards/board_industry_list_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_boards/board_industry_list/board_industry_list_em.py`
+
+
+### `单板块实时指标`
+接口：`board_spot_em`, `df_board_spot_em`->（DataFrame版）
+描述：单板块完整实时指标（开高低、成交量额、涨跌幅、振幅、换手率与涨跌额）
+
+- 详情：[board_spot_em.md](./ashare_boards/board_spot_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_boards/board_spot/board_spot_em.py`
 
 
 ### `涨跌停股池`
@@ -532,6 +540,14 @@
 
 - 详情：[shareholder_data_em.md](./ashare_shareholders/shareholder_data_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_shareholders/shareholder_data/shareholder_data_em.py`
+
+
+### `F10 十大股东`
+接口：`shareholder_top10_em`, `df_shareholder_top10_em`->（DataFrame版）
+描述：F10 单股十大股东与十大流通股东；按 6 位 A 股代码与季末报告期查询
+
+- 详情：[shareholder_top10_em.md](./ashare_shareholders/shareholder_top10_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_shareholders/shareholder_top10/shareholder_top10_em.py`
 
 
 ### `股权质押统一查询`

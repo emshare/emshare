@@ -11,6 +11,10 @@ from em.channels.eastmoney.ashare_shareholders.shareholder_behavior.shareholder_
     parse_action_in_concert_json,
     parse_action_in_concert_page,
 )
+from em.channels.eastmoney.ashare_shareholders.shareholder_top10.shareholder_top10_em import (
+    ShareholderTop10Request,
+    fetch_shareholder_top10_request,
+)
 from em.channels.eastmoney.datacenter import (
     ReportChunk,
     is_answer,
@@ -267,6 +271,9 @@ class EastMoneySource:
 
     def fetch_hk_famous_spot(self, request: HkFamousSpotRequest) -> HkStockListPage:
         return fetch_hk_famous_spot_request(self._client, request)
+
+    def fetch_shareholder_top10(self, request: ShareholderTop10Request) -> DataRecordPage:
+        return fetch_shareholder_top10_request(self._client, request)
 
     def fetch_fund_list(self, request: ClistRequest) -> FundListPage:
         data = _fetch_json(self._client, request)

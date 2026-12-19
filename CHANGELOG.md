@@ -2,6 +2,10 @@
 
 版本号遵循语义化版本。PyPI 发行名为 `emshare`，导入名为 `em`。
 
+## [Unreleased]
+
+- 新增 `shareholder_top10_em` / `df_shareholder_top10_em`：F10 单股十大股东与十大流通股东，按 6 位 A 股代码与季末报告期查询（`dataset="holding"` / `"free_holding"`），自动补 SH / SZ / BJ 市场前缀；返回最多前 10 名股东，保留全部 10 / 11 个字段与中文 DataFrame 列。
+
 ## [0.1.12] - 2026-12-19
 
 - `stock_trends_em` 的 `market` 扩展支持 `hk` 港股与 `bk` 板块，覆盖上游港股与板块 1 分钟分时分支；1 分钟仅最近交易日窗口，板块/港股单位与 A 股有别，详见文档。

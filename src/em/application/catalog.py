@@ -3496,6 +3496,47 @@ _INTERFACES: tuple[Interface, ...] = (
         dataframe_variant="df_shareholder_data_em",
     ),
     Interface(
+        name="shareholder_top10_em",
+        category="shareholder",
+        desc="F10 单股十大股东与十大流通股东；按 6 位 A 股代码与季末报告期查询",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"holding"',
+                "holding 十大股东 / free_holding 十大流通股东",
+            ),
+            Param(
+                "code",
+                "str",
+                False,
+                '"600519"',
+                "6 位 A 股代码（自动补 SH / SZ / BJ 市场前缀）",
+            ),
+            Param(
+                "report_date",
+                "str | None",
+                False,
+                "None",
+                "报告期 YYYYMMDD，必须为季末（0331 / 0630 / 0930 / 1231）；留空取最近已结束季末",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import shareholder_top10_em\n"
+            "from em.domain.queries import ShareholderTop10Query\n\n"
+            "page = shareholder_top10_em(\n"
+            '    ShareholderTop10Query(dataset="holding", code="600519", report_date="20260930")\n'
+            ")\n"
+            "print(page.fields, page.total)\n"
+            "for item in page.items[:2]:\n"
+            "    print(item.as_dict())"
+        ),
+        dataframe_variant="df_shareholder_top10_em",
+    ),
+    Interface(
         name="institution_research_em",
         category="research",
         desc="机构调研明细或机构调研统计；调研明细按调研日期筛选，统计按公告日期筛选",
@@ -4829,6 +4870,7 @@ _PAGING: dict[str, Paging] = {
     "pledge_data_em": _paging("paginated", 500),
     "shareholder_behavior_em": _paging("paginated", 500),
     "shareholder_data_em": _paging("per_dataset", 50, 500),
+    "shareholder_top10_em": _paging("single_call"),
     "stock_bid_ask_em": _paging("single_call"),
     "stock_changes_em": _paging("single_call"),
     "stock_company_event_em": _paging("paginated", 500),

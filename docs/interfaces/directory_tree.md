@@ -108,7 +108,8 @@ em/                                          # 东方财富行情抓取
 │   │   │   └── institution_research/        # 机构调研（institution_research_em.py）
 │   │   ├── ashare_shareholders/             # 股东与董监高行为
 │   │   │   ├── shareholder_data/            # 股东数据（shareholder_data_em.py）
-│   │   │   └── shareholder_behavior/        # 股东大会、增减持与一致行动人（shareholder_behavior_em.py）
+│   │   │   ├── shareholder_behavior/        # 股东大会、增减持与一致行动人（shareholder_behavior_em.py）
+│   │   │   └── shareholder_top10/           # F10 十大股东（shareholder_top10_em.py）
 │   │   ├── ashare_pledge/                   # 股权质押统一查询
 │   │   │   └── pledge_data/                 # 质押数据（pledge_data_em.py）
 │   │   ├── ashare_notices/                  # A 股公告统一查询
