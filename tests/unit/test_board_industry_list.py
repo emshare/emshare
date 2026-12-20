@@ -40,7 +40,7 @@ def test_board_first_item_fields() -> None:
     assert first.change_pct == pytest.approx(2.03)
     assert first.change == pytest.approx(95.04)
     assert first.turnover_rate == pytest.approx(2.54)
-    assert first.turnover == pytest.approx(6901833728000.0)
+    assert first.total_market_cap == pytest.approx(6901833728000.0)
     assert first.up_count == 429
     assert first.down_count == 70
     assert first.leader_code == "000710"

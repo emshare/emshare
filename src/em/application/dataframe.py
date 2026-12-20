@@ -399,7 +399,7 @@ BOARD_LIST_COLUMNS_ZH: dict[str, str] = {
     "price": "最新价",
     "change_pct": "涨跌幅",
     "change": "涨跌额",
-    "turnover": "成交额",
+    "total_market_cap": "总市值",
     "turnover_rate": "换手率",
     "up_count": "上涨家数",
     "down_count": "下跌家数",

@@ -156,12 +156,7 @@ _BOARD_LIST_FIELDS = (
     ("price", "float | None", "元", "板块指数最新点位"),
     ("change_pct", "float | None", "%", "涨跌幅"),
     ("change", "float | None", "元", "涨跌额"),
-    (
-        "turnover",
-        "float | None",
-        "元",
-        "总市值（f20；历史字段名 turnover，非成交额；新代码建议用 board_list_full_em）",
-    ),
+    ("total_market_cap", "float | None", "元", "总市值（f20）"),
     ("turnover_rate", "float | None", "%", "换手率"),
     ("up_count", "int | None", "—", "上涨家数"),
     ("down_count", "int | None", "—", "下跌家数"),

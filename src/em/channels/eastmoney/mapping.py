@@ -462,7 +462,7 @@ def _to_board(item: dict[str, Any]) -> Board:
         price=scaled(item.get("f2")),
         change_pct=scaled(item.get("f3")),
         change=scaled(item.get("f4")),
-        turnover=as_float(item.get("f20")),
+        total_market_cap=as_float(item.get("f20")),
         turnover_rate=scaled(item.get("f8")),
         up_count=_to_int(item.get("f104")),
         down_count=_to_int(item.get("f105")),
