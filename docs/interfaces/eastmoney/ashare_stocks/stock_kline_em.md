@@ -29,8 +29,8 @@
 | --- | --- | --- | --- | --- |
 | `code` | `str` | 否 | `"000001"` | 证券代码，如 000001 |
 | `market` | `str` | 否 | `"sz"` | 市场：sz 深市 / sh 沪市 / bj 北交所 / csi 中证指数 / hk 港股（hk 时价格单位港元、成交量单位股），未知回退 sz |
-| `period` | `str` | 否 | `"day"` | 周期：day 日K / week 周K / month 月K，未知回退 day |
-| `adjust` | `str` | 否 | `"qfq"` | 复权：qfq 前复权 / hfq 后复权 / none 不复权，未知回退 qfq |
+| `period` | `str` | 否 | `"day"` | 周期：day 日K / week 周K / month 月K（兼容上游别名 daily/weekly/monthly 与 日k/周k/月k），未知回退 day |
+| `adjust` | `str` | 否 | `"qfq"` | 复权：qfq 前复权 / hfq 后复权 / none 不复权（兼容空字符串表示不复权），未知回退 qfq |
 | `beg` | `str` | 否 | `"0"` | 起始日期 YYYYMMDD，0 表示不限 |
 | `end` | `str` | 否 | `"20500101"` | 结束日期 YYYYMMDD |
 

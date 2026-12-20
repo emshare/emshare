@@ -21,13 +21,15 @@ def secid_of(query: KlineQuery) -> str:
 
 
 def normalize_period(period: str) -> str:
-    """把周期规范为已知值；未知周期回退日 K。"""
-    return period if period in config.KLT_PERIODS else "day"
+    """把周期规范为已知值；兼容上游 daily/weekly/monthly 别名，未知回退日 K。"""
+    normalized = config.KLT_PERIOD_ALIASES.get(period, period)
+    return normalized if normalized in config.KLT_PERIODS else "day"
 
 
 def normalize_adjust(adjust: str) -> str:
-    """把复权方式规范为已知值；未知方式回退前复权。"""
-    return adjust if adjust in config.FQT_ADJUSTS else "qfq"
+    """把复权方式规范为已知值；兼容上游空字符串不复权，未知回退前复权。"""
+    normalized = config.FQT_ADJUST_ALIASES.get(adjust, adjust)
+    return normalized if normalized in config.FQT_ADJUSTS else "qfq"
 
 
 def kline_request(query: KlineQuery) -> KlineRequest:

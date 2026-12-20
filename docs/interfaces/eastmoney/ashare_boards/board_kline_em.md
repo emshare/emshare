@@ -31,7 +31,7 @@
 | 名称 | 类型 | 必填 | 默认值 | 描述 |
 | --- | --- | --- | --- | --- |
 | `board` | `str` | 否 | `"BK0438"` | 板块代码（如 BK0438 食品饮料） |
-| `period` | `str` | 否 | `"day"` | 周期：day 日K / week 周K / month 月K / 5m / 15m / 30m / 60m，未知回退 day |
+| `period` | `str` | 否 | `"day"` | 周期：day 日K / week 周K / month 月K / 5m / 15m / 30m / 60m（兼容上游别名 daily/weekly/monthly 与 日k/周k/月k），未知回退 day |
 | `beg` | `str` | 否 | `"0"` | 起始日期 YYYYMMDD，0 表示不限 |
 | `end` | `str` | 否 | `"20500101"` | 结束日期 YYYYMMDD |
 

@@ -2,6 +2,12 @@
 
 版本号遵循语义化版本。PyPI 发行名为 `emshare`，导入名为 `em`。
 
+## [Unreleased]
+
+- 新增 `board_kline_by_name` 便捷入口：按中文板块名称解析后取板块历史 K 线，查不到返回 `None`；底层 `board_kline_em` 保持不变。
+- K 线参数兼容增强：`stock_kline_em` / `board_kline_em` 的 `period` 兼容上游别名 `daily` / `weekly` / `monthly`，`stock_kline_em` 的 `adjust` 兼容空字符串 `""` 表示不复权。
+- 文档维护：修正 `board_industry_list_em` 文档中的板块数量快照并注明数量随上游实时变化。
+
 ## [0.1.14] - 2026-12-20
 
 - 新增显式全量/迭代翻页辅助：`board_constituent_full_all`、`board_list_full_all`、`stock_list_full_all`、`hk_stock_list_full_all` 及其 `iter_*` 版本；固定 `f12` 稳定排序，支持有界并发、`max_pages` 上限、每页最多 `max_rounds` 轮尝试、`checkpoint` 断点续取与 `IncompleteSnapshotError` 部分结果，单页接口保持不变。
