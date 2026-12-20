@@ -316,7 +316,7 @@ def test_list_categories() -> None:
         {"类目": "account", "接口数": 1},
         {"类目": "billboard", "接口数": 10},
         {"类目": "block_trade", "接口数": 6},
-        {"类目": "board", "接口数": 3},
+        {"类目": "board", "接口数": 4},
         {"类目": "changes", "接口数": 2},
         {"类目": "company_analysis", "接口数": 2},
         {"类目": "company_event", "接口数": 1},

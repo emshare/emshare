@@ -234,6 +234,30 @@ _LIMIT_POOL_FIELDS = (
     ("open_count", "int | None", "次", "开板次数（跌停）"),
 )
 
+_BOARD_CONSTITUENT_FULL_FIELDS = (
+    ("sequence", "int", "—", "页内连续序号（按 page/size 从 1 起）"),
+    ("code", "str", "—", "股票代码（f12）"),
+    ("name", "str", "—", "股票简称（f14）"),
+    ("price", "float | None", "元", "最新价（f2）"),
+    ("change_pct", "float | None", "%", "涨跌幅（f3）"),
+    ("change", "float | None", "元", "涨跌额（f4）"),
+    ("volume", "float | None", "手", "成交量（f5）"),
+    ("turnover", "float | None", "元", "成交额（f6）"),
+    ("amplitude", "float | None", "%", "振幅（f7）"),
+    ("high", "float | None", "元", "最高（f15）"),
+    ("low", "float | None", "元", "最低（f16）"),
+    ("open", "float | None", "元", "今开（f17）"),
+    ("pre_close", "float | None", "元", "昨收（f18）"),
+    ("turnover_rate", "float | None", "%", "换手率（f8）"),
+    ("pe_dynamic", "float | None", "倍", "市盈率-动态（f9）"),
+    ("pb", "float | None", "倍", "市净率（f23）"),
+    ("main_net_inflow", "float | None", "元", "主力净流入（f62）"),
+)
+_BOARD_CONSTITUENT_FULL_PAGE_FIELDS = (
+    ("total", "int", "—", "板块成分股总数"),
+    ("items", "tuple[BoardConstituent, ...]", "—", "本页成分股完整行情"),
+)
+
 _BOARD_SPOT_FIELDS = (
     ("code", "str", "—", "板块代码（f57）"),
     ("name", "str", "—", "板块名称（f58）"),
@@ -2019,6 +2043,29 @@ _REPORT_PERIOD_PARAMS = (
 
 
 _INTERFACES: tuple[Interface, ...] = (
+    Interface(
+        name="board_constituent_full_em",
+        category="board",
+        desc="板块成分股完整行情（含成交量、振幅、开高低收、市盈率、市净率与主力净流入）",
+        documented=True,
+        inputs=(
+            Param("board", "str", False, '"BK0438"', "BK 开头的板块代码，如 BK0438"),
+            Param("sort", "str", False, '"f3"', "排序字段（上游 f* 字段名）"),
+            Param("page", "int", False, "1", "页码，从 1 起"),
+            Param("size", "int", False, "20", "每页条数，1–100"),
+        ),
+        outputs=tuple(Field(*f) for f in _BOARD_CONSTITUENT_FULL_FIELDS),
+        container_fields=tuple(Field(*f) for f in _BOARD_CONSTITUENT_FULL_PAGE_FIELDS),
+        example=(
+            "from em import board_constituent_full_em\n"
+            "from em.domain.queries import BoardConstituentFullQuery\n\n"
+            'page = board_constituent_full_em(BoardConstituentFullQuery(board="BK0438", size=3))\n'
+            "print(page.total)\n"
+            "for item in page.items:\n"
+            "    print(item.sequence, item.code, item.name, item.price, item.pb)"
+        ),
+        dataframe_variant="df_board_constituent_full_em",
+    ),
     Interface(
         name="board_spot_em",
         category="board",
@@ -4888,6 +4935,7 @@ _PAGING: dict[str, Paging] = {
     "block_trade_stock_stats_em": _paging("paginated", 500),
     "board_changes_em": _paging("single_call"),
     "board_constituent_em": _paging("paginated", 8, 100, default=8, automatic=False),
+    "board_constituent_full_em": _paging("paginated", 20, 100, default=20, automatic=False),
     "board_fund_flow_component_em": _paging("paginated", 100, default=100),
     "board_fund_flow_em": _paging("single_call"),
     "board_fund_flow_rank_em": _paging("paginated", 100, default=100),

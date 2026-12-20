@@ -297,6 +297,37 @@ class BoardListPage:
 
 
 @dataclass(frozen=True)
+class BoardConstituent:
+    """单条板块成分股完整行情（clist fltt=2，单位见 domain.units）。"""
+
+    sequence: int
+    code: str
+    name: str
+    price: Yuan = None
+    change_pct: Pct = None
+    change: Yuan = None
+    volume: Lot = None
+    turnover: Yuan = None
+    amplitude: Pct = None
+    high: Yuan = None
+    low: Yuan = None
+    open: Yuan = None
+    pre_close: Yuan = None
+    turnover_rate: Pct = None
+    pe_dynamic: float | None = None
+    pb: float | None = None
+    main_net_inflow: Yuan = None
+
+
+@dataclass(frozen=True)
+class BoardConstituentPage:
+    """一页板块成分股完整行情。"""
+
+    total: int
+    items: tuple[BoardConstituent, ...]
+
+
+@dataclass(frozen=True)
 class BoardSpot:
     """单板块完整实时指标（push2 stock/get）。
 

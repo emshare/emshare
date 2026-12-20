@@ -32,6 +32,7 @@ from em.domain.models import (
     BlockTradeStockDaily,
     BlockTradeStockStats,
     BoardChangesPage,
+    BoardConstituentPage,
     BoardFundFlowSeries,
     BoardListPage,
     BoardSpot,
@@ -278,6 +279,50 @@ BOARD_LIST_COLUMNS_ZH: dict[str, str] = {
     "laggard_change_pct": "领跌股票-涨跌幅",
 }
 _BOARD_LIST_FIELD_ORDER = tuple(BOARD_LIST_COLUMNS_ZH.keys())
+
+
+BOARD_CONSTITUENT_FULL_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "序号",
+    "code": "代码",
+    "name": "名称",
+    "price": "最新价",
+    "change_pct": "涨跌幅",
+    "change": "涨跌额",
+    "volume": "成交量",
+    "turnover": "成交额",
+    "amplitude": "振幅",
+    "high": "最高",
+    "low": "最低",
+    "open": "今开",
+    "pre_close": "昨收",
+    "turnover_rate": "换手率",
+    "pe_dynamic": "市盈率-动态",
+    "pb": "市净率",
+    "main_net_inflow": "主力净流入",
+}
+_BOARD_CONSTITUENT_FULL_FIELD_ORDER = tuple(BOARD_CONSTITUENT_FULL_COLUMNS_ZH.keys())
+
+
+def to_board_constituent_full_dataframe(
+    page: BoardConstituentPage,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """把 ``BoardConstituentPage`` 转为完整中文列 ``DataFrame``；空页保留列头。"""
+    try:
+        import pandas as pd
+    except ImportError as exc:  # pragma: no cover - 环境依赖
+        raise ImportError(
+            "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
+        ) from exc
+
+    naming = _column_names(BOARD_CONSTITUENT_FULL_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _BOARD_CONSTITUENT_FULL_FIELD_ORDER])
+    ordered_cols = [naming[field] for field in _BOARD_CONSTITUENT_FULL_FIELD_ORDER]
+    rows = [
+        {naming[field]: getattr(item, field) for field in _BOARD_CONSTITUENT_FULL_FIELD_ORDER}
+        for item in page.items
+    ]
+    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
 
 
 BOARD_SPOT_ITEMS_ZH: dict[str, str] = {

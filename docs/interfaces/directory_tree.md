@@ -25,6 +25,7 @@ em/                                          # 东方财富行情抓取
 │   ├── channels/eastmoney/                  # 东财渠道适配
 │   │   ├── ashare_boards/                   # 沪深京板块
 │   │   │   ├── board_constituent/           # 板块成分股（board_constituent_em.py）
+│   │   │   ├── board_constituent_full/      # 成分股完整行情（board_constituent_full_em.py）
 │   │   │   ├── board_spot/                  # 单板块实时指标（board_spot_em.py，stock/get）
 │   │   │   ├── board_fund_flow/             # 板块历史资金流（board_fund_flow_em.py）
 │   │   │   ├── board_kline/                 # 板块历史 K 线（board_kline_em.py）

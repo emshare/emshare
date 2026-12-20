@@ -58,6 +58,9 @@ from em.channels.eastmoney.ashare_boards.board_constituent.board_constituent_em 
     board_constituent_request,
     flow_field,
 )
+from em.channels.eastmoney.ashare_boards.board_constituent_full.board_constituent_full_em import (
+    board_constituent_full_request,
+)
 from em.channels.eastmoney.ashare_boards.board_fund_flow.board_fund_flow_em import (
     board_fund_flow_request,
 )
@@ -265,6 +268,7 @@ __all__ = [
     "block_trade_stock_daily_request",
     "block_trade_stock_stats_request",
     "board_changes_request",
+    "board_constituent_full_request",
     "board_constituent_request",
     "board_fund_flow_component_request",
     "board_fund_flow_rank_request",

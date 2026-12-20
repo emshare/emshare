@@ -24,6 +24,20 @@ class BoardSpotQuery:
 
 
 @dataclass(frozen=True)
+class BoardConstituentFullQuery:
+    """板块成分股完整行情（clist，fltt=2）。
+
+    ``board`` 必须是 ``BK`` 开头板块代码；``sort`` 为上游 ``f*`` 排序字段。
+    默认每页 20 条，单页上限 100；单页取数，不自动翻页。
+    """
+
+    board: str = "BK0438"
+    sort: str = "f3"
+    page: int = 1
+    size: int = 20
+
+
+@dataclass(frozen=True)
 class MarketQuery:
     """沪深京 A 股全市场列表（可按市场 / 板块范围筛选）。"""
 

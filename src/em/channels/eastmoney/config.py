@@ -170,6 +170,8 @@ FUND_FLOW_FIELDS = {"day": "f62", "5d": "f164", "10d": "f174"}
 
 # 字段集：板块成分股（含当日/5日/10日资金流）与全市场
 BOARD_FIELDS = "f12,f14,f2,f3,f4,f62,f164,f174,f6,f8"
+# 板块成分股完整行情（clist，fltt=2 原值）：代码/名称/最新/涨跌幅/涨跌额/成交量/成交额/振幅/换手率/市盈率动态/最高/最低/今开/昨收/市净率/主力净流入
+BOARD_CONSTITUENT_FULL_FIELDS = "f12,f14,f2,f3,f4,f5,f6,f7,f8,f9,f15,f16,f17,f18,f23,f62"
 MARKET_FIELDS = "f12,f14,f2,f3,f4,f6,f8"
 # K 线周期 -> klt、复权 -> fqt
 KLT_PERIODS = {

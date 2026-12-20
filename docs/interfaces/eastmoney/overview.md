@@ -2,7 +2,7 @@
 
 > 目录结构：[directory_tree.md](./directory_tree.md)
 
-当前已注册 **98 个取数入口及其 98 个 DataFrame 包装**。股东、质押、沪深港通、分红和限售股解禁的统一入口通过 `dataset` 选择数据集；以下列出本包当前提供的入口。
+当前已注册 **99 个取数入口及其 99 个 DataFrame 包装**。股东、质押、沪深港通、分红和限售股解禁的统一入口通过 `dataset` 选择数据集；以下列出本包当前提供的入口。
 
 ## 接口一览表
 
@@ -124,6 +124,14 @@
 
 - 详情：[board_constituent_em.md](./ashare_boards/board_constituent_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_boards/board_constituent/board_constituent_em.py`
+
+
+### `板块成分股完整行情`
+接口：`board_constituent_full_em`, `df_board_constituent_full_em`->（DataFrame版）
+描述：板块成分股完整行情（含成交量、振幅、开高低收、市盈率、市净率与主力净流入）
+
+- 详情：[board_constituent_full_em.md](./ashare_boards/board_constituent_full_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_boards/board_constituent_full/board_constituent_full_em.py`
 
 
 ### `板块列表（行业 / 概念 / 地域）`

@@ -6,6 +6,7 @@
 src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 ├── ashare_boards/              # 沪深京板块    ├── ashare_boards/
 │   ├── board_constituent/      # 板块成分股    │   ├── board_constituent_em.md
+│   ├── board_constituent_full/ # 成分股完整行情│   ├── board_constituent_full_em.md
 │   ├── board_fund_flow/        # 板块资金流    │   ├── board_fund_flow_em.md
 │   ├── board_kline/            # 板块K线       │   ├── board_kline_em.md
 │   ├── board_spot/             # 单板块实时    │   ├── board_spot_em.md

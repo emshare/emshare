@@ -35,6 +35,7 @@ from em.application.dataframe import (
     to_block_trade_stock_daily_dataframe,
     to_block_trade_stock_stats_dataframe,
     to_board_changes_dataframe,
+    to_board_constituent_full_dataframe,
     to_board_fund_flow_dataframe,
     to_board_list_dataframe,
     to_board_spot_dataframe,
@@ -233,6 +234,7 @@ from em.domain.models import (
     BlockTradeStockDaily,
     BlockTradeStockStats,
     BoardChangesPage,
+    BoardConstituentPage,
     BoardFundFlowSeries,
     BoardListPage,
     BoardSpot,
@@ -282,6 +284,7 @@ from em.domain.queries import (
     BlockTradeStockDailyQuery,
     BlockTradeStockStatsQuery,
     BoardChangesQuery,
+    BoardConstituentFullQuery,
     BoardFundFlowQuery,
     BoardKlineQuery,
     BoardListQuery,
@@ -534,6 +537,26 @@ def board_constituent_em(
     source = registry.EastMoneySource(client)
     request = registry.board_constituent_request(query)
     return source.fetch_page(request, registry.flow_field(query))
+
+
+def board_constituent_full_em(
+    query: BoardConstituentFullQuery | None = None, settings: Settings | None = None
+) -> BoardConstituentPage:
+    """抓取板块成分股完整行情（单页，默认 20 条/页，上限 100）。"""
+    query = query or BoardConstituentFullQuery()
+    client = _build_client(settings or Settings.from_env())
+    source = registry.EastMoneySource(client)
+    return source.fetch_board_constituent_full(registry.board_constituent_full_request(query))
+
+
+def df_board_constituent_full_em(
+    query: BoardConstituentFullQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``board_constituent_full_em`` 的 DataFrame 版（完整中文列，空页保留列）。"""
+    query = query or BoardConstituentFullQuery()
+    return to_board_constituent_full_dataframe(board_constituent_full_em(query, settings), columns)
 
 
 def board_spot_em(
