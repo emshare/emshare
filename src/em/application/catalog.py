@@ -234,6 +234,54 @@ _LIMIT_POOL_FIELDS = (
     ("open_count", "int | None", "次", "开板次数（跌停）"),
 )
 
+_STOCK_LIST_FULL_FIELDS = (
+    ("sequence", "int", "—", "序号（按 page/size 从 1 起连续编号）"),
+    ("code", "str", "—", "代码（f12）"),
+    ("name", "str", "—", "名称（f14）"),
+    ("price", "float | None", "元", "最新价（f2）"),
+    ("change_pct", "float | None", "%", "涨跌幅（f3）"),
+    ("change", "float | None", "元", "涨跌额（f4）"),
+    ("volume", "float | None", "手", "成交量（f5）"),
+    ("turnover", "float | None", "元", "成交额（f6）"),
+    ("amplitude", "float | None", "%", "振幅（f7）"),
+    ("high", "float | None", "元", "最高（f15）"),
+    ("low", "float | None", "元", "最低（f16）"),
+    ("open", "float | None", "元", "今开（f17）"),
+    ("pre_close", "float | None", "元", "昨收（f18）"),
+    ("volume_ratio", "float | None", "—", "量比（f10）"),
+    ("turnover_rate", "float | None", "%", "换手率（f8）"),
+    ("pe_dynamic", "float | None", "倍", "市盈率-动态（f9）"),
+    ("pb", "float | None", "倍", "市净率（f23）"),
+    ("total_market_cap", "float | None", "元", "总市值（f20）"),
+    ("float_market_cap", "float | None", "元", "流通市值（f21）"),
+    ("speed", "float | None", "%", "涨速（f22）"),
+    ("change_5min", "float | None", "%", "5分钟涨跌（f11）"),
+    ("change_60d", "float | None", "%", "60日涨跌幅（f24）"),
+    ("change_ytd", "float | None", "%", "年初至今涨跌幅（f25）"),
+)
+_STOCK_LIST_FULL_PAGE_FIELDS = (
+    ("total", "int", "—", "A 股快照总数"),
+    ("items", "tuple[StockListFullItem, ...]", "—", "本页 A 股全字段实时列表"),
+)
+_HK_STOCK_LIST_FULL_FIELDS = (
+    ("sequence", "int", "—", "序号（按 page/size 从 1 起连续编号）"),
+    ("code", "str", "—", "代码（f12）"),
+    ("name", "str", "—", "名称（f14）"),
+    ("price", "float | None", "港元", "最新价（f2）"),
+    ("change", "float | None", "港元", "涨跌额（f4）"),
+    ("change_pct", "float | None", "%", "涨跌幅（f3）"),
+    ("open", "float | None", "港元", "今开（f17）"),
+    ("high", "float | None", "港元", "最高（f15）"),
+    ("low", "float | None", "港元", "最低（f16）"),
+    ("pre_close", "float | None", "港元", "昨收（f18）"),
+    ("volume", "float | None", "股", "成交量（f5，单位股）"),
+    ("turnover", "float | None", "港元", "成交额（f6）"),
+)
+_HK_STOCK_LIST_FULL_PAGE_FIELDS = (
+    ("total", "int", "—", "港股快照总数"),
+    ("items", "tuple[HkStockListFullItem, ...]", "—", "本页港股全字段实时列表"),
+)
+
 _BOARD_LIST_FULL_FIELDS = (
     ("sequence", "int", "—", "排名（按 page/size 从 1 起连续编号）"),
     ("name", "str", "—", "板块名称（f14）"),
@@ -2162,6 +2210,36 @@ _INTERFACES: tuple[Interface, ...] = (
         dataframe_variant="df_board_constituent_em",
     ),
     Interface(
+        name="stock_list_full_em",
+        category="market",
+        desc="A 股实时列表完整上游列（序号、估值、市值、涨速与多周期涨跌幅，支持市场范围筛选）",
+        documented=True,
+        inputs=(
+            Param(
+                "scope",
+                "str",
+                False,
+                '"all"',
+                "范围：all 全部 / sh 沪市 / sz 深市 / bj 北交所 / kc 科创板 / cy 创业板 / "
+                "new 新股 / st 风险警示，未知回退 all",
+            ),
+            Param("sort", "str", False, '"f12"', "排序字段（上游 f* 字段名；新股上游默认 f26）"),
+            Param("page", "int", False, "1", "页码，从 1 起"),
+            Param("size", "int", False, "20", "每页条数，1–100"),
+        ),
+        outputs=tuple(Field(*f) for f in _STOCK_LIST_FULL_FIELDS),
+        container_fields=tuple(Field(*f) for f in _STOCK_LIST_FULL_PAGE_FIELDS),
+        example=(
+            "from em import stock_list_full_em\n"
+            "from em.domain.queries import StockListFullQuery\n\n"
+            'page = stock_list_full_em(StockListFullQuery(scope="all", sort="f12", size=3))\n'
+            "print(page.total)\n"
+            "for item in page.items:\n"
+            "    print(item.sequence, item.code, item.name, item.price, item.pe_dynamic)"
+        ),
+        dataframe_variant="df_stock_list_full_em",
+    ),
+    Interface(
         name="stock_list_em",
         category="market",
         desc="沪深京 A 股全市场列表（游客接口，不含资金流，可按沪/深/北/科创/创业/新股/ST 筛选）",
@@ -2759,6 +2837,35 @@ _INTERFACES: tuple[Interface, ...] = (
             "print(page.items[0].as_dict())"
         ),
         dataframe_variant="df_hk_profile_em",
+    ),
+    Interface(
+        name="hk_stock_list_full_em",
+        category="hk",
+        desc="港股实时列表完整上游列（序号、代码、名称、最新价、涨跌、开高低收、成交量与成交额）",
+        documented=True,
+        inputs=(
+            Param(
+                "scope",
+                "str",
+                False,
+                '"all"',
+                "范围：all 全部（主板 + 创业板 + ETF/基金 + 债券）/ main 主板 / gem 创业板，未知回退 all",
+            ),
+            Param("sort", "str", False, '"f12"', "排序字段（上游 f* 字段名）"),
+            Param("page", "int", False, "1", "页码，从 1 起"),
+            Param("size", "int", False, "20", "每页条数，1–100"),
+        ),
+        outputs=tuple(Field(*f) for f in _HK_STOCK_LIST_FULL_FIELDS),
+        container_fields=tuple(Field(*f) for f in _HK_STOCK_LIST_FULL_PAGE_FIELDS),
+        example=(
+            "from em import hk_stock_list_full_em\n"
+            "from em.domain.queries import HkStockListFullQuery\n\n"
+            'page = hk_stock_list_full_em(HkStockListFullQuery(scope="all", size=3))\n'
+            "print(page.total)\n"
+            "for item in page.items:\n"
+            "    print(item.sequence, item.code, item.name, item.price, item.turnover)"
+        ),
+        dataframe_variant="df_hk_stock_list_full_em",
     ),
     Interface(
         name="hk_stock_list_em",
@@ -5013,6 +5120,7 @@ _PAGING: dict[str, Paging] = {
     "hk_hot_rank_em": _paging("per_dataset", 100),
     "hk_profile_em": _paging("per_dataset", 500),
     "hk_stock_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
+    "hk_stock_list_full_em": _paging("paginated", 20, 100, default=20, automatic=False),
     "income_statement_em": _paging("paginated", 500),
     "index_fund_flow_em": _paging("single_call"),
     "index_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
@@ -5063,6 +5171,7 @@ _PAGING: dict[str, Paging] = {
     "stock_limit_pool_em": _paging("single_call"),
     "stock_list_all_em": _paging("paginated", 100, default=100),
     "stock_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
+    "stock_list_full_em": _paging("paginated", 20, 100, default=20, automatic=False),
     "stock_notices_em": _paging("paginated", 100, default=100),
     "stock_profit_forecast_em": _paging("paginated", 500),
     "stock_repurchase_em": _paging("paginated", 500),

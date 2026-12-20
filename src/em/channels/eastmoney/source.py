@@ -25,6 +25,9 @@ from em.channels.eastmoney.ashare_shareholders.shareholder_top10.shareholder_top
     ShareholderTop10Request,
     fetch_shareholder_top10_request,
 )
+from em.channels.eastmoney.ashare_stocks.stock_list_full.stock_list_full_em import (
+    fetch_stock_list_full_request,
+)
 from em.channels.eastmoney.datacenter import (
     ReportChunk,
     is_answer,
@@ -53,6 +56,9 @@ from em.channels.eastmoney.hk_market.hk_hot_rank.hk_hot_rank_em import (
 from em.channels.eastmoney.hk_market.hk_profile.hk_profile_em import (
     HkProfileRequest,
     fetch_hk_profile_request,
+)
+from em.channels.eastmoney.hk_market.hk_stock_list_full.hk_stock_list_full_em import (
+    fetch_hk_stock_list_full_request,
 )
 from em.channels.eastmoney.mapping import (
     is_ok,
@@ -107,6 +113,7 @@ from em.domain.models import (
     DataRecordPage,
     FundFlowSeries,
     FundListPage,
+    HkStockListFullPage,
     HkStockListPage,
     HsgtFundMinSeries,
     IndexListPage,
@@ -117,6 +124,7 @@ from em.domain.models import (
     StockBidAsk,
     StockChangesPage,
     StockInfo,
+    StockListFullPage,
     StockNotice,
     TrendSeries,
 )
@@ -224,6 +232,12 @@ class EastMoneySource:
 
     def fetch_board_list_full(self, request: ClistRequest) -> BoardListFullPage:
         return fetch_board_list_full_request(self._client, request)
+
+    def fetch_stock_list_full(self, request: ClistRequest) -> StockListFullPage:
+        return fetch_stock_list_full_request(self._client, request)
+
+    def fetch_hk_stock_list_full(self, request: ClistRequest) -> HkStockListFullPage:
+        return fetch_hk_stock_list_full_request(self._client, request)
 
     def fetch_kline(self, request: KlineRequest) -> KlineSeries:
         # 全量序列（单请求无分页）：用更大的读预算，避免首轮就被判超时

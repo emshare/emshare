@@ -197,6 +197,9 @@ from em.channels.eastmoney.ashare_stocks.stock_limit_pool.stock_limit_pool_em im
     stock_limit_pool_request,
 )
 from em.channels.eastmoney.ashare_stocks.stock_list.stock_list_em import stock_list_request
+from em.channels.eastmoney.ashare_stocks.stock_list_full.stock_list_full_em import (
+    stock_list_full_request,
+)
 from em.channels.eastmoney.ashare_stocks.stock_trends.stock_trends_em import trends_request
 from em.channels.eastmoney.ashare_stocks.stock_valuation.stock_valuation_em import (
     stock_valuation_request,
@@ -226,6 +229,9 @@ from em.channels.eastmoney.hk_market.hk_financial_report.hk_financial_report_em 
 from em.channels.eastmoney.hk_market.hk_hot_rank.hk_hot_rank_em import hk_hot_rank_request
 from em.channels.eastmoney.hk_market.hk_profile.hk_profile_em import hk_profile_request
 from em.channels.eastmoney.hk_market.hk_stock_list.hk_stock_list_em import hk_stock_list_request
+from em.channels.eastmoney.hk_market.hk_stock_list_full.hk_stock_list_full_em import (
+    hk_stock_list_full_request,
+)
 from em.channels.eastmoney.source import EastMoneySource
 from em.channels.eastmoney.stock_connect.stock_connect_em import stock_connect_request
 from em.channels.eastmoney.stock_connect.stock_hsgt_fund_min.stock_hsgt_fund_min_em import (
@@ -296,6 +302,7 @@ __all__ = [
     "hk_financial_report_request",
     "hk_hot_rank_request",
     "hk_profile_request",
+    "hk_stock_list_full_request",
     "hk_stock_list_request",
     "income_statement_request",
     "index_fund_flow_request",
@@ -332,6 +339,7 @@ __all__ = [
     "stock_intraday_request",
     "stock_issuance_request",
     "stock_limit_pool_request",
+    "stock_list_full_request",
     "stock_list_request",
     "stock_notice_request",
     "stock_peer_comparison_request",

@@ -56,7 +56,7 @@ kline_by_name("贵州茅台")  # 不知道代码时按名称取 K 线
 
 | 类别 | 接口 |
 | --- | --- |
-| 行情列表 | `stock_list_all_em` 沪深京 A 股全市场快照（全量翻页）、`stock_list_em` 沪深京 A 股全市场列表 |
+| 行情列表 | `stock_list_all_em` 沪深京 A 股全市场快照（全量翻页）、`stock_list_em` 沪深京 A 股全市场列表、`stock_list_full_em` A 股全字段实时列表 |
 | K 线与分时 | `board_kline_em` 板块（行业 / 概念 / 地域）历史 K 线、`stock_kline_em` 历史 K 线 |
 | 分时 | `stock_intraday_em` 当日逐笔成交、`stock_trends_em` 分时行情（个股 / 指数 / 港股 / 板块）、`stock_zh_a_hist_pre_min_em` 含盘前分钟的当日分时 |
 | 资金流 | `board_fund_flow_component_em` 板块成分股资金流、`board_fund_flow_em` 板块（行业 / 概念 / 地域）历史资金流、`board_fund_flow_rank_em` 板块资金流排行、`index_fund_flow_em` 大盘历史资金流、`stock_fund_flow_em` 个股历史资金流、`stock_fund_flow_individual_rank_em` 个股资金流排行、`stock_fund_flow_main_em` 主力净流入排名 |
@@ -80,10 +80,10 @@ kline_by_name("贵州茅台")  # 不知道代码时按名称取 K 线
 | 公告 | `stock_notices_em` A 股与科创板公告统一查询 |
 | 个股 | `stock_a_stop_em` 两网及退市行情、`stock_ab_comparison_em` AB 股比价、`stock_ah_spot_em` AH 股比价、`stock_b_spot_em` B 股实时行情、`stock_bid_ask_em` 个股五档盘口、`stock_comment_em` 千股千评、`stock_cyq_em` 个股筹码分布、`stock_hot_rank_em` 个股人气榜、`stock_info_em` 个股基本信息、`stock_valuation_em` 个股历史估值 |
 | 指数 | `index_list_em` 指数列表 |
-| 港股 | `hk_comparison_em` 港股同行比较、`hk_famous_spot_em` 知名港股行情、`hk_financial_indicator_em` 港股历史主要指标、`hk_financial_report_em` 港股三表、`hk_hot_rank_em` 港股个股人气榜、`hk_profile_em` 港股资料与最新指标、`hk_stock_list_em` 港股列表 |
+| 港股 | `hk_comparison_em` 港股同行比较、`hk_famous_spot_em` 知名港股行情、`hk_financial_indicator_em` 港股历史主要指标、`hk_financial_report_em` 港股三表、`hk_hot_rank_em` 港股个股人气榜、`hk_profile_em` 港股资料与最新指标、`hk_stock_list_em` 港股列表、`hk_stock_list_full_em` 港股全字段实时列表 |
 | 美股 | `us_famous_spot_em` 知名美股行情、`us_financial_indicator_em` 美股历史主要指标、`us_financial_report_em` 美股三表、`us_pink_spot_em` 美股粉单市场行情、`us_stock_kline_em` 美股历史 K 线、`us_stock_min_em` 美股历史分钟、`us_stock_spot_em` 美股全市场行情 |
 
-共 100 个接口，各有对应的 `df_` 版本。不必记名字，包内自带离线检索：
+共 102 个接口，各有对应的 `df_` 版本。不必记名字，包内自带离线检索：
 
 ```python
 import em

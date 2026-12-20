@@ -173,6 +173,12 @@ BOARD_FIELDS = "f12,f14,f2,f3,f4,f62,f164,f174,f6,f8"
 # 板块成分股完整行情（clist，fltt=2 原值）：代码/名称/最新/涨跌幅/涨跌额/成交量/成交额/振幅/换手率/市盈率动态/最高/最低/今开/昨收/市净率/主力净流入
 BOARD_CONSTITUENT_FULL_FIELDS = "f12,f14,f2,f3,f4,f5,f6,f7,f8,f9,f15,f16,f17,f18,f23,f62"
 MARKET_FIELDS = "f12,f14,f2,f3,f4,f6,f8"
+# A 股全字段实时列表（clist，fltt=2，顺序对齐上游同类接口输出）
+STOCK_LIST_FULL_FIELDS = (
+    "f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f14,f15,f16,f17,f18,f20,f21,f22,f23,f24,f25"
+)
+# 港股全字段实时列表（clist，fltt=2，上游 stock_hk_spot_em 12 列）
+HK_STOCK_LIST_FULL_FIELDS = "f2,f3,f4,f5,f6,f12,f14,f15,f16,f17,f18"
 # K 线周期 -> klt、复权 -> fqt
 KLT_PERIODS = {
     "day": 101,

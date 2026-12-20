@@ -2,7 +2,7 @@
 
 > 目录结构：[directory_tree.md](./directory_tree.md)
 
-当前已注册 **100 个取数入口及其 100 个 DataFrame 包装**。股东、质押、沪深港通、分红和限售股解禁的统一入口通过 `dataset` 选择数据集；以下列出本包当前提供的入口。
+当前已注册 **102 个取数入口及其 102 个 DataFrame 包装**。股东、质押、沪深港通、分红和限售股解禁的统一入口通过 `dataset` 选择数据集；以下列出本包当前提供的入口。
 
 ## 接口一览表
 
@@ -20,6 +20,14 @@
 
 - 详情：[stock_list_em.md](./ashare_stocks/stock_list_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_stocks/stock_list/stock_list_em.py`
+
+
+### `A 股全字段实时列表`
+接口：`stock_list_full_em`, `df_stock_list_full_em`->（DataFrame版）
+描述：A 股实时列表完整上游列（序号、估值、市值、涨速与多周期涨跌幅，支持市场范围筛选）
+
+- 详情：[stock_list_full_em.md](./ashare_stocks/stock_list_full_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_list_full/stock_list_full_em.py`
 
 
 ### `板块（行业 / 概念 / 地域）历史 K 线`
@@ -748,6 +756,14 @@
 
 - 详情：[hk_stock_list_em.md](./hk_market/hk_stock_list_em.md)
 - 源码：`src/em/channels/eastmoney/hk_market/hk_stock_list/hk_stock_list_em.py`
+
+
+### `港股全字段实时列表`
+接口：`hk_stock_list_full_em`, `df_hk_stock_list_full_em`->（DataFrame版）
+描述：港股实时列表完整上游列（序号、代码、名称、最新价、涨跌、开高低收、成交量与成交额）
+
+- 详情：[hk_stock_list_full_em.md](./hk_market/hk_stock_list_full_em.md)
+- 源码：`src/em/channels/eastmoney/hk_market/hk_stock_list_full/hk_stock_list_full_em.py`
 
 
 ### `知名美股行情`

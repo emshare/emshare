@@ -24,6 +24,8 @@ from em.domain.models import (
     FundListPage,
     FundQuote,
     HkQuote,
+    HkStockListFullItem,
+    HkStockListFullPage,
     HkStockListPage,
     HsgtFundMinPoint,
     HsgtFundMinSeries,
@@ -42,6 +44,8 @@ from em.domain.models import (
     StockChange,
     StockChangesPage,
     StockInfo,
+    StockListFullItem,
+    StockListFullPage,
     Trend,
     TrendSeries,
     UsKline,
@@ -678,6 +682,85 @@ def is_security_not_found(data: dict[str, Any] | None) -> bool:
         isinstance(data, dict)
         and data.get("rc") in config.STOCK_NOT_FOUND_RCS
         and data.get("data") is None
+    )
+
+
+def to_stock_list_full_page(
+    data: dict[str, Any], page: int = 1, page_size: int = 20
+) -> StockListFullPage:
+    """把 clist A 股实时列表完整响应映射为 ``StockListFullPage``。
+
+    ``fltt=2`` 时价格、涨跌幅、估值与市值均为原值；成交量（f5）单位为手、成交额（f6）为元。
+    序号按请求页码与页内位置连续编号（从 1 起）。
+    """
+    block = data.get("data") or {}
+    rows = block.get("diff") or []
+    offset = (page - 1) * page_size
+    items = tuple(
+        _to_stock_list_full(item, offset + index) for index, item in enumerate(rows, start=1)
+    )
+    return StockListFullPage(total=int(block.get("total") or 0), items=items)
+
+
+def _to_stock_list_full(item: dict[str, Any], sequence: int) -> StockListFullItem:
+    return StockListFullItem(
+        sequence=sequence,
+        code=str(item.get("f12", "")),
+        name=str(item.get("f14", "")),
+        price=as_float(item.get("f2")),
+        change_pct=as_float(item.get("f3")),
+        change=as_float(item.get("f4")),
+        volume=as_float(item.get("f5")),
+        turnover=as_float(item.get("f6")),
+        amplitude=as_float(item.get("f7")),
+        high=as_float(item.get("f15")),
+        low=as_float(item.get("f16")),
+        open=as_float(item.get("f17")),
+        pre_close=as_float(item.get("f18")),
+        volume_ratio=as_float(item.get("f10")),
+        turnover_rate=as_float(item.get("f8")),
+        pe_dynamic=as_float(item.get("f9")),
+        pb=as_float(item.get("f23")),
+        total_market_cap=as_float(item.get("f20")),
+        float_market_cap=as_float(item.get("f21")),
+        speed=as_float(item.get("f22")),
+        change_5min=as_float(item.get("f11")),
+        change_60d=as_float(item.get("f24")),
+        change_ytd=as_float(item.get("f25")),
+    )
+
+
+def to_hk_stock_list_full_page(
+    data: dict[str, Any], page: int = 1, page_size: int = 20
+) -> HkStockListFullPage:
+    """把 clist 港股实时列表完整响应映射为 ``HkStockListFullPage``。
+
+    ``fltt=2`` 时价格为港元原值；成交量（f5）单位为股、成交额（f6）为港元。
+    序号按请求页码与页内位置连续编号（从 1 起）。
+    """
+    block = data.get("data") or {}
+    rows = block.get("diff") or []
+    offset = (page - 1) * page_size
+    items = tuple(
+        _to_hk_stock_list_full(item, offset + index) for index, item in enumerate(rows, start=1)
+    )
+    return HkStockListFullPage(total=int(block.get("total") or 0), items=items)
+
+
+def _to_hk_stock_list_full(item: dict[str, Any], sequence: int) -> HkStockListFullItem:
+    return HkStockListFullItem(
+        sequence=sequence,
+        code=str(item.get("f12", "")),
+        name=str(item.get("f14", "")),
+        price=as_float(item.get("f2")),
+        change=as_float(item.get("f4")),
+        change_pct=as_float(item.get("f3")),
+        open=as_float(item.get("f17")),
+        high=as_float(item.get("f15")),
+        low=as_float(item.get("f16")),
+        pre_close=as_float(item.get("f18")),
+        volume=as_float(item.get("f5")),
+        turnover=as_float(item.get("f6")),
     )
 
 

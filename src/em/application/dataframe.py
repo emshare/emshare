@@ -46,6 +46,7 @@ from em.domain.models import (
     EarningsSchedule,
     FundFlowSeries,
     FundListPage,
+    HkStockListFullPage,
     HkStockListPage,
     HsgtFundMinSeries,
     IncomeStatement,
@@ -58,6 +59,7 @@ from em.domain.models import (
     StockBidAsk,
     StockChangesPage,
     StockInfo,
+    StockListFullPage,
     StockNotice,
     TrendSeries,
     UsKlineSeries,
@@ -262,6 +264,95 @@ def to_board_fund_flow_dataframe(
 
 
 # 板块列表字段 -> 默认中文列名（对齐上游同类接口）
+STOCK_LIST_FULL_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "序号",
+    "code": "代码",
+    "name": "名称",
+    "price": "最新价",
+    "change_pct": "涨跌幅",
+    "change": "涨跌额",
+    "volume": "成交量",
+    "turnover": "成交额",
+    "amplitude": "振幅",
+    "high": "最高",
+    "low": "最低",
+    "open": "今开",
+    "pre_close": "昨收",
+    "volume_ratio": "量比",
+    "turnover_rate": "换手率",
+    "pe_dynamic": "市盈率-动态",
+    "pb": "市净率",
+    "total_market_cap": "总市值",
+    "float_market_cap": "流通市值",
+    "speed": "涨速",
+    "change_5min": "5分钟涨跌",
+    "change_60d": "60日涨跌幅",
+    "change_ytd": "年初至今涨跌幅",
+}
+_STOCK_LIST_FULL_FIELD_ORDER = tuple(STOCK_LIST_FULL_COLUMNS_ZH.keys())
+
+
+def to_stock_list_full_dataframe(
+    page: StockListFullPage,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """把 ``StockListFullPage`` 转为完整中文列 ``DataFrame``；空页保留列头。"""
+    try:
+        import pandas as pd
+    except ImportError as exc:  # pragma: no cover - 环境依赖
+        raise ImportError(
+            "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
+        ) from exc
+
+    naming = _column_names(STOCK_LIST_FULL_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _STOCK_LIST_FULL_FIELD_ORDER])
+    ordered_cols = [naming[field] for field in _STOCK_LIST_FULL_FIELD_ORDER]
+    rows = [
+        {naming[field]: getattr(item, field) for field in _STOCK_LIST_FULL_FIELD_ORDER}
+        for item in page.items
+    ]
+    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
+
+
+HK_STOCK_LIST_FULL_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "序号",
+    "code": "代码",
+    "name": "名称",
+    "price": "最新价",
+    "change": "涨跌额",
+    "change_pct": "涨跌幅",
+    "open": "今开",
+    "high": "最高",
+    "low": "最低",
+    "pre_close": "昨收",
+    "volume": "成交量",
+    "turnover": "成交额",
+}
+_HK_STOCK_LIST_FULL_FIELD_ORDER = tuple(HK_STOCK_LIST_FULL_COLUMNS_ZH.keys())
+
+
+def to_hk_stock_list_full_dataframe(
+    page: HkStockListFullPage,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """把 ``HkStockListFullPage`` 转为完整中文列 ``DataFrame``；空页保留列头。"""
+    try:
+        import pandas as pd
+    except ImportError as exc:  # pragma: no cover - 环境依赖
+        raise ImportError(
+            "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
+        ) from exc
+
+    naming = _column_names(HK_STOCK_LIST_FULL_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _HK_STOCK_LIST_FULL_FIELD_ORDER])
+    ordered_cols = [naming[field] for field in _HK_STOCK_LIST_FULL_FIELD_ORDER]
+    rows = [
+        {naming[field]: getattr(item, field) for field in _HK_STOCK_LIST_FULL_FIELD_ORDER}
+        for item in page.items
+    ]
+    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
+
+
 BOARD_LIST_FULL_COLUMNS_ZH: dict[str, str] = {
     "sequence": "排名",
     "name": "板块名称",

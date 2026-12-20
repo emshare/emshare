@@ -56,6 +56,7 @@ from em.application.dataframe import (
     to_hk_hot_rank_dataframe,
     to_hk_profile_dataframe,
     to_hk_stock_list_dataframe,
+    to_hk_stock_list_full_dataframe,
     to_income_statement_dataframe,
     to_index_list_dataframe,
     to_institution_research_dataframe,
@@ -87,6 +88,7 @@ from em.application.dataframe import (
     to_stock_info_dataframe,
     to_stock_intraday_dataframe,
     to_stock_issuance_dataframe,
+    to_stock_list_full_dataframe,
     to_stock_news_dataframe,
     to_stock_notices_dataframe,
     to_stock_peer_comparison_dataframe,
@@ -249,6 +251,7 @@ from em.domain.models import (
     EarningsSchedule,
     FundFlowSeries,
     FundListPage,
+    HkStockListFullPage,
     HkStockListPage,
     HsgtFundMinSeries,
     IncomeStatement,
@@ -262,6 +265,7 @@ from em.domain.models import (
     StockBidAsk,
     StockChangesPage,
     StockInfo,
+    StockListFullPage,
     StockNotice,
     TrendSeries,
     UsKlineSeries,
@@ -307,6 +311,7 @@ from em.domain.queries import (
     HkFinancialReportQuery,
     HkHotRankQuery,
     HkProfileQuery,
+    HkStockListFullQuery,
     HkStockListQuery,
     HsgtFundMinQuery,
     HsgtHkSpotQuery,
@@ -343,6 +348,7 @@ from em.domain.queries import (
     StockIncomeStatementQuery,
     StockInfoQuery,
     StockIssuanceQuery,
+    StockListFullQuery,
     StockNewsQuery,
     StockNoticeQuery,
     StockPeerComparisonQuery,
@@ -596,6 +602,46 @@ def df_board_spot_em(
 ) -> pd.DataFrame:
     """``board_spot_em`` 的 DataFrame 版（上游常用风格 ``item`` / ``value`` 纵表）。"""
     return to_board_spot_dataframe(board_spot_em(query, settings))
+
+
+def stock_list_full_em(
+    query: StockListFullQuery | None = None, settings: Settings | None = None
+) -> StockListFullPage:
+    """抓取 A 股全字段实时列表（单页，默认 20 条/页，上限 100）。"""
+    query = query or StockListFullQuery()
+    client = _build_client(settings or Settings.from_env())
+    source = registry.EastMoneySource(client)
+    return source.fetch_stock_list_full(registry.stock_list_full_request(query))
+
+
+def df_stock_list_full_em(
+    query: StockListFullQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_list_full_em`` 的 DataFrame 版（完整中文列，空页保留列）。"""
+    query = query or StockListFullQuery()
+    return to_stock_list_full_dataframe(stock_list_full_em(query, settings), columns)
+
+
+def hk_stock_list_full_em(
+    query: HkStockListFullQuery | None = None, settings: Settings | None = None
+) -> HkStockListFullPage:
+    """抓取港股全字段实时列表（单页，默认 20 条/页，上限 100）。"""
+    query = query or HkStockListFullQuery()
+    client = _build_client(settings or Settings.from_env())
+    source = registry.EastMoneySource(client)
+    return source.fetch_hk_stock_list_full(registry.hk_stock_list_full_request(query))
+
+
+def df_hk_stock_list_full_em(
+    query: HkStockListFullQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``hk_stock_list_full_em`` 的 DataFrame 版（完整中文列，空页保留列）。"""
+    query = query or HkStockListFullQuery()
+    return to_hk_stock_list_full_dataframe(hk_stock_list_full_em(query, settings), columns)
 
 
 def stock_list_em(query: MarketQuery | None = None, settings: Settings | None = None) -> QuotePage:

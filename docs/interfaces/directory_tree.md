@@ -36,6 +36,7 @@ em/                                          # 东方财富行情抓取
 │   │   │   └── board_changes/               # 板块异动（board_changes_em.py，push2ex）
 │   │   ├── ashare_stocks/                   # 沪深京个股
 │   │   │   ├── stock_list/                  # 全市场列表（stock_list_em.py）
+│   │   │   ├── stock_list_full/             # A 股全字段实时列表（stock_list_full_em.py）
 │   │   │   ├── stock_kline/                 # 历史 K 线（stock_kline_em.py）
 │   │   │   ├── stock_trends/                # 分时行情（stock_trends_em.py）
 │   │   │   ├── stock_fund_flow/             # 个股资金流族：历史资金流、排行、主力排名（stock_fund_flow_em.py）
@@ -123,6 +124,7 @@ em/                                          # 东方财富行情抓取
 │   │   ├── hk_market/                       # 港股市场
 │   │   │   ├── hk_datacenter.py             # 港股 F10 公共请求与分页
 │   │   │   ├── hk_stock_list/               # 港股列表（hk_stock_list_em.py）
+│   │   │   ├── hk_stock_list_full/          # 港股全字段实时列表（hk_stock_list_full_em.py）
 │   │   │   ├── hk_hot_rank/                 # 港股人气榜（hk_hot_rank_em.py，POST）
 │   │   │   ├── hk_profile/                  # 港股资料与最新指标（hk_profile_em.py，F10）
 │   │   │   ├── hk_comparison/               # 港股同行比较（hk_comparison_em.py，F10）

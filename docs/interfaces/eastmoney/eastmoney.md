@@ -185,6 +185,7 @@ from em import (
 | --- | --- | --- | --- |
 | 沪深京 A 股全市场快照（全量翻页） | [stock_list_all_em.md](./ashare_stocks/stock_list_all_em.md) | `channels/eastmoney/ashare_stocks/stock_list/stock_list_em.py` | `stock_list_all_em` / `df_stock_list_all_em` |
 | 沪深京 A 股全市场列表 | [stock_list_em.md](./ashare_stocks/stock_list_em.md) | `channels/eastmoney/ashare_stocks/stock_list/stock_list_em.py` | `stock_list_em` / `df_stock_list_em` |
+| A 股全字段实时列表 | [stock_list_full_em.md](./ashare_stocks/stock_list_full_em.md) | `channels/eastmoney/ashare_stocks/stock_list_full/stock_list_full_em.py` | `stock_list_full_em` / `df_stock_list_full_em` |
 | 板块（行业 / 概念 / 地域）历史 K 线 | [board_kline_em.md](./ashare_boards/board_kline_em.md) | `channels/eastmoney/ashare_boards/board_kline/board_kline_em.py` | `board_kline_em` / `df_board_kline_em` |
 | 历史 K 线 | [stock_kline_em.md](./ashare_stocks/stock_kline_em.md) | `channels/eastmoney/ashare_stocks/stock_kline/stock_kline_em.py` | `stock_kline_em` / `df_stock_kline_em` |
 | 当日逐笔成交 | [stock_intraday_em.md](./ashare_stocks/stock_intraday_em.md) | `channels/eastmoney/ashare_stocks/stock_intraday/stock_intraday_em.py` | `stock_intraday_em` / `df_stock_intraday_em` |
@@ -276,6 +277,7 @@ from em import (
 | 港股个股人气榜 | [hk_hot_rank_em.md](./hk_market/hk_hot_rank_em.md) | `channels/eastmoney/hk_market/hk_hot_rank/hk_hot_rank_em.py` | `hk_hot_rank_em` / `df_hk_hot_rank_em` |
 | 港股资料与最新指标 | [hk_profile_em.md](./hk_market/hk_profile_em.md) | `channels/eastmoney/hk_market/hk_profile/hk_profile_em.py` | `hk_profile_em` / `df_hk_profile_em` |
 | 港股列表 | [hk_stock_list_em.md](./hk_market/hk_stock_list_em.md) | `channels/eastmoney/hk_market/hk_stock_list/hk_stock_list_em.py` | `hk_stock_list_em` / `df_hk_stock_list_em` |
+| 港股全字段实时列表 | [hk_stock_list_full_em.md](./hk_market/hk_stock_list_full_em.md) | `channels/eastmoney/hk_market/hk_stock_list_full/hk_stock_list_full_em.py` | `hk_stock_list_full_em` / `df_hk_stock_list_full_em` |
 | 知名美股行情 | [us_famous_spot_em.md](./us_market/us_famous_spot_em.md) | `channels/eastmoney/us_market/us_famous_spot/us_famous_spot_em.py` | `us_famous_spot_em` / `df_us_famous_spot_em` |
 | 美股历史主要指标 | [us_financial_indicator_em.md](./us_market/us_financial_indicator_em.md) | `channels/eastmoney/us_market/us_financial_indicator/us_financial_indicator_em.py` | `us_financial_indicator_em` / `df_us_financial_indicator_em` |
 | 美股三表 | [us_financial_report_em.md](./us_market/us_financial_report_em.md) | `channels/eastmoney/us_market/us_financial_report/us_financial_report_em.py` | `us_financial_report_em` / `df_us_financial_report_em` |

@@ -294,6 +294,34 @@ class HkStockListQuery:
 
 
 @dataclass(frozen=True)
+class StockListFullQuery:
+    """A 股全字段实时列表（clist fltt=2）。
+
+    ``scope``：all / sh / sz / bj / kc / cy / new / st，未知回退 all；
+    ``sort`` 为上游 ``f*`` 排序字段（默认 ``f12``；新股上游默认 ``f26``）。
+    """
+
+    scope: str = "all"
+    sort: str = "f12"
+    page: int = 1
+    size: int = 20
+
+
+@dataclass(frozen=True)
+class HkStockListFullQuery:
+    """港股全字段实时列表（clist fltt=2）。
+
+    ``scope``：all 全部（主板 + 创业板 + ETF/基金 + 债券）/ main 主板 / gem 创业板；
+    未知回退 all。``sort`` 默认 ``f12``。
+    """
+
+    scope: str = "all"
+    sort: str = "f12"
+    page: int = 1
+    size: int = 20
+
+
+@dataclass(frozen=True)
 class FundListQuery:
     """场内基金列表（clist 游客接口），按基金类型筛选。"""
 
