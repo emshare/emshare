@@ -144,6 +144,33 @@ def test_empty_page_and_missing_data() -> None:
     assert list(frame.columns) == list(BOARD_CONSTITUENT_FULL_COLUMNS_ZH.values())
 
 
+def test_out_of_range_page_and_nonexistent_board_return_empty() -> None:
+    class _EmptyClient:
+        def __init__(self) -> None:
+            self.validated = False
+
+        def get_text(self, url, params, headers, validator=None, read_timeout=None):
+            text = json.dumps({"rc": 102, "data": None})
+            if validator is not None:
+                assert validator(text)
+                self.validated = True
+            return text
+
+    client = _EmptyClient()
+    page = fetch_board_constituent_full(client, BoardConstituentFullQuery(board="BK9999"))
+    assert client.validated
+    assert page.total == 0 and page.items == ()
+
+
+def test_malformed_clist_shapes_rejected() -> None:
+    with pytest.raises(InvalidContentError, match="data"):
+        to_board_constituent_full_page({"rc": 0, "data": []})
+    with pytest.raises(InvalidContentError, match="diff"):
+        to_board_constituent_full_page({"rc": 0, "data": {"diff": {}}})
+    with pytest.raises(InvalidContentError, match="非对象"):
+        to_board_constituent_full_page({"rc": 0, "data": {"diff": [1]}})
+
+
 def test_source_rejects_bad_rc() -> None:
     class _StaticClient:
         def get_text(self, url, params, headers, validator=None, read_timeout=None):

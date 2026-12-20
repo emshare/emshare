@@ -13,7 +13,12 @@ import re
 from em.channels.eastmoney import config
 from em.channels.eastmoney.ashare_boards.board_industry_list.board_industry_list_em import fs_of
 from em.channels.eastmoney.datacenter import validate_required_text
-from em.channels.eastmoney.mapping import is_ok, parse_jsonp, to_board_list_full_page
+from em.channels.eastmoney.mapping import (
+    is_clist_empty,
+    is_ok,
+    parse_jsonp,
+    to_board_list_full_page,
+)
 from em.channels.eastmoney.request import ClistRequest
 from em.core.errors import InvalidContentError
 from em.core.transport import HttpClient
@@ -45,14 +50,15 @@ def board_list_full_request(query: BoardListQuery) -> ClistRequest:
 
 
 def _is_valid_payload(value: str) -> bool:
-    return is_ok(parse_jsonp(value))
+    data = parse_jsonp(value)
+    return is_ok(data) or is_clist_empty(data)
 
 
 def fetch_board_list_full_request(client: HttpClient, request: ClistRequest) -> BoardListFullPage:
     """按已校验请求获取板块列表完整上游列单页。"""
     text = client.get_text(request.url(), request.params(), config.HEADERS, _is_valid_payload)
     data = parse_jsonp(text)
-    if data is None or not is_ok(data):
+    if data is None or not (is_ok(data) or is_clist_empty(data)):
         rc = data.get("rc") if data else None
         raise InvalidContentError(f"板块列表响应异常：rc={rc!r}")
     return to_board_list_full_page(data, request.page, request.page_size)

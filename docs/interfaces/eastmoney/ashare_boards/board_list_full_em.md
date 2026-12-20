@@ -18,6 +18,8 @@
 
 默认 20 条/页，上游单页硬上限 100；单页取数，不自动翻页，调用方通过 `page` / `size` 自行翻页。`board_type` 支持 `industry` / `concept` / `region`，未知回退 `industry`；行业 `level` 支持 `1` / `2` / `3` / `all`，未知回退 `1`，概念与地域忽略 `level`。`sort` 必须是上游 `f*` 排序字段，`size` 必须在 1–100 之间。上游对境外 IP 封禁 / 限流，本接口已内置代理池 + 自动换 IP 重试。
 
+当页码超出总页数或板块无匹配时，上游返回 `rc=102` 且 `data=null`，本接口视为空页（`total=0`、`items=()`，DataFrame 保留列头）并直接返回，不换 IP 重试。
+
 ## 输入参数 `BoardListQuery`
 
 | 名称 | 类型 | 必填 | 默认值 | 描述 |

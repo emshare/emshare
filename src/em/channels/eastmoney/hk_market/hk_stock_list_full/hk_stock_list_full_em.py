@@ -12,7 +12,12 @@ import re
 
 from em.channels.eastmoney import config
 from em.channels.eastmoney.datacenter import validate_required_text
-from em.channels.eastmoney.mapping import is_ok, parse_jsonp, to_hk_stock_list_full_page
+from em.channels.eastmoney.mapping import (
+    is_clist_empty,
+    is_ok,
+    parse_jsonp,
+    to_hk_stock_list_full_page,
+)
 from em.channels.eastmoney.request import ClistRequest
 from em.core.errors import InvalidContentError
 from em.core.transport import HttpClient
@@ -61,7 +66,8 @@ def hk_stock_list_full_request(query: HkStockListFullQuery) -> ClistRequest:
 
 
 def _is_valid_payload(value: str) -> bool:
-    return is_ok(parse_jsonp(value))
+    data = parse_jsonp(value)
+    return is_ok(data) or is_clist_empty(data)
 
 
 def fetch_hk_stock_list_full_request(
@@ -70,7 +76,7 @@ def fetch_hk_stock_list_full_request(
     """按已校验请求获取港股全字段实时列表单页。"""
     text = client.get_text(request.url(), request.params(), config.HEADERS, _is_valid_payload)
     data = parse_jsonp(text)
-    if data is None or not is_ok(data):
+    if data is None or not (is_ok(data) or is_clist_empty(data)):
         rc = data.get("rc") if data else None
         raise InvalidContentError(f"港股列表响应异常：rc={rc!r}")
     return to_hk_stock_list_full_page(data, request.page, request.page_size)

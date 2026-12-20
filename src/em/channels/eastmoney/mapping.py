@@ -90,6 +90,36 @@ def is_ok(data: dict[str, Any] | None) -> bool:
     return data is not None and data.get("rc") == 0
 
 
+def is_clist_empty(data: dict[str, Any] | None) -> bool:
+    """clist 查询无结果 / 超出页码：上游返回 ``rc=102`` 且 ``data=null``。
+
+    常见于请求页码超过总页数或板块代码在 clist 中无匹配；应视为空结果，
+    不能按协议失败反复换 IP 重试。
+    """
+    return isinstance(data, dict) and data.get("rc") == 102 and data.get("data") is None
+
+
+def _clist_total_and_rows(data: dict[str, Any], subject: str) -> tuple[int, list[Any]]:
+    """校验 clist 响应 data/total/diff 结构并返回 (total, rows)。"""
+    block = data.get("data")
+    if block is None:
+        return 0, []
+    if not isinstance(block, dict):
+        raise InvalidContentError(f"{subject}响应 data 不是对象")
+    rows = block.get("diff")
+    if rows is None:
+        rows = []
+    if not isinstance(rows, list):
+        raise InvalidContentError(f"{subject}响应 diff 不是列表")
+    if any(not isinstance(row, dict) for row in rows):
+        raise InvalidContentError(f"{subject}响应 diff 含非对象行")
+    try:
+        total = int(block.get("total") or 0)
+    except (TypeError, ValueError) as exc:
+        raise InvalidContentError(f"{subject}响应 total 不是整数") from exc
+    return total, rows
+
+
 def to_quote_page(data: dict[str, Any], flow_field: str = "f62") -> QuotePage:
     """把 clist 响应映射为 ``QuotePage``；``flow_field`` 指定主力净流入字段。"""
     block = data.get("data") or {}
@@ -693,13 +723,12 @@ def to_stock_list_full_page(
     ``fltt=2`` 时价格、涨跌幅、估值与市值均为原值；成交量（f5）单位为手、成交额（f6）为元。
     序号按请求页码与页内位置连续编号（从 1 起）。
     """
-    block = data.get("data") or {}
-    rows = block.get("diff") or []
+    total, rows = _clist_total_and_rows(data, "A 股列表")
     offset = (page - 1) * page_size
     items = tuple(
         _to_stock_list_full(item, offset + index) for index, item in enumerate(rows, start=1)
     )
-    return StockListFullPage(total=int(block.get("total") or 0), items=items)
+    return StockListFullPage(total=total, items=items)
 
 
 def _to_stock_list_full(item: dict[str, Any], sequence: int) -> StockListFullItem:
@@ -738,13 +767,12 @@ def to_hk_stock_list_full_page(
     ``fltt=2`` 时价格为港元原值；成交量（f5）单位为股、成交额（f6）为港元。
     序号按请求页码与页内位置连续编号（从 1 起）。
     """
-    block = data.get("data") or {}
-    rows = block.get("diff") or []
+    total, rows = _clist_total_and_rows(data, "港股列表")
     offset = (page - 1) * page_size
     items = tuple(
         _to_hk_stock_list_full(item, offset + index) for index, item in enumerate(rows, start=1)
     )
-    return HkStockListFullPage(total=int(block.get("total") or 0), items=items)
+    return HkStockListFullPage(total=total, items=items)
 
 
 def _to_hk_stock_list_full(item: dict[str, Any], sequence: int) -> HkStockListFullItem:
@@ -772,13 +800,12 @@ def to_board_list_full_page(
     本请求固定 ``fltt=2``，价格与涨跌幅为原值；f20 为总市值（元）。
     排名按请求页码与页内位置连续编号（从 1 起）。
     """
-    block = data.get("data") or {}
-    rows = block.get("diff") or []
+    total, rows = _clist_total_and_rows(data, "板块列表")
     offset = (page - 1) * page_size
     items = tuple(
         _to_board_list_full(item, offset + index) for index, item in enumerate(rows, start=1)
     )
-    return BoardListFullPage(total=int(block.get("total") or 0), items=items)
+    return BoardListFullPage(total=total, items=items)
 
 
 def _to_board_list_full(item: dict[str, Any], sequence: int) -> BoardListFullItem:
@@ -807,13 +834,12 @@ def to_board_constituent_full_page(
     本请求固定 ``fltt=2``，价格与估值均为原值；成交量（f5）单位为手、成交额（f6）为元。
     序号按请求页码与页内位置连续编号（从 1 起）。
     """
-    block = data.get("data") or {}
-    rows = block.get("diff") or []
+    total, rows = _clist_total_and_rows(data, "板块成分")
     offset = (page - 1) * page_size
     items = tuple(
         _to_board_constituent(item, offset + index) for index, item in enumerate(rows, start=1)
     )
-    return BoardConstituentPage(total=int(block.get("total") or 0), items=items)
+    return BoardConstituentPage(total=total, items=items)
 
 
 def _to_board_constituent(item: dict[str, Any], sequence: int) -> BoardConstituent:

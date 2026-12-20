@@ -13,6 +13,7 @@ import re
 from em.channels.eastmoney import config
 from em.channels.eastmoney.datacenter import validate_required_text
 from em.channels.eastmoney.mapping import (
+    is_clist_empty,
     is_ok,
     parse_jsonp,
     to_board_constituent_full_page,
@@ -52,7 +53,8 @@ def board_constituent_full_request(query: BoardConstituentFullQuery) -> ClistReq
 
 
 def _is_valid_payload(value: str) -> bool:
-    return is_ok(parse_jsonp(value))
+    data = parse_jsonp(value)
+    return is_ok(data) or is_clist_empty(data)
 
 
 def fetch_board_constituent_full_request(
@@ -61,7 +63,7 @@ def fetch_board_constituent_full_request(
     """按已校验请求获取板块成分股完整行情单页。"""
     text = client.get_text(request.url(), request.params(), config.HEADERS, _is_valid_payload)
     data = parse_jsonp(text)
-    if data is None or not is_ok(data):
+    if data is None or not (is_ok(data) or is_clist_empty(data)):
         rc = data.get("rc") if data else None
         raise InvalidContentError(f"板块成分行情响应异常：rc={rc!r}")
     return to_board_constituent_full_page(data, request.page, request.page_size)

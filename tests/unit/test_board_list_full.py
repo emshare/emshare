@@ -221,6 +221,25 @@ def test_empty_page_and_bad_rc() -> None:
         source.fetch_board_list_full(board_list_full_request(BoardListQuery()))
 
 
+def test_out_of_range_page_returns_empty_and_rejects_malformed() -> None:
+    class _EmptyClient:
+        def get_text(self, url, params, headers, validator=None, read_timeout=None):
+            text = json.dumps({"rc": 102, "data": None})
+            if validator is not None:
+                assert validator(text)
+            return text
+
+    source = EastMoneySource(_EmptyClient())  # type: ignore[arg-type]
+    page = source.fetch_board_list_full(board_list_full_request(BoardListQuery()))
+    assert page.total == 0 and page.items == ()
+    with pytest.raises(InvalidContentError, match="data"):
+        to_board_list_full_page({"rc": 0, "data": []})
+    with pytest.raises(InvalidContentError, match="diff"):
+        to_board_list_full_page({"rc": 0, "data": {"diff": {}}})
+    with pytest.raises(InvalidContentError, match="非对象"):
+        to_board_list_full_page({"rc": 0, "data": {"diff": ["bad"]}})
+
+
 def test_dataframe_default_custom_and_public_entry(monkeypatch: pytest.MonkeyPatch) -> None:
     case = _case("board_list_concept")
     call = case["requests"][0]
