@@ -2,6 +2,11 @@
 
 版本号遵循语义化版本。PyPI 发行名为 `emshare`，导入名为 `em`。
 
+## [Unreleased]
+
+- 新增显式全量/迭代翻页辅助：`board_constituent_full_all`、`board_list_full_all`、`stock_list_full_all`、`hk_stock_list_full_all` 及其 `iter_*` 版本；固定 `f12` 稳定排序，支持有界并发、`max_pages` 上限、每页最多 `max_rounds` 轮尝试、`checkpoint` 断点续取与 `IncompleteSnapshotError` 部分结果，单页接口保持不变。
+- CLI 新增 6 个预设：`shareholdertop10`、`boardspot`、`boardconsfull`、`boardlistfull`、`marketfull`、`hklistfull`，分别对应 F10 十大股东、单板块实时指标、板块成分股完整行情、板块列表完整列、A 股全字段列表与港股全字段列表接口。
+
 ## [0.1.13] - 2026-12-20
 
 - 新增 `shareholder_top10_em` / `df_shareholder_top10_em`：F10 单股十大股东与十大流通股东，按 6 位 A 股代码与季末报告期查询（`dataset="holding"` / `"free_holding"`），自动补 SH / SZ / BJ 市场前缀；返回最多前 10 名股东，保留全部 10 / 11 个字段与中文 DataFrame 列。

@@ -14,14 +14,19 @@ from em.application.market_data import (
     billboard_detail_em,
     board_changes_em,
     board_constituent_em,
+    board_constituent_full_em,
     board_fund_flow_em,
     board_industry_list_em,
     board_kline_em,
+    board_list_full_em,
+    board_spot_em,
     fund_list_em,
     hk_stock_list_em,
+    hk_stock_list_full_em,
     index_list_em,
     pledge_data_em,
     shareholder_data_em,
+    shareholder_top10_em,
     stock_bid_ask_em,
     stock_changes_em,
     stock_connect_em,
@@ -31,6 +36,7 @@ from em.application.market_data import (
     stock_limit_pool_em,
     stock_list_all_em,
     stock_list_em,
+    stock_list_full_em,
     stock_notices_em,
     stock_trends_em,
 )
@@ -58,11 +64,15 @@ from em.core.errors import EmError
 from em.core.settings import Settings
 from em.domain.models import (
     BoardChangesPage,
+    BoardConstituentPage,
     BoardFundFlowSeries,
+    BoardListFullPage,
     BoardListPage,
+    BoardSpot,
     DataRecordPage,
     FundFlowSeries,
     FundListPage,
+    HkStockListFullPage,
     HkStockListPage,
     IndexListPage,
     Kline,
@@ -75,18 +85,22 @@ from em.domain.models import (
     StockBidAsk,
     StockChangesPage,
     StockInfo,
+    StockListFullPage,
     StockNotice,
     TrendSeries,
 )
 from em.domain.queries import (
     BillboardDetailQuery,
     BoardChangesQuery,
+    BoardConstituentFullQuery,
     BoardFundFlowQuery,
     BoardKlineQuery,
     BoardListQuery,
     BoardQuery,
+    BoardSpotQuery,
     FundFlowQuery,
     FundListQuery,
+    HkStockListFullQuery,
     HkStockListQuery,
     IndexListQuery,
     KlineQuery,
@@ -94,10 +108,12 @@ from em.domain.queries import (
     MarketQuery,
     PledgeQuery,
     ShareholderQuery,
+    ShareholderTop10Query,
     StockBidAskQuery,
     StockChangesQuery,
     StockConnectQuery,
     StockInfoQuery,
+    StockListFullQuery,
     StockNoticeQuery,
     TrendQuery,
 )
@@ -286,6 +302,100 @@ def _render_board_list(page: BoardListPage) -> None:
             f"  领涨:{b.leader_name or '-'}({_fmt(b.leader_change_pct, '>6.2f')}%)"
             f"  领跌:{b.laggard_name or '-'}({_fmt(b.laggard_change_pct, '>6.2f')}%)"
         )
+    print("-" * 100)
+
+
+def _render_board_list_full(page: BoardListFullPage, head: int | None = None) -> None:
+    shown = _head_slice(page.items, head)
+    print(f"\n✅ 共 {page.total} 条，展示 {len(shown)} 条")
+    print("-" * 110)
+    for b in shown:
+        print(
+            f"  #{b.sequence:<4} {b.code:<8} {b.name:<10}"
+            f"  最新:{_fmt(b.price, '>10.2f')}"
+            f"  涨跌幅:{_fmt(b.change_pct, '>6.2f')}%"
+            f"  总市值:{_fmt_amount(b.total_market_cap):>10}"
+            f"  换手率:{_fmt(b.turnover_rate, '>6.2f')}%"
+            f"  涨/跌:{_fmt(b.up_count, '>4')}/{_fmt(b.down_count, '>4')}"
+            f"  领涨:{b.leader_name or '-'}({_fmt(b.leader_change_pct, '>6.2f')}%)"
+        )
+    print("-" * 110)
+
+
+def _render_board_constituent_full(page: BoardConstituentPage, head: int | None = None) -> None:
+    shown = _head_slice(page.items, head)
+    print(f"\n✅ 共 {page.total} 只成分股，展示 {len(shown)} 只")
+    print("-" * 110)
+    for q in shown:
+        print(
+            f"  #{q.sequence:<4} {q.code:<8} {q.name:<10}"
+            f"  最新:{_fmt(q.price, '>8.2f')}"
+            f"  涨跌幅:{_fmt(q.change_pct, '>6.2f')}%"
+            f"  成交量:{_fmt(q.volume, '>10.0f')}手"
+            f"  成交额:{_fmt_amount(q.turnover):>10}"
+            f"  换手率:{_fmt(q.turnover_rate, '>5.2f')}%"
+            f"  市盈率:{_fmt(q.pe_dynamic, '>7.2f')}"
+            f"  市净率:{_fmt(q.pb, '>5.2f')}"
+            f"  主力净流入:{_fmt_amount(q.main_net_inflow):>10}"
+        )
+    print("-" * 110)
+
+
+def _render_stock_list_full(page: StockListFullPage, head: int | None = None) -> None:
+    shown = _head_slice(page.items, head)
+    print(f"\n✅ 共 {page.total} 条，展示 {len(shown)} 条")
+    print("-" * 110)
+    for q in shown:
+        print(
+            f"  #{q.sequence:<5} {q.code:<7} {q.name:<10}"
+            f"  最新:{_fmt(q.price, '>8.2f')}"
+            f"  涨跌幅:{_fmt(q.change_pct, '>6.2f')}%"
+            f"  成交量:{_fmt(q.volume, '>10.0f')}手"
+            f"  成交额:{_fmt_amount(q.turnover):>10}"
+            f"  换手率:{_fmt(q.turnover_rate, '>5.2f')}%"
+            f"  市盈率:{_fmt(q.pe_dynamic, '>7.2f')}"
+            f"  市净率:{_fmt(q.pb, '>5.2f')}"
+            f"  总市值:{_fmt_amount(q.total_market_cap):>10}"
+        )
+    print("-" * 110)
+
+
+def _render_hk_stock_list_full(page: HkStockListFullPage, head: int | None = None) -> None:
+    shown = _head_slice(page.items, head)
+    print(f"\n✅ 共 {page.total} 条，展示 {len(shown)} 条（价格 / 成交额单位：港元）")
+    print("-" * 110)
+    for q in shown:
+        print(
+            f"  #{q.sequence:<5} {q.code:<6} {q.name:<10}"
+            f"  最新:{_fmt(q.price, '>9.3f')}"
+            f"  涨跌幅:{_fmt(q.change_pct, '>6.2f')}%"
+            f"  今开:{_fmt(q.open, '>9.3f')}"
+            f"  最高:{_fmt(q.high, '>9.3f')}"
+            f"  最低:{_fmt(q.low, '>9.3f')}"
+            f"  昨收:{_fmt(q.pre_close, '>9.3f')}"
+            f"  成交量:{_fmt(q.volume, '>10.0f')}股"
+            f"  成交额:{_fmt_amount(q.turnover):>10}"
+        )
+    print("-" * 110)
+
+
+def _render_board_spot(spot: BoardSpot) -> None:
+    print(f"\n✅ {spot.code} {spot.name} 板块实时指标")
+    print("-" * 100)
+    print(
+        f"  最新:{_fmt(spot.price, '>10.2f')}"
+        f"  最高:{_fmt(spot.high, '>10.2f')}"
+        f"  最低:{_fmt(spot.low, '>10.2f')}"
+        f"  开盘:{_fmt(spot.open, '>10.2f')}"
+        f"  涨跌额:{_fmt(spot.change, '>8.2f')}"
+    )
+    print(
+        f"  涨跌幅:{_fmt(spot.change_pct, '>6.2f')}%"
+        f"  振幅:{_fmt(spot.amplitude, '>6.2f')}%"
+        f"  换手率:{_fmt(spot.turnover_rate, '>6.2f')}%"
+        f"  成交量:{_fmt(spot.volume, '>12.0f')}手"
+        f"  成交额:{_fmt_amount(spot.turnover):>12}"
+    )
     print("-" * 100)
 
 
@@ -568,6 +678,7 @@ _PRESET_DATASETS = {
         "individual_history",
         "individual_detail",
     ),
+    "shareholdertop10": ("holding", "free_holding"),
 }
 
 
@@ -591,16 +702,21 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         "--preset",
         choices=[
             "board",
+            "boardspot",
+            "boardconsfull",
             "market",
             "market-all",
+            "marketfull",
             "kline",
             "trends",
             "fundflow",
             "boardflow",
             "boardlist",
+            "boardlistfull",
             "boardkline",
             "indexlist",
             "hklist",
+            "hklistfull",
             "fundlist",
             "limitpool",
             "stockinfo",
@@ -609,6 +725,7 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
             "boardchanges",
             "billboard",
             "shareholder",
+            "shareholdertop10",
             "pledge",
             "connect",
             "notices",
@@ -632,7 +749,8 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         "--dataset",
         default=None,
         help=(
-            "数据集（shareholder / pledge / connect 预设）：shareholder 默认 holdings，"
+            "数据集（shareholder / shareholdertop10 / pledge / connect 预设）："
+            "shareholder 默认 holdings，shareholdertop10 默认 holding（可选 free_holding），"
             "pledge 默认 ratio，connect 默认 flow_history"
         ),
     )
@@ -701,7 +819,7 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         "--hk-scope",
         choices=list(HK_SCOPE_FS),
         default="all",
-        help="港股范围（hklist 预设）：all 主板 + 创业板 / main 主板 / gem 创业板",
+        help="港股范围（hklist / hklistfull 预设）：all 主板 + 创业板（hklistfull 的全部港股）/ main 主板 / gem 创业板",
     )
     ap.add_argument(
         "--series",
@@ -709,31 +827,41 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         default="main",
         help="指数系列（indexlist 预设）：main 沪深重要 / sh 上证 / sz 深证 / csi 中证",
     )
-    ap.add_argument("--board", default="BK0438", help="板块代码（board/boardflow/boardkline 预设）")
+    ap.add_argument(
+        "--board",
+        default="BK0438",
+        help="板块代码（board/boardspot/boardconsfull/boardflow/boardkline 预设）",
+    )
     ap.add_argument(
         "--board-type",
         choices=["industry", "concept", "region"],
         default="industry",
-        help="板块类型（boardlist 预设）",
+        help="板块类型（boardlist/boardlistfull 预设）",
     )
     ap.add_argument(
-        "--level", choices=["1", "2", "3", "all"], default="1", help="行业分级（boardlist 预设）"
+        "--level",
+        choices=["1", "2", "3", "all"],
+        default="1",
+        help="行业分级（boardlist/boardlistfull 预设）",
     )
     ap.add_argument("--rank", choices=list(FUND_FLOW_FIELDS), default="10d", help="资金流周期")
     ap.add_argument(
-        "--sort", default="f3", help="排序字段（market/boardlist/indexlist/hklist/fundlist 预设）"
+        "--sort",
+        default="f3",
+        help="排序字段（market/marketfull/boardlist/boardlistfull/boardconsfull/indexlist/hklist/hklistfull/fundlist 预设）",
     )
     ap.add_argument(
         "--scope",
         choices=list(MARKET_SCOPE_FS),
         default="all",
-        help="A 股范围（market/market-all 预设）：沪/深/北/科创/创业/新股/ST",
+        help="A 股范围（market/market-all/marketfull 预设）：沪/深/北/科创/创业/新股/ST",
     )
     ap.add_argument(
         "--code",
         default=None,
         help=(
             "证券代码；kline/trends/fundflow/stockinfo/bidask 留空默认 000001，"
+            "shareholdertop10 留空默认 600519，"
             "shareholder / pledge / connect / notices 留空则不按代码过滤"
         ),
     )
@@ -803,12 +931,19 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         except ValueError as exc:
             ap.error(str(exc))
     if args.report_date:
-        if args.preset != "shareholder":
-            ap.error("--report-date 仅 shareholder 预设支持")
+        if args.preset not in {"shareholder", "shareholdertop10"}:
+            ap.error("--report-date 仅 shareholder / shareholdertop10 预设支持")
         try:
             date_span(args.report_date, args.report_date)
         except ValueError as exc:
             ap.error(str(exc))
+        if args.preset == "shareholdertop10" and args.report_date[4:] not in {
+            "0331",
+            "0630",
+            "0930",
+            "1231",
+        }:
+            ap.error("shareholdertop10 的 --report-date 必须为季末（0331 / 0630 / 0930 / 1231）")
     if args.limit is not None:
         if args.preset != "shareholder":
             ap.error("--limit 仅 shareholder 预设支持")
@@ -817,7 +952,7 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     if args.dataset is not None:
         allowed = _PRESET_DATASETS.get(args.preset)
         if allowed is None:
-            ap.error("--dataset 仅 shareholder / pledge / connect 预设支持")
+            ap.error("--dataset 仅 shareholder / shareholdertop10 / pledge / connect 预设支持")
         if args.dataset not in allowed:
             ap.error(f"--dataset {args.dataset} 不适用于 {args.preset} 预设")
     if args.preset == "connect":
@@ -840,6 +975,12 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
             ap.error("--dataset individual_detail 的 --code 必须是 6 位 A 股代码")
     if args.preset == "notices" and args.code and (not args.code.isdigit() or len(args.code) != 6):
         ap.error("notices 预设的 --code 必须是 6 位 A 股代码")
+    if (
+        args.preset == "shareholdertop10"
+        and args.code
+        and (not args.code.isdigit() or len(args.code) != 6)
+    ):
+        ap.error("shareholdertop10 预设的 --code 必须是 6 位 A 股代码")
     try:
         date_span(args.start_date, args.end_date)
     except ValueError as exc:
@@ -901,6 +1042,13 @@ def main(argv: list[str] | None = None) -> int:
                 MarketQuery(sort=args.sort, page=args.pn, size=args.pz or 20, scope=args.scope)
             )
             _render(page)
+        elif args.preset == "marketfull":
+            full_page = stock_list_full_em(
+                StockListFullQuery(
+                    scope=args.scope, sort=args.sort, page=args.pn, size=args.pz or 20
+                )
+            )
+            _render_stock_list_full(full_page, head=args.head)
         elif args.preset == "market-all":
             # 全市场快照（约 56 页并发翻页），结果按代码升序，切片展示
             _render_quotes(
@@ -936,6 +1084,26 @@ def main(argv: list[str] | None = None) -> int:
                 )
             )
             _render_board_list(board_page)
+        elif args.preset == "boardlistfull":
+            board_full = board_list_full_em(
+                BoardListQuery(
+                    board_type=args.board_type,
+                    level=args.level,
+                    sort=args.sort,
+                    page=args.pn,
+                    size=args.pz or 20,
+                )
+            )
+            _render_board_list_full(board_full, head=args.head)
+        elif args.preset == "boardspot":
+            _render_board_spot(board_spot_em(BoardSpotQuery(code=args.board)))
+        elif args.preset == "boardconsfull":
+            cons_full = board_constituent_full_em(
+                BoardConstituentFullQuery(
+                    board=args.board, sort=args.sort, page=args.pn, size=args.pz or 20
+                )
+            )
+            _render_board_constituent_full(cons_full, head=args.head)
         elif args.preset == "indexlist":
             index_page = index_list_em(
                 IndexListQuery(series=args.series, sort=args.sort, page=args.pn, size=args.pz or 20)
@@ -948,6 +1116,13 @@ def main(argv: list[str] | None = None) -> int:
                 )
             )
             _render_hk_stock_list(hk_page)
+        elif args.preset == "hklistfull":
+            hk_full = hk_stock_list_full_em(
+                HkStockListFullQuery(
+                    scope=args.hk_scope, sort=args.sort, page=args.pn, size=args.pz or 20
+                )
+            )
+            _render_hk_stock_list_full(hk_full, head=args.head)
         elif args.preset == "fundlist":
             fund_page = fund_list_em(
                 FundListQuery(
@@ -984,6 +1159,18 @@ def main(argv: list[str] | None = None) -> int:
             _render_data_records(
                 f"股东 {shareholder_query.dataset}",
                 shareholder_data_em(shareholder_query),
+                head=args.head,
+                tail=args.tail,
+            )
+        elif args.preset == "shareholdertop10":
+            top_query = ShareholderTop10Query(
+                dataset=args.dataset or "holding",
+                code=args.code or "600519",
+                report_date=args.report_date,
+            )
+            _render_data_records(
+                f"F10 十大股东 {top_query.dataset}",
+                shareholder_top10_em(top_query),
                 head=args.head,
                 tail=args.tail,
             )
