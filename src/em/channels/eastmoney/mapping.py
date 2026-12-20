@@ -734,8 +734,8 @@ def to_stock_list_full_page(
 def _to_stock_list_full(item: dict[str, Any], sequence: int) -> StockListFullItem:
     return StockListFullItem(
         sequence=sequence,
-        code=str(item.get("f12", "")),
-        name=str(item.get("f14", "")),
+        code=str(item.get("f12") or ""),
+        name=str(item.get("f14") or ""),
         price=as_float(item.get("f2")),
         change_pct=as_float(item.get("f3")),
         change=as_float(item.get("f4")),
@@ -778,8 +778,8 @@ def to_hk_stock_list_full_page(
 def _to_hk_stock_list_full(item: dict[str, Any], sequence: int) -> HkStockListFullItem:
     return HkStockListFullItem(
         sequence=sequence,
-        code=str(item.get("f12", "")),
-        name=str(item.get("f14", "")),
+        code=str(item.get("f12") or ""),
+        name=str(item.get("f14") or ""),
         price=as_float(item.get("f2")),
         change=as_float(item.get("f4")),
         change_pct=as_float(item.get("f3")),
@@ -811,8 +811,8 @@ def to_board_list_full_page(
 def _to_board_list_full(item: dict[str, Any], sequence: int) -> BoardListFullItem:
     return BoardListFullItem(
         sequence=sequence,
-        name=str(item.get("f14", "")),
-        code=str(item.get("f12", "")),
+        name=str(item.get("f14") or ""),
+        code=str(item.get("f12") or ""),
         price=as_float(item.get("f2")),
         change=as_float(item.get("f4")),
         change_pct=as_float(item.get("f3")),
@@ -845,8 +845,8 @@ def to_board_constituent_full_page(
 def _to_board_constituent(item: dict[str, Any], sequence: int) -> BoardConstituent:
     return BoardConstituent(
         sequence=sequence,
-        code=str(item.get("f12", "")),
-        name=str(item.get("f14", "")),
+        code=str(item.get("f12") or ""),
+        name=str(item.get("f14") or ""),
         price=as_float(item.get("f2")),
         change_pct=as_float(item.get("f3")),
         change=as_float(item.get("f4")),
