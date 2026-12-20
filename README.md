@@ -103,6 +103,12 @@ emshare --preset shareholder --dataset holder_analysis --code 600519 --report-da
 emshare --preset pledge --code 600370 --date 20261127
 emshare --preset connect --dataset flow_history --connect-market north --start-date 20261120 --end-date 20261127
 emshare --preset notices --code 600519 --start-date 20261101 --end-date 20261204 --head 5
+emshare --preset shareholdertop10 --dataset holding --code 600519 --report-date 20260930
+emshare --preset boardspot --board BK0438
+emshare --preset boardconsfull --board BK0438 --head 5
+emshare --preset boardlistfull --board-type concept --head 5
+emshare --preset marketfull --scope all --pz 20 --head 5
+emshare --preset hklistfull --hk-scope main --head 5
 emshare --help                                               # 全部预设与参数
 ```
 
