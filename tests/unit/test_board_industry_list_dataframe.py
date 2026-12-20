@@ -18,7 +18,7 @@ def _sample() -> BoardListPage:
                 price=4767.98,
                 change_pct=2.03,
                 change=95.04,
-                turnover=6901833728000.0,
+                total_market_cap=6901833728000.0,
                 turnover_rate=2.54,
                 up_count=429,
                 down_count=70,
@@ -47,6 +47,7 @@ def test_default_chinese_columns() -> None:
     assert df.iloc[0]["板块代码"] == "BK1216"
     assert df.iloc[0]["板块名称"] == "医药生物"
     assert df.iloc[0]["最新价"] == pytest.approx(4767.98)
+    assert df.iloc[0]["总市值"] == pytest.approx(6901833728000.0)
     assert df.iloc[0]["上涨家数"] == 429
     assert df.iloc[0]["领涨股票"] == "贝瑞基因"
 
@@ -54,7 +55,7 @@ def test_default_chinese_columns() -> None:
 def test_missing_fields_become_nan() -> None:
     df = to_board_list_dataframe(_sample())
     assert pd.isna(df.iloc[1]["最新价"])
-    assert pd.isna(df.iloc[1]["成交额"])
+    assert pd.isna(df.iloc[1]["总市值"])
     assert pd.isna(df.iloc[1]["领涨股票"])
     assert pd.isna(df.iloc[1]["领跌股票-涨跌幅"])
 

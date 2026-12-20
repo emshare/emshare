@@ -31,6 +31,43 @@ class QuotePage:
 
 
 @dataclass(frozen=True)
+class StockListFullItem:
+    """A 股实时列表完整上游列（clist fltt=2，顺序对齐上游同类接口）。"""
+
+    sequence: int
+    code: str
+    name: str
+    price: Yuan = None
+    change_pct: Pct = None
+    change: Yuan = None
+    volume: Lot = None
+    turnover: Yuan = None
+    amplitude: Pct = None
+    high: Yuan = None
+    low: Yuan = None
+    open: Yuan = None
+    pre_close: Yuan = None
+    volume_ratio: float | None = None
+    turnover_rate: Pct = None
+    pe_dynamic: float | None = None
+    pb: float | None = None
+    total_market_cap: Yuan = None
+    float_market_cap: Yuan = None
+    speed: Pct = None
+    change_5min: Pct = None
+    change_60d: Pct = None
+    change_ytd: Pct = None
+
+
+@dataclass(frozen=True)
+class StockListFullPage:
+    """一页 A 股实时列表完整结果。"""
+
+    total: int
+    items: tuple[StockListFullItem, ...]
+
+
+@dataclass(frozen=True)
 class Kline:
     """单根 K 线。价格单位为元，比率单位为 %，成交量单位为手。"""
 
@@ -276,7 +313,7 @@ class Board:
     price: Yuan = None  # 板块指数最新点位
     change_pct: Pct = None  # 涨跌幅
     change: Yuan = None  # 涨跌额
-    turnover: Yuan = None  # 成交额
+    total_market_cap: Yuan = None  # 总市值（上游 f20）
     turnover_rate: Pct = None  # 换手率
     up_count: int | None = None  # 上涨家数
     down_count: int | None = None  # 下跌家数
@@ -294,6 +331,86 @@ class BoardListPage:
 
     total: int
     items: tuple[Board, ...]
+
+
+@dataclass(frozen=True)
+class BoardListFullItem:
+    """板块列表完整上游列（clist fltt=2，顺序对齐上游同类接口）。"""
+
+    sequence: int
+    name: str
+    code: str
+    price: Point = None
+    change: Yuan = None
+    change_pct: Pct = None
+    total_market_cap: Yuan = None
+    turnover_rate: Pct = None
+    up_count: int | None = None
+    down_count: int | None = None
+    leader_name: str | None = None
+    leader_change_pct: Pct = None
+    leader_code: str | None = None
+
+
+@dataclass(frozen=True)
+class BoardListFullPage:
+    """一页板块列表完整结果。"""
+
+    total: int
+    items: tuple[BoardListFullItem, ...]
+
+
+@dataclass(frozen=True)
+class BoardConstituent:
+    """单条板块成分股完整行情（clist fltt=2，单位见 domain.units）。"""
+
+    sequence: int
+    code: str
+    name: str
+    price: Yuan = None
+    change_pct: Pct = None
+    change: Yuan = None
+    volume: Lot = None
+    turnover: Yuan = None
+    amplitude: Pct = None
+    high: Yuan = None
+    low: Yuan = None
+    open: Yuan = None
+    pre_close: Yuan = None
+    turnover_rate: Pct = None
+    pe_dynamic: float | None = None
+    pb: float | None = None
+    main_net_inflow: Yuan = None
+
+
+@dataclass(frozen=True)
+class BoardConstituentPage:
+    """一页板块成分股完整行情。"""
+
+    total: int
+    items: tuple[BoardConstituent, ...]
+
+
+@dataclass(frozen=True)
+class BoardSpot:
+    """单板块完整实时指标（push2 stock/get）。
+
+    价格为板块指数点位；成交量单位为手、成交额为元（上游原值）；
+    涨跌幅、振幅与换手率为百分数。
+    """
+
+    code: str
+    name: str
+    price: Point = None  # 最新点位
+    high: Point = None  # 最高点位
+    low: Point = None  # 最低点位
+    open: Point = None  # 开盘点位
+    volume: Lot = None  # 成交量（手）
+    turnover: Yuan = None  # 成交额（元）
+    change_pct: Pct = None  # 涨跌幅
+    amplitude: Pct = None  # 振幅
+    turnover_rate: Pct = None  # 换手率
+    change: Point = None  # 涨跌额
 
 
 @dataclass(frozen=True)
@@ -351,6 +468,32 @@ class HkStockListPage:
 
     total: int
     items: tuple[HkQuote, ...]
+
+
+@dataclass(frozen=True)
+class HkStockListFullItem:
+    """港股实时列表完整上游列（clist fltt=2，顺序对齐上游同类接口）。"""
+
+    sequence: int
+    code: str
+    name: str
+    price: Hkd = None
+    change: Hkd = None
+    change_pct: Pct = None
+    open: Hkd = None
+    high: Hkd = None
+    low: Hkd = None
+    pre_close: Hkd = None
+    volume: Shares = None
+    turnover: Hkd = None
+
+
+@dataclass(frozen=True)
+class HkStockListFullPage:
+    """一页港股实时列表完整结果。"""
+
+    total: int
+    items: tuple[HkStockListFullItem, ...]
 
 
 @dataclass(frozen=True)

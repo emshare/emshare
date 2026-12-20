@@ -2,6 +2,16 @@
 
 版本号遵循语义化版本。PyPI 发行名为 `emshare`，导入名为 `em`。
 
+## [Unreleased]
+
+- 新增 `shareholder_top10_em` / `df_shareholder_top10_em`：F10 单股十大股东与十大流通股东，按 6 位 A 股代码与季末报告期查询（`dataset="holding"` / `"free_holding"`），自动补 SH / SZ / BJ 市场前缀；返回最多前 10 名股东，保留全部 10 / 11 个字段与中文 DataFrame 列。
+- 修正 `board_industry_list_em` / `df_board_industry_list_em` 历史字段口径：上游 `f20` 实为总市值，`Board.turnover` 更名为 `Board.total_market_cap`，DataFrame 列「成交额」更正为「总市值」（数值不变；迁移：`b.turnover` → `b.total_market_cap`，列「成交额」→「总市值」）。
+- 新增 `board_spot_em` / `df_board_spot_em`：按 `BK` 板块代码查询单板块完整实时指标，保留代码、名称与最新/最高/最低/开盘/成交量/成交额/涨跌幅/振幅/换手率/涨跌额，DataFrame 输出 `item` / `value` 纵表。
+- 新增 `board_constituent_full_em` / `df_board_constituent_full_em`：板块成分股完整行情，包含成交量、振幅、开高低、昨收、市盈率-动态、市净率与主力净流入，并保留页内连续序号。
+- 新增 `board_list_full_em` / `df_board_list_full_em`：按上游完整列返回板块列表（排名、总市值、换手率、涨跌家数与领涨股），概念/行业/地域板块共用。
+- 新增 `stock_list_full_em` / `df_stock_list_full_em`：A 股实时列表完整上游 23 列（估值、市值、涨速与多周期涨跌幅），支持全市场、沪深北、科创/创业、新股/ST 范围筛选。
+- 新增 `hk_stock_list_full_em` / `df_hk_stock_list_full_em`：港股实时列表完整上游 12 列（含序号），支持全部港股、主板与创业板范围。
+
 ## [0.1.12] - 2026-12-19
 
 - `stock_trends_em` 的 `market` 扩展支持 `hk` 港股与 `bk` 板块，覆盖上游港股与板块 1 分钟分时分支；1 分钟仅最近交易日窗口，板块/港股单位与 A 股有别，详见文档。

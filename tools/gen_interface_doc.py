@@ -208,6 +208,10 @@ _DOC_REGISTRY = {
         "src/em/channels/eastmoney/ashare_shareholders/shareholder_data/shareholder_data_em.py",
         "docs/interfaces/eastmoney/ashare_shareholders/shareholder_data_em.md",
     ),
+    "shareholder_top10_em": (
+        "src/em/channels/eastmoney/ashare_shareholders/shareholder_top10/shareholder_top10_em.py",
+        "docs/interfaces/eastmoney/ashare_shareholders/shareholder_top10_em.md",
+    ),
     "stock_account_em": (
         "src/em/channels/eastmoney/ashare_market/stock_account/stock_account_em.py",
         "docs/interfaces/eastmoney/ashare_market/stock_account_em.md",
@@ -351,6 +355,26 @@ _DOC_REGISTRY = {
     "board_constituent_em": (
         "src/em/channels/eastmoney/ashare_boards/board_constituent/board_constituent_em.py",
         "docs/interfaces/eastmoney/ashare_boards/board_constituent_em.md",
+    ),
+    "board_constituent_full_em": (
+        "src/em/channels/eastmoney/ashare_boards/board_constituent_full/board_constituent_full_em.py",
+        "docs/interfaces/eastmoney/ashare_boards/board_constituent_full_em.md",
+    ),
+    "stock_list_full_em": (
+        "src/em/channels/eastmoney/ashare_stocks/stock_list_full/stock_list_full_em.py",
+        "docs/interfaces/eastmoney/ashare_stocks/stock_list_full_em.md",
+    ),
+    "hk_stock_list_full_em": (
+        "src/em/channels/eastmoney/hk_market/hk_stock_list_full/hk_stock_list_full_em.py",
+        "docs/interfaces/eastmoney/hk_market/hk_stock_list_full_em.md",
+    ),
+    "board_list_full_em": (
+        "src/em/channels/eastmoney/ashare_boards/board_list_full/board_list_full_em.py",
+        "docs/interfaces/eastmoney/ashare_boards/board_list_full_em.md",
+    ),
+    "board_spot_em": (
+        "src/em/channels/eastmoney/ashare_boards/board_spot/board_spot_em.py",
+        "docs/interfaces/eastmoney/ashare_boards/board_spot_em.md",
     ),
     "index_list_em": (
         "src/em/channels/eastmoney/ashare_indices/index_list/index_list_em.py",
@@ -655,6 +679,12 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
         "shareholder_count,shareholder_count_history",
         2,
     ),
+    "shareholder_top10_em": (
+        "live_custom",
+        "shareholder_top10_live.json",
+        "top_holding,top_free_holding",
+        2,
+    ),
     "stock_account_em": (
         "live_report",
         "stock_account_margin.json",
@@ -838,6 +868,26 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
     "index_list_em": ("index_list", "clist_index.json", "", 3),
     "fund_list_em": ("fund_list", "clist_fund.json", "", 3),
     "board_constituent_em": ("quote_page", "clist_board.json", "f62", 2),
+    "board_constituent_full_em": (
+        "live_custom",
+        "board_constituent_full_live.json",
+        "board_constituent_full",
+        2,
+    ),
+    "board_list_full_em": (
+        "live_custom",
+        "board_list_full_live.json",
+        "board_list_concept,board_list_industry",
+        2,
+    ),
+    "stock_list_full_em": ("live_custom", "stock_list_full_live.json", "stock_list_full", 2),
+    "hk_stock_list_full_em": (
+        "live_custom",
+        "hk_stock_list_full_live.json",
+        "hk_stock_list_full",
+        2,
+    ),
+    "board_spot_em": ("live_custom", "board_spot_live.json", "board_spot", 1),
     "stock_list_em": ("quote_page", "clist_board.json", "", 2),
     "stock_list_all_em": ("quote_page", "clist_board.json", "", 2),
     "board_changes_em": ("board_changes", "push2ex_changes.json", "", 2),
@@ -1238,12 +1288,19 @@ _LIVE_QUERY_TYPES = {
     "stock_hsgt_fund_min_em": "HsgtFundMinQuery",
     "stock_hsgt_sh_hk_spot_em": "HsgtHkSpotQuery",
     "shareholder_data_em": "ShareholderQuery",
+    "shareholder_top10_em": "ShareholderTop10Query",
     "stock_notices_em": "StockNoticeQuery",
 }
 
 
 # 展示沿用 K 线文档：简短调用、每条记录一行、完整中文表格。
 _SAMPLE_TITLES = {
+    "board_constituent_full": "板块成分股完整行情（BK0438）",
+    "stock_list_full": "A 股全字段实时列表（all）",
+    "hk_stock_list_full": "港股全字段实时列表（all）",
+    "board_list_concept": "概念板块列表完整列（concept）",
+    "board_list_industry": "行业板块列表完整列（industry）",
+    "board_spot": "单板块实时指标（BK0438）",
     "research_detail": "机构调研明细（detail）",
     "research_statistics": "机构调研统计（statistics）",
     "fund_market": "机构投资者持仓汇总（market）",
@@ -1259,6 +1316,8 @@ _SAMPLE_TITLES = {
     "shareholder_management_person": "人员持股变动明细（management_person）",
     "shareholder_count": "全市场股东户数（count）",
     "shareholder_count_history": "个股股东户数全历史（count_history）",
+    "top_holding": "十大股东（holding）",
+    "top_free_holding": "十大流通股东（free_holding）",
     "financial_indicator_report": "按报告期主要财务指标（report）",
     "financial_indicator_quarterly": "按单季度主要财务指标（quarterly）",
     "balance_report": "完整资产负债表（report）",
@@ -2591,6 +2650,12 @@ def _live_custom_sample(
             "tools/capture_p3_batch4_precheck_c.py",
             "tools/capture_p3_batch4_us_financial.py",
             "tools/capture_c_us_quotes.py",
+            "tools/capture_shareholder_top10.py",
+            "tools/capture_board_spot.py",
+            "tools/capture_board_constituent_full.py",
+            "tools/capture_board_list_full.py",
+            "tools/capture_stock_list_full.py",
+            "tools/capture_hk_stock_list_full.py",
         }
         or not isinstance(provenance.get("sample_rule"), str)
         or "captured live" not in provenance["sample_rule"]
@@ -2604,16 +2669,22 @@ def _live_custom_sample(
     )
     from em.channels.eastmoney.ashare_stocks.stock_news.stock_news_em import fetch_news
     from em.domain.queries import (
+        BoardConstituentFullQuery,
+        BoardListQuery,
+        BoardSpotQuery,
         HkFamousSpotQuery,
         HkFinancialIndicatorQuery,
         HkHotRankQuery,
         HkProfileQuery,
+        HkStockListFullQuery,
+        ShareholderTop10Query,
         StockAbComparisonQuery,
         StockAhSpotQuery,
         StockAnalystQuery,
         StockAStopQuery,
         StockBSpotQuery,
         StockHotRankQuery,
+        StockListFullQuery,
         StockNewsQuery,
         UsFamousSpotQuery,
         UsFinancialIndicatorQuery,
@@ -2655,6 +2726,66 @@ def _live_custom_sample(
             fetch_hk_profile,
             HkProfileQuery,
             dataframe_module.to_hk_profile_dataframe,
+        )
+    elif name == "shareholder_top10_em":
+        from em.channels.eastmoney.ashare_shareholders.shareholder_top10.shareholder_top10_em import (
+            fetch_shareholder_top10,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_shareholder_top10,
+            ShareholderTop10Query,
+            dataframe_module.to_shareholder_top10_dataframe,
+        )
+    elif name == "board_constituent_full_em":
+        from em.channels.eastmoney.ashare_boards.board_constituent_full.board_constituent_full_em import (
+            fetch_board_constituent_full,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_board_constituent_full,
+            BoardConstituentFullQuery,
+            dataframe_module.to_board_constituent_full_dataframe,
+        )
+    elif name == "board_list_full_em":
+        from em.channels.eastmoney.ashare_boards.board_list_full.board_list_full_em import (
+            fetch_board_list_full,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_board_list_full,
+            BoardListQuery,
+            dataframe_module.to_board_list_full_dataframe,
+        )
+    elif name == "stock_list_full_em":
+        from em.channels.eastmoney.ashare_stocks.stock_list_full.stock_list_full_em import (
+            fetch_stock_list_full,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_stock_list_full,
+            StockListFullQuery,
+            dataframe_module.to_stock_list_full_dataframe,
+        )
+    elif name == "hk_stock_list_full_em":
+        from em.channels.eastmoney.hk_market.hk_stock_list_full.hk_stock_list_full_em import (
+            fetch_hk_stock_list_full,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_hk_stock_list_full,
+            HkStockListFullQuery,
+            dataframe_module.to_hk_stock_list_full_dataframe,
+        )
+    elif name == "board_spot_em":
+        from em.channels.eastmoney.ashare_boards.board_spot.board_spot_em import (
+            fetch_board_spot,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_board_spot,
+            BoardSpotQuery,
+            dataframe_module.to_board_spot_dataframe,
         )
     elif name == "hk_financial_indicator_em":
         from em.channels.eastmoney.hk_market.hk_financial_indicator.hk_financial_indicator_em import (
@@ -2818,6 +2949,14 @@ def _live_custom_sample(
         page = fetch_impl(client, query)  # type: ignore[arg-type]
         if pending:
             raise ValueError(f"在线样例 {key!r} 存在未使用的请求")
+        if name == "board_spot_em":
+            title = _sample_title(key)
+            heading = [title]
+            domain_lines.extend([*heading, repr(page), ""])
+            frame = frame_impl(page)
+            rendered = _frame_text(frame.reset_index(drop=True), max_cols=None, line_width=None)
+            frame_lines.extend([*heading, *(line.rstrip() for line in rendered.splitlines()), ""])
+            continue
         if not page.items:
             raise ValueError(f"在线样例 {key!r} 映射后没有记录")
         title = _sample_title(key)

@@ -170,7 +170,15 @@ FUND_FLOW_FIELDS = {"day": "f62", "5d": "f164", "10d": "f174"}
 
 # 字段集：板块成分股（含当日/5日/10日资金流）与全市场
 BOARD_FIELDS = "f12,f14,f2,f3,f4,f62,f164,f174,f6,f8"
+# 板块成分股完整行情（clist，fltt=2 原值）：代码/名称/最新/涨跌幅/涨跌额/成交量/成交额/振幅/换手率/市盈率动态/最高/最低/今开/昨收/市净率/主力净流入
+BOARD_CONSTITUENT_FULL_FIELDS = "f12,f14,f2,f3,f4,f5,f6,f7,f8,f9,f15,f16,f17,f18,f23,f62"
 MARKET_FIELDS = "f12,f14,f2,f3,f4,f6,f8"
+# A 股全字段实时列表（clist，fltt=2，顺序对齐上游同类接口输出）
+STOCK_LIST_FULL_FIELDS = (
+    "f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f14,f15,f16,f17,f18,f20,f21,f22,f23,f24,f25"
+)
+# 港股全字段实时列表（clist，fltt=2，上游 stock_hk_spot_em 12 列）
+HK_STOCK_LIST_FULL_FIELDS = "f2,f3,f4,f5,f6,f12,f14,f15,f16,f17,f18"
 # K 线周期 -> klt、复权 -> fqt
 KLT_PERIODS = {
     "day": 101,
@@ -210,6 +218,10 @@ TREND_MARKET_IDS = {**MARKET_IDS, "bk": "90", "hk": "116"}
 # f104 上涨家数 / f105 下跌家数 / f128 领涨股名称 / f140 领涨股代码 / f136 领涨股涨跌幅
 # f207 领跌股名称 / f208 领跌股代码 / f222 领跌股涨跌幅
 BOARD_LIST_FIELDS = "f12,f14,f2,f3,f4,f8,f20,f104,f105,f128,f140,f136,f207,f208,f222"
+# 板块列表完整上游列（clist，fltt=2）：代码/名称/最新/涨跌额/涨跌幅/总市值/换手率/涨跌家数/领涨股
+BOARD_LIST_FULL_FIELDS = "f12,f14,f2,f3,f4,f8,f20,f104,f105,f128,f136,f140"
+# 单板块实时指标（stock/get）：最新/最高/最低/开盘/成交量/成交额/涨跌幅/振幅/换手率/涨跌额 + 代码/名称
+BOARD_SPOT_FIELDS = "f43,f44,f45,f46,f47,f48,f168,f169,f170,f171,f57,f58"
 # 行业板块分级 level -> fs 中的 s 值（s:2 一级 / s:4 二级 / s:8 三级）
 BOARD_INDUSTRY_LEVEL_S = {"1": "2", "2": "4", "3": "8"}
 # 行业板块全级别总列表（t:2，含一/二/三级共 496 个）
@@ -297,6 +309,7 @@ CHANGE_TYPE_CODES = {
 NOTICE_HOST = "https://np-anotice-stock.eastmoney.com"
 # 旧版 F10 财务分析（单季现金流量表）
 EMWEB_HOST = "https://emweb.securities.eastmoney.com"
+SHAREHOLDER_F10_PAGE_PATH = "/PC_HSF10/ShareholderResearch"
 NOTICE_PATH = "/api/security/ann"
 NOTICE_DETAIL_URL = "https://data.eastmoney.com/notices/detail/{code}/{art_code}.html"
 # 公告板块：A 股 / 科创板（ann_type 参数）

@@ -14,6 +14,30 @@ class BoardQuery:
 
 
 @dataclass(frozen=True)
+class BoardSpotQuery:
+    """单板块完整实时指标（push2 stock/get）。
+
+    ``code`` 必须是 ``BK`` 开头的板块代码，如 ``BK0438``。
+    """
+
+    code: str = "BK0438"
+
+
+@dataclass(frozen=True)
+class BoardConstituentFullQuery:
+    """板块成分股完整行情（clist，fltt=2）。
+
+    ``board`` 必须是 ``BK`` 开头板块代码；``sort`` 为上游 ``f*`` 排序字段。
+    默认每页 20 条，单页上限 100；单页取数，不自动翻页。
+    """
+
+    board: str = "BK0438"
+    sort: str = "f3"
+    page: int = 1
+    size: int = 20
+
+
+@dataclass(frozen=True)
 class MarketQuery:
     """沪深京 A 股全市场列表（可按市场 / 板块范围筛选）。"""
 
@@ -265,6 +289,34 @@ class HkStockListQuery:
 
     scope: str = "all"  # all 主板 + 创业板 / main 主板 / gem 创业板
     sort: str = "f3"  # 排序字段（上游 f* 字段名）
+    page: int = 1
+    size: int = 20
+
+
+@dataclass(frozen=True)
+class StockListFullQuery:
+    """A 股全字段实时列表（clist fltt=2）。
+
+    ``scope``：all / sh / sz / bj / kc / cy / new / st，未知回退 all；
+    ``sort`` 为上游 ``f*`` 排序字段（默认 ``f12``；新股上游默认 ``f26``）。
+    """
+
+    scope: str = "all"
+    sort: str = "f12"
+    page: int = 1
+    size: int = 20
+
+
+@dataclass(frozen=True)
+class HkStockListFullQuery:
+    """港股全字段实时列表（clist fltt=2）。
+
+    ``scope``：all 全部（主板 + 创业板 + ETF/基金 + 债券）/ main 主板 / gem 创业板；
+    未知回退 all。``sort`` 默认 ``f12``。
+    """
+
+    scope: str = "all"
+    sort: str = "f12"
     page: int = 1
     size: int = 20
 
@@ -654,6 +706,20 @@ class ShareholderQuery:
     holder_type: str = "个人"
     change_type: str = "新进"
     limit: int | None = None
+
+
+@dataclass(frozen=True)
+class ShareholderTop10Query:
+    """F10 单股十大股东 / 十大流通股东查询。
+
+    ``dataset``：``holding`` 十大股东 / ``free_holding`` 十大流通股东。
+    ``code`` 必须是 6 位 A 股代码（自动补 SH / SZ / BJ 市场前缀）。
+    ``report_date`` 为季末 YYYYMMDD（0331 / 0630 / 0930 / 1231），留空取最近已结束季末。
+    """
+
+    dataset: str = "holding"
+    code: str = "600519"
+    report_date: str | None = None
 
 
 @dataclass(frozen=True)

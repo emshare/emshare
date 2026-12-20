@@ -156,7 +156,7 @@ _BOARD_LIST_FIELDS = (
     ("price", "float | None", "元", "板块指数最新点位"),
     ("change_pct", "float | None", "%", "涨跌幅"),
     ("change", "float | None", "元", "涨跌额"),
-    ("turnover", "float | None", "元", "成交额"),
+    ("total_market_cap", "float | None", "元", "总市值（f20）"),
     ("turnover_rate", "float | None", "%", "换手率"),
     ("up_count", "int | None", "—", "上涨家数"),
     ("down_count", "int | None", "—", "下跌家数"),
@@ -232,6 +232,113 @@ _LIMIT_POOL_FIELDS = (
     ("board_turnover", "float | None", "元", "板上成交额（跌停）"),
     ("limit_down_streak", "int | None", "天", "连续跌停（跌停）"),
     ("open_count", "int | None", "次", "开板次数（跌停）"),
+)
+
+_STOCK_LIST_FULL_FIELDS = (
+    ("sequence", "int", "—", "序号（按 page/size 从 1 起连续编号）"),
+    ("code", "str", "—", "代码（f12）"),
+    ("name", "str", "—", "名称（f14）"),
+    ("price", "float | None", "元", "最新价（f2）"),
+    ("change_pct", "float | None", "%", "涨跌幅（f3）"),
+    ("change", "float | None", "元", "涨跌额（f4）"),
+    ("volume", "float | None", "手", "成交量（f5）"),
+    ("turnover", "float | None", "元", "成交额（f6）"),
+    ("amplitude", "float | None", "%", "振幅（f7）"),
+    ("high", "float | None", "元", "最高（f15）"),
+    ("low", "float | None", "元", "最低（f16）"),
+    ("open", "float | None", "元", "今开（f17）"),
+    ("pre_close", "float | None", "元", "昨收（f18）"),
+    ("volume_ratio", "float | None", "—", "量比（f10）"),
+    ("turnover_rate", "float | None", "%", "换手率（f8）"),
+    ("pe_dynamic", "float | None", "倍", "市盈率-动态（f9）"),
+    ("pb", "float | None", "倍", "市净率（f23）"),
+    ("total_market_cap", "float | None", "元", "总市值（f20）"),
+    ("float_market_cap", "float | None", "元", "流通市值（f21）"),
+    ("speed", "float | None", "%", "涨速（f22）"),
+    ("change_5min", "float | None", "%", "5分钟涨跌（f11）"),
+    ("change_60d", "float | None", "%", "60日涨跌幅（f24）"),
+    ("change_ytd", "float | None", "%", "年初至今涨跌幅（f25）"),
+)
+_STOCK_LIST_FULL_PAGE_FIELDS = (
+    ("total", "int", "—", "A 股快照总数"),
+    ("items", "tuple[StockListFullItem, ...]", "—", "本页 A 股全字段实时列表"),
+)
+_HK_STOCK_LIST_FULL_FIELDS = (
+    ("sequence", "int", "—", "序号（按 page/size 从 1 起连续编号）"),
+    ("code", "str", "—", "代码（f12）"),
+    ("name", "str", "—", "名称（f14）"),
+    ("price", "float | None", "港元", "最新价（f2）"),
+    ("change", "float | None", "港元", "涨跌额（f4）"),
+    ("change_pct", "float | None", "%", "涨跌幅（f3）"),
+    ("open", "float | None", "港元", "今开（f17）"),
+    ("high", "float | None", "港元", "最高（f15）"),
+    ("low", "float | None", "港元", "最低（f16）"),
+    ("pre_close", "float | None", "港元", "昨收（f18）"),
+    ("volume", "float | None", "股", "成交量（f5，单位股）"),
+    ("turnover", "float | None", "港元", "成交额（f6）"),
+)
+_HK_STOCK_LIST_FULL_PAGE_FIELDS = (
+    ("total", "int", "—", "港股快照总数"),
+    ("items", "tuple[HkStockListFullItem, ...]", "—", "本页港股全字段实时列表"),
+)
+
+_BOARD_LIST_FULL_FIELDS = (
+    ("sequence", "int", "—", "排名（按 page/size 从 1 起连续编号）"),
+    ("name", "str", "—", "板块名称（f14）"),
+    ("code", "str", "—", "板块代码（f12）"),
+    ("price", "float | None", "点", "最新价（f2）"),
+    ("change", "float | None", "点", "涨跌额（f4）"),
+    ("change_pct", "float | None", "%", "涨跌幅（f3）"),
+    ("total_market_cap", "float | None", "元", "总市值（f20）"),
+    ("turnover_rate", "float | None", "%", "换手率（f8）"),
+    ("up_count", "int | None", "家", "上涨家数（f104）"),
+    ("down_count", "int | None", "家", "下跌家数（f105）"),
+    ("leader_name", "str | None", "—", "领涨股票（f128）"),
+    ("leader_change_pct", "float | None", "%", "领涨股票-涨跌幅（f136）"),
+    ("leader_code", "str | None", "—", "领涨股票-代码（f140）"),
+)
+_BOARD_LIST_FULL_PAGE_FIELDS = (
+    ("total", "int", "—", "板块总数"),
+    ("items", "tuple[BoardListFullItem, ...]", "—", "本页板块列表完整结果"),
+)
+
+_BOARD_CONSTITUENT_FULL_FIELDS = (
+    ("sequence", "int", "—", "页内连续序号（按 page/size 从 1 起）"),
+    ("code", "str", "—", "股票代码（f12）"),
+    ("name", "str", "—", "股票简称（f14）"),
+    ("price", "float | None", "元", "最新价（f2）"),
+    ("change_pct", "float | None", "%", "涨跌幅（f3）"),
+    ("change", "float | None", "元", "涨跌额（f4）"),
+    ("volume", "float | None", "手", "成交量（f5）"),
+    ("turnover", "float | None", "元", "成交额（f6）"),
+    ("amplitude", "float | None", "%", "振幅（f7）"),
+    ("high", "float | None", "元", "最高（f15）"),
+    ("low", "float | None", "元", "最低（f16）"),
+    ("open", "float | None", "元", "今开（f17）"),
+    ("pre_close", "float | None", "元", "昨收（f18）"),
+    ("turnover_rate", "float | None", "%", "换手率（f8）"),
+    ("pe_dynamic", "float | None", "倍", "市盈率-动态（f9）"),
+    ("pb", "float | None", "倍", "市净率（f23）"),
+    ("main_net_inflow", "float | None", "元", "主力净流入（f62）"),
+)
+_BOARD_CONSTITUENT_FULL_PAGE_FIELDS = (
+    ("total", "int", "—", "板块成分股总数"),
+    ("items", "tuple[BoardConstituent, ...]", "—", "本页成分股完整行情"),
+)
+
+_BOARD_SPOT_FIELDS = (
+    ("code", "str", "—", "板块代码（f57）"),
+    ("name", "str", "—", "板块名称（f58）"),
+    ("price", "float | None", "点", "最新点位（f43）"),
+    ("high", "float | None", "点", "最高点位（f44）"),
+    ("low", "float | None", "点", "最低点位（f45）"),
+    ("open", "float | None", "点", "开盘点位（f46）"),
+    ("volume", "float | None", "手", "成交量（f47，上游原值）"),
+    ("turnover", "float | None", "元", "成交额（f48，上游原值）"),
+    ("change_pct", "float | None", "%", "涨跌幅（f170）"),
+    ("amplitude", "float | None", "%", "振幅（f171）"),
+    ("turnover_rate", "float | None", "%", "换手率（f168）"),
+    ("change", "float | None", "点", "涨跌额（f169）"),
 )
 
 _STOCK_INFO_FIELDS = (
@@ -1213,6 +1320,20 @@ class Field:
 
 # 与 ``outputs`` 同序的上游列名；空字符串表示该字段没有单一上游列。
 _FIELD_SOURCES: dict[str, tuple[str, ...]] = {
+    "board_spot_em": (
+        "f57",
+        "f58",
+        "f43",
+        "f44",
+        "f45",
+        "f46",
+        "f47",
+        "f48",
+        "f170",
+        "f171",
+        "f168",
+        "f169",
+    ),
     "stock_info_em": (
         "f57",
         "f58",
@@ -1991,6 +2112,80 @@ _REPORT_PERIOD_PARAMS = (
 
 _INTERFACES: tuple[Interface, ...] = (
     Interface(
+        name="board_list_full_em",
+        category="board",
+        desc="板块列表完整上游列（排名、总市值、换手率、涨跌家数与领涨股）",
+        documented=True,
+        inputs=(
+            Param(
+                "board_type",
+                "str",
+                False,
+                '"industry"',
+                "板块类型：industry 行业 / concept 概念 / region 地域，未知回退 industry",
+            ),
+            Param(
+                "level",
+                "str",
+                False,
+                '"1"',
+                "行业分级：1 一级 / 2 二级 / 3 三级 / all 全级别，仅 industry 有效，未知回退 1",
+            ),
+            Param("sort", "str", False, '"f3"', "排序字段（上游 f* 字段名）"),
+            Param("page", "int", False, "1", "页码，从 1 起"),
+            Param("size", "int", False, "20", "每页条数，1–100"),
+        ),
+        outputs=tuple(Field(*f) for f in _BOARD_LIST_FULL_FIELDS),
+        container_fields=tuple(Field(*f) for f in _BOARD_LIST_FULL_PAGE_FIELDS),
+        example=(
+            "from em import board_list_full_em\n"
+            "from em.domain.queries import BoardListQuery\n\n"
+            'page = board_list_full_em(BoardListQuery(board_type="concept", sort="f3", size=3))\n'
+            "print(page.total)\n"
+            "for item in page.items:\n"
+            "    print(item.sequence, item.code, item.name, item.total_market_cap)"
+        ),
+        dataframe_variant="df_board_list_full_em",
+    ),
+    Interface(
+        name="board_constituent_full_em",
+        category="board",
+        desc="板块成分股完整行情（含成交量、振幅、开高低收、市盈率、市净率与主力净流入）",
+        documented=True,
+        inputs=(
+            Param("board", "str", False, '"BK0438"', "BK 开头的板块代码，如 BK0438"),
+            Param("sort", "str", False, '"f3"', "排序字段（上游 f* 字段名）"),
+            Param("page", "int", False, "1", "页码，从 1 起"),
+            Param("size", "int", False, "20", "每页条数，1–100"),
+        ),
+        outputs=tuple(Field(*f) for f in _BOARD_CONSTITUENT_FULL_FIELDS),
+        container_fields=tuple(Field(*f) for f in _BOARD_CONSTITUENT_FULL_PAGE_FIELDS),
+        example=(
+            "from em import board_constituent_full_em\n"
+            "from em.domain.queries import BoardConstituentFullQuery\n\n"
+            'page = board_constituent_full_em(BoardConstituentFullQuery(board="BK0438", size=3))\n'
+            "print(page.total)\n"
+            "for item in page.items:\n"
+            "    print(item.sequence, item.code, item.name, item.price, item.pb)"
+        ),
+        dataframe_variant="df_board_constituent_full_em",
+    ),
+    Interface(
+        name="board_spot_em",
+        category="board",
+        desc="单板块完整实时指标（开高低、成交量额、涨跌幅、振幅、换手率与涨跌额）",
+        documented=True,
+        inputs=(Param("code", "str", False, '"BK0438"', "BK 开头的板块代码，如 BK0438"),),
+        outputs=_fields_with_sources("board_spot_em", _BOARD_SPOT_FIELDS),
+        example=(
+            "from em import board_spot_em\n"
+            "from em.domain.queries import BoardSpotQuery\n\n"
+            'spot = board_spot_em(BoardSpotQuery(code="BK0438"))\n'
+            "print(spot.name, spot.price, spot.change_pct, spot.turnover)"
+        ),
+        dataframe_variant="df_board_spot_em",
+    ),
+    Interface(
         name="board_constituent_em",
         category="board",
         desc="板块成分股（含主力净流入，可按当日/5日/10日资金流排序）",
@@ -2013,6 +2208,36 @@ _INTERFACES: tuple[Interface, ...] = (
             "    print(q.code, q.name, q.price, q.main_net_inflow)"
         ),
         dataframe_variant="df_board_constituent_em",
+    ),
+    Interface(
+        name="stock_list_full_em",
+        category="market",
+        desc="A 股实时列表完整上游列（序号、估值、市值、涨速与多周期涨跌幅，支持市场范围筛选）",
+        documented=True,
+        inputs=(
+            Param(
+                "scope",
+                "str",
+                False,
+                '"all"',
+                "范围：all 全部 / sh 沪市 / sz 深市 / bj 北交所 / kc 科创板 / cy 创业板 / "
+                "new 新股 / st 风险警示，未知回退 all",
+            ),
+            Param("sort", "str", False, '"f12"', "排序字段（上游 f* 字段名；新股上游默认 f26）"),
+            Param("page", "int", False, "1", "页码，从 1 起"),
+            Param("size", "int", False, "20", "每页条数，1–100"),
+        ),
+        outputs=tuple(Field(*f) for f in _STOCK_LIST_FULL_FIELDS),
+        container_fields=tuple(Field(*f) for f in _STOCK_LIST_FULL_PAGE_FIELDS),
+        example=(
+            "from em import stock_list_full_em\n"
+            "from em.domain.queries import StockListFullQuery\n\n"
+            'page = stock_list_full_em(StockListFullQuery(scope="all", sort="f12", size=3))\n'
+            "print(page.total)\n"
+            "for item in page.items:\n"
+            "    print(item.sequence, item.code, item.name, item.price, item.pe_dynamic)"
+        ),
+        dataframe_variant="df_stock_list_full_em",
     ),
     Interface(
         name="stock_list_em",
@@ -2612,6 +2837,35 @@ _INTERFACES: tuple[Interface, ...] = (
             "print(page.items[0].as_dict())"
         ),
         dataframe_variant="df_hk_profile_em",
+    ),
+    Interface(
+        name="hk_stock_list_full_em",
+        category="hk",
+        desc="港股实时列表完整上游列（序号、代码、名称、最新价、涨跌、开高低收、成交量与成交额）",
+        documented=True,
+        inputs=(
+            Param(
+                "scope",
+                "str",
+                False,
+                '"all"',
+                "范围：all 全部（主板 + 创业板 + ETF/基金 + 债券）/ main 主板 / gem 创业板，未知回退 all",
+            ),
+            Param("sort", "str", False, '"f12"', "排序字段（上游 f* 字段名）"),
+            Param("page", "int", False, "1", "页码，从 1 起"),
+            Param("size", "int", False, "20", "每页条数，1–100"),
+        ),
+        outputs=tuple(Field(*f) for f in _HK_STOCK_LIST_FULL_FIELDS),
+        container_fields=tuple(Field(*f) for f in _HK_STOCK_LIST_FULL_PAGE_FIELDS),
+        example=(
+            "from em import hk_stock_list_full_em\n"
+            "from em.domain.queries import HkStockListFullQuery\n\n"
+            'page = hk_stock_list_full_em(HkStockListFullQuery(scope="all", size=3))\n'
+            "print(page.total)\n"
+            "for item in page.items:\n"
+            "    print(item.sequence, item.code, item.name, item.price, item.turnover)"
+        ),
+        dataframe_variant="df_hk_stock_list_full_em",
     ),
     Interface(
         name="hk_stock_list_em",
@@ -3494,6 +3748,47 @@ _INTERFACES: tuple[Interface, ...] = (
             "print(page.items[0].as_dict())"
         ),
         dataframe_variant="df_shareholder_data_em",
+    ),
+    Interface(
+        name="shareholder_top10_em",
+        category="shareholder",
+        desc="F10 单股十大股东与十大流通股东；按 6 位 A 股代码与季末报告期查询",
+        documented=True,
+        inputs=(
+            Param(
+                "dataset",
+                "str",
+                False,
+                '"holding"',
+                "holding 十大股东 / free_holding 十大流通股东",
+            ),
+            Param(
+                "code",
+                "str",
+                False,
+                '"600519"',
+                "6 位 A 股代码（自动补 SH / SZ / BJ 市场前缀）",
+            ),
+            Param(
+                "report_date",
+                "str | None",
+                False,
+                "None",
+                "报告期 YYYYMMDD，必须为季末（0331 / 0630 / 0930 / 1231）；留空取最近已结束季末",
+            ),
+        ),
+        outputs=tuple(Field(*f) for f in _DATA_RECORD_PAGE_FIELDS),
+        example=(
+            "from em import shareholder_top10_em\n"
+            "from em.domain.queries import ShareholderTop10Query\n\n"
+            "page = shareholder_top10_em(\n"
+            '    ShareholderTop10Query(dataset="holding", code="600519", report_date="20260930")\n'
+            ")\n"
+            "print(page.fields, page.total)\n"
+            "for item in page.items[:2]:\n"
+            "    print(item.as_dict())"
+        ),
+        dataframe_variant="df_shareholder_top10_em",
     ),
     Interface(
         name="institution_research_em",
@@ -4803,11 +5098,14 @@ _PAGING: dict[str, Paging] = {
     "block_trade_stock_stats_em": _paging("paginated", 500),
     "board_changes_em": _paging("single_call"),
     "board_constituent_em": _paging("paginated", 8, 100, default=8, automatic=False),
+    "board_constituent_full_em": _paging("paginated", 20, 100, default=20, automatic=False),
+    "board_list_full_em": _paging("paginated", 20, 100, default=20, automatic=False),
     "board_fund_flow_component_em": _paging("paginated", 100, default=100),
     "board_fund_flow_em": _paging("single_call"),
     "board_fund_flow_rank_em": _paging("paginated", 100, default=100),
     "board_industry_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
     "board_kline_em": _paging("single_call"),
+    "board_spot_em": _paging("single_call"),
     "cash_flow_statement_em": _paging("paginated", 500),
     "earnings_express_em": _paging("paginated", 500),
     "earnings_forecast_em": _paging("paginated", 500),
@@ -4822,6 +5120,7 @@ _PAGING: dict[str, Paging] = {
     "hk_hot_rank_em": _paging("per_dataset", 100),
     "hk_profile_em": _paging("per_dataset", 500),
     "hk_stock_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
+    "hk_stock_list_full_em": _paging("paginated", 20, 100, default=20, automatic=False),
     "income_statement_em": _paging("paginated", 500),
     "index_fund_flow_em": _paging("single_call"),
     "index_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
@@ -4829,6 +5128,7 @@ _PAGING: dict[str, Paging] = {
     "pledge_data_em": _paging("paginated", 500),
     "shareholder_behavior_em": _paging("paginated", 500),
     "shareholder_data_em": _paging("per_dataset", 50, 500),
+    "shareholder_top10_em": _paging("single_call"),
     "stock_bid_ask_em": _paging("single_call"),
     "stock_changes_em": _paging("single_call"),
     "stock_company_event_em": _paging("paginated", 500),
@@ -4871,6 +5171,7 @@ _PAGING: dict[str, Paging] = {
     "stock_limit_pool_em": _paging("single_call"),
     "stock_list_all_em": _paging("paginated", 100, default=100),
     "stock_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
+    "stock_list_full_em": _paging("paginated", 20, 100, default=20, automatic=False),
     "stock_notices_em": _paging("paginated", 100, default=100),
     "stock_profit_forecast_em": _paging("paginated", 500),
     "stock_repurchase_em": _paging("paginated", 500),

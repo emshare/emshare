@@ -38,6 +38,26 @@ def test_stock_info_item_value_table() -> None:
     assert items["上市时间"] == "1991-04-03"
 
 
+def test_stock_info_dataframe_covers_upstream_9_items() -> None:
+    """上游个股信息 item/value 9 项全部覆盖，仅额外补充「市场」。"""
+    df = to_stock_info_dataframe(to_stock_info(_fx()["info"]["0.000001"], "sz"))
+    items = list(df["item"])
+    upstream = [
+        "股票代码",
+        "股票简称",
+        "最新",
+        "总股本",
+        "流通股",
+        "总市值",
+        "流通市值",
+        "行业",
+        "上市时间",
+    ]
+    assert [item for item in items if item in upstream] == upstream
+    assert set(items) == set(upstream) | {"市场"}
+    assert len(df) == 10
+
+
 def test_bid_ask_item_value_table_order() -> None:
     df = to_stock_bid_ask_dataframe(to_stock_bid_ask(_fx()["bid_ask"]["0.000001"], "sz"))
     assert list(df.columns) == ["item", "value"]

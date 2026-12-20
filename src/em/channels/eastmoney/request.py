@@ -314,6 +314,30 @@ class StockGetRequest:
         return params
 
 
+@dataclass(frozen=True)
+class BoardSpotRequest:
+    """push2 ``stock/get`` 单板块实时指标请求句柄。"""
+
+    code: str
+    host: str = config.QUOTE_HOST
+
+    @property
+    def secid(self) -> str:
+        return f"90.{self.code}"
+
+    def url(self) -> str:
+        return f"{self.host}{config.STOCK_GET_PATH}"
+
+    def params(self) -> dict[str, Any]:
+        return {
+            "fields": config.BOARD_SPOT_FIELDS,
+            "mpi": "1000",
+            "invt": "2",
+            "fltt": "1",
+            "secid": self.secid,
+        }
+
+
 def _changes_params(page_size: int) -> dict[str, Any]:
     """盘口异动 / 板块异动的公共参数：从第 0 页取，``page_size`` 足够大即一次取全量。"""
     return {

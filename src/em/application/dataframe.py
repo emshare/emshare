@@ -32,8 +32,11 @@ from em.domain.models import (
     BlockTradeStockDaily,
     BlockTradeStockStats,
     BoardChangesPage,
+    BoardConstituentPage,
     BoardFundFlowSeries,
+    BoardListFullPage,
     BoardListPage,
+    BoardSpot,
     CashFlowStatement,
     ChipDistributionSeries,
     DataRecordPage,
@@ -43,6 +46,7 @@ from em.domain.models import (
     EarningsSchedule,
     FundFlowSeries,
     FundListPage,
+    HkStockListFullPage,
     HkStockListPage,
     HsgtFundMinSeries,
     IncomeStatement,
@@ -55,6 +59,7 @@ from em.domain.models import (
     StockBidAsk,
     StockChangesPage,
     StockInfo,
+    StockListFullPage,
     StockNotice,
     TrendSeries,
     UsKlineSeries,
@@ -259,13 +264,142 @@ def to_board_fund_flow_dataframe(
 
 
 # 板块列表字段 -> 默认中文列名（对齐上游同类接口）
+STOCK_LIST_FULL_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "序号",
+    "code": "代码",
+    "name": "名称",
+    "price": "最新价",
+    "change_pct": "涨跌幅",
+    "change": "涨跌额",
+    "volume": "成交量",
+    "turnover": "成交额",
+    "amplitude": "振幅",
+    "high": "最高",
+    "low": "最低",
+    "open": "今开",
+    "pre_close": "昨收",
+    "volume_ratio": "量比",
+    "turnover_rate": "换手率",
+    "pe_dynamic": "市盈率-动态",
+    "pb": "市净率",
+    "total_market_cap": "总市值",
+    "float_market_cap": "流通市值",
+    "speed": "涨速",
+    "change_5min": "5分钟涨跌",
+    "change_60d": "60日涨跌幅",
+    "change_ytd": "年初至今涨跌幅",
+}
+_STOCK_LIST_FULL_FIELD_ORDER = tuple(STOCK_LIST_FULL_COLUMNS_ZH.keys())
+
+
+def to_stock_list_full_dataframe(
+    page: StockListFullPage,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """把 ``StockListFullPage`` 转为完整中文列 ``DataFrame``；空页保留列头。"""
+    try:
+        import pandas as pd
+    except ImportError as exc:  # pragma: no cover - 环境依赖
+        raise ImportError(
+            "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
+        ) from exc
+
+    naming = _column_names(STOCK_LIST_FULL_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _STOCK_LIST_FULL_FIELD_ORDER])
+    ordered_cols = [naming[field] for field in _STOCK_LIST_FULL_FIELD_ORDER]
+    rows = [
+        {naming[field]: getattr(item, field) for field in _STOCK_LIST_FULL_FIELD_ORDER}
+        for item in page.items
+    ]
+    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
+
+
+HK_STOCK_LIST_FULL_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "序号",
+    "code": "代码",
+    "name": "名称",
+    "price": "最新价",
+    "change": "涨跌额",
+    "change_pct": "涨跌幅",
+    "open": "今开",
+    "high": "最高",
+    "low": "最低",
+    "pre_close": "昨收",
+    "volume": "成交量",
+    "turnover": "成交额",
+}
+_HK_STOCK_LIST_FULL_FIELD_ORDER = tuple(HK_STOCK_LIST_FULL_COLUMNS_ZH.keys())
+
+
+def to_hk_stock_list_full_dataframe(
+    page: HkStockListFullPage,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """把 ``HkStockListFullPage`` 转为完整中文列 ``DataFrame``；空页保留列头。"""
+    try:
+        import pandas as pd
+    except ImportError as exc:  # pragma: no cover - 环境依赖
+        raise ImportError(
+            "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
+        ) from exc
+
+    naming = _column_names(HK_STOCK_LIST_FULL_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _HK_STOCK_LIST_FULL_FIELD_ORDER])
+    ordered_cols = [naming[field] for field in _HK_STOCK_LIST_FULL_FIELD_ORDER]
+    rows = [
+        {naming[field]: getattr(item, field) for field in _HK_STOCK_LIST_FULL_FIELD_ORDER}
+        for item in page.items
+    ]
+    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
+
+
+BOARD_LIST_FULL_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "排名",
+    "name": "板块名称",
+    "code": "板块代码",
+    "price": "最新价",
+    "change": "涨跌额",
+    "change_pct": "涨跌幅",
+    "total_market_cap": "总市值",
+    "turnover_rate": "换手率",
+    "up_count": "上涨家数",
+    "down_count": "下跌家数",
+    "leader_name": "领涨股票",
+    "leader_change_pct": "领涨股票-涨跌幅",
+    "leader_code": "领涨股票-代码",
+}
+_BOARD_LIST_FULL_FIELD_ORDER = tuple(BOARD_LIST_FULL_COLUMNS_ZH.keys())
+
+
+def to_board_list_full_dataframe(
+    page: BoardListFullPage,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """把 ``BoardListFullPage`` 转为完整中文列 ``DataFrame``；空页保留列头。"""
+    try:
+        import pandas as pd
+    except ImportError as exc:  # pragma: no cover - 环境依赖
+        raise ImportError(
+            "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
+        ) from exc
+
+    naming = _column_names(BOARD_LIST_FULL_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _BOARD_LIST_FULL_FIELD_ORDER])
+    ordered_cols = [naming[field] for field in _BOARD_LIST_FULL_FIELD_ORDER]
+    rows = [
+        {naming[field]: getattr(item, field) for field in _BOARD_LIST_FULL_FIELD_ORDER}
+        for item in page.items
+    ]
+    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
+
+
 BOARD_LIST_COLUMNS_ZH: dict[str, str] = {
     "code": "板块代码",
     "name": "板块名称",
     "price": "最新价",
     "change_pct": "涨跌幅",
     "change": "涨跌额",
-    "turnover": "成交额",
+    "total_market_cap": "总市值",
     "turnover_rate": "换手率",
     "up_count": "上涨家数",
     "down_count": "下跌家数",
@@ -277,6 +411,73 @@ BOARD_LIST_COLUMNS_ZH: dict[str, str] = {
     "laggard_change_pct": "领跌股票-涨跌幅",
 }
 _BOARD_LIST_FIELD_ORDER = tuple(BOARD_LIST_COLUMNS_ZH.keys())
+
+
+BOARD_CONSTITUENT_FULL_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "序号",
+    "code": "代码",
+    "name": "名称",
+    "price": "最新价",
+    "change_pct": "涨跌幅",
+    "change": "涨跌额",
+    "volume": "成交量",
+    "turnover": "成交额",
+    "amplitude": "振幅",
+    "high": "最高",
+    "low": "最低",
+    "open": "今开",
+    "pre_close": "昨收",
+    "turnover_rate": "换手率",
+    "pe_dynamic": "市盈率-动态",
+    "pb": "市净率",
+    "main_net_inflow": "主力净流入",
+}
+_BOARD_CONSTITUENT_FULL_FIELD_ORDER = tuple(BOARD_CONSTITUENT_FULL_COLUMNS_ZH.keys())
+
+
+def to_board_constituent_full_dataframe(
+    page: BoardConstituentPage,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """把 ``BoardConstituentPage`` 转为完整中文列 ``DataFrame``；空页保留列头。"""
+    try:
+        import pandas as pd
+    except ImportError as exc:  # pragma: no cover - 环境依赖
+        raise ImportError(
+            "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
+        ) from exc
+
+    naming = _column_names(BOARD_CONSTITUENT_FULL_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _BOARD_CONSTITUENT_FULL_FIELD_ORDER])
+    ordered_cols = [naming[field] for field in _BOARD_CONSTITUENT_FULL_FIELD_ORDER]
+    rows = [
+        {naming[field]: getattr(item, field) for field in _BOARD_CONSTITUENT_FULL_FIELD_ORDER}
+        for item in page.items
+    ]
+    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
+
+
+BOARD_SPOT_ITEMS_ZH: dict[str, str] = {
+    "code": "板块代码",
+    "name": "板块名称",
+    "price": "最新",
+    "high": "最高",
+    "low": "最低",
+    "open": "开盘",
+    "volume": "成交量",
+    "turnover": "成交额",
+    "change_pct": "涨跌幅",
+    "amplitude": "振幅",
+    "turnover_rate": "换手率",
+    "change": "涨跌额",
+}
+
+
+def to_board_spot_dataframe(spot: BoardSpot) -> pd.DataFrame:
+    """把 ``BoardSpot`` 转为 ``item`` / ``value`` 纵表（对齐上游同类接口）。"""
+    return _item_value_frame(
+        [(zh, getattr(spot, field)) for field, zh in BOARD_SPOT_ITEMS_ZH.items()]
+    )
 
 
 def to_board_list_dataframe(
@@ -2277,6 +2478,46 @@ SHAREHOLDER_DATA_COLUMNS_ZH = {
     },
     "count_history": SHAREHOLDER_COUNT_HISTORY_COLUMNS_ZH,
 }
+
+SHAREHOLDER_TOP10_COLUMNS_ZH: dict[str, dict[str, str]] = {
+    "holding": {
+        "secucode": "证券代码",
+        "code": "股票代码",
+        "report_date": "报告期",
+        "rank": "名次",
+        "holder_name": "股东名称",
+        "share_type": "股份类型",
+        "shares": "持股数（股）",
+        "shares_ratio": "占总股本持股比例（%）",
+        "shares_change": "增减",
+        "shares_change_pct": "变动比率（%）",
+    },
+    "free_holding": {
+        "secucode": "证券代码",
+        "code": "股票代码",
+        "report_date": "报告期",
+        "rank": "名次",
+        "holder_name": "股东名称",
+        "holder_type": "股东性质",
+        "share_type": "股份类型",
+        "shares": "持股数（股）",
+        "shares_ratio": "占总流通股本持股比例（%）",
+        "shares_change": "增减",
+        "shares_change_pct": "变动比率（%）",
+    },
+}
+
+
+def to_shareholder_top10_dataframe(
+    page: DataRecordPage,
+    dataset: str = "holding",
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """F10 十大股东 / 十大流通股东的完整中文列 DataFrame。"""
+    defaults = SHAREHOLDER_TOP10_COLUMNS_ZH.get(dataset)
+    if defaults is None:
+        raise ValueError(f"dataset 必须是 holding / free_holding，收到 {dataset!r}")
+    return _named_record_dataframe(page, defaults, columns)
 
 
 SHAREHOLDER_BEHAVIOR_COLUMNS_ZH: dict[str, dict[str, str]] = {

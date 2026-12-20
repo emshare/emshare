@@ -5,11 +5,28 @@ from collections.abc import Callable
 from typing import Any, TypeVar, cast
 
 from em.channels.eastmoney import config
+from em.channels.eastmoney.ashare_boards.board_constituent_full.board_constituent_full_em import (
+    fetch_board_constituent_full_request,
+)
+from em.channels.eastmoney.ashare_boards.board_list_full.board_list_full_em import (
+    fetch_board_list_full_request,
+)
+from em.channels.eastmoney.ashare_boards.board_spot.board_spot_em import (
+    BoardSpotRequest,
+    fetch_board_spot_request,
+)
 from em.channels.eastmoney.ashare_shareholders.shareholder_behavior.shareholder_behavior_em import (
     ActionInConcertRequest,
     is_action_in_concert_response,
     parse_action_in_concert_json,
     parse_action_in_concert_page,
+)
+from em.channels.eastmoney.ashare_shareholders.shareholder_top10.shareholder_top10_em import (
+    ShareholderTop10Request,
+    fetch_shareholder_top10_request,
+)
+from em.channels.eastmoney.ashare_stocks.stock_list_full.stock_list_full_em import (
+    fetch_stock_list_full_request,
 )
 from em.channels.eastmoney.datacenter import (
     ReportChunk,
@@ -39,6 +56,9 @@ from em.channels.eastmoney.hk_market.hk_hot_rank.hk_hot_rank_em import (
 from em.channels.eastmoney.hk_market.hk_profile.hk_profile_em import (
     HkProfileRequest,
     fetch_hk_profile_request,
+)
+from em.channels.eastmoney.hk_market.hk_stock_list_full.hk_stock_list_full_em import (
+    fetch_hk_stock_list_full_request,
 )
 from em.channels.eastmoney.mapping import (
     is_ok,
@@ -84,12 +104,16 @@ from em.core.errors import (
 from em.core.transport import HttpClient
 from em.domain.models import (
     BoardChangesPage,
+    BoardConstituentPage,
     BoardFundFlowSeries,
+    BoardListFullPage,
     BoardListPage,
+    BoardSpot,
     DataRecord,
     DataRecordPage,
     FundFlowSeries,
     FundListPage,
+    HkStockListFullPage,
     HkStockListPage,
     HsgtFundMinSeries,
     IndexListPage,
@@ -100,6 +124,7 @@ from em.domain.models import (
     StockBidAsk,
     StockChangesPage,
     StockInfo,
+    StockListFullPage,
     StockNotice,
     TrendSeries,
 )
@@ -202,6 +227,18 @@ class EastMoneySource:
         data = _fetch_json(self._client, request)
         return to_quote_page(data, flow_field)
 
+    def fetch_board_constituent_full(self, request: ClistRequest) -> BoardConstituentPage:
+        return fetch_board_constituent_full_request(self._client, request)
+
+    def fetch_board_list_full(self, request: ClistRequest) -> BoardListFullPage:
+        return fetch_board_list_full_request(self._client, request)
+
+    def fetch_stock_list_full(self, request: ClistRequest) -> StockListFullPage:
+        return fetch_stock_list_full_request(self._client, request)
+
+    def fetch_hk_stock_list_full(self, request: ClistRequest) -> HkStockListFullPage:
+        return fetch_hk_stock_list_full_request(self._client, request)
+
     def fetch_kline(self, request: KlineRequest) -> KlineSeries:
         # 全量序列（单请求无分页）：用更大的读预算，避免首轮就被判超时
         data = _fetch_json(self._client, request, config.KLINE_READ_TIMEOUT_SEC, _is_valid_kline)
@@ -268,6 +305,9 @@ class EastMoneySource:
     def fetch_hk_famous_spot(self, request: HkFamousSpotRequest) -> HkStockListPage:
         return fetch_hk_famous_spot_request(self._client, request)
 
+    def fetch_shareholder_top10(self, request: ShareholderTop10Request) -> DataRecordPage:
+        return fetch_shareholder_top10_request(self._client, request)
+
     def fetch_fund_list(self, request: ClistRequest) -> FundListPage:
         data = _fetch_json(self._client, request)
         return to_fund_list_page(data)
@@ -281,6 +321,9 @@ class EastMoneySource:
 
     def fetch_stock_bid_ask(self, request: StockGetRequest) -> StockBidAsk:
         return to_stock_bid_ask(_fetch_stock_get(self._client, request), request.market)
+
+    def fetch_board_spot(self, request: BoardSpotRequest) -> BoardSpot:
+        return fetch_board_spot_request(self._client, request)
 
     def fetch_stock_changes(self, request: StockChangesRequest) -> StockChangesPage:
         # 一次取全量，响应体与 K 线同量级：声明更大的读预算

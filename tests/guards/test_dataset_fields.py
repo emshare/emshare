@@ -25,6 +25,7 @@ _DOCS = {
     "stock_income_statement_em": "docs/interfaces/eastmoney/ashare_financial_statements/stock_income_statement_em.md",
     "stock_cash_flow_statement_em": "docs/interfaces/eastmoney/ashare_financial_statements/stock_cash_flow_statement_em.md",
     "shareholder_data_em": "docs/interfaces/eastmoney/ashare_shareholders/shareholder_data_em.md",
+    "shareholder_top10_em": "docs/interfaces/eastmoney/ashare_shareholders/shareholder_top10_em.md",
     "pledge_data_em": "docs/interfaces/eastmoney/ashare_pledge/pledge_data_em.md",
     "stock_connect_em": "docs/interfaces/eastmoney/stock_connect/stock_connect_em.md",
     "stock_notices_em": "docs/interfaces/eastmoney/ashare_notices/stock_notices_em.md",

@@ -6,14 +6,18 @@
 src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 ├── ashare_boards/              # 沪深京板块    ├── ashare_boards/
 │   ├── board_constituent/      # 板块成分股    │   ├── board_constituent_em.md
+│   ├── board_constituent_full/ # 成分股完整行情│   ├── board_constituent_full_em.md
 │   ├── board_fund_flow/        # 板块资金流    │   ├── board_fund_flow_em.md
 │   ├── board_kline/            # 板块K线       │   ├── board_kline_em.md
+│   ├── board_list_full/        # 板块列表完整列│   ├── board_list_full_em.md
+│   ├── board_spot/             # 单板块实时    │   ├── board_spot_em.md
 │   ├── board_industry_list/    # 板块列表      │   ├── board_industry_list_em.md
 │   ├── board_fund_flow_rank/   # 板块资金流排行│   ├── board_fund_flow_rank_em.md
 │   ├── board_fund_flow_component/ # 板块成分股资金流 │   ├── board_fund_flow_component_em.md
 │   └── board_changes/          # 板块异动      │   └── board_changes_em.md
 ├── ashare_stocks/              # 沪深京个股    ├── ashare_stocks/
 │   ├── stock_list/             # 个股列表      │   ├── stock_list_em.md
+│   ├── stock_list_full/        # 全字段实时列表│   ├── stock_list_full_em.md
 │   │                           # (全量翻页在   │   └── stock_list_all_em.md
 │   │                           #  应用层)      │
 │   ├── stock_fund_flow/        # 个股资金流族   │   ├── stock_fund_flow_em.md
@@ -90,7 +94,8 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 │   └── institution_research/   # 机构调研      │   └── institution_research_em.md
 ├── ashare_shareholders/         # 股东数据      ├── ashare_shareholders/
 │   ├── shareholder_data/        # 统一查询      │   ├── shareholder_data_em.md
-│   └── shareholder_behavior/    # 股东行为      │   └── shareholder_behavior_em.md
+│   ├── shareholder_behavior/    # 股东行为      │   ├── shareholder_behavior_em.md
+│   └── shareholder_top10/       # 十大股东      │   └── shareholder_top10_em.md
 ├── ashare_pledge/               # 股权质押      ├── ashare_pledge/
 │   └── pledge_data/             # 统一查询      │   └── pledge_data_em.md
 ├── ashare_notices/              # A 股公告      ├── ashare_notices/
@@ -100,6 +105,7 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 │   └── index_fund_flow/        # 大盘指数资金流│   └── index_fund_flow_em.md
 ├── hk_market/                  # 港股市场      ├── hk_market/
 │   ├── hk_stock_list/          # 港股列表      │   ├── hk_stock_list_em.md
+│   ├── hk_stock_list_full/     # 港股全字段列表│   ├── hk_stock_list_full_em.md
 │   ├── hk_hot_rank/            # 港股人气榜    │   ├── hk_hot_rank_em.md
 │   ├── hk_profile/             # 港股资料      │   ├── hk_profile_em.md
 │   ├── hk_comparison/          # 港股同行比较  │   ├── hk_comparison_em.md

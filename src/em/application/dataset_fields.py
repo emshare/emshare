@@ -2690,3 +2690,51 @@ DATASETS.update(
         "us_pink_spot_em": (Dataset("all", None, _US_PINK_SPOT_FIELDS),),
     }
 )
+
+_SHAREHOLDER_TOP10_BASE_FIELDS = (
+    DatasetField("secucode", "SECUCODE", "—", "带市场后缀的证券代码"),
+    DatasetField("code", "SECURITY_CODE", "—", "6 位股票代码"),
+    DatasetField("report_date", "END_DATE", "—", "报告期"),
+    DatasetField("rank", "HOLDER_RANK", "名", "股东名次"),
+    DatasetField("holder_name", "HOLDER_NAME", "—", "股东名称"),
+)
+
+_SHAREHOLDER_TOP10_SHARED_FIELDS = (
+    DatasetField("share_type", "SHARES_TYPE", "—", "股份类型"),
+    DatasetField("shares", "HOLD_NUM", "股", "持股数量"),
+)
+
+_SHAREHOLDER_TOP10_TAIL_FIELDS = (
+    DatasetField(
+        "shares_change", "HOLD_NUM_CHANGE", "—", "增减（上游文本：不变 / 新进 / 数字字符串）"
+    ),
+    DatasetField("shares_change_pct", "CHANGE_RATIO", "%", "变动比率"),
+)
+
+DATASETS.update(
+    {
+        "shareholder_top10_em": (
+            Dataset(
+                "holding",
+                "PageSDGD",
+                (
+                    *_SHAREHOLDER_TOP10_BASE_FIELDS,
+                    *_SHAREHOLDER_TOP10_SHARED_FIELDS,
+                    DatasetField("shares_ratio", "HOLD_NUM_RATIO", "%", "占总股本持股比例"),
+                    *_SHAREHOLDER_TOP10_TAIL_FIELDS,
+                ),
+            ),
+            Dataset(
+                "free_holding",
+                "PageSDLTGD",
+                (
+                    *_SHAREHOLDER_TOP10_BASE_FIELDS,
+                    DatasetField("holder_type", "HOLDER_TYPE", "—", "股东性质"),
+                    *_SHAREHOLDER_TOP10_SHARED_FIELDS,
+                    DatasetField("shares_ratio", "FREE_HOLDNUM_RATIO", "%", "占总流通股本持股比例"),
+                    *_SHAREHOLDER_TOP10_TAIL_FIELDS,
+                ),
+            ),
+        ),
+    }
+)

@@ -10,15 +10,22 @@ from em.domain.models import (
     Board,
     BoardChange,
     BoardChangesPage,
+    BoardConstituent,
+    BoardConstituentPage,
     BoardFundFlow,
     BoardFundFlowSeries,
+    BoardListFullItem,
+    BoardListFullPage,
     BoardListPage,
+    BoardSpot,
     ChangeTypeCount,
     FundFlow,
     FundFlowSeries,
     FundListPage,
     FundQuote,
     HkQuote,
+    HkStockListFullItem,
+    HkStockListFullPage,
     HkStockListPage,
     HsgtFundMinPoint,
     HsgtFundMinSeries,
@@ -37,6 +44,8 @@ from em.domain.models import (
     StockChange,
     StockChangesPage,
     StockInfo,
+    StockListFullItem,
+    StockListFullPage,
     Trend,
     TrendSeries,
     UsKline,
@@ -79,6 +88,36 @@ def parse_jsonp(text: str) -> dict[str, Any] | None:
 def is_ok(data: dict[str, Any] | None) -> bool:
     """接口响应是否成功（rc == 0）。"""
     return data is not None and data.get("rc") == 0
+
+
+def is_clist_empty(data: dict[str, Any] | None) -> bool:
+    """clist 查询无结果 / 超出页码：上游返回 ``rc=102`` 且 ``data=null``。
+
+    常见于请求页码超过总页数或板块代码在 clist 中无匹配；应视为空结果，
+    不能按协议失败反复换 IP 重试。
+    """
+    return isinstance(data, dict) and data.get("rc") == 102 and data.get("data") is None
+
+
+def _clist_total_and_rows(data: dict[str, Any], subject: str) -> tuple[int, list[Any]]:
+    """校验 clist 响应 data/total/diff 结构并返回 (total, rows)。"""
+    block = data.get("data")
+    if block is None:
+        return 0, []
+    if not isinstance(block, dict):
+        raise InvalidContentError(f"{subject}响应 data 不是对象")
+    rows = block.get("diff")
+    if rows is None:
+        rows = []
+    if not isinstance(rows, list):
+        raise InvalidContentError(f"{subject}响应 diff 不是列表")
+    if any(not isinstance(row, dict) for row in rows):
+        raise InvalidContentError(f"{subject}响应 diff 含非对象行")
+    try:
+        total = int(block.get("total") or 0)
+    except (TypeError, ValueError) as exc:
+        raise InvalidContentError(f"{subject}响应 total 不是整数") from exc
+    return total, rows
 
 
 def to_quote_page(data: dict[str, Any], flow_field: str = "f62") -> QuotePage:
@@ -423,7 +462,7 @@ def _to_board(item: dict[str, Any]) -> Board:
         price=scaled(item.get("f2")),
         change_pct=scaled(item.get("f3")),
         change=scaled(item.get("f4")),
-        turnover=as_float(item.get("f20")),
+        total_market_cap=as_float(item.get("f20")),
         turnover_rate=scaled(item.get("f8")),
         up_count=_to_int(item.get("f104")),
         down_count=_to_int(item.get("f105")),
@@ -673,6 +712,180 @@ def is_security_not_found(data: dict[str, Any] | None) -> bool:
         isinstance(data, dict)
         and data.get("rc") in config.STOCK_NOT_FOUND_RCS
         and data.get("data") is None
+    )
+
+
+def to_stock_list_full_page(
+    data: dict[str, Any], page: int = 1, page_size: int = 20
+) -> StockListFullPage:
+    """把 clist A 股实时列表完整响应映射为 ``StockListFullPage``。
+
+    ``fltt=2`` 时价格、涨跌幅、估值与市值均为原值；成交量（f5）单位为手、成交额（f6）为元。
+    序号按请求页码与页内位置连续编号（从 1 起）。
+    """
+    total, rows = _clist_total_and_rows(data, "A 股列表")
+    offset = (page - 1) * page_size
+    items = tuple(
+        _to_stock_list_full(item, offset + index) for index, item in enumerate(rows, start=1)
+    )
+    return StockListFullPage(total=total, items=items)
+
+
+def _to_stock_list_full(item: dict[str, Any], sequence: int) -> StockListFullItem:
+    return StockListFullItem(
+        sequence=sequence,
+        code=str(item.get("f12") or ""),
+        name=str(item.get("f14") or ""),
+        price=as_float(item.get("f2")),
+        change_pct=as_float(item.get("f3")),
+        change=as_float(item.get("f4")),
+        volume=as_float(item.get("f5")),
+        turnover=as_float(item.get("f6")),
+        amplitude=as_float(item.get("f7")),
+        high=as_float(item.get("f15")),
+        low=as_float(item.get("f16")),
+        open=as_float(item.get("f17")),
+        pre_close=as_float(item.get("f18")),
+        volume_ratio=as_float(item.get("f10")),
+        turnover_rate=as_float(item.get("f8")),
+        pe_dynamic=as_float(item.get("f9")),
+        pb=as_float(item.get("f23")),
+        total_market_cap=as_float(item.get("f20")),
+        float_market_cap=as_float(item.get("f21")),
+        speed=as_float(item.get("f22")),
+        change_5min=as_float(item.get("f11")),
+        change_60d=as_float(item.get("f24")),
+        change_ytd=as_float(item.get("f25")),
+    )
+
+
+def to_hk_stock_list_full_page(
+    data: dict[str, Any], page: int = 1, page_size: int = 20
+) -> HkStockListFullPage:
+    """把 clist 港股实时列表完整响应映射为 ``HkStockListFullPage``。
+
+    ``fltt=2`` 时价格为港元原值；成交量（f5）单位为股、成交额（f6）为港元。
+    序号按请求页码与页内位置连续编号（从 1 起）。
+    """
+    total, rows = _clist_total_and_rows(data, "港股列表")
+    offset = (page - 1) * page_size
+    items = tuple(
+        _to_hk_stock_list_full(item, offset + index) for index, item in enumerate(rows, start=1)
+    )
+    return HkStockListFullPage(total=total, items=items)
+
+
+def _to_hk_stock_list_full(item: dict[str, Any], sequence: int) -> HkStockListFullItem:
+    return HkStockListFullItem(
+        sequence=sequence,
+        code=str(item.get("f12") or ""),
+        name=str(item.get("f14") or ""),
+        price=as_float(item.get("f2")),
+        change=as_float(item.get("f4")),
+        change_pct=as_float(item.get("f3")),
+        open=as_float(item.get("f17")),
+        high=as_float(item.get("f15")),
+        low=as_float(item.get("f16")),
+        pre_close=as_float(item.get("f18")),
+        volume=as_float(item.get("f5")),
+        turnover=as_float(item.get("f6")),
+    )
+
+
+def to_board_list_full_page(
+    data: dict[str, Any], page: int = 1, page_size: int = 20
+) -> BoardListFullPage:
+    """把 clist 板块列表完整响应映射为 ``BoardListFullPage``。
+
+    本请求固定 ``fltt=2``，价格与涨跌幅为原值；f20 为总市值（元）。
+    排名按请求页码与页内位置连续编号（从 1 起）。
+    """
+    total, rows = _clist_total_and_rows(data, "板块列表")
+    offset = (page - 1) * page_size
+    items = tuple(
+        _to_board_list_full(item, offset + index) for index, item in enumerate(rows, start=1)
+    )
+    return BoardListFullPage(total=total, items=items)
+
+
+def _to_board_list_full(item: dict[str, Any], sequence: int) -> BoardListFullItem:
+    return BoardListFullItem(
+        sequence=sequence,
+        name=str(item.get("f14") or ""),
+        code=str(item.get("f12") or ""),
+        price=as_float(item.get("f2")),
+        change=as_float(item.get("f4")),
+        change_pct=as_float(item.get("f3")),
+        total_market_cap=as_float(item.get("f20")),
+        turnover_rate=as_float(item.get("f8")),
+        up_count=_to_int(item.get("f104")),
+        down_count=_to_int(item.get("f105")),
+        leader_name=str(item.get("f128") or "") or None,
+        leader_change_pct=as_float(item.get("f136")),
+        leader_code=str(item.get("f140") or "") or None,
+    )
+
+
+def to_board_constituent_full_page(
+    data: dict[str, Any], page: int = 1, page_size: int = 20
+) -> BoardConstituentPage:
+    """把 clist 板块成分响应映射为 ``BoardConstituentPage``。
+
+    本请求固定 ``fltt=2``，价格与估值均为原值；成交量（f5）单位为手、成交额（f6）为元。
+    序号按请求页码与页内位置连续编号（从 1 起）。
+    """
+    total, rows = _clist_total_and_rows(data, "板块成分")
+    offset = (page - 1) * page_size
+    items = tuple(
+        _to_board_constituent(item, offset + index) for index, item in enumerate(rows, start=1)
+    )
+    return BoardConstituentPage(total=total, items=items)
+
+
+def _to_board_constituent(item: dict[str, Any], sequence: int) -> BoardConstituent:
+    return BoardConstituent(
+        sequence=sequence,
+        code=str(item.get("f12") or ""),
+        name=str(item.get("f14") or ""),
+        price=as_float(item.get("f2")),
+        change_pct=as_float(item.get("f3")),
+        change=as_float(item.get("f4")),
+        volume=as_float(item.get("f5")),
+        turnover=as_float(item.get("f6")),
+        amplitude=as_float(item.get("f7")),
+        high=as_float(item.get("f15")),
+        low=as_float(item.get("f16")),
+        open=as_float(item.get("f17")),
+        pre_close=as_float(item.get("f18")),
+        turnover_rate=as_float(item.get("f8")),
+        pe_dynamic=as_float(item.get("f9")),
+        pb=as_float(item.get("f23")),
+        main_net_inflow=as_float(item.get("f62")),
+    )
+
+
+def to_board_spot(data: dict[str, Any], code: str | None = None) -> BoardSpot:
+    """把 ``stock/get`` 单板块响应映射为 ``BoardSpot``。
+
+    ``fltt=1`` 时点位、涨跌幅、振幅、换手率与涨跌额放大 100 倍，按 100 还原；
+    成交量（手）与成交额（元）为上游原值。
+    """
+    item = data.get("data")
+    if not isinstance(item, dict):
+        raise InvalidContentError(f"板块行情响应缺少 data：rc={data.get('rc')!r}")
+    return BoardSpot(
+        code=str(item.get("f57") or code or ""),
+        name=str(item.get("f58") or ""),
+        price=scaled(item.get("f43"), 100),
+        high=scaled(item.get("f44"), 100),
+        low=scaled(item.get("f45"), 100),
+        open=scaled(item.get("f46"), 100),
+        volume=as_float(item.get("f47")),
+        turnover=as_float(item.get("f48")),
+        change_pct=scaled(item.get("f170"), 100),
+        amplitude=scaled(item.get("f171"), 100),
+        turnover_rate=scaled(item.get("f168"), 100),
+        change=scaled(item.get("f169"), 100),
     )
 
 

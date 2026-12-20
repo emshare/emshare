@@ -2,7 +2,7 @@
 
 > 目录结构：[directory_tree.md](./directory_tree.md)
 
-当前已注册 **96 个取数入口及其 96 个 DataFrame 包装**。股东、质押、沪深港通、分红和限售股解禁的统一入口通过 `dataset` 选择数据集；以下列出本包当前提供的入口。
+当前已注册 **102 个取数入口及其 102 个 DataFrame 包装**。股东、质押、沪深港通、分红和限售股解禁的统一入口通过 `dataset` 选择数据集；以下列出本包当前提供的入口。
 
 ## 接口一览表
 
@@ -20,6 +20,14 @@
 
 - 详情：[stock_list_em.md](./ashare_stocks/stock_list_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_stocks/stock_list/stock_list_em.py`
+
+
+### `A 股全字段实时列表`
+接口：`stock_list_full_em`, `df_stock_list_full_em`->（DataFrame版）
+描述：A 股实时列表完整上游列（序号、估值、市值、涨速与多周期涨跌幅，支持市场范围筛选）
+
+- 详情：[stock_list_full_em.md](./ashare_stocks/stock_list_full_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_stocks/stock_list_full/stock_list_full_em.py`
 
 
 ### `板块（行业 / 概念 / 地域）历史 K 线`
@@ -126,12 +134,36 @@
 - 源码：`src/em/channels/eastmoney/ashare_boards/board_constituent/board_constituent_em.py`
 
 
+### `板块成分股完整行情`
+接口：`board_constituent_full_em`, `df_board_constituent_full_em`->（DataFrame版）
+描述：板块成分股完整行情（含成交量、振幅、开高低收、市盈率、市净率与主力净流入）
+
+- 详情：[board_constituent_full_em.md](./ashare_boards/board_constituent_full_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_boards/board_constituent_full/board_constituent_full_em.py`
+
+
 ### `板块列表（行业 / 概念 / 地域）`
 接口：`board_industry_list_em`, `df_board_industry_list_em`->（DataFrame版）
 描述：板块列表（行业/概念/地域，行业支持一/二/三级，含上涨下跌家数与领涨领跌股）
 
 - 详情：[board_industry_list_em.md](./ashare_boards/board_industry_list_em.md)
 - 源码：`src/em/channels/eastmoney/ashare_boards/board_industry_list/board_industry_list_em.py`
+
+
+### `板块列表完整上游列`
+接口：`board_list_full_em`, `df_board_list_full_em`->（DataFrame版）
+描述：板块列表完整上游列（排名、总市值、换手率、涨跌家数与领涨股）
+
+- 详情：[board_list_full_em.md](./ashare_boards/board_list_full_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_boards/board_list_full/board_list_full_em.py`
+
+
+### `单板块实时指标`
+接口：`board_spot_em`, `df_board_spot_em`->（DataFrame版）
+描述：单板块完整实时指标（开高低、成交量额、涨跌幅、振幅、换手率与涨跌额）
+
+- 详情：[board_spot_em.md](./ashare_boards/board_spot_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_boards/board_spot/board_spot_em.py`
 
 
 ### `涨跌停股池`
@@ -534,6 +566,14 @@
 - 源码：`src/em/channels/eastmoney/ashare_shareholders/shareholder_data/shareholder_data_em.py`
 
 
+### `F10 十大股东`
+接口：`shareholder_top10_em`, `df_shareholder_top10_em`->（DataFrame版）
+描述：F10 单股十大股东与十大流通股东；按 6 位 A 股代码与季末报告期查询
+
+- 详情：[shareholder_top10_em.md](./ashare_shareholders/shareholder_top10_em.md)
+- 源码：`src/em/channels/eastmoney/ashare_shareholders/shareholder_top10/shareholder_top10_em.py`
+
+
 ### `股权质押统一查询`
 接口：`pledge_data_em`, `df_pledge_data_em`->（DataFrame版）
 描述：股权质押市场概况、上市公司质押比例、明细、行业和机构分布；由 dataset 选择报表，日期留空取最近交易日
@@ -716,6 +756,14 @@
 
 - 详情：[hk_stock_list_em.md](./hk_market/hk_stock_list_em.md)
 - 源码：`src/em/channels/eastmoney/hk_market/hk_stock_list/hk_stock_list_em.py`
+
+
+### `港股全字段实时列表`
+接口：`hk_stock_list_full_em`, `df_hk_stock_list_full_em`->（DataFrame版）
+描述：港股实时列表完整上游列（序号、代码、名称、最新价、涨跌、开高低收、成交量与成交额）
+
+- 详情：[hk_stock_list_full_em.md](./hk_market/hk_stock_list_full_em.md)
+- 源码：`src/em/channels/eastmoney/hk_market/hk_stock_list_full/hk_stock_list_full_em.py`
 
 
 ### `知名美股行情`

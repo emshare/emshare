@@ -35,8 +35,11 @@ from em.application.dataframe import (
     to_block_trade_stock_daily_dataframe,
     to_block_trade_stock_stats_dataframe,
     to_board_changes_dataframe,
+    to_board_constituent_full_dataframe,
     to_board_fund_flow_dataframe,
     to_board_list_dataframe,
+    to_board_list_full_dataframe,
+    to_board_spot_dataframe,
     to_cash_flow_statement_dataframe,
     to_data_record_dataframe,
     to_dataframe,
@@ -53,6 +56,7 @@ from em.application.dataframe import (
     to_hk_hot_rank_dataframe,
     to_hk_profile_dataframe,
     to_hk_stock_list_dataframe,
+    to_hk_stock_list_full_dataframe,
     to_income_statement_dataframe,
     to_index_list_dataframe,
     to_institution_research_dataframe,
@@ -60,6 +64,7 @@ from em.application.dataframe import (
     to_limit_pool_dataframe,
     to_shareholder_behavior_dataframe,
     to_shareholder_data_dataframe,
+    to_shareholder_top10_dataframe,
     to_stock_a_stop_dataframe,
     to_stock_ab_comparison_dataframe,
     to_stock_account_dataframe,
@@ -83,6 +88,7 @@ from em.application.dataframe import (
     to_stock_info_dataframe,
     to_stock_intraday_dataframe,
     to_stock_issuance_dataframe,
+    to_stock_list_full_dataframe,
     to_stock_news_dataframe,
     to_stock_notices_dataframe,
     to_stock_peer_comparison_dataframe,
@@ -231,8 +237,11 @@ from em.domain.models import (
     BlockTradeStockDaily,
     BlockTradeStockStats,
     BoardChangesPage,
+    BoardConstituentPage,
     BoardFundFlowSeries,
+    BoardListFullPage,
     BoardListPage,
+    BoardSpot,
     CashFlowStatement,
     ChipDistributionSeries,
     DataRecordPage,
@@ -242,6 +251,7 @@ from em.domain.models import (
     EarningsSchedule,
     FundFlowSeries,
     FundListPage,
+    HkStockListFullPage,
     HkStockListPage,
     HsgtFundMinSeries,
     IncomeStatement,
@@ -255,6 +265,7 @@ from em.domain.models import (
     StockBidAsk,
     StockChangesPage,
     StockInfo,
+    StockListFullPage,
     StockNotice,
     TrendSeries,
     UsKlineSeries,
@@ -279,10 +290,12 @@ from em.domain.queries import (
     BlockTradeStockDailyQuery,
     BlockTradeStockStatsQuery,
     BoardChangesQuery,
+    BoardConstituentFullQuery,
     BoardFundFlowQuery,
     BoardKlineQuery,
     BoardListQuery,
     BoardQuery,
+    BoardSpotQuery,
     CashFlowStatementQuery,
     ChipDistributionQuery,
     EarningsExpressQuery,
@@ -298,6 +311,7 @@ from em.domain.queries import (
     HkFinancialReportQuery,
     HkHotRankQuery,
     HkProfileQuery,
+    HkStockListFullQuery,
     HkStockListQuery,
     HsgtFundMinQuery,
     HsgtHkSpotQuery,
@@ -312,6 +326,7 @@ from em.domain.queries import (
     PreMinTrendQuery,
     ShareholderBehaviorQuery,
     ShareholderQuery,
+    ShareholderTop10Query,
     StockAbComparisonQuery,
     StockAccountQuery,
     StockAhSpotQuery,
@@ -333,6 +348,7 @@ from em.domain.queries import (
     StockIncomeStatementQuery,
     StockInfoQuery,
     StockIssuanceQuery,
+    StockListFullQuery,
     StockNewsQuery,
     StockNoticeQuery,
     StockPeerComparisonQuery,
@@ -529,6 +545,103 @@ def board_constituent_em(
     source = registry.EastMoneySource(client)
     request = registry.board_constituent_request(query)
     return source.fetch_page(request, registry.flow_field(query))
+
+
+def board_list_full_em(
+    query: BoardListQuery | None = None, settings: Settings | None = None
+) -> BoardListFullPage:
+    """抓取板块列表完整上游列（单页，默认 20 条/页，上限 100）。"""
+    query = query or BoardListQuery()
+    client = _build_client(settings or Settings.from_env())
+    source = registry.EastMoneySource(client)
+    return source.fetch_board_list_full(registry.board_list_full_request(query))
+
+
+def df_board_list_full_em(
+    query: BoardListQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``board_list_full_em`` 的 DataFrame 版（完整中文列，空页保留列）。"""
+    query = query or BoardListQuery()
+    return to_board_list_full_dataframe(board_list_full_em(query, settings), columns)
+
+
+def board_constituent_full_em(
+    query: BoardConstituentFullQuery | None = None, settings: Settings | None = None
+) -> BoardConstituentPage:
+    """抓取板块成分股完整行情（单页，默认 20 条/页，上限 100）。"""
+    query = query or BoardConstituentFullQuery()
+    client = _build_client(settings or Settings.from_env())
+    source = registry.EastMoneySource(client)
+    return source.fetch_board_constituent_full(registry.board_constituent_full_request(query))
+
+
+def df_board_constituent_full_em(
+    query: BoardConstituentFullQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``board_constituent_full_em`` 的 DataFrame 版（完整中文列，空页保留列）。"""
+    query = query or BoardConstituentFullQuery()
+    return to_board_constituent_full_dataframe(board_constituent_full_em(query, settings), columns)
+
+
+def board_spot_em(
+    query: BoardSpotQuery | None = None, settings: Settings | None = None
+) -> BoardSpot:
+    """抓取单板块完整实时指标，返回 ``BoardSpot``；板块不存在抛 ``SecurityNotFoundError``。"""
+    query = query or BoardSpotQuery()
+    client = _build_client(settings or Settings.from_env())
+    source = registry.EastMoneySource(client)
+    return source.fetch_board_spot(registry.board_spot_request(query))
+
+
+def df_board_spot_em(
+    query: BoardSpotQuery | None = None, settings: Settings | None = None
+) -> pd.DataFrame:
+    """``board_spot_em`` 的 DataFrame 版（上游常用风格 ``item`` / ``value`` 纵表）。"""
+    return to_board_spot_dataframe(board_spot_em(query, settings))
+
+
+def stock_list_full_em(
+    query: StockListFullQuery | None = None, settings: Settings | None = None
+) -> StockListFullPage:
+    """抓取 A 股全字段实时列表（单页，默认 20 条/页，上限 100）。"""
+    query = query or StockListFullQuery()
+    client = _build_client(settings or Settings.from_env())
+    source = registry.EastMoneySource(client)
+    return source.fetch_stock_list_full(registry.stock_list_full_request(query))
+
+
+def df_stock_list_full_em(
+    query: StockListFullQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``stock_list_full_em`` 的 DataFrame 版（完整中文列，空页保留列）。"""
+    query = query or StockListFullQuery()
+    return to_stock_list_full_dataframe(stock_list_full_em(query, settings), columns)
+
+
+def hk_stock_list_full_em(
+    query: HkStockListFullQuery | None = None, settings: Settings | None = None
+) -> HkStockListFullPage:
+    """抓取港股全字段实时列表（单页，默认 20 条/页，上限 100）。"""
+    query = query or HkStockListFullQuery()
+    client = _build_client(settings or Settings.from_env())
+    source = registry.EastMoneySource(client)
+    return source.fetch_hk_stock_list_full(registry.hk_stock_list_full_request(query))
+
+
+def df_hk_stock_list_full_em(
+    query: HkStockListFullQuery | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``hk_stock_list_full_em`` 的 DataFrame 版（完整中文列，空页保留列）。"""
+    query = query or HkStockListFullQuery()
+    return to_hk_stock_list_full_dataframe(hk_stock_list_full_em(query, settings), columns)
 
 
 def stock_list_em(query: MarketQuery | None = None, settings: Settings | None = None) -> QuotePage:
@@ -2097,6 +2210,27 @@ def df_shareholder_data_em(
     query = query or ShareholderQuery()
     return to_shareholder_data_dataframe(
         shareholder_data_em(query, settings), query.dataset, columns
+    )
+
+
+def shareholder_top10_em(
+    query: ShareholderTop10Query | None = None, settings: Settings | None = None
+) -> DataRecordPage:
+    """查询 F10 单股十大股东或十大流通股东。"""
+    query = query or ShareholderTop10Query()
+    source = registry.EastMoneySource(_build_client(settings or Settings.from_env()))
+    return source.fetch_shareholder_top10(registry.shareholder_top10_request(query))
+
+
+def df_shareholder_top10_em(
+    query: ShareholderTop10Query | None = None,
+    settings: Settings | None = None,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """``shareholder_top10_em`` 的 DataFrame 版，按 dataset 输出完整中文列。"""
+    query = query or ShareholderTop10Query()
+    return to_shareholder_top10_dataframe(
+        shareholder_top10_em(query, settings), query.dataset, columns
     )
 
 

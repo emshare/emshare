@@ -1,0 +1,187 @@
+{
+  "_provenance": {
+    "source": "EastMoney clist",
+    "transport": "emshare HttpClient and EastMoneySource",
+    "capture_tool": "tools/capture_board_list_full.py",
+    "captured_at": "2026-12-20T07:57:50Z",
+    "sample_rule": "Actual upstream response captured live; full response and request retained."
+  },
+  "board_list_concept": {
+    "query": {
+      "board_type": "concept",
+      "level": "1",
+      "sort": "f3",
+      "page": 1,
+      "size": 3
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "url": "https://push2.eastmoney.com/api/qt/clist/get",
+        "params": {
+          "np": "1",
+          "fltt": "2",
+          "invt": "2",
+          "fs": "m:90+t:3+f:!50",
+          "fields": "f12,f14,f2,f3,f4,f8,f20,f104,f105,f128,f136,f140",
+          "fid": "f3",
+          "pn": "1",
+          "pz": "3",
+          "po": "1",
+          "dect": "1",
+          "ut": "fa5fd1943c7b386f172d6893dbfba10b",
+          "wbp2u": "|0|0|0|web"
+        },
+        "response": {
+          "rc": 0,
+          "rt": 6,
+          "svr": 181669429,
+          "lt": 1,
+          "full": 1,
+          "dlmkts": "",
+          "dsc": "0",
+          "data": {
+            "total": 576,
+            "diff": [
+              {
+                "f2": 71164.43,
+                "f3": 4.97,
+                "f4": 3371.97,
+                "f8": 17.59,
+                "f12": "BK1645",
+                "f14": "昨日打二板以上表现",
+                "f20": 26362265000,
+                "f104": 2,
+                "f105": 0,
+                "f128": "首开股份",
+                "f140": "600376",
+                "f141": 1,
+                "f136": 6.59
+              },
+              {
+                "f2": 825.83,
+                "f3": 3.09,
+                "f4": 24.73,
+                "f8": 1.21,
+                "f12": "BK1765",
+                "f14": "自由贸易港",
+                "f20": 599242928000,
+                "f104": 22,
+                "f105": 4,
+                "f128": "海汽集团",
+                "f140": "603069",
+                "f141": 1,
+                "f136": 9.99
+              },
+              {
+                "f2": 392.09,
+                "f3": 2.93,
+                "f4": 11.15,
+                "f8": 14.9,
+                "f12": "BK1051",
+                "f14": "昨日连板_含一字",
+                "f20": 110430468000,
+                "f104": 5,
+                "f105": 3,
+                "f128": "国光电器",
+                "f140": "002045",
+                "f141": 0,
+                "f136": 9.97
+              }
+            ]
+          }
+        },
+        "response_sha256": "9bcf3410590420c85b427fde3c43f293fae0302f52033172d1154674cfe19c9f"
+      }
+    ]
+  },
+  "board_list_industry": {
+    "query": {
+      "board_type": "industry",
+      "level": "1",
+      "sort": "f3",
+      "page": 1,
+      "size": 3
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "url": "https://push2.eastmoney.com/api/qt/clist/get",
+        "params": {
+          "np": "1",
+          "fltt": "2",
+          "invt": "2",
+          "fs": "m:90+s:2+f:!50",
+          "fields": "f12,f14,f2,f3,f4,f8,f20,f104,f105,f128,f136,f140",
+          "fid": "f3",
+          "pn": "1",
+          "pz": "3",
+          "po": "1",
+          "dect": "1",
+          "ut": "fa5fd1943c7b386f172d6893dbfba10b",
+          "wbp2u": "|0|0|0|web"
+        },
+        "response": {
+          "rc": 0,
+          "rt": 6,
+          "svr": 180606388,
+          "lt": 1,
+          "full": 1,
+          "dlmkts": "",
+          "dsc": "0",
+          "data": {
+            "total": 31,
+            "diff": [
+              {
+                "f2": 8482.18,
+                "f3": 1.09,
+                "f4": 91.58,
+                "f8": 1.11,
+                "f12": "BK0427",
+                "f14": "公用事业",
+                "f20": 4119780176000,
+                "f104": 104,
+                "f105": 29,
+                "f128": "露笑科技",
+                "f140": "002617",
+                "f141": 0,
+                "f136": 10.04
+              },
+              {
+                "f2": 2319.98,
+                "f3": 0.8,
+                "f4": 18.52,
+                "f8": 0.69,
+                "f12": "BK1210",
+                "f14": "交通运输",
+                "f20": 3267601952000,
+                "f104": 88,
+                "f105": 33,
+                "f128": "海汽集团",
+                "f140": "603069",
+                "f141": 1,
+                "f136": 9.99
+              },
+              {
+                "f2": 3772.4,
+                "f3": 0.34,
+                "f4": 12.95,
+                "f8": 2.88,
+                "f12": "BK1214",
+                "f14": "社会服务",
+                "f20": 482409712000,
+                "f104": 52,
+                "f105": 41,
+                "f128": "凯撒旅业",
+                "f140": "000796",
+                "f141": 0,
+                "f136": 10.1
+              }
+            ]
+          }
+        },
+        "response_sha256": "0a493a704e1acdc14f4a042c88a71ec76858f1a7fcec026e7ad70c40bd931118"
+      }
+    ]
+  }
+}

@@ -185,6 +185,7 @@ from em import (
 | --- | --- | --- | --- |
 | 沪深京 A 股全市场快照（全量翻页） | [stock_list_all_em.md](./ashare_stocks/stock_list_all_em.md) | `channels/eastmoney/ashare_stocks/stock_list/stock_list_em.py` | `stock_list_all_em` / `df_stock_list_all_em` |
 | 沪深京 A 股全市场列表 | [stock_list_em.md](./ashare_stocks/stock_list_em.md) | `channels/eastmoney/ashare_stocks/stock_list/stock_list_em.py` | `stock_list_em` / `df_stock_list_em` |
+| A 股全字段实时列表 | [stock_list_full_em.md](./ashare_stocks/stock_list_full_em.md) | `channels/eastmoney/ashare_stocks/stock_list_full/stock_list_full_em.py` | `stock_list_full_em` / `df_stock_list_full_em` |
 | 板块（行业 / 概念 / 地域）历史 K 线 | [board_kline_em.md](./ashare_boards/board_kline_em.md) | `channels/eastmoney/ashare_boards/board_kline/board_kline_em.py` | `board_kline_em` / `df_board_kline_em` |
 | 历史 K 线 | [stock_kline_em.md](./ashare_stocks/stock_kline_em.md) | `channels/eastmoney/ashare_stocks/stock_kline/stock_kline_em.py` | `stock_kline_em` / `df_stock_kline_em` |
 | 当日逐笔成交 | [stock_intraday_em.md](./ashare_stocks/stock_intraday_em.md) | `channels/eastmoney/ashare_stocks/stock_intraday/stock_intraday_em.py` | `stock_intraday_em` / `df_stock_intraday_em` |
@@ -198,7 +199,10 @@ from em import (
 | 个股资金流排行 | [stock_fund_flow_individual_rank_em.md](./ashare_stocks/stock_fund_flow_individual_rank_em.md) | `channels/eastmoney/ashare_stocks/stock_fund_flow/stock_fund_flow_em.py` | `stock_fund_flow_individual_rank_em` / `df_stock_fund_flow_individual_rank_em` |
 | 主力净流入排名 | [stock_fund_flow_main_em.md](./ashare_stocks/stock_fund_flow_main_em.md) | `channels/eastmoney/ashare_stocks/stock_fund_flow/stock_fund_flow_em.py` | `stock_fund_flow_main_em` / `df_stock_fund_flow_main_em` |
 | 板块成分股资金流 | [board_constituent_em.md](./ashare_boards/board_constituent_em.md) | `channels/eastmoney/ashare_boards/board_constituent/board_constituent_em.py` | `board_constituent_em` / `df_board_constituent_em` |
+| 板块成分股完整行情 | [board_constituent_full_em.md](./ashare_boards/board_constituent_full_em.md) | `channels/eastmoney/ashare_boards/board_constituent_full/board_constituent_full_em.py` | `board_constituent_full_em` / `df_board_constituent_full_em` |
 | 板块列表（行业 / 概念 / 地域） | [board_industry_list_em.md](./ashare_boards/board_industry_list_em.md) | `channels/eastmoney/ashare_boards/board_industry_list/board_industry_list_em.py` | `board_industry_list_em` / `df_board_industry_list_em` |
+| 板块列表完整上游列 | [board_list_full_em.md](./ashare_boards/board_list_full_em.md) | `channels/eastmoney/ashare_boards/board_list_full/board_list_full_em.py` | `board_list_full_em` / `df_board_list_full_em` |
+| 单板块实时指标 | [board_spot_em.md](./ashare_boards/board_spot_em.md) | `channels/eastmoney/ashare_boards/board_spot/board_spot_em.py` | `board_spot_em` / `df_board_spot_em` |
 | 涨跌停股池 | [stock_limit_pool_em.md](./ashare_stocks/stock_limit_pool_em.md) | `channels/eastmoney/ashare_stocks/stock_limit_pool/stock_limit_pool_em.py` | `stock_limit_pool_em` / `df_stock_limit_pool_em` |
 | 板块异动 | [board_changes_em.md](./ashare_boards/board_changes_em.md) | `channels/eastmoney/ashare_boards/board_changes/board_changes_em.py` | `board_changes_em` / `df_board_changes_em` |
 | 盘口异动 | [stock_changes_em.md](./ashare_stocks/stock_changes_em.md) | `channels/eastmoney/ashare_stocks/stock_changes/stock_changes_em.py` | `stock_changes_em` / `df_stock_changes_em` |
@@ -249,6 +253,7 @@ from em import (
 | 场内基金列表 | [fund_list_em.md](./fund_market/fund_list_em.md) | `channels/eastmoney/fund_market/fund_list/fund_list_em.py` | `fund_list_em` / `df_fund_list_em` |
 | 股东行为与董监高持股变动 | [shareholder_behavior_em.md](./ashare_shareholders/shareholder_behavior_em.md) | `channels/eastmoney/ashare_shareholders/shareholder_behavior/shareholder_behavior_em.py` | `shareholder_behavior_em` / `df_shareholder_behavior_em` |
 | 股东数据统一查询 | [shareholder_data_em.md](./ashare_shareholders/shareholder_data_em.md) | `channels/eastmoney/ashare_shareholders/shareholder_data/shareholder_data_em.py` | `shareholder_data_em` / `df_shareholder_data_em` |
+| F10 十大股东 | [shareholder_top10_em.md](./ashare_shareholders/shareholder_top10_em.md) | `channels/eastmoney/ashare_shareholders/shareholder_top10/shareholder_top10_em.py` | `shareholder_top10_em` / `df_shareholder_top10_em` |
 | 股权质押统一查询 | [pledge_data_em.md](./ashare_pledge/pledge_data_em.md) | `channels/eastmoney/ashare_pledge/pledge_data/pledge_data_em.py` | `pledge_data_em` / `df_pledge_data_em` |
 | 沪深港通统一查询 | [stock_connect_em.md](./stock_connect/stock_connect_em.md) | `channels/eastmoney/stock_connect/stock_connect_em.py` | `stock_connect_em` / `df_stock_connect_em` |
 | 沪深港通资金分时 | [stock_hsgt_fund_min_em.md](./stock_connect/stock_hsgt_fund_min_em.md) | `channels/eastmoney/stock_connect/stock_hsgt_fund_min/stock_hsgt_fund_min_em.py` | `stock_hsgt_fund_min_em` / `df_stock_hsgt_fund_min_em` |
@@ -272,6 +277,7 @@ from em import (
 | 港股个股人气榜 | [hk_hot_rank_em.md](./hk_market/hk_hot_rank_em.md) | `channels/eastmoney/hk_market/hk_hot_rank/hk_hot_rank_em.py` | `hk_hot_rank_em` / `df_hk_hot_rank_em` |
 | 港股资料与最新指标 | [hk_profile_em.md](./hk_market/hk_profile_em.md) | `channels/eastmoney/hk_market/hk_profile/hk_profile_em.py` | `hk_profile_em` / `df_hk_profile_em` |
 | 港股列表 | [hk_stock_list_em.md](./hk_market/hk_stock_list_em.md) | `channels/eastmoney/hk_market/hk_stock_list/hk_stock_list_em.py` | `hk_stock_list_em` / `df_hk_stock_list_em` |
+| 港股全字段实时列表 | [hk_stock_list_full_em.md](./hk_market/hk_stock_list_full_em.md) | `channels/eastmoney/hk_market/hk_stock_list_full/hk_stock_list_full_em.py` | `hk_stock_list_full_em` / `df_hk_stock_list_full_em` |
 | 知名美股行情 | [us_famous_spot_em.md](./us_market/us_famous_spot_em.md) | `channels/eastmoney/us_market/us_famous_spot/us_famous_spot_em.py` | `us_famous_spot_em` / `df_us_famous_spot_em` |
 | 美股历史主要指标 | [us_financial_indicator_em.md](./us_market/us_financial_indicator_em.md) | `channels/eastmoney/us_market/us_financial_indicator/us_financial_indicator_em.py` | `us_financial_indicator_em` / `df_us_financial_indicator_em` |
 | 美股三表 | [us_financial_report_em.md](./us_market/us_financial_report_em.md) | `channels/eastmoney/us_market/us_financial_report/us_financial_report_em.py` | `us_financial_report_em` / `df_us_financial_report_em` |
