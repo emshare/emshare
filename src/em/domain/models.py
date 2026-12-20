@@ -306,6 +306,8 @@ class Board:
 
     与个股 ``Quote`` 的差异：板块含上涨 / 下跌家数与领涨 / 领跌股，
     不含主力净流入（板块列表接口不返回资金流字段）。
+    ``turnover`` 为历史兼容字段：数据来自上游 ``f20``，实际含义是总市值而不是成交额；
+    新代码请使用 ``board_list_full_em`` 的 ``total_market_cap``。
     """
 
     code: str
@@ -313,7 +315,7 @@ class Board:
     price: Yuan = None  # 板块指数最新点位
     change_pct: Pct = None  # 涨跌幅
     change: Yuan = None  # 涨跌额
-    turnover: Yuan = None  # 成交额
+    turnover: Yuan = None  # 历史兼容字段：实际为上游 f20 总市值，不是成交额
     turnover_rate: Pct = None  # 换手率
     up_count: int | None = None  # 上涨家数
     down_count: int | None = None  # 下跌家数

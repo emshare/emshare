@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 - 新增 `shareholder_top10_em` / `df_shareholder_top10_em`：F10 单股十大股东与十大流通股东，按 6 位 A 股代码与季末报告期查询（`dataset="holding"` / `"free_holding"`），自动补 SH / SZ / BJ 市场前缀；返回最多前 10 名股东，保留全部 10 / 11 个字段与中文 DataFrame 列。
+- 文档澄清：旧 `board_industry_list_em` 的 `turnover` 字段（DataFrame 列「成交额」）实际取自上游 `f20` 总市值；为兼容既有调用暂不改名/改值，新代码请使用 `board_list_full_em` 的 `total_market_cap` / 「总市值」。
 - 新增 `board_spot_em` / `df_board_spot_em`：按 `BK` 板块代码查询单板块完整实时指标，保留代码、名称与最新/最高/最低/开盘/成交量/成交额/涨跌幅/振幅/换手率/涨跌额，DataFrame 输出 `item` / `value` 纵表。
 - 新增 `board_constituent_full_em` / `df_board_constituent_full_em`：板块成分股完整行情，包含成交量、振幅、开高低、昨收、市盈率-动态、市净率与主力净流入，并保留页内连续序号。
 - 新增 `board_list_full_em` / `df_board_list_full_em`：按上游完整列返回板块列表（排名、总市值、换手率、涨跌家数与领涨股），概念/行业/地域板块共用。

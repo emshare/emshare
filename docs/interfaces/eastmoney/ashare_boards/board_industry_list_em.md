@@ -14,6 +14,8 @@
 
 抓取东方财富板块列表，返回板块代码、板块名称、板块指数点位、涨跌幅、涨跌额、成交额、换手率、上涨家数、下跌家数、领涨股与领跌股。对应上游同类接口。走 `pushguest` 游客主机，无需登录。
 
+> **历史字段口径说明：** 输出字段 `turnover`（DataFrame 列「成交额」）历史上取自上游 `f20`，该字段实际为**总市值**（元）而非成交额。为保持既有调用与列名兼容，本接口暂不更名、不改值；新代码请使用 `board_list_full_em` 的 `total_market_cap`（DataFrame 列「总市值」）。
+
 `board_type` 区分三类板块：
 
 | `board_type` | fs 编码 | 说明 | 数量 |
@@ -27,7 +29,7 @@
 
 - 单页最多 100 条，二级行业（128）/ 三级行业（337）/ 概念板块（504）需翻页。
 - 上游对境外 IP 封禁，需经国内动态代理访问；本接口已内置代理池 + 自动换 IP 重试。
-- `sort` 为上游排序字段名（如 `f3` 涨跌幅、`f20` 成交额），传非法值上游按默认排序。
+- `sort` 为上游排序字段名（如 `f3` 涨跌幅、`f20` 总市值），传非法值上游按默认排序。
 
 ## 输入参数 `BoardListQuery`
 
@@ -48,7 +50,7 @@
 | `price` | `float \| None` | 元 | 板块指数最新点位 |
 | `change_pct` | `float \| None` | % | 涨跌幅 |
 | `change` | `float \| None` | 元 | 涨跌额 |
-| `turnover` | `float \| None` | 元 | 成交额 |
+| `turnover` | `float \| None` | 元 | 总市值（f20；历史字段名 turnover，非成交额；新代码建议用 board_list_full_em） |
 | `turnover_rate` | `float \| None` | % | 换手率 |
 | `up_count` | `int \| None` | — | 上涨家数 |
 | `down_count` | `int \| None` | — | 下跌家数 |
