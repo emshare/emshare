@@ -14,6 +14,8 @@ from em.domain.models import (
     BoardConstituentPage,
     BoardFundFlow,
     BoardFundFlowSeries,
+    BoardListFullItem,
+    BoardListFullPage,
     BoardListPage,
     BoardSpot,
     ChangeTypeCount,
@@ -676,6 +678,41 @@ def is_security_not_found(data: dict[str, Any] | None) -> bool:
         isinstance(data, dict)
         and data.get("rc") in config.STOCK_NOT_FOUND_RCS
         and data.get("data") is None
+    )
+
+
+def to_board_list_full_page(
+    data: dict[str, Any], page: int = 1, page_size: int = 20
+) -> BoardListFullPage:
+    """把 clist 板块列表完整响应映射为 ``BoardListFullPage``。
+
+    本请求固定 ``fltt=2``，价格与涨跌幅为原值；f20 为总市值（元）。
+    排名按请求页码与页内位置连续编号（从 1 起）。
+    """
+    block = data.get("data") or {}
+    rows = block.get("diff") or []
+    offset = (page - 1) * page_size
+    items = tuple(
+        _to_board_list_full(item, offset + index) for index, item in enumerate(rows, start=1)
+    )
+    return BoardListFullPage(total=int(block.get("total") or 0), items=items)
+
+
+def _to_board_list_full(item: dict[str, Any], sequence: int) -> BoardListFullItem:
+    return BoardListFullItem(
+        sequence=sequence,
+        name=str(item.get("f14", "")),
+        code=str(item.get("f12", "")),
+        price=as_float(item.get("f2")),
+        change=as_float(item.get("f4")),
+        change_pct=as_float(item.get("f3")),
+        total_market_cap=as_float(item.get("f20")),
+        turnover_rate=as_float(item.get("f8")),
+        up_count=_to_int(item.get("f104")),
+        down_count=_to_int(item.get("f105")),
+        leader_name=str(item.get("f128") or "") or None,
+        leader_change_pct=as_float(item.get("f136")),
+        leader_code=str(item.get("f140") or "") or None,
     )
 
 

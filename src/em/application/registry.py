@@ -68,6 +68,9 @@ from em.channels.eastmoney.ashare_boards.board_industry_list.board_industry_list
     board_industry_list_request,
 )
 from em.channels.eastmoney.ashare_boards.board_kline.board_kline_em import board_kline_request
+from em.channels.eastmoney.ashare_boards.board_list_full.board_list_full_em import (
+    board_list_full_request,
+)
 from em.channels.eastmoney.ashare_boards.board_spot.board_spot_em import board_spot_request
 from em.channels.eastmoney.ashare_company_analysis.stock_goodwill.stock_goodwill_em import (
     stock_goodwill_request,
@@ -275,6 +278,7 @@ __all__ = [
     "board_fund_flow_request",
     "board_industry_list_request",
     "board_kline_request",
+    "board_list_full_request",
     "board_spot_request",
     "cash_flow_statement_request",
     "company_type_request",

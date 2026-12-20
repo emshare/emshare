@@ -8,6 +8,9 @@ from em.channels.eastmoney import config
 from em.channels.eastmoney.ashare_boards.board_constituent_full.board_constituent_full_em import (
     fetch_board_constituent_full_request,
 )
+from em.channels.eastmoney.ashare_boards.board_list_full.board_list_full_em import (
+    fetch_board_list_full_request,
+)
 from em.channels.eastmoney.ashare_boards.board_spot.board_spot_em import (
     BoardSpotRequest,
     fetch_board_spot_request,
@@ -97,6 +100,7 @@ from em.domain.models import (
     BoardChangesPage,
     BoardConstituentPage,
     BoardFundFlowSeries,
+    BoardListFullPage,
     BoardListPage,
     BoardSpot,
     DataRecord,
@@ -217,6 +221,9 @@ class EastMoneySource:
 
     def fetch_board_constituent_full(self, request: ClistRequest) -> BoardConstituentPage:
         return fetch_board_constituent_full_request(self._client, request)
+
+    def fetch_board_list_full(self, request: ClistRequest) -> BoardListFullPage:
+        return fetch_board_list_full_request(self._client, request)
 
     def fetch_kline(self, request: KlineRequest) -> KlineSeries:
         # 全量序列（单请求无分页）：用更大的读预算，避免首轮就被判超时

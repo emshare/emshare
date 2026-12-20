@@ -297,6 +297,33 @@ class BoardListPage:
 
 
 @dataclass(frozen=True)
+class BoardListFullItem:
+    """板块列表完整上游列（clist fltt=2，顺序对齐上游同类接口）。"""
+
+    sequence: int
+    name: str
+    code: str
+    price: Point = None
+    change: Yuan = None
+    change_pct: Pct = None
+    total_market_cap: Yuan = None
+    turnover_rate: Pct = None
+    up_count: int | None = None
+    down_count: int | None = None
+    leader_name: str | None = None
+    leader_change_pct: Pct = None
+    leader_code: str | None = None
+
+
+@dataclass(frozen=True)
+class BoardListFullPage:
+    """一页板块列表完整结果。"""
+
+    total: int
+    items: tuple[BoardListFullItem, ...]
+
+
+@dataclass(frozen=True)
 class BoardConstituent:
     """单条板块成分股完整行情（clist fltt=2，单位见 domain.units）。"""
 

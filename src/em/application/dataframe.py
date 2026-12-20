@@ -34,6 +34,7 @@ from em.domain.models import (
     BoardChangesPage,
     BoardConstituentPage,
     BoardFundFlowSeries,
+    BoardListFullPage,
     BoardListPage,
     BoardSpot,
     CashFlowStatement,
@@ -261,6 +262,46 @@ def to_board_fund_flow_dataframe(
 
 
 # 板块列表字段 -> 默认中文列名（对齐上游同类接口）
+BOARD_LIST_FULL_COLUMNS_ZH: dict[str, str] = {
+    "sequence": "排名",
+    "name": "板块名称",
+    "code": "板块代码",
+    "price": "最新价",
+    "change": "涨跌额",
+    "change_pct": "涨跌幅",
+    "total_market_cap": "总市值",
+    "turnover_rate": "换手率",
+    "up_count": "上涨家数",
+    "down_count": "下跌家数",
+    "leader_name": "领涨股票",
+    "leader_change_pct": "领涨股票-涨跌幅",
+    "leader_code": "领涨股票-代码",
+}
+_BOARD_LIST_FULL_FIELD_ORDER = tuple(BOARD_LIST_FULL_COLUMNS_ZH.keys())
+
+
+def to_board_list_full_dataframe(
+    page: BoardListFullPage,
+    columns: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """把 ``BoardListFullPage`` 转为完整中文列 ``DataFrame``；空页保留列头。"""
+    try:
+        import pandas as pd
+    except ImportError as exc:  # pragma: no cover - 环境依赖
+        raise ImportError(
+            "pandas 未安装：pip install emshare[pandas] 或 pip install pandas"
+        ) from exc
+
+    naming = _column_names(BOARD_LIST_FULL_COLUMNS_ZH, columns)
+    _check_unique_columns([naming[field] for field in _BOARD_LIST_FULL_FIELD_ORDER])
+    ordered_cols = [naming[field] for field in _BOARD_LIST_FULL_FIELD_ORDER]
+    rows = [
+        {naming[field]: getattr(item, field) for field in _BOARD_LIST_FULL_FIELD_ORDER}
+        for item in page.items
+    ]
+    return pd.DataFrame(rows, columns=ordered_cols)  # type: ignore[no-any-return, unused-ignore]
+
+
 BOARD_LIST_COLUMNS_ZH: dict[str, str] = {
     "code": "板块代码",
     "name": "板块名称",

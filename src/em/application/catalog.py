@@ -234,6 +234,26 @@ _LIMIT_POOL_FIELDS = (
     ("open_count", "int | None", "次", "开板次数（跌停）"),
 )
 
+_BOARD_LIST_FULL_FIELDS = (
+    ("sequence", "int", "—", "排名（按 page/size 从 1 起连续编号）"),
+    ("name", "str", "—", "板块名称（f14）"),
+    ("code", "str", "—", "板块代码（f12）"),
+    ("price", "float | None", "点", "最新价（f2）"),
+    ("change", "float | None", "点", "涨跌额（f4）"),
+    ("change_pct", "float | None", "%", "涨跌幅（f3）"),
+    ("total_market_cap", "float | None", "元", "总市值（f20）"),
+    ("turnover_rate", "float | None", "%", "换手率（f8）"),
+    ("up_count", "int | None", "家", "上涨家数（f104）"),
+    ("down_count", "int | None", "家", "下跌家数（f105）"),
+    ("leader_name", "str | None", "—", "领涨股票（f128）"),
+    ("leader_change_pct", "float | None", "%", "领涨股票-涨跌幅（f136）"),
+    ("leader_code", "str | None", "—", "领涨股票-代码（f140）"),
+)
+_BOARD_LIST_FULL_PAGE_FIELDS = (
+    ("total", "int", "—", "板块总数"),
+    ("items", "tuple[BoardListFullItem, ...]", "—", "本页板块列表完整结果"),
+)
+
 _BOARD_CONSTITUENT_FULL_FIELDS = (
     ("sequence", "int", "—", "页内连续序号（按 page/size 从 1 起）"),
     ("code", "str", "—", "股票代码（f12）"),
@@ -2043,6 +2063,42 @@ _REPORT_PERIOD_PARAMS = (
 
 
 _INTERFACES: tuple[Interface, ...] = (
+    Interface(
+        name="board_list_full_em",
+        category="board",
+        desc="板块列表完整上游列（排名、总市值、换手率、涨跌家数与领涨股）",
+        documented=True,
+        inputs=(
+            Param(
+                "board_type",
+                "str",
+                False,
+                '"industry"',
+                "板块类型：industry 行业 / concept 概念 / region 地域，未知回退 industry",
+            ),
+            Param(
+                "level",
+                "str",
+                False,
+                '"1"',
+                "行业分级：1 一级 / 2 二级 / 3 三级 / all 全级别，仅 industry 有效，未知回退 1",
+            ),
+            Param("sort", "str", False, '"f3"', "排序字段（上游 f* 字段名）"),
+            Param("page", "int", False, "1", "页码，从 1 起"),
+            Param("size", "int", False, "20", "每页条数，1–100"),
+        ),
+        outputs=tuple(Field(*f) for f in _BOARD_LIST_FULL_FIELDS),
+        container_fields=tuple(Field(*f) for f in _BOARD_LIST_FULL_PAGE_FIELDS),
+        example=(
+            "from em import board_list_full_em\n"
+            "from em.domain.queries import BoardListQuery\n\n"
+            'page = board_list_full_em(BoardListQuery(board_type="concept", sort="f3", size=3))\n'
+            "print(page.total)\n"
+            "for item in page.items:\n"
+            "    print(item.sequence, item.code, item.name, item.total_market_cap)"
+        ),
+        dataframe_variant="df_board_list_full_em",
+    ),
     Interface(
         name="board_constituent_full_em",
         category="board",
@@ -4936,6 +4992,7 @@ _PAGING: dict[str, Paging] = {
     "board_changes_em": _paging("single_call"),
     "board_constituent_em": _paging("paginated", 8, 100, default=8, automatic=False),
     "board_constituent_full_em": _paging("paginated", 20, 100, default=20, automatic=False),
+    "board_list_full_em": _paging("paginated", 20, 100, default=20, automatic=False),
     "board_fund_flow_component_em": _paging("paginated", 100, default=100),
     "board_fund_flow_em": _paging("single_call"),
     "board_fund_flow_rank_em": _paging("paginated", 100, default=100),

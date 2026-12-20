@@ -30,6 +30,7 @@ em/                                          # 东方财富行情抓取
 │   │   │   ├── board_fund_flow/             # 板块历史资金流（board_fund_flow_em.py）
 │   │   │   ├── board_kline/                 # 板块历史 K 线（board_kline_em.py）
 │   │   │   ├── board_industry_list/         # 板块列表（board_industry_list_em.py）
+│   │   │   ├── board_list_full/             # 板块列表完整上游列（board_list_full_em.py）
 │   │   │   ├── board_fund_flow_rank/        # 板块资金流排行（board_fund_flow_rank_em.py）
 │   │   │   ├── board_fund_flow_component/   # 板块成分股资金流（board_fund_flow_component_em.py）
 │   │   │   └── board_changes/               # 板块异动（board_changes_em.py，push2ex）
