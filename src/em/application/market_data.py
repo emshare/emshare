@@ -37,6 +37,7 @@ from em.application.dataframe import (
     to_board_changes_dataframe,
     to_board_fund_flow_dataframe,
     to_board_list_dataframe,
+    to_board_spot_dataframe,
     to_cash_flow_statement_dataframe,
     to_data_record_dataframe,
     to_dataframe,
@@ -234,6 +235,7 @@ from em.domain.models import (
     BoardChangesPage,
     BoardFundFlowSeries,
     BoardListPage,
+    BoardSpot,
     CashFlowStatement,
     ChipDistributionSeries,
     DataRecordPage,
@@ -284,6 +286,7 @@ from em.domain.queries import (
     BoardKlineQuery,
     BoardListQuery,
     BoardQuery,
+    BoardSpotQuery,
     CashFlowStatementQuery,
     ChipDistributionQuery,
     EarningsExpressQuery,
@@ -531,6 +534,23 @@ def board_constituent_em(
     source = registry.EastMoneySource(client)
     request = registry.board_constituent_request(query)
     return source.fetch_page(request, registry.flow_field(query))
+
+
+def board_spot_em(
+    query: BoardSpotQuery | None = None, settings: Settings | None = None
+) -> BoardSpot:
+    """抓取单板块完整实时指标，返回 ``BoardSpot``；板块不存在抛 ``SecurityNotFoundError``。"""
+    query = query or BoardSpotQuery()
+    client = _build_client(settings or Settings.from_env())
+    source = registry.EastMoneySource(client)
+    return source.fetch_board_spot(registry.board_spot_request(query))
+
+
+def df_board_spot_em(
+    query: BoardSpotQuery | None = None, settings: Settings | None = None
+) -> pd.DataFrame:
+    """``board_spot_em`` 的 DataFrame 版（上游常用风格 ``item`` / ``value`` 纵表）。"""
+    return to_board_spot_dataframe(board_spot_em(query, settings))
 
 
 def stock_list_em(query: MarketQuery | None = None, settings: Settings | None = None) -> QuotePage:

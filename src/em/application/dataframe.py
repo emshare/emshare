@@ -34,6 +34,7 @@ from em.domain.models import (
     BoardChangesPage,
     BoardFundFlowSeries,
     BoardListPage,
+    BoardSpot,
     CashFlowStatement,
     ChipDistributionSeries,
     DataRecordPage,
@@ -277,6 +278,29 @@ BOARD_LIST_COLUMNS_ZH: dict[str, str] = {
     "laggard_change_pct": "领跌股票-涨跌幅",
 }
 _BOARD_LIST_FIELD_ORDER = tuple(BOARD_LIST_COLUMNS_ZH.keys())
+
+
+BOARD_SPOT_ITEMS_ZH: dict[str, str] = {
+    "code": "板块代码",
+    "name": "板块名称",
+    "price": "最新",
+    "high": "最高",
+    "low": "最低",
+    "open": "开盘",
+    "volume": "成交量",
+    "turnover": "成交额",
+    "change_pct": "涨跌幅",
+    "amplitude": "振幅",
+    "turnover_rate": "换手率",
+    "change": "涨跌额",
+}
+
+
+def to_board_spot_dataframe(spot: BoardSpot) -> pd.DataFrame:
+    """把 ``BoardSpot`` 转为 ``item`` / ``value`` 纵表（对齐上游同类接口）。"""
+    return _item_value_frame(
+        [(zh, getattr(spot, field)) for field, zh in BOARD_SPOT_ITEMS_ZH.items()]
+    )
 
 
 def to_board_list_dataframe(

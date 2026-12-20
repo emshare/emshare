@@ -1,0 +1,51 @@
+{
+  "_provenance": {
+    "source": "EastMoney push2 stock/get",
+    "transport": "emshare HttpClient and EastMoneySource",
+    "capture_tool": "tools/capture_board_spot.py",
+    "captured_at": "2026-12-19T09:22:40Z",
+    "sample_rule": "Actual upstream response captured live; full response and request retained."
+  },
+  "board_spot": {
+    "query": {
+      "code": "BK0438"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "url": "https://push2.eastmoney.com/api/qt/stock/get",
+        "params": {
+          "fields": "f43,f44,f45,f46,f47,f48,f168,f169,f170,f171,f57,f58",
+          "mpi": "1000",
+          "invt": "2",
+          "fltt": "1",
+          "secid": "90.BK0438"
+        },
+        "response": {
+          "rc": 0,
+          "rt": 4,
+          "svr": 183125084,
+          "lt": 1,
+          "full": 1,
+          "dlmkts": "",
+          "dsc": "0",
+          "data": {
+            "f43": 2554740,
+            "f44": 2588581,
+            "f45": 2540635,
+            "f46": 2555624,
+            "f47": 14804174,
+            "f48": 26969235742.0,
+            "f57": "BK0438",
+            "f58": "食品饮料",
+            "f168": 154,
+            "f169": 3190,
+            "f170": 13,
+            "f171": 188
+          }
+        },
+        "response_sha256": "ea4294e8f9600327c02b6ed9e4f2715b60e15ffc2f9945bd3ebe3c3dbfd43390"
+      }
+    ]
+  }
+}

@@ -234,6 +234,21 @@ _LIMIT_POOL_FIELDS = (
     ("open_count", "int | None", "次", "开板次数（跌停）"),
 )
 
+_BOARD_SPOT_FIELDS = (
+    ("code", "str", "—", "板块代码（f57）"),
+    ("name", "str", "—", "板块名称（f58）"),
+    ("price", "float | None", "点", "最新点位（f43）"),
+    ("high", "float | None", "点", "最高点位（f44）"),
+    ("low", "float | None", "点", "最低点位（f45）"),
+    ("open", "float | None", "点", "开盘点位（f46）"),
+    ("volume", "float | None", "手", "成交量（f47，上游原值）"),
+    ("turnover", "float | None", "元", "成交额（f48，上游原值）"),
+    ("change_pct", "float | None", "%", "涨跌幅（f170）"),
+    ("amplitude", "float | None", "%", "振幅（f171）"),
+    ("turnover_rate", "float | None", "%", "换手率（f168）"),
+    ("change", "float | None", "点", "涨跌额（f169）"),
+)
+
 _STOCK_INFO_FIELDS = (
     ("code", "str", "—", "股票代码（f57）"),
     ("name", "str", "—", "股票简称（f58）"),
@@ -1213,6 +1228,20 @@ class Field:
 
 # 与 ``outputs`` 同序的上游列名；空字符串表示该字段没有单一上游列。
 _FIELD_SOURCES: dict[str, tuple[str, ...]] = {
+    "board_spot_em": (
+        "f57",
+        "f58",
+        "f43",
+        "f44",
+        "f45",
+        "f46",
+        "f47",
+        "f48",
+        "f170",
+        "f171",
+        "f168",
+        "f169",
+    ),
     "stock_info_em": (
         "f57",
         "f58",
@@ -1990,6 +2019,21 @@ _REPORT_PERIOD_PARAMS = (
 
 
 _INTERFACES: tuple[Interface, ...] = (
+    Interface(
+        name="board_spot_em",
+        category="board",
+        desc="单板块完整实时指标（开高低、成交量额、涨跌幅、振幅、换手率与涨跌额）",
+        documented=True,
+        inputs=(Param("code", "str", False, '"BK0438"', "BK 开头的板块代码，如 BK0438"),),
+        outputs=_fields_with_sources("board_spot_em", _BOARD_SPOT_FIELDS),
+        example=(
+            "from em import board_spot_em\n"
+            "from em.domain.queries import BoardSpotQuery\n\n"
+            'spot = board_spot_em(BoardSpotQuery(code="BK0438"))\n'
+            "print(spot.name, spot.price, spot.change_pct, spot.turnover)"
+        ),
+        dataframe_variant="df_board_spot_em",
+    ),
     Interface(
         name="board_constituent_em",
         category="board",
@@ -4849,6 +4893,7 @@ _PAGING: dict[str, Paging] = {
     "board_fund_flow_rank_em": _paging("paginated", 100, default=100),
     "board_industry_list_em": _paging("paginated", 20, 100, default=20, automatic=False),
     "board_kline_em": _paging("single_call"),
+    "board_spot_em": _paging("single_call"),
     "cash_flow_statement_em": _paging("paginated", 500),
     "earnings_express_em": _paging("paginated", 500),
     "earnings_forecast_em": _paging("paginated", 500),

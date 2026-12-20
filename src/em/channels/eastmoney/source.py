@@ -5,6 +5,10 @@ from collections.abc import Callable
 from typing import Any, TypeVar, cast
 
 from em.channels.eastmoney import config
+from em.channels.eastmoney.ashare_boards.board_spot.board_spot_em import (
+    BoardSpotRequest,
+    fetch_board_spot_request,
+)
 from em.channels.eastmoney.ashare_shareholders.shareholder_behavior.shareholder_behavior_em import (
     ActionInConcertRequest,
     is_action_in_concert_response,
@@ -90,6 +94,7 @@ from em.domain.models import (
     BoardChangesPage,
     BoardFundFlowSeries,
     BoardListPage,
+    BoardSpot,
     DataRecord,
     DataRecordPage,
     FundFlowSeries,
@@ -288,6 +293,9 @@ class EastMoneySource:
 
     def fetch_stock_bid_ask(self, request: StockGetRequest) -> StockBidAsk:
         return to_stock_bid_ask(_fetch_stock_get(self._client, request), request.market)
+
+    def fetch_board_spot(self, request: BoardSpotRequest) -> BoardSpot:
+        return fetch_board_spot_request(self._client, request)
 
     def fetch_stock_changes(self, request: StockChangesRequest) -> StockChangesPage:
         # 一次取全量，响应体与 K 线同量级：声明更大的读预算

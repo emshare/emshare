@@ -199,6 +199,7 @@ from em import (
 | 主力净流入排名 | [stock_fund_flow_main_em.md](./ashare_stocks/stock_fund_flow_main_em.md) | `channels/eastmoney/ashare_stocks/stock_fund_flow/stock_fund_flow_em.py` | `stock_fund_flow_main_em` / `df_stock_fund_flow_main_em` |
 | 板块成分股资金流 | [board_constituent_em.md](./ashare_boards/board_constituent_em.md) | `channels/eastmoney/ashare_boards/board_constituent/board_constituent_em.py` | `board_constituent_em` / `df_board_constituent_em` |
 | 板块列表（行业 / 概念 / 地域） | [board_industry_list_em.md](./ashare_boards/board_industry_list_em.md) | `channels/eastmoney/ashare_boards/board_industry_list/board_industry_list_em.py` | `board_industry_list_em` / `df_board_industry_list_em` |
+| 单板块实时指标 | [board_spot_em.md](./ashare_boards/board_spot_em.md) | `channels/eastmoney/ashare_boards/board_spot/board_spot_em.py` | `board_spot_em` / `df_board_spot_em` |
 | 涨跌停股池 | [stock_limit_pool_em.md](./ashare_stocks/stock_limit_pool_em.md) | `channels/eastmoney/ashare_stocks/stock_limit_pool/stock_limit_pool_em.py` | `stock_limit_pool_em` / `df_stock_limit_pool_em` |
 | 板块异动 | [board_changes_em.md](./ashare_boards/board_changes_em.md) | `channels/eastmoney/ashare_boards/board_changes/board_changes_em.py` | `board_changes_em` / `df_board_changes_em` |
 | 盘口异动 | [stock_changes_em.md](./ashare_stocks/stock_changes_em.md) | `channels/eastmoney/ashare_stocks/stock_changes/stock_changes_em.py` | `stock_changes_em` / `df_stock_changes_em` |

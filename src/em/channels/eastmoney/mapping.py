@@ -13,6 +13,7 @@ from em.domain.models import (
     BoardFundFlow,
     BoardFundFlowSeries,
     BoardListPage,
+    BoardSpot,
     ChangeTypeCount,
     FundFlow,
     FundFlowSeries,
@@ -673,6 +674,31 @@ def is_security_not_found(data: dict[str, Any] | None) -> bool:
         isinstance(data, dict)
         and data.get("rc") in config.STOCK_NOT_FOUND_RCS
         and data.get("data") is None
+    )
+
+
+def to_board_spot(data: dict[str, Any], code: str | None = None) -> BoardSpot:
+    """把 ``stock/get`` 单板块响应映射为 ``BoardSpot``。
+
+    ``fltt=1`` 时点位、涨跌幅、振幅、换手率与涨跌额放大 100 倍，按 100 还原；
+    成交量（手）与成交额（元）为上游原值。
+    """
+    item = data.get("data")
+    if not isinstance(item, dict):
+        raise InvalidContentError(f"板块行情响应缺少 data：rc={data.get('rc')!r}")
+    return BoardSpot(
+        code=str(item.get("f57") or code or ""),
+        name=str(item.get("f58") or ""),
+        price=scaled(item.get("f43"), 100),
+        high=scaled(item.get("f44"), 100),
+        low=scaled(item.get("f45"), 100),
+        open=scaled(item.get("f46"), 100),
+        volume=as_float(item.get("f47")),
+        turnover=as_float(item.get("f48")),
+        change_pct=scaled(item.get("f170"), 100),
+        amplitude=scaled(item.get("f171"), 100),
+        turnover_rate=scaled(item.get("f168"), 100),
+        change=scaled(item.get("f169"), 100),
     )
 
 

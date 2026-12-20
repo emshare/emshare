@@ -356,6 +356,10 @@ _DOC_REGISTRY = {
         "src/em/channels/eastmoney/ashare_boards/board_constituent/board_constituent_em.py",
         "docs/interfaces/eastmoney/ashare_boards/board_constituent_em.md",
     ),
+    "board_spot_em": (
+        "src/em/channels/eastmoney/ashare_boards/board_spot/board_spot_em.py",
+        "docs/interfaces/eastmoney/ashare_boards/board_spot_em.md",
+    ),
     "index_list_em": (
         "src/em/channels/eastmoney/ashare_indices/index_list/index_list_em.py",
         "docs/interfaces/eastmoney/ashare_indices/index_list_em.md",
@@ -848,6 +852,7 @@ _SAMPLE_SPECS: dict[str, tuple[str, str, str, int]] = {
     "index_list_em": ("index_list", "clist_index.json", "", 3),
     "fund_list_em": ("fund_list", "clist_fund.json", "", 3),
     "board_constituent_em": ("quote_page", "clist_board.json", "f62", 2),
+    "board_spot_em": ("live_custom", "board_spot_live.json", "board_spot", 1),
     "stock_list_em": ("quote_page", "clist_board.json", "", 2),
     "stock_list_all_em": ("quote_page", "clist_board.json", "", 2),
     "board_changes_em": ("board_changes", "push2ex_changes.json", "", 2),
@@ -1255,6 +1260,7 @@ _LIVE_QUERY_TYPES = {
 
 # 展示沿用 K 线文档：简短调用、每条记录一行、完整中文表格。
 _SAMPLE_TITLES = {
+    "board_spot": "单板块实时指标（BK0438）",
     "research_detail": "机构调研明细（detail）",
     "research_statistics": "机构调研统计（statistics）",
     "fund_market": "机构投资者持仓汇总（market）",
@@ -2605,6 +2611,7 @@ def _live_custom_sample(
             "tools/capture_p3_batch4_us_financial.py",
             "tools/capture_c_us_quotes.py",
             "tools/capture_shareholder_top10.py",
+            "tools/capture_board_spot.py",
         }
         or not isinstance(provenance.get("sample_rule"), str)
         or "captured live" not in provenance["sample_rule"]
@@ -2618,6 +2625,7 @@ def _live_custom_sample(
     )
     from em.channels.eastmoney.ashare_stocks.stock_news.stock_news_em import fetch_news
     from em.domain.queries import (
+        BoardSpotQuery,
         HkFamousSpotQuery,
         HkFinancialIndicatorQuery,
         HkHotRankQuery,
@@ -2680,6 +2688,16 @@ def _live_custom_sample(
             fetch_shareholder_top10,
             ShareholderTop10Query,
             dataframe_module.to_shareholder_top10_dataframe,
+        )
+    elif name == "board_spot_em":
+        from em.channels.eastmoney.ashare_boards.board_spot.board_spot_em import (
+            fetch_board_spot,
+        )
+
+        fetch_impl, query_cls, frame_impl = (
+            fetch_board_spot,
+            BoardSpotQuery,
+            dataframe_module.to_board_spot_dataframe,
         )
     elif name == "hk_financial_indicator_em":
         from em.channels.eastmoney.hk_market.hk_financial_indicator.hk_financial_indicator_em import (
@@ -2843,6 +2861,14 @@ def _live_custom_sample(
         page = fetch_impl(client, query)  # type: ignore[arg-type]
         if pending:
             raise ValueError(f"在线样例 {key!r} 存在未使用的请求")
+        if name == "board_spot_em":
+            title = _sample_title(key)
+            heading = [title]
+            domain_lines.extend([*heading, repr(page), ""])
+            frame = frame_impl(page)
+            rendered = _frame_text(frame.reset_index(drop=True), max_cols=None, line_width=None)
+            frame_lines.extend([*heading, *(line.rstrip() for line in rendered.splitlines()), ""])
+            continue
         if not page.items:
             raise ValueError(f"在线样例 {key!r} 映射后没有记录")
         title = _sample_title(key)

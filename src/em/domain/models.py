@@ -297,6 +297,28 @@ class BoardListPage:
 
 
 @dataclass(frozen=True)
+class BoardSpot:
+    """单板块完整实时指标（push2 stock/get）。
+
+    价格为板块指数点位；成交量单位为手、成交额为元（上游原值）；
+    涨跌幅、振幅与换手率为百分数。
+    """
+
+    code: str
+    name: str
+    price: Point = None  # 最新点位
+    high: Point = None  # 最高点位
+    low: Point = None  # 最低点位
+    open: Point = None  # 开盘点位
+    volume: Lot = None  # 成交量（手）
+    turnover: Yuan = None  # 成交额（元）
+    change_pct: Pct = None  # 涨跌幅
+    amplitude: Pct = None  # 振幅
+    turnover_rate: Pct = None  # 换手率
+    change: Point = None  # 涨跌额
+
+
+@dataclass(frozen=True)
 class IndexQuote:
     """单条指数行情（上证 / 深证 / 北证 / 中证）。点位类字段单位为点。
 

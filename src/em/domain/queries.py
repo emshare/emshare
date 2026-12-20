@@ -14,6 +14,16 @@ class BoardQuery:
 
 
 @dataclass(frozen=True)
+class BoardSpotQuery:
+    """单板块完整实时指标（push2 stock/get）。
+
+    ``code`` 必须是 ``BK`` 开头的板块代码，如 ``BK0438``。
+    """
+
+    code: str = "BK0438"
+
+
+@dataclass(frozen=True)
 class MarketQuery:
     """沪深京 A 股全市场列表（可按市场 / 板块范围筛选）。"""
 

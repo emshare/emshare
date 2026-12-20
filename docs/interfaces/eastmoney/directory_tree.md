@@ -8,6 +8,7 @@ src/em/channels/eastmoney/                 docs/interfaces/eastmoney/
 │   ├── board_constituent/      # 板块成分股    │   ├── board_constituent_em.md
 │   ├── board_fund_flow/        # 板块资金流    │   ├── board_fund_flow_em.md
 │   ├── board_kline/            # 板块K线       │   ├── board_kline_em.md
+│   ├── board_spot/             # 单板块实时    │   ├── board_spot_em.md
 │   ├── board_industry_list/    # 板块列表      │   ├── board_industry_list_em.md
 │   ├── board_fund_flow_rank/   # 板块资金流排行│   ├── board_fund_flow_rank_em.md
 │   ├── board_fund_flow_component/ # 板块成分股资金流 │   ├── board_fund_flow_component_em.md
