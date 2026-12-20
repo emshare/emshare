@@ -189,7 +189,18 @@ KLT_PERIODS = {
     "30m": 30,
     "60m": 60,
 }
+# 上游常用周期别名；项目内部统一使用 KLT_PERIODS 的短名
+KLT_PERIOD_ALIASES = {
+    "daily": "day",
+    "weekly": "week",
+    "monthly": "month",
+    "日k": "day",
+    "周k": "week",
+    "月k": "month",
+}
 FQT_ADJUSTS = {"qfq": 1, "hfq": 2, "none": 0}
+# 上游不复权参数常传空字符串；内部统一映射为 none
+FQT_ADJUST_ALIASES = {"": "none"}
 # K 线字段集：fields1 取证券元信息，fields2 逐条返回
 KLINE_FIELDS1 = "f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13"
 KLINE_FIELDS2 = "f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61"

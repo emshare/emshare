@@ -12,6 +12,7 @@ from __future__ import annotations
 from em.application.market_data import (
     board_constituent_em,
     board_fund_flow_em,
+    board_kline_em,
     stock_fund_flow_em,
     stock_kline_em,
     stock_trends_em,
@@ -27,6 +28,7 @@ from em.domain.models import (
 )
 from em.domain.queries import (
     BoardFundFlowQuery,
+    BoardKlineQuery,
     BoardQuery,
     FundFlowQuery,
     KlineQuery,
@@ -52,6 +54,25 @@ def kline_by_name(
         KlineQuery(
             code=ref.code, market=ref.market, period=period, adjust=adjust, beg=beg, end=end
         ),
+        settings=settings,
+    )
+
+
+def board_kline_by_name(
+    name: str,
+    *,
+    period: str = "day",
+    beg: str = "0",
+    end: str = "20500101",
+    settings: Settings | None = None,
+) -> KlineSeries | None:
+    """按中文名取板块 K 线（``resolve_board`` → ``board_kline_em``）。查不到返回 ``None``。"""
+    settings = settings or Settings.from_env()
+    ref = resolve_board(name, settings=settings)
+    if ref is None:
+        return None
+    return board_kline_em(
+        BoardKlineQuery(board=ref.code, period=period, beg=beg, end=end),
         settings=settings,
     )
 

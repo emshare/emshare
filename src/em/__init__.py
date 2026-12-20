@@ -30,6 +30,7 @@ from em.application.catalog import (
 from em.application.convenience import (
     board_constituent_by_name,
     board_fund_flow_by_name,
+    board_kline_by_name,
     kline_by_name,
     stock_fund_flow_by_name,
     trends_by_name,
@@ -399,6 +400,7 @@ __all__ = [
     "board_fund_flow_em",
     "board_fund_flow_rank_em",
     "board_industry_list_em",
+    "board_kline_by_name",
     "board_kline_em",
     "board_list_full_all",
     "board_list_full_em",

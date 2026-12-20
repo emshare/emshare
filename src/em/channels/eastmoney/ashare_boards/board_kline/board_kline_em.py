@@ -20,8 +20,9 @@ def secid_of(query: BoardKlineQuery) -> str:
 
 
 def normalize_period(period: str) -> str:
-    """把周期规范为已知值；未知周期回退日 K。"""
-    return period if period in config.KLT_PERIODS else "day"
+    """把周期规范为已知值；兼容上游 daily/weekly/monthly 别名，未知回退日 K。"""
+    normalized = config.KLT_PERIOD_ALIASES.get(period, period)
+    return normalized if normalized in config.KLT_PERIODS else "day"
 
 
 def board_kline_request(query: BoardKlineQuery) -> KlineRequest:

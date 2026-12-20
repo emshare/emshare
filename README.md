@@ -44,12 +44,13 @@ df = df_stock_kline_em(KlineQuery(code="000001", market="sz", period="day"))
 每个接口都是「一个查询对象进，一个结果出」；查询对象在 `em.domain.queries` 里，参数都有默认值：
 
 ```python
-from em import df_billboard_detail_em, df_stock_list_em, kline_by_name
+from em import board_kline_by_name, df_billboard_detail_em, df_stock_list_em, kline_by_name
 from em.domain.queries import MarketQuery
 
 df_stock_list_em(MarketQuery(sort="f3", size=20))  # A 股按涨跌幅排序的前 20 只
 df_billboard_detail_em()  # 最近一个交易日的龙虎榜
 kline_by_name("贵州茅台")  # 不知道代码时按名称取 K 线
+board_kline_by_name("食品饮料")  # 不知道板块代码时按板块名称取 K 线
 ```
 
 ## 有哪些接口
