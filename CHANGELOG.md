@@ -2,10 +2,10 @@
 
 版本号遵循语义化版本。PyPI 发行名为 `emshare`，导入名为 `em`。
 
-## [Unreleased]
+## [0.1.15] - 2026-12-20
 
 - 新增 `board_kline_by_name` 便捷入口：按中文板块名称解析后取板块历史 K 线，查不到返回 `None`；底层 `board_kline_em` 保持不变。
-- K 线参数兼容增强：`stock_kline_em` / `board_kline_em` 的 `period` 兼容上游别名 `daily` / `weekly` / `monthly`，`stock_kline_em` 的 `adjust` 兼容空字符串 `""` 表示不复权。
+- K 线参数兼容增强：`stock_kline_em` / `board_kline_em` 的 `period` 兼容上游别名 `daily` / `weekly` / `monthly` 与 `日k` / `周k` / `月k`，`stock_kline_em` 的 `adjust` 兼容空字符串 `""` 表示不复权。
 - 文档维护：修正 `board_industry_list_em` 文档中的板块数量快照并注明数量随上游实时变化。
 
 ## [0.1.14] - 2026-12-20
