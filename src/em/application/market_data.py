@@ -728,11 +728,25 @@ def _iter_full_pages(
     try:
         source = registry.EastMoneySource(client)
         first = fetch_page(source, build_request(base_query))
-        total_pages = _check_full_page_cap(subject, int(first.total), page_size, max_pages)
+        total = int(first.total)
+        total_pages = _check_full_page_cap(subject, total, page_size, max_pages)
+        expected = min(page_size, total) if total > 0 else 0
+        if total > 0 and len(first.items) < expected:
+            raise InvalidContentError(
+                f"{subject}第1页返回 {len(first.items)} 条，少于预期 {expected} 条"
+            )
         yield first
         for page_no in range(2, total_pages + 1):
             request = build_request(replace(base_query, page=page_no))
-            yield fetch_page(source, request)
+            page = fetch_page(source, request)
+            expected = min(page_size, total - (page_no - 1) * page_size)
+            if int(page.total) != total or len(page.items) < expected:
+                raise InvalidContentError(
+                    f"{subject}第{page_no}页返回异常："
+                    f"total={page.total}（预期 {total}），"
+                    f"条数={len(page.items)}（预期 {expected}）"
+                )
+            yield page
     finally:
         client.close()
 
@@ -755,9 +769,24 @@ def _collect_full_pages(
     client = _build_client(settings or Settings.from_env(), isolated=True, probe_all=workers > 1)
     try:
         source = registry.EastMoneySource(client)
+        first_request = build_request(base_query)
         first = pages.get(1)
         if first is None:
-            first = fetch_page(source, build_request(base_query))
+            for attempt in range(max_rounds):
+                try:
+                    candidate = fetch_page(source, first_request)
+                    candidate_total = int(candidate.total)
+                    expected = min(page_size, candidate_total) if candidate_total > 0 else 0
+                    if candidate_total > 0 and len(candidate.items) < expected:
+                        raise InvalidContentError(
+                            f"第1页返回 {len(candidate.items)} 条，少于预期 {expected} 条"
+                        )
+                    first = candidate
+                    break
+                except Exception:
+                    if attempt == max_rounds - 1:
+                        raise
+            assert first is not None
             pages[1] = first
         total = int(first.total)
         total_pages = _check_full_page_cap(subject, total, page_size, max_pages)
@@ -778,9 +807,13 @@ def _collect_full_pages(
                 for future in as_completed(futures):
                     pn = futures[future]
                     try:
-                        pages[pn] = future.result()
+                        page = future.result()
                     except Exception:
                         continue
+                    expected = min(page_size, total - (pn - 1) * page_size)
+                    if int(page.total) != total or len(page.items) < expected:
+                        continue
+                    pages[pn] = page
             missing = [pn for pn in range(2, total_pages + 1) if pn not in pages]
         items = _merge_full_pages(pages, total_pages)
         combined = page_type(total=total, items=items)
@@ -832,8 +865,8 @@ def board_constituent_full_all(
 ) -> BoardConstituentPage:
     """显式并发翻完全部板块成分完整行情页并合并（固定 ``f12`` 排序）。
 
-    首轮先读第 1 页拿总数，再用 ``workers`` 线程并发抓余下页；缺页最多重试
-    ``max_rounds`` 轮；失败页与已取页写入 ``checkpoint``，重跑同一对象可断点续取。
+    首轮先读第 1 页拿总数，再用 ``workers`` 线程并发抓余下页；每页最多尝试
+    ``max_rounds`` 轮（含首轮）；失败页与已取页写入 ``checkpoint``，重跑同一对象可断点续取。
     总页数超过 ``max_pages`` 抛 ``ValueError``；合并后仍少于上游 ``total`` 抛
     ``IncompleteSnapshotError``（已取结果在 ``partial``）。
     """

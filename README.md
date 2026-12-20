@@ -134,8 +134,8 @@ for page in iter_stock_list_full(StockListFullQuery(scope="bj"), page_size=100):
 
 - 固定按 `f12` 稳定排序分页（忽略 `query.sort`，避免盘中排序漂移导致重复/缺页）；需要其他顺序请取回后本地排序。
 - `page_size` 默认 100（上限 100）；`max_pages` 默认 200（上限 1000）；超过上限直接抛 `ValueError`，不会静默截断。
-- `*_all` 有界并发（`workers` 默认 5，上限 20），缺页最多重试 `max_rounds` 轮（默认 2）；缺少数据时抛 `IncompleteSnapshotError`，已取部分在 `partial`，并可通过传入同一个 `checkpoint={}` 断点续取。
-- `iter_*` 顺序逐页产出，适合边取边处理；结束或提前关闭时释放独立客户端。
+- `*_all` 有界并发（`workers` 默认 5，上限 20），每页最多尝试 `max_rounds` 轮（含首轮，默认 2）；缺少数据时抛 `IncompleteSnapshotError`，已取部分在 `partial`，并可通过传入同一个 `checkpoint={}` 断点续取。
+- `iter_*` 顺序逐页产出，适合边取边处理；页 `total` 不一致或短页会抛 `InvalidContentError`，结束或提前关闭时释放独立客户端。
 
 ## 异常处理
 

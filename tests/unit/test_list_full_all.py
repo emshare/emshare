@@ -10,7 +10,7 @@ import pytest
 
 import em
 from em.application import market_data
-from em.core.errors import IncompleteSnapshotError, NetworkError
+from em.core.errors import IncompleteSnapshotError, InvalidContentError, NetworkError
 from em.domain.models import (
     BoardConstituent,
     BoardConstituentPage,
@@ -203,6 +203,65 @@ def test_full_all_checkpoint_resume_after_incomplete(monkeypatch) -> None:
     assert set(checkpoint) == {1, 2, 3}
 
 
+def test_full_all_first_page_retries(monkeypatch) -> None:
+    total = 2
+    attempts: dict[int, int] = {}
+    lock = threading.Lock()
+
+    def handler(kind: str, params: dict[str, str]) -> Any:
+        page_no = int(params["pn"])
+        with lock:
+            attempts[page_no] = attempts.get(page_no, 0) + 1
+            fail = page_no == 1 and attempts[page_no] == 1
+        if fail:
+            raise NetworkError("首页首次失败")
+        return _page(kind, page_no, int(params["pz"]), total)
+
+    client, _ = _patch_source(monkeypatch, handler)
+    result = market_data.stock_list_full_all(StockListFullQuery(), max_rounds=2, workers=1)
+    assert result.total == 2 and len(result.items) == 2
+    assert attempts[1] == 2
+    assert client.closed
+
+    attempts.clear()
+    with pytest.raises(NetworkError):
+        market_data.stock_list_full_all(StockListFullQuery(), max_rounds=1, workers=1)
+
+
+def test_full_all_retries_short_and_total_mismatch_pages(monkeypatch) -> None:
+    total = 250
+    attempts: dict[int, int] = {}
+    mode = ["short"]
+    lock = threading.Lock()
+
+    def handler(kind: str, params: dict[str, str]) -> Any:
+        page_no = int(params["pn"])
+        page_size = int(params["pz"])
+        with lock:
+            attempts[page_no] = attempts.get(page_no, 0) + 1
+            first_try = attempts[page_no] == 1
+        if page_no == 2 and mode[0] == "short" and first_try:
+            return StockListFullPage(total=total, items=())
+        if page_no == 2 and mode[0] == "mismatch":
+            return StockListFullPage(
+                total=total - 1, items=_page(kind, page_no, page_size, total).items
+            )
+        return _page(kind, page_no, page_size, total)
+
+    client, _ = _patch_source(monkeypatch, handler)
+    result = market_data.stock_list_full_all(StockListFullQuery(), max_rounds=2, workers=2)
+    assert result.total == 250 and len(result.items) == 250
+    assert attempts[2] == 2
+
+    # 持续 total 不一致：重试耗尽后按不完整处理
+    attempts.clear()
+    mode[0] = "mismatch"
+    with pytest.raises(IncompleteSnapshotError):
+        market_data.stock_list_full_all(StockListFullQuery(), max_rounds=2, workers=2)
+    assert attempts[2] == 2
+    assert client.closed
+
+
 def test_full_all_duplicate_code_dedupes_and_renumbers(monkeypatch) -> None:
     pages = {
         1: StockListFullPage(
@@ -250,6 +309,23 @@ def test_full_all_cap_and_validation(monkeypatch) -> None:
     ):
         with pytest.raises(ValueError):
             market_data.stock_list_full_all(StockListFullQuery(), **kwargs)
+
+
+def test_iter_rejects_short_or_total_mismatch_pages(monkeypatch) -> None:
+    def handler(kind: str, params: dict[str, str]) -> Any:
+        page_no = int(params["pn"])
+        page_size = int(params["pz"])
+        if page_no == 2:
+            return StockListFullPage(total=250, items=())
+        return _page(kind, page_no, page_size, 250)
+
+    client, _ = _patch_source(monkeypatch, handler)
+    iterator = market_data.iter_stock_list_full(StockListFullQuery(), page_size=100)
+    first = next(iterator)
+    assert first.total == 250
+    with pytest.raises(InvalidContentError, match="第2页返回异常"):
+        next(iterator)
+    assert client.closed
 
 
 def test_iter_cap_and_empty_total(monkeypatch) -> None:
