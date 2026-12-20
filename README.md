@@ -114,6 +114,29 @@ emshare --help                                               # 全部预设与�
 
 `shareholder` / `pledge` / `connect` 用 `--dataset` 选择数据集，留空分别取 `holdings` / `ratio` / `flow_history`；股东查询可用 `--limit` 控制返回条数（`holdings` / `free_holdings` / `holder_change` / `holder_analysis` / `holder_statistics` 留空默认 10000 条，`holder_teamwork` 默认 5000 条，`0` 表示不限制），报告期留空时未给 `--code` 取最近季末、给了 `--code` 取该股最新报告期。`holdings` 默认只看“个人 + 新进”的十大股东，查不到时会返回 0 条；要看全部十大股东用 `--dataset holder_analysis`，或调整 `--holder-type` / `--holder-change-type`。
 
+## 全量翻页辅助（显式调用）
+
+单页接口保持单页取数，不会自动翻完所有页。需要完整列表时显式调用：
+
+- `board_constituent_full_all` / `iter_board_constituent_full`
+- `board_list_full_all` / `iter_board_list_full`
+- `stock_list_full_all` / `iter_stock_list_full`
+- `hk_stock_list_full_all` / `iter_hk_stock_list_full`
+
+```python
+from em import iter_stock_list_full, stock_list_full_all
+from em.domain.queries import StockListFullQuery
+
+all_page = stock_list_full_all(StockListFullQuery(scope="bj"), workers=4, max_pages=10)
+for page in iter_stock_list_full(StockListFullQuery(scope="bj"), page_size=100):
+    print(len(page.items))
+```
+
+- 固定按 `f12` 稳定排序分页（忽略 `query.sort`，避免盘中排序漂移导致重复/缺页）；需要其他顺序请取回后本地排序。
+- `page_size` 默认 100（上限 100）；`max_pages` 默认 200（上限 1000）；超过上限直接抛 `ValueError`，不会静默截断。
+- `*_all` 有界并发（`workers` 默认 5，上限 20），缺页最多重试 `max_rounds` 轮（默认 2）；缺少数据时抛 `IncompleteSnapshotError`，已取部分在 `partial`，并可通过传入同一个 `checkpoint={}` 断点续取。
+- `iter_*` 顺序逐页产出，适合边取边处理；结束或提前关闭时释放独立客户端。
+
 ## 异常处理
 
 库定义的业务与网络异常都继承 `em.EmError`（参数格式错误仍按 Python 惯例抛 `ValueError`），常见类型已从包顶层导出，可直接按类型捕获：

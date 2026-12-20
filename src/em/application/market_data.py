@@ -9,9 +9,10 @@ import logging
 import threading
 import time
 import weakref
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import TYPE_CHECKING, Any
+from dataclasses import replace
+from typing import TYPE_CHECKING, Any, cast
 
 import requests
 
@@ -642,6 +643,372 @@ def df_hk_stock_list_full_em(
     """``hk_stock_list_full_em`` 的 DataFrame 版（完整中文列，空页保留列）。"""
     query = query or HkStockListFullQuery()
     return to_hk_stock_list_full_dataframe(hk_stock_list_full_em(query, settings), columns)
+
+
+# 显式全量翻页辅助的默认上限与并发边界：调用方必须主动调用 all/iter，单页 *_em 不变。
+_FULL_PAGE_DEFAULT_MAX_PAGES = 200
+_FULL_PAGE_MAX_PAGES = 1000
+_FULL_PAGE_MAX_WORKERS = 20
+_FULL_PAGE_DEFAULT_ROUNDS = 2
+
+
+def _validate_full_page_options(
+    page_size: int, max_pages: int, workers: int = 1, max_rounds: int = 1
+) -> None:
+    if (
+        not isinstance(page_size, int)
+        or isinstance(page_size, bool)
+        or not (1 <= page_size <= _CLIST_PAGE_SIZE_MAX)
+    ):
+        raise ValueError(f"page_size 必须是 1–{_CLIST_PAGE_SIZE_MAX} 的整数，收到 {page_size!r}")
+    if (
+        not isinstance(max_pages, int)
+        or isinstance(max_pages, bool)
+        or not (1 <= max_pages <= _FULL_PAGE_MAX_PAGES)
+    ):
+        raise ValueError(f"max_pages 必须是 1–{_FULL_PAGE_MAX_PAGES} 的整数，收到 {max_pages!r}")
+    if (
+        not isinstance(workers, int)
+        or isinstance(workers, bool)
+        or not (1 <= workers <= _FULL_PAGE_MAX_WORKERS)
+    ):
+        raise ValueError(f"workers 必须是 1–{_FULL_PAGE_MAX_WORKERS} 的整数，收到 {workers!r}")
+    if (
+        not isinstance(max_rounds, int)
+        or isinstance(max_rounds, bool)
+        or not (1 <= max_rounds <= 10)
+    ):
+        raise ValueError(f"max_rounds 必须是 1–10 的整数，收到 {max_rounds!r}")
+
+
+def _full_page_total_pages(total: int, page_size: int) -> int:
+    return (total + page_size - 1) // page_size if total > 0 else 0
+
+
+def _check_full_page_cap(subject: str, total: int, page_size: int, max_pages: int) -> int:
+    pages = _full_page_total_pages(total, page_size)
+    if pages > max_pages:
+        raise ValueError(
+            f"{subject}共 {total} 条，按每页 {page_size} 条需 {pages} 页，"
+            f"超过 max_pages={max_pages}；请显式调大 max_pages 或缩小查询范围"
+        )
+    return pages
+
+
+def _merge_full_pages(pages: dict[int, Any], total_pages: int) -> tuple[Any, ...]:
+    """按页号合并并按 code 去重，重排连续 ``sequence``（保持稳定排序页序）。"""
+    merged: list[Any] = []
+    seen: set[str] = set()
+    for page_no in range(1, total_pages + 1):
+        page = pages.get(page_no)
+        if page is None:
+            continue
+        for item in page.items:
+            code = str(getattr(item, "code", "") or "")
+            if code:
+                if code in seen:
+                    continue
+                seen.add(code)
+            merged.append(replace(item, sequence=len(merged) + 1))
+    return tuple(merged)
+
+
+def _iter_full_pages(
+    subject: str,
+    query: Any,
+    *,
+    page_size: int,
+    max_pages: int,
+    settings: Settings | None,
+    build_request: Callable[[Any], Any],
+    fetch_page: Callable[[Any, Any], Any],
+) -> Iterator[Any]:
+    base_query = replace(query, sort=_CLIST_SNAPSHOT_SORT, page=1, size=page_size)
+    client = _build_client(settings or Settings.from_env(), isolated=True)
+    try:
+        source = registry.EastMoneySource(client)
+        first = fetch_page(source, build_request(base_query))
+        total_pages = _check_full_page_cap(subject, int(first.total), page_size, max_pages)
+        yield first
+        for page_no in range(2, total_pages + 1):
+            request = build_request(replace(base_query, page=page_no))
+            yield fetch_page(source, request)
+    finally:
+        client.close()
+
+
+def _collect_full_pages(
+    subject: str,
+    query: Any,
+    *,
+    page_size: int,
+    max_pages: int,
+    workers: int,
+    max_rounds: int,
+    checkpoint: dict[int, Any] | None,
+    settings: Settings | None,
+    build_request: Callable[[Any], Any],
+    fetch_page: Callable[[Any, Any], Any],
+) -> Any:
+    base_query = replace(query, sort=_CLIST_SNAPSHOT_SORT, page=1, size=page_size)
+    pages: dict[int, Any] = checkpoint if checkpoint is not None else {}
+    client = _build_client(settings or Settings.from_env(), isolated=True, probe_all=workers > 1)
+    try:
+        source = registry.EastMoneySource(client)
+        first = pages.get(1)
+        if first is None:
+            first = fetch_page(source, build_request(base_query))
+            pages[1] = first
+        total = int(first.total)
+        total_pages = _check_full_page_cap(subject, total, page_size, max_pages)
+        page_type = type(first)
+        if total_pages == 0:
+            return page_type(total=0, items=())
+        missing = [pn for pn in range(2, total_pages + 1) if pn not in pages]
+        for _round in range(max_rounds):
+            if not missing:
+                break
+            batch = missing
+            requests_by_page = {pn: build_request(replace(base_query, page=pn)) for pn in batch}
+            with ThreadPoolExecutor(max_workers=min(workers, len(batch))) as pool:
+                futures = {
+                    pool.submit(fetch_page, source, request): pn
+                    for pn, request in requests_by_page.items()
+                }
+                for future in as_completed(futures):
+                    pn = futures[future]
+                    try:
+                        pages[pn] = future.result()
+                    except Exception:
+                        continue
+            missing = [pn for pn in range(2, total_pages + 1) if pn not in pages]
+        items = _merge_full_pages(pages, total_pages)
+        combined = page_type(total=total, items=items)
+        if len(items) < total:
+            detail = f"（缺页：{', '.join(map(str, missing))}）" if missing else ""
+            raise IncompleteSnapshotError(combined, len(items), total, subject=f"{subject}{detail}")
+        return combined
+    finally:
+        client.close()
+
+
+def iter_board_constituent_full(
+    query: BoardConstituentFullQuery | None = None,
+    settings: Settings | None = None,
+    *,
+    page_size: int = _CLIST_PAGE_SIZE_MAX,
+    max_pages: int = _FULL_PAGE_DEFAULT_MAX_PAGES,
+) -> Iterator[BoardConstituentPage]:
+    """显式顺序翻页迭代板块成分完整行情（每页一页返回，不自动全量展开）。
+
+    固定按 ``f12`` 稳定排序（忽略 ``query.sort``），默认每页 100 条；
+    总页数超过 ``max_pages`` 时在产出一页前抛 ``ValueError``。
+    生成器结束或提前关闭时释放独立客户端。
+    """
+    _validate_full_page_options(page_size, max_pages)
+    return cast(
+        Iterator[BoardConstituentPage],
+        _iter_full_pages(
+            "板块成分完整行情",
+            query or BoardConstituentFullQuery(),
+            page_size=page_size,
+            max_pages=max_pages,
+            settings=settings,
+            build_request=registry.board_constituent_full_request,
+            fetch_page=lambda source, request: source.fetch_board_constituent_full(request),
+        ),
+    )
+
+
+def board_constituent_full_all(
+    query: BoardConstituentFullQuery | None = None,
+    settings: Settings | None = None,
+    *,
+    page_size: int = _CLIST_PAGE_SIZE_MAX,
+    max_pages: int = _FULL_PAGE_DEFAULT_MAX_PAGES,
+    workers: int = _DEFAULT_FETCH_WORKERS,
+    max_rounds: int = _FULL_PAGE_DEFAULT_ROUNDS,
+    checkpoint: dict[int, BoardConstituentPage] | None = None,
+) -> BoardConstituentPage:
+    """显式并发翻完全部板块成分完整行情页并合并（固定 ``f12`` 排序）。
+
+    首轮先读第 1 页拿总数，再用 ``workers`` 线程并发抓余下页；缺页最多重试
+    ``max_rounds`` 轮；失败页与已取页写入 ``checkpoint``，重跑同一对象可断点续取。
+    总页数超过 ``max_pages`` 抛 ``ValueError``；合并后仍少于上游 ``total`` 抛
+    ``IncompleteSnapshotError``（已取结果在 ``partial``）。
+    """
+    _validate_full_page_options(page_size, max_pages, workers, max_rounds)
+    return cast(
+        BoardConstituentPage,
+        _collect_full_pages(
+            "板块成分完整行情",
+            query or BoardConstituentFullQuery(),
+            page_size=page_size,
+            max_pages=max_pages,
+            workers=workers,
+            max_rounds=max_rounds,
+            checkpoint=checkpoint,
+            settings=settings,
+            build_request=registry.board_constituent_full_request,
+            fetch_page=lambda source, request: source.fetch_board_constituent_full(request),
+        ),
+    )
+
+
+def iter_board_list_full(
+    query: BoardListQuery | None = None,
+    settings: Settings | None = None,
+    *,
+    page_size: int = _CLIST_PAGE_SIZE_MAX,
+    max_pages: int = _FULL_PAGE_DEFAULT_MAX_PAGES,
+) -> Iterator[BoardListFullPage]:
+    """显式顺序翻页迭代板块列表完整上游列（固定 ``f12`` 排序，不自动全量展开）。"""
+    _validate_full_page_options(page_size, max_pages)
+    return cast(
+        Iterator[BoardListFullPage],
+        _iter_full_pages(
+            "板块列表完整列",
+            query or BoardListQuery(),
+            page_size=page_size,
+            max_pages=max_pages,
+            settings=settings,
+            build_request=registry.board_list_full_request,
+            fetch_page=lambda source, request: source.fetch_board_list_full(request),
+        ),
+    )
+
+
+def board_list_full_all(
+    query: BoardListQuery | None = None,
+    settings: Settings | None = None,
+    *,
+    page_size: int = _CLIST_PAGE_SIZE_MAX,
+    max_pages: int = _FULL_PAGE_DEFAULT_MAX_PAGES,
+    workers: int = _DEFAULT_FETCH_WORKERS,
+    max_rounds: int = _FULL_PAGE_DEFAULT_ROUNDS,
+    checkpoint: dict[int, BoardListFullPage] | None = None,
+) -> BoardListFullPage:
+    """显式并发翻完板块列表完整上游列（固定 ``f12`` 排序；支持断点与上限保护）。"""
+    _validate_full_page_options(page_size, max_pages, workers, max_rounds)
+    return cast(
+        BoardListFullPage,
+        _collect_full_pages(
+            "板块列表完整列",
+            query or BoardListQuery(),
+            page_size=page_size,
+            max_pages=max_pages,
+            workers=workers,
+            max_rounds=max_rounds,
+            checkpoint=checkpoint,
+            settings=settings,
+            build_request=registry.board_list_full_request,
+            fetch_page=lambda source, request: source.fetch_board_list_full(request),
+        ),
+    )
+
+
+def iter_stock_list_full(
+    query: StockListFullQuery | None = None,
+    settings: Settings | None = None,
+    *,
+    page_size: int = _CLIST_PAGE_SIZE_MAX,
+    max_pages: int = _FULL_PAGE_DEFAULT_MAX_PAGES,
+) -> Iterator[StockListFullPage]:
+    """显式顺序翻页迭代 A 股全字段实时列表（固定 ``f12`` 排序，不自动全量展开）。"""
+    _validate_full_page_options(page_size, max_pages)
+    return cast(
+        Iterator[StockListFullPage],
+        _iter_full_pages(
+            "A 股全字段实时列表",
+            query or StockListFullQuery(),
+            page_size=page_size,
+            max_pages=max_pages,
+            settings=settings,
+            build_request=registry.stock_list_full_request,
+            fetch_page=lambda source, request: source.fetch_stock_list_full(request),
+        ),
+    )
+
+
+def stock_list_full_all(
+    query: StockListFullQuery | None = None,
+    settings: Settings | None = None,
+    *,
+    page_size: int = _CLIST_PAGE_SIZE_MAX,
+    max_pages: int = _FULL_PAGE_DEFAULT_MAX_PAGES,
+    workers: int = _DEFAULT_FETCH_WORKERS,
+    max_rounds: int = _FULL_PAGE_DEFAULT_ROUNDS,
+    checkpoint: dict[int, StockListFullPage] | None = None,
+) -> StockListFullPage:
+    """显式并发翻完 A 股全字段实时列表（固定 ``f12`` 排序；支持断点与上限保护）。"""
+    _validate_full_page_options(page_size, max_pages, workers, max_rounds)
+    return cast(
+        StockListFullPage,
+        _collect_full_pages(
+            "A 股全字段实时列表",
+            query or StockListFullQuery(),
+            page_size=page_size,
+            max_pages=max_pages,
+            workers=workers,
+            max_rounds=max_rounds,
+            checkpoint=checkpoint,
+            settings=settings,
+            build_request=registry.stock_list_full_request,
+            fetch_page=lambda source, request: source.fetch_stock_list_full(request),
+        ),
+    )
+
+
+def iter_hk_stock_list_full(
+    query: HkStockListFullQuery | None = None,
+    settings: Settings | None = None,
+    *,
+    page_size: int = _CLIST_PAGE_SIZE_MAX,
+    max_pages: int = _FULL_PAGE_DEFAULT_MAX_PAGES,
+) -> Iterator[HkStockListFullPage]:
+    """显式顺序翻页迭代港股全字段实时列表（固定 ``f12`` 排序，不自动全量展开）。"""
+    _validate_full_page_options(page_size, max_pages)
+    return cast(
+        Iterator[HkStockListFullPage],
+        _iter_full_pages(
+            "港股全字段实时列表",
+            query or HkStockListFullQuery(),
+            page_size=page_size,
+            max_pages=max_pages,
+            settings=settings,
+            build_request=registry.hk_stock_list_full_request,
+            fetch_page=lambda source, request: source.fetch_hk_stock_list_full(request),
+        ),
+    )
+
+
+def hk_stock_list_full_all(
+    query: HkStockListFullQuery | None = None,
+    settings: Settings | None = None,
+    *,
+    page_size: int = _CLIST_PAGE_SIZE_MAX,
+    max_pages: int = _FULL_PAGE_DEFAULT_MAX_PAGES,
+    workers: int = _DEFAULT_FETCH_WORKERS,
+    max_rounds: int = _FULL_PAGE_DEFAULT_ROUNDS,
+    checkpoint: dict[int, HkStockListFullPage] | None = None,
+) -> HkStockListFullPage:
+    """显式并发翻完港股全字段实时列表（固定 ``f12`` 排序；支持断点与上限保护）。"""
+    _validate_full_page_options(page_size, max_pages, workers, max_rounds)
+    return cast(
+        HkStockListFullPage,
+        _collect_full_pages(
+            "港股全字段实时列表",
+            query or HkStockListFullQuery(),
+            page_size=page_size,
+            max_pages=max_pages,
+            workers=workers,
+            max_rounds=max_rounds,
+            checkpoint=checkpoint,
+            settings=settings,
+            build_request=registry.hk_stock_list_full_request,
+            fetch_page=lambda source, request: source.fetch_hk_stock_list_full(request),
+        ),
+    )
 
 
 def stock_list_em(query: MarketQuery | None = None, settings: Settings | None = None) -> QuotePage:
