@@ -8,7 +8,7 @@
 
 ## 目标地址
 
-- <https://data.eastmoney.com/report/analyst/>
+- <https://data.eastmoney.com/invest/invest/list.html>
 
 ## 描述
 

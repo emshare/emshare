@@ -1,6 +1,6 @@
 """东方财富分析师：年度排行、最新/历史跟踪成分股与历史指数。
 
-目标地址：https://data.eastmoney.com/report/analyst/
+目标地址：https://data.eastmoney.com/invest/invest/list.html
 字段样本：tests/fixtures/eastmoney/stock_analyst_live.json（四个 dataset 案例）
 限量：排行按年度取前 100 人；详情按分析师代码翻完全部页
 最近人工校验：2026-12-13
