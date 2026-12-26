@@ -206,6 +206,7 @@ from em.channels.eastmoney.us_market.us_stock_spot.us_stock_spot_em import (
     fetch_us_stock_spot,
 )
 from em.core import budget as budget_module
+from em.core import defaults
 from em.core.errors import (
     EgressRetryStopped,
     IncompleteReportError,
@@ -468,6 +469,7 @@ def _create_client(settings: Settings, probe_all: bool = False) -> HttpClient:
             cooldown_sec=settings.proxy_cooldown_sec,
             prefilter_sources=settings.proxy_prefilter_sources,
             degraded_mode=settings.proxy_degraded_mode,
+            fetch_min_interval_sec=defaults.DEFAULT_PROXY_FETCH_MIN_INTERVAL_SEC,
         )
         probe_read = min(float(settings.request_timeout_sec), _PROXY_PROBE_MAX_SEC)
         prober = _make_prober(session, probe_read) if settings.proxy_prefilter else None

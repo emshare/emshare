@@ -69,6 +69,8 @@ class ProxySettings:
     cooldown_sec: int = 300
     # 参与回源预筛的源数量（按 ``api`` 书写顺序，前 N 个）。
     prefilter_sources: int = 1
+    # 同源两次提取的最小间隔秒数：默认 0 不限（单测/自建源），生产装配层按厂商限频规则传入
+    fetch_min_interval_sec: float = 0.0
     # 默认降级快筛：实测同窗口对照下失败数 4→1 / 11→5 / 10→0，采购从未更高；
     # adopt（暂停预筛直接放行）保留为回退路径，出问题可用环境变量切回
     degraded_mode: DegradedMode = "lenient"
@@ -92,6 +94,8 @@ class ProxySettings:
             raise ConfigError("cooldown_sec 不能为负")
         if self.prefilter_sources < 0:
             raise ConfigError("prefilter_sources 不能为负")
+        if self.fetch_min_interval_sec < 0:
+            raise ConfigError("fetch_min_interval_sec 不能为负")
         if self.degraded_mode not in _VALID_DEGRADED:
             raise ConfigError(f"degraded_mode 必须是 {','.join(_VALID_DEGRADED)}")
 
@@ -215,6 +219,7 @@ class ProxyPool:
         # 连败熔断：某源连续"整批不可用"的次数与冷却截止时刻（逐源，避免拖累备用源）
         self._dead_streak: dict[str, int] = {}
         self._source_dead_until: dict[str, float] = {}
+        self._last_fetch_at: dict[str, float] = {}  # 各源上次提取发起时刻（最小提取间隔控制）
         self._ips_unique: set[str] = set()
         self._ips_served: set[str] = set()  # 真正发出过业务请求的 IP
         self._ips_productive: set[str] = set()  # 至少成功过一次业务请求的 IP
@@ -441,7 +446,12 @@ class ProxyPool:
                 self._stats["lifetime_filtered"] += 1
             if not live_enough:
                 return None
-            pick = min(live_enough, key=lambda entry: self._in_flight.get(entry, 0))
+            # 质量优先于纯在飞均衡：有未恢复软失败（读超时）记录的 IP 让位给健康 IP，
+            # 避免刚超时的 IP 在飞归零后立刻又被平均分发选中；同质量内仍按最少在飞分发
+            pick = min(
+                live_enough,
+                key=lambda entry: (self._strikes.get(entry, 0), self._in_flight.get(entry, 0)),
+            )
             self._current = pick
             self._standby = [p for p in pool_ips if p != pick]
             self._in_flight[pick] = self._in_flight.get(pick, 0) + 1
@@ -593,7 +603,13 @@ class ProxyPool:
             return [], None
         for url in urls:
             budget.remaining()
+            min_gap = self._settings.fetch_min_interval_sec
+            if min_gap > 0:
+                since_last = time.monotonic() - self._last_fetch_at.get(url, -float("inf"))
+                if since_last < min_gap:
+                    time.sleep(min_gap - since_last)
             t0 = time.monotonic()
+            self._last_fetch_at[url] = t0
             lines = fetch_proxies(self._settings, self._session, url)
             ips = list(dict.fromkeys(lines))[: self._settings.num]
             elapsed = time.monotonic() - t0
@@ -1125,7 +1141,7 @@ class ProxyRouter:
                     return
             if state.mode == "direct":
                 if proxy is None:
-                    self._on_direct(state, success, banned)
+                    self._on_direct(state, success, banned, soft)
                 elif success:
                     self._pool.report_success(proxy)
                 else:
@@ -1204,9 +1220,13 @@ class ProxyRouter:
     def remaining_lifetime(self, proxy: str) -> float:
         return self._pool.remaining_lifetime(proxy)
 
-    def _on_direct(self, state: HostState, success: bool, banned: bool) -> None:
+    def _on_direct(self, state: HostState, success: bool, banned: bool, soft: bool = False) -> None:
         if success:
             state.direct_fails = 0
+            return
+        if soft and not banned:
+            # 直连读超时是慢页/带宽抖动（非 403/429 封禁、非连接失败），不应据此把 host
+            # 切去代理白烧额度；与代理池读超时软失败容忍口径一致
             return
         state.direct_fails += 1
         if self.can_rotate and (banned or state.direct_fails >= self._settings.direct_fails):

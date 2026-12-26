@@ -27,5 +27,9 @@ DYNAMIC_TIMEOUT_FLOOR_SEC = 1.5
 # 收紧可快速判死（好 IP connect <0.5s，1.5s 有 3 倍余量不误杀）
 FIRST_USE_CONNECT_TIMEOUT_SEC = 1.5
 
+# 同一代理源两次提取的最小间隔（秒）：免费源厂商要求约 1.2s，整批快拒后零间隔连提会被限频，
+# 空返回/失败还会在多源配置下把流量误切到收费备用源
+DEFAULT_PROXY_FETCH_MIN_INTERVAL_SEC = 1.2
+
 # 渠道级默认值：疑似出口被封的状态码
 DEFAULT_ACTIVATE_STATUS = (403, 429)

@@ -250,7 +250,7 @@ def test_dynamic_timeout_passed_to_request():
     _, kwargs = session.get.call_args
     assert kwargs["timeout"] == (1.5, 2.0)  # 连接超时首次使用收紧到 1.5s
     for _ in range(6):
-        client._record_rtt("1.1.1.1:8080", 0.2)
+        client._record_rtt("1.1.1.1:8080", 0.2, host="x")
     client.get_text("http://x", {}, {})  # 同一 IP 已验证存活
     _, kwargs = session.get.call_args
     assert kwargs["timeout"] == pytest.approx((3, 1.5))  # 连接超时回静态 3s，读超时收到下限
