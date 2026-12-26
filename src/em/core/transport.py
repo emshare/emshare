@@ -191,6 +191,8 @@ class HttpClient:
         same_egress_failures = 0
         busy_failures = 0
         for attempt in range(self._policy.max_retries + 1):
+            if self._closed:
+                raise RuntimeError("HTTP 客户端已关闭")
             budget.remaining()
             minimum = sum(
                 budget.timeouts(self._timeout[0], self._read_timeout("proxy", read_timeout))
@@ -250,6 +252,9 @@ class HttpClient:
                 self._router.report_result(host, proxy, success=True)
                 return text
             except ChannelError as exc:
+                if self._closed:
+                    # 本地关闭导致的在飞失败不归咎出口、不淘汰 IP，也不再继续重试
+                    raise RuntimeError("HTTP 客户端已关闭") from exc
                 if isinstance(exc, UpstreamBusyError):
                     # 9701 是上游报表繁忙，不归咎出口；若本次是直连探测，
                     # 解除单飞并等待下一次冷却后重探，不能遗留永久在途状态。
@@ -333,6 +338,10 @@ class HttpClient:
             except Exception:
                 # 非渠道异常（如校验回调自身抛错）不重试、不淘汰 IP，
                 # 但必须解除探测单飞，否则该 host 的 probe_in_flight 永久卡死
+                self._router.abandon(host, proxy)
+                raise
+            except BaseException:
+                # KeyboardInterrupt/SystemExit 等非 Exception 异常同样要解除探测单飞
                 self._router.abandon(host, proxy)
                 raise
             finally:

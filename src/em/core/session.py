@@ -142,6 +142,7 @@ class BoundedProxyAdapter(requests.adapters.HTTPAdapter):
         super().__init__(**kwargs)
         self._proxy_limit = proxy_limit
         self._manager_lock = threading.RLock()
+        self._closed = False
         self._recent: OrderedDict[str, None] = OrderedDict()
         self._active: dict[str, int] = {}
 
@@ -151,6 +152,8 @@ class BoundedProxyAdapter(requests.adapters.HTTPAdapter):
 
     def proxy_manager_for(self, proxy: str, **proxy_kwargs: Any) -> Any:
         with self._manager_lock:
+            if self._closed:
+                raise requests.ConnectionError("HTTP 适配器已关闭")
             manager = super().proxy_manager_for(proxy, **proxy_kwargs)
             if proxy.lower().startswith(("http://", "https://")):
                 _instrument_manager(manager)
@@ -181,6 +184,8 @@ class BoundedProxyAdapter(requests.adapters.HTTPAdapter):
     ) -> requests.Response:
         proxy = requests.utils.select_proxy(request.url or "", proxies)
         with self._manager_lock:
+            if self._closed:
+                raise requests.ConnectionError("HTTP 适配器已关闭")
             if proxy:
                 self._active[proxy] = self._active.get(proxy, 0) + 1
         try:
@@ -205,6 +210,7 @@ class BoundedProxyAdapter(requests.adapters.HTTPAdapter):
 
     def close(self) -> None:
         with self._manager_lock:
+            self._closed = True
             _close_manager(self.poolmanager)
             for manager in self.proxy_manager.values():
                 _close_manager(manager)

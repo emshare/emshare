@@ -435,7 +435,7 @@ def _make_prober(session: ExplicitProxySession, read_timeout: float) -> Callable
         except requests.RequestException as exc:
             log.debug("预筛判死 stage=%s: %s", network_failure_phase(exc), type(exc).__name__)
             return False
-        return resp.status_code == 200 and '"rc"' in resp.text
+        return resp.status_code == 200 and registry.is_valid_payload(resp.text)
 
     return probe
 
