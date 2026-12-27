@@ -114,7 +114,7 @@ jobs:
             if [ "$attempt" = 5 ]; then exit 1; fi
             sleep 10
           done
-      - name: Verify installed version, resources, CLI and all live-query replays
+      - name: Verify installed version, resources, CLI, replays and proxy offline regressions
         working-directory: ${{ runner.temp }}
         run: |
           package_python="$RUNNER_TEMP/package-smoke/bin/python"
@@ -131,4 +131,12 @@ jobs:
           "$RUNNER_TEMP/package-smoke/bin/emshare" --version
           "$RUNNER_TEMP/package-smoke/bin/emshare" --help
           "$package_python" -m pytest --import-mode=importlib -o pythonpath= -q \
-            "$GITHUB_WORKSPACE/tests/unit/test_corporate_actions_revalidation.py"
+            "$GITHUB_WORKSPACE/tests/unit/test_corporate_actions_revalidation.py" \
+            "$GITHUB_WORKSPACE/tests/unit/test_proxy_pool.py" \
+            "$GITHUB_WORKSPACE/tests/unit/test_proxy_router.py" \
+            "$GITHUB_WORKSPACE/tests/unit/test_proxy_lifetime.py" \
+            "$GITHUB_WORKSPACE/tests/unit/test_transport.py" \
+            "$GITHUB_WORKSPACE/tests/unit/test_proxy_regressions.py" \
+            "$GITHUB_WORKSPACE/tests/unit/test_proxy_audit_regressions.py" \
+            "$GITHUB_WORKSPACE/tests/unit/test_proxy_quality_optimization.py" \
+            "$GITHUB_WORKSPACE/tests/unit/test_proxy_breaker_and_direct_memory.py"
