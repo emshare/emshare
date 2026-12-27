@@ -233,6 +233,7 @@ from em.channels.eastmoney.hk_market.hk_stock_list_full.hk_stock_list_full_em im
     hk_stock_list_full_request,
 )
 from em.channels.eastmoney.source import EastMoneySource
+from em.channels.eastmoney.source import _is_valid_payload as is_valid_payload
 from em.channels.eastmoney.stock_connect.stock_connect_em import stock_connect_request
 from em.channels.eastmoney.stock_connect.stock_hsgt_fund_min.stock_hsgt_fund_min_em import (
     stock_hsgt_fund_min_request,
@@ -308,6 +309,7 @@ __all__ = [
     "index_fund_flow_request",
     "index_list_request",
     "institution_research_request",
+    "is_valid_payload",
     "kline_request",
     "pledge_request",
     "shareholder_behavior_request",

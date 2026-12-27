@@ -206,6 +206,7 @@ from em.channels.eastmoney.us_market.us_stock_spot.us_stock_spot_em import (
     fetch_us_stock_spot,
 )
 from em.core import budget as budget_module
+from em.core import defaults
 from em.core.errors import (
     EgressRetryStopped,
     IncompleteReportError,
@@ -435,7 +436,7 @@ def _make_prober(session: ExplicitProxySession, read_timeout: float) -> Callable
         except requests.RequestException as exc:
             log.debug("预筛判死 stage=%s: %s", network_failure_phase(exc), type(exc).__name__)
             return False
-        return resp.status_code == 200 and '"rc"' in resp.text
+        return resp.status_code == 200 and registry.is_valid_payload(resp.text)
 
     return probe
 
@@ -468,6 +469,7 @@ def _create_client(settings: Settings, probe_all: bool = False) -> HttpClient:
             cooldown_sec=settings.proxy_cooldown_sec,
             prefilter_sources=settings.proxy_prefilter_sources,
             degraded_mode=settings.proxy_degraded_mode,
+            fetch_min_interval_sec=defaults.DEFAULT_PROXY_FETCH_MIN_INTERVAL_SEC,
         )
         probe_read = min(float(settings.request_timeout_sec), _PROXY_PROBE_MAX_SEC)
         prober = _make_prober(session, probe_read) if settings.proxy_prefilter else None
@@ -488,7 +490,9 @@ def _create_client(settings: Settings, probe_all: bool = False) -> HttpClient:
                 else settings.proxy_prefilter_target
             ),
         )
-        router = ProxyRouter(pool, ps)
+        if len(_direct_ban_by_api) >= 32 and ps.api not in _direct_ban_by_api:
+            _direct_ban_by_api.clear()
+        router = ProxyRouter(pool, ps, direct_ban=_direct_ban_by_api.setdefault(ps.api, {}))
     policy = RetryPolicy(
         max_retries=settings.max_retries,
         backoff_sec=settings.backoff_sec,
@@ -514,6 +518,8 @@ def _create_client(settings: Settings, probe_all: bool = False) -> HttpClient:
 _cached_client = functools.lru_cache(maxsize=8)(_create_client)
 _client_lock = threading.RLock()
 _clients: weakref.WeakSet[HttpClient] = weakref.WeakSet()
+# 按代理源配置分桶共享 auto 直连封禁记忆：同源隔离客户端（如全量分页客户端）避免重复撞直连墙
+_direct_ban_by_api: dict[str, dict[str, float]] = {}
 
 
 def _build_client(
@@ -532,6 +538,7 @@ def _reset_client_cache() -> None:
             client.close()
         _clients.clear()
         _cached_client.cache_clear()
+        _direct_ban_by_api.clear()
 
 
 atexit.register(_reset_client_cache)

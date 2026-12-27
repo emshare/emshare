@@ -219,7 +219,8 @@ def test_short_ttl_admits_bounded_request(clock, monkeypatch):
 
 
 def test_unavailable_pool_never_sends_direct(clock, monkeypatch):
-    client, _pool, _supplier, business = make_client(monkeypatch, [""])
+    # 客户端会在 1s 空返回负缓存后真实重拉回源（最多 1+max_retries 次），假源需覆盖这些回源应答
+    client, _pool, _supplier, business = make_client(monkeypatch, [""] * 20)
     with pytest.raises(ProxyUnavailableError):
         client.get_text("http://target.test", {}, {}, read_timeout=60)
     business.get.assert_not_called()
@@ -254,8 +255,14 @@ def test_pool_overlap_and_live_lease_metadata_are_bounded(clock, monkeypatch):
     assert len(pool._standby) + 1 == pool._settings.num * 2
     assert pool.remaining_lifetime(oldest) == 16
     pool.release(oldest)
-    assert oldest not in pool._adopted_at
     assert pool._in_flight == {}
+    assert len(pool._adopted_at) <= pool._settings.num * 2 + 1
+    # 下次 _adopt 重建时清理已不在池且不在飞的旧元数据，字典规模有界
+    clock[0] = 12
+    pool._batch_started_at = 12
+    pool._adopt(["192.0.2.50:80"])
+    assert oldest not in pool._adopted_at
+    assert len(pool._adopted_at) <= pool._settings.num * 2
 
 
 def test_known_live_delivery_resets_streak_without_reprobing(clock, monkeypatch):

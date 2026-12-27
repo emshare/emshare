@@ -34,6 +34,9 @@ from em.core.session import ExplicitProxySession, network_failure_phase
 
 log = logging.getLogger(__name__)
 
+# 源熔断冷却期间单次重试前的最长等待（秒）：多次短等拼接覆盖短冷却，且受页面预算截断
+_PROXY_COOLDOWN_PAUSE_SEC = 2.8
+
 
 def _is_banned(exc: Exception) -> bool:
     """确定封禁信号* 403/429 视为出口 IP 被目标封禁。"""
@@ -123,6 +126,8 @@ class HttpClient:
             "direct": deque(maxlen=defaults.DYNAMIC_TIMEOUT_WINDOW),
             "proxy": deque(maxlen=defaults.DYNAMIC_TIMEOUT_WINDOW),
         }
+        # 按 (host, 是否代理) 隔离的耗时窗口：防止跨 host/跨接口快慢混杂互相压窄读超时
+        self._rtt_host: dict[tuple[str, bool], deque[float]] = {}
         # 本线程最近一次请求的 (host, proxy)：应用层发现旧快照时定点淘汰。
         # 必须线程本地：全量翻页多 worker 同打一个 host，host->单值 会被并发
         # 请求互相覆盖，导致 A 线程淘汰掉 B 线程正在用的好 IP
@@ -191,9 +196,13 @@ class HttpClient:
         same_egress_failures = 0
         busy_failures = 0
         for attempt in range(self._policy.max_retries + 1):
+            if self._closed:
+                raise RuntimeError("HTTP 客户端已关闭")
             budget.remaining()
             minimum = sum(
-                budget.timeouts(self._timeout[0], self._read_timeout("proxy", read_timeout))
+                budget.timeouts(
+                    self._timeout[0], self._read_timeout("proxy", read_timeout, host=host)
+                )
             )
             t0 = time.monotonic()
             try:
@@ -211,11 +220,17 @@ class HttpClient:
                     self._timing["proxy_wait_sec"] += time.monotonic() - t0
                 if attempt >= self._policy.max_retries:
                     break
+                cooldown_getter = getattr(self._router, "cooldown_remaining", None)
+                cooldown = cooldown_getter() if callable(cooldown_getter) else 0.0
+                if isinstance(cooldown, (int, float)) and cooldown > 0:
+                    # 源熔断冷却期内留出等待窗口（多加 50ms 余量跨过截止点），避免冷却内空转烧光重试
+                    budget.pause(min(cooldown + 0.05, _PROXY_COOLDOWN_PAUSE_SEC))
                 delay = sleep_backoff(self._policy, attempt, exc)
                 with self._timing_lock:
                     self._timing["backoff_sec"] += delay
                 continue
             self._local.last_route = (host, proxy)
+            read_budget = self._read_timeout(proxy, read_timeout, host=host)
             try:
                 t1 = time.monotonic()
                 if method == "POST":
@@ -225,7 +240,7 @@ class HttpClient:
                         headers,
                         proxy,
                         validator,
-                        self._read_timeout(proxy, read_timeout),
+                        read_budget,
                         self._connect_timeout(proxy),
                         method="POST",
                         json_body=json_body,
@@ -237,19 +252,22 @@ class HttpClient:
                         headers,
                         proxy,
                         validator,
-                        self._read_timeout(proxy, read_timeout),
+                        read_budget,
                         self._connect_timeout(proxy),
                     )
                 elapsed = time.monotonic() - t1
                 # 此处不查预算：请求已成功，出口与路由必须如实记账；
                 # 是否超期由外层 request_budget 在退出时裁决
                 self._record_timing(proxy, wait, elapsed, failed=False)
-                self._record_rtt(proxy, elapsed)
+                self._record_rtt(proxy, elapsed, host=host)
                 if proxy is not None:
                     self._remember_proven(proxy)
                 self._router.report_result(host, proxy, success=True)
                 return text
             except ChannelError as exc:
+                if self._closed:
+                    # 本地关闭导致的在飞失败不归咎出口、不淘汰 IP，也不再继续重试
+                    raise RuntimeError("HTTP 客户端已关闭") from exc
                 if isinstance(exc, UpstreamBusyError):
                     # 9701 是上游报表繁忙，不归咎出口；若本次是直连探测，
                     # 解除单飞并等待下一次冷却后重探，不能遗留永久在途状态。
@@ -277,6 +295,13 @@ class HttpClient:
                 else:
                     self._record_timing(proxy, wait, time.monotonic() - t1, failed=True)
                 soft = isinstance(exc, UpstreamReadTimeout)
+                if proxy is not None and not isinstance(exc, ProxyUnavailableError):
+                    # proven 只代表“近期业务验证过”，一旦失败即摘除，避免退化 IP 长期享受宽松预算
+                    self._proven_proxies.discard(proxy)
+                if soft:
+                    self._record_read_timeout_feedback(
+                        proxy, host, read_budget, time.monotonic() - t1, hint=read_timeout
+                    )
                 if isinstance(exc, ProxyUnavailableError) or (
                     isinstance(exc, HttpStatusError) and not _is_banned(exc)
                 ):
@@ -335,6 +360,10 @@ class HttpClient:
                 # 但必须解除探测单飞，否则该 host 的 probe_in_flight 永久卡死
                 self._router.abandon(host, proxy)
                 raise
+            except BaseException:
+                # KeyboardInterrupt/SystemExit 等非 Exception 异常同样要解除探测单飞
+                self._router.abandon(host, proxy)
+                raise
             finally:
                 # 无论成败归还取用，驱动代理池"最少在飞优先"的分发计数
                 self._router.release(proxy)
@@ -361,10 +390,40 @@ class HttpClient:
             if failed:
                 self._timing["failed_attempts"] += 1
 
-    def _record_rtt(self, proxy: str | None, elapsed: float) -> None:
-        """成功请求耗时入滑动窗口（失败尝试不入窗，避免慢请求拉高 P95 的正反馈）。"""
+    def _rtt_host_deque_locked(self, key: tuple[str, bool]) -> deque[float]:
+        """取（必要时创建）host 级滑动窗口（调用方持 ``_timing_lock``）；字典规模有界。"""
+        w = self._rtt_host.get(key)
+        if w is None:
+            if len(self._rtt_host) >= 64:
+                self._rtt_host.pop(next(iter(self._rtt_host)))
+            w = deque(maxlen=defaults.DYNAMIC_TIMEOUT_WINDOW)
+            self._rtt_host[key] = w
+        return w
+
+    def _record_rtt(self, proxy: str | None, elapsed: float, host: str | None = None) -> None:
+        """成功请求耗时入滑动窗口（连接类失败不入窗，避免死 IP 拉高 P95）。"""
         with self._timing_lock:
             self._rtt["proxy" if proxy else "direct"].append(elapsed)
+            if host is not None:
+                self._rtt_host_deque_locked((host, proxy is not None)).append(elapsed)
+
+    def _record_read_timeout_feedback(
+        self,
+        proxy: str | None,
+        host: str,
+        read_budget: float,
+        elapsed: float,
+        hint: float | None = None,
+    ) -> None:
+        """读超时负反馈入 host 窗口：打破“超时样本不入窗 → 窗口永远偏快 → 慢页永远超时”的自锁。
+
+        样本取超时时长与本次读预算较大者的 1.5 倍并封顶静态/hint 上限；单点超时因 P95
+        分位特性不会立即改写超时，连续约 2 次超时即撑大 P95 把读预算放宽回静态量级。
+        """
+        cap = max(float(self._timeout[1]), hint or 0.0)
+        sample = min(max(elapsed, read_budget) * 1.5, cap)
+        with self._timing_lock:
+            self._rtt_host_deque_locked((host, proxy is not None)).append(sample)
 
     def _remember_proven(self, proxy: str) -> None:
         """记住已验证出口；超过上限即清空，回到"新 IP 收紧连接超时"的默认。"""
@@ -372,22 +431,28 @@ class HttpClient:
         if len(self._proven_proxies) > self._PROVEN_CAP:
             self._proven_proxies.clear()
 
-    def _read_timeout(self, proxy: str | None, hint: float | None = None) -> float:
-        """动态读超时：本桶成功耗时 P95 × 余量，clamp 到 [下限, 静态配置]。
+    def _read_timeout(
+        self, proxy: str | None, hint: float | None = None, host: str | None = None
+    ) -> float:
+        """动态读超时：对应耗时窗口 P95 × 余量，clamp 到 [下限, 静态配置]。
 
         ``hint`` 为端点级下限（如 K 线一次返回全量序列），结果取 ``max``——
         只会放宽、不会收紧，且允许超过静态上限。
 
-        好窗口收紧后快速判死边缘慢 IP；差窗口 P95 抬高后自动放宽到静态上限，
-        不误杀仍能响应的 IP。样本不足（冷启动）或功能关闭时退静态值。
-        拷贝在 ``_timing_lock`` 内完成：``sorted()`` 会迭代 deque，与并发 append
-        撞上会抛 ``RuntimeError: deque mutated during iteration``。
+        传入 ``host`` 时只用该 ``(host, 出口类型)`` 自身的窗口（冷启动样本不足退静态值），
+        避免快接口把慢 host 的读超时压窄；不传 ``host`` 时保持聚合桶口径。
+        样本不足（冷启动）或功能关闭时退静态值。
+        拷贝在 ``_timing_lock`` 内完成：``sorted()`` 与并发 append 互斥。
         """
         static = float(self._timeout[1])
         value = static
         if self._dynamic_timeout:
             with self._timing_lock:
-                win = list(self._rtt["proxy" if proxy else "direct"])
+                if host is not None:
+                    w = self._rtt_host.get((host, proxy is not None))
+                    win = list(w) if w is not None else []
+                else:
+                    win = list(self._rtt["proxy" if proxy else "direct"])
             if len(win) >= defaults.DYNAMIC_TIMEOUT_MIN_SAMPLES:
                 ordered = sorted(win)
                 p95 = ordered[math.ceil(0.95 * len(ordered)) - 1]

@@ -52,6 +52,10 @@ class FixedProxyRouter:
     def lifetime_requirement(self, requested: float) -> float:
         return requested
 
+    def cooldown_remaining(self) -> float:
+        """固定出口没有源熔断冷却，恒返回 0。"""
+        return 0.0
+
     def report_result(
         self, host: str, proxy: str | None, success: bool, banned: bool = False, soft: bool = False
     ) -> None:

@@ -198,7 +198,9 @@ def test_build_client_wires_prober_to_business_session() -> None:
         client = _build_client(settings)
         prober = client._router._pool._prober
         assert prober is not None
-        client._session.get = MagicMock(return_value=MagicMock(status_code=200, text='"rc"'))
+        client._session.get = MagicMock(
+            return_value=MagicMock(status_code=200, text='{"rc":0,"data":{}}')
+        )
         assert prober("1.1.1.1:8080") is True
         client._session.get.assert_called_once()
     finally:
