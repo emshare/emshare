@@ -422,3 +422,155 @@ def test_single_source_slow_dead_does_not_set_primary_off(monkeypatch: pytest.Mo
     with budget.request_budget(time.monotonic() + 60.0):
         assert pool.acquire(min_lifetime=0.0) is None
     assert pool._primary_off_until == -float("inf")
+
+
+_FREE2 = "http://free.test/get"
+_BACKUP2 = "http://backup.test/get"
+
+
+def _dual_settings(**kw: object) -> ProxySettings:
+    base: dict = {"api": f"{_FREE2},{_BACKUP2}", "num": 5, "ttl_sec": 60}
+    base.update(kw)
+    return ProxySettings(**base)
+
+
+def test_multi_source_slow_delivery_uses_short_15s_window_and_recovers_at_16s(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """主源慢但有交付只短降级 15s（而非 60s），窗口内用备用，16s 后自动回探主源。"""
+    now = _install_fake_clock(monkeypatch)
+    state = {"free_calls": 0}
+    urls: list[str] = []
+    session = MagicMock(spec=requests.Session)
+
+    def fake_get(url: str, **_kw: object) -> MagicMock:
+        urls.append(url)
+        if url == _FREE2:
+            state["free_calls"] += 1
+            if state["free_calls"] == 1:
+                time.sleep(3.5)
+                return MagicMock(text="5.5.5.5:8080")
+            return MagicMock(text="7.7.7.7:8080")
+        return MagicMock(text="6.6.6.6:8080")
+
+    session.get.side_effect = fake_get
+    pool = ProxyPool(_dual_settings(), session)
+    assert pool.acquire() == "5.5.5.5:8080"
+    win_rem = pool._primary_off_until - now[0]
+    assert 14.0 < win_rem <= 15.0
+
+    pool.report_failure("5.5.5.5:8080")
+    assert pool.acquire() == "6.6.6.6:8080"
+    assert urls[-1] == _BACKUP2
+
+    time.sleep(16.0)
+    pool.report_failure("6.6.6.6:8080")
+    assert pool.acquire() == "7.7.7.7:8080"
+    assert urls[-1] == _FREE2
+
+
+def test_multi_source_empty_return_keeps_60s_failover_window(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """主源空返回/异常仍保持原 60s 降级窗口不变。"""
+    now = _install_fake_clock(monkeypatch)
+    session = MagicMock(spec=requests.Session)
+    session.get.side_effect = [MagicMock(text="IP资源不足"), MagicMock(text="5.5.5.5:8080")]
+    pool = ProxyPool(_dual_settings(), session)
+    assert pool.acquire() == "5.5.5.5:8080"
+    win_rem = pool._primary_off_until - now[0]
+    assert 59.0 < win_rem <= 60.0
+
+
+def test_multi_source_backup_empty_clears_failover_and_reprobes_primary(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """降级窗口内备用也空返回时，立即解除降级同轮回探主源（序列 主→备→主）拿到活 IP。"""
+    _install_fake_clock(monkeypatch)
+    state = {"free_calls": 0}
+    urls: list[str] = []
+    session = MagicMock(spec=requests.Session)
+
+    def fake_get(url: str, **_kw: object) -> MagicMock:
+        urls.append(url)
+        if url == _FREE2:
+            state["free_calls"] += 1
+            if state["free_calls"] == 1:
+                time.sleep(3.5)
+                return MagicMock(text="\n".join(f"10.0.0.{i}:8080" for i in range(1, 6)))
+            return MagicMock(text="9.9.9.9:8080")
+        return MagicMock(text="")
+
+    session.get.side_effect = fake_get
+    prober = lambda ip: ip == "9.9.9.9:8080"  # noqa: E731
+    pool = ProxyPool(
+        _dual_settings(mode="always", degraded_mode="lenient"),
+        session,
+        prober=prober,
+        fallback_prober=prober,
+        prefilter_target=1,
+    )
+    assert pool.acquire(min_lifetime=0.0) == "9.9.9.9:8080"
+    assert urls == [_FREE2, _BACKUP2, _FREE2]
+
+
+def test_primary_failover_fallback_does_not_bypass_primary_breaker_cooldown(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """主源自身处于 _source_dead_until 熔断冷却时，备用空返回也不得绕过熔断去重打主源。"""
+    now = _install_fake_clock(monkeypatch)
+    urls: list[str] = []
+    session = MagicMock(spec=requests.Session)
+
+    def fake_get(url: str, **_kw: object) -> MagicMock:
+        urls.append(url)
+        return MagicMock(text="")
+
+    session.get.side_effect = fake_get
+    pool = ProxyPool(_dual_settings(), session)
+    pool._primary_off_until = now[0] + 30.0
+    pool._source_dead_until[_FREE2] = now[0] + 8.0
+
+    assert pool._fetch_batch() == ([], None)
+    assert urls == [_BACKUP2]
+    assert now[0] < pool._primary_off_until
+
+
+def test_http_client_dual_source_slow_free_and_dead_backup_recovers_to_free(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """端到端复现日常 .env 双源场景：主源首提慢 3.4s 给死批、随后恢复活 IP、备用无货 → 一次调用即回主源出数。"""
+    now = _install_fake_clock(monkeypatch)
+    counts = {"free": 0, "paid": 0}
+    session = MagicMock(spec=requests.Session)
+
+    def fake_get(url: str, **kw: object) -> MagicMock:
+        if url == _FREE2:
+            counts["free"] += 1
+            if counts["free"] == 1:
+                time.sleep(3.4)
+                return MagicMock(text="\n".join(f"1.1.1.{i}:8080" for i in range(1, 6)))
+            return MagicMock(text="8.8.8.8:8080")
+        if url == _BACKUP2:
+            counts["paid"] += 1
+            return MagicMock(text="")
+        if kw.get("proxies"):
+            return MagicMock(status_code=200, text='{"rc":0,"data":{"total":2}}')
+        raise requests.ConnectionError("direct banned")
+
+    session.get.side_effect = fake_get
+    ps = _dual_settings(mode="auto", direct_fails=1, degraded_mode="lenient")
+    prober = lambda ip: ip == "8.8.8.8:8080"  # noqa: E731
+    pool = ProxyPool(ps, session, prober=prober, fallback_prober=prober, prefilter_target=1)
+    client = HttpClient(
+        session,
+        ProxyRouter(pool, ps),
+        RetryPolicy(max_retries=4, jitter_sec=0.0),
+        timeout_sec=3,
+        connect_timeout_sec=3,
+    )
+    started = now[0]
+    text = client.get_text("https://pushguest.test/api", {}, {})
+    assert text == '{"rc":0,"data":{"total":2}}'
+    assert counts["paid"] == 1  # 备用空返回 1 次后立即回免费主源，不在备用上连打 4~5 次
+    assert now[0] - started < 12.0
