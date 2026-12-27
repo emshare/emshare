@@ -325,17 +325,21 @@ class ProxyPool:
     def cooldown_remaining(self) -> float:
         """距下一次可回源的冷却剩余秒数（熔断冷却或空返回负缓存）；无冷却返回 0。
 
-        多源熔断任一源恢复即可回源（取最小）；空返回负缓存是所有源的统一闸门，
-        因此与熔断剩余取较大值——保证重试醒来时两道闸门都已放行。
+        空返回负缓存是所有源共用的闸门；若负缓存到期后已有未处于熔断冷却的源可回源，
+        只需等负缓存剩余时间（不必陪其他仍在熔断的源等）；只有届时所有源仍在熔断冷却，
+        才取最近熔断剩余与负缓存剩余的较大值。单源场景与取 max 完全等价。
         """
         now = time.monotonic()
         with self._lock:
+            empty_rem = max(0.0, self._empty_at + _EMPTY_REFILL_COOLDOWN_SEC - now)
+            future = now + empty_rem
+            if any(self._source_dead_until.get(u, 0.0) <= future for u in self._apis):
+                return empty_rem
             breaker_vals = [
                 until - now for until in self._source_dead_until.values() if until > now
             ]
             breaker_rem = min(breaker_vals) if breaker_vals else 0.0
-            empty_rem = max(0.0, self._empty_at + _EMPTY_REFILL_COOLDOWN_SEC - now)
-        return max(breaker_rem, empty_rem)
+            return max(breaker_rem, empty_rem)
 
     def _remaining_locked(self, proxy: str) -> float:
         adopted = self._adopted_at.get(proxy)
@@ -1295,7 +1299,7 @@ class ProxyRouter:
         return self._pool.remaining_lifetime(proxy)
 
     def cooldown_remaining(self) -> float:
-        """代理源熔断剩余冷却秒数；未熔断、池不支持或返回非数值时返回 0。"""
+        """代理池回源冷却剩余秒数（熔断或负缓存）；无冷却、池不支持或返回非数值时返回 0。"""
         getter = getattr(self._pool, "cooldown_remaining", None)
         value = getter() if callable(getter) else 0.0
         return float(value) if isinstance(value, (int, float)) else 0.0
