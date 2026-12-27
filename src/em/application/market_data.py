@@ -490,7 +490,9 @@ def _create_client(settings: Settings, probe_all: bool = False) -> HttpClient:
                 else settings.proxy_prefilter_target
             ),
         )
-        router = ProxyRouter(pool, ps)
+        if len(_direct_ban_by_api) >= 32 and ps.api not in _direct_ban_by_api:
+            _direct_ban_by_api.clear()
+        router = ProxyRouter(pool, ps, direct_ban=_direct_ban_by_api.setdefault(ps.api, {}))
     policy = RetryPolicy(
         max_retries=settings.max_retries,
         backoff_sec=settings.backoff_sec,
@@ -516,6 +518,8 @@ def _create_client(settings: Settings, probe_all: bool = False) -> HttpClient:
 _cached_client = functools.lru_cache(maxsize=8)(_create_client)
 _client_lock = threading.RLock()
 _clients: weakref.WeakSet[HttpClient] = weakref.WeakSet()
+# 按代理源配置分桶共享 auto 直连封禁记忆：同源隔离客户端（如全量分页客户端）避免重复撞直连墙
+_direct_ban_by_api: dict[str, dict[str, float]] = {}
 
 
 def _build_client(
@@ -534,6 +538,7 @@ def _reset_client_cache() -> None:
             client.close()
         _clients.clear()
         _cached_client.cache_clear()
+        _direct_ban_by_api.clear()
 
 
 atexit.register(_reset_client_cache)

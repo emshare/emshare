@@ -34,6 +34,9 @@ from em.core.session import ExplicitProxySession, network_failure_phase
 
 log = logging.getLogger(__name__)
 
+# 源熔断冷却期间单次重试前的最长等待（秒）：多次短等拼接覆盖短冷却，且受页面预算截断
+_PROXY_COOLDOWN_PAUSE_SEC = 2.8
+
 
 def _is_banned(exc: Exception) -> bool:
     """确定封禁信号* 403/429 视为出口 IP 被目标封禁。"""
@@ -217,6 +220,11 @@ class HttpClient:
                     self._timing["proxy_wait_sec"] += time.monotonic() - t0
                 if attempt >= self._policy.max_retries:
                     break
+                cooldown_getter = getattr(self._router, "cooldown_remaining", None)
+                cooldown = cooldown_getter() if callable(cooldown_getter) else 0.0
+                if isinstance(cooldown, (int, float)) and cooldown > 0:
+                    # 源熔断冷却期内留出等待窗口（多加 50ms 余量跨过截止点），避免冷却内空转烧光重试
+                    budget.pause(min(cooldown + 0.05, _PROXY_COOLDOWN_PAUSE_SEC))
                 delay = sleep_backoff(self._policy, attempt, exc)
                 with self._timing_lock:
                     self._timing["backoff_sec"] += delay

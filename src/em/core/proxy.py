@@ -36,6 +36,11 @@ _PROXY_API_CONNECT_TIMEOUT_SEC = 3
 # proxy 态池空时的重试等待：回源单飞通常零点几秒产出新批次，
 # 短等一次再取，避免静默退化直连（此刻直连多半正是被封才切的代理）
 _POOL_EMPTY_RETRY_SEC = 0.3
+# 预筛/黑名单判死导致的连败只短冷却 8s：源本身能交付 IP，整批不可用多因预筛假阴性或
+# 上游短时抖动；源空返回/异常的 60s 熔断与 1s 空返回负缓存保持不变
+_PREFILTER_DEAD_COOLDOWN_SEC = 8.0
+# auto 模式共享直连封禁记忆的有效期：期内新建客户端直接复用结论，过期再给直连恢复机会
+_DIRECT_BAN_TTL_SEC = 120.0
 ProxyMode = Literal["auto", "always", "never"]
 _VALID_MODES = ("auto", "always", "never")
 # 整批探测全死后的处置：adopt=暂停预筛（批次直接进池，旧行为）；
@@ -312,6 +317,13 @@ class ProxyPool:
     def remaining_lifetime(self, proxy: str) -> float:
         with self._lock:
             return max(0.0, self._remaining_locked(proxy))
+
+    def cooldown_remaining(self) -> float:
+        """各熔断源中最近的冷却剩余秒数（任一源恢复即可重试）；未熔断返回 0。"""
+        now = time.monotonic()
+        with self._lock:
+            values = [until - now for until in self._source_dead_until.values() if until > now]
+        return min(values) if values else 0.0
 
     def _remaining_locked(self, proxy: str) -> float:
         adopted = self._adopted_at.get(proxy)
@@ -696,8 +708,15 @@ class ProxyPool:
             fetched, source = self._fetch_batch()
             if not fetched:
                 with self._lock:
-                    self._empty_at = time.monotonic()
-                    self._stats["fetch_empty"] += 1
+                    now = time.monotonic()
+                    # 熔断跳过回源不算"源空返回"：不写 _empty_at 负缓存，避免冷却刚结束
+                    # 后的第一次重试又被 1s 负缓存拦下而白耗一轮重试
+                    breaker_only = bool(self._apis) and all(
+                        now < self._source_dead_until.get(u, 0.0) for u in self._apis
+                    )
+                    if not breaker_only:
+                        self._empty_at = now
+                        self._stats["fetch_empty"] += 1
                 return None
             with self._lock:
                 blacklist = set(self._failed_at)
@@ -756,8 +775,8 @@ class ProxyPool:
                     self._reset_dead_streak(source)
                     return self._adopt(alive, source)
             # 本批不可用（整批黑名单/筛死）：计入连败，短退避后再拉下一轮。
-            # 不退避会连打正在限流的代理 API，把冷却窗口拖得更长
-            self._note_dead_batch(source)
+            # 源能交付 IP 只是被筛死，熔断用短冷却（8s）而非源故障的 60s，减少误伤恢复窗口
+            self._note_dead_batch(source, _PREFILTER_DEAD_COOLDOWN_SEC)
             if round_no < 2:
                 budget.pause(_REFILL_ROUND_BACKOFF_SEC)
         with self._lock:
@@ -801,11 +820,13 @@ class ProxyPool:
         self._batch_started_at = started
         return self._adopt(alive, source)
 
-    def _note_dead_batch(self, source: str | None) -> None:
+    def _note_dead_batch(
+        self, source: str | None, cooldown_sec: float = _SOURCE_DEAD_COOLDOWN_SEC
+    ) -> None:
         """记一轮"整批不可用"；连续到阈值即熔断该源，冷却期内不再回源。
 
         全死窗口里每一轮回源都是纯支出：实测一次运行可买 45 个 IP 只换来 2 个有产出，
-        还把单飞锁占住 34s。熔断把"继续买"换成"停手 60s"，让代价从 O(轮数) 收敛到 O(阈值)。
+        还把单飞锁占住 34s。熔断把"继续买"换成"停手冷却"，让代价从 O(轮数) 收敛到 O(阈值)。
         """
         if source is None:
             return
@@ -815,13 +836,13 @@ class ProxyPool:
             self._dead_streak[source] = streak
             if streak < self._ALL_DEAD_LIMIT:
                 return
-            self._source_dead_until[source] = now + self._SOURCE_DEAD_COOLDOWN_SEC
+            self._source_dead_until[source] = now + cooldown_sec
             self._dead_streak.pop(source, None)
             self._stats["source_breaker_trips"] += 1
         log.warning(
             "源连续 %d 批全死，熔断 %.0fs",
             self._ALL_DEAD_LIMIT,
-            self._SOURCE_DEAD_COOLDOWN_SEC,
+            cooldown_sec,
         )
 
     def _reset_dead_streak(self, source: str | None) -> None:
@@ -1003,9 +1024,17 @@ class ProxyRouter:
     - ``auto``：默认直连，某 host 连续失败达阈值后切代理，代理下稳定后周期探测回退直连。
     """
 
-    def __init__(self, pool: ProxyPool, settings: ProxySettings) -> None:
+    def __init__(
+        self,
+        pool: ProxyPool,
+        settings: ProxySettings,
+        direct_ban: dict[str, float] | None = None,
+    ) -> None:
         self._pool = pool
         self._settings = settings
+        # 可选的跨客户端直连封禁记忆（host -> 截止 monotonic）：仅 auto 模式使用；
+        # None 时完全独立，保持单实例隔离语义
+        self._direct_ban = direct_ban
         self._hosts: dict[str, HostState] = {}
         self._lock = threading.Lock()  # 保护 host 状态机（并发请求共享路由）
         self._local = threading.local()
@@ -1057,6 +1086,12 @@ class ProxyRouter:
             state = self._hosts.setdefault(host, HostState(host))
             if state.mode == "direct":
                 use_proxy = False
+                if self._direct_ban is not None:
+                    until = self._direct_ban.get(host, 0.0)
+                    if until > time.monotonic():
+                        use_proxy = True
+                    else:
+                        self._direct_ban.pop(host, None)
             elif state.mode == "proxy" or state.probe_in_flight:
                 use_proxy = True
             else:
@@ -1220,9 +1255,27 @@ class ProxyRouter:
     def remaining_lifetime(self, proxy: str) -> float:
         return self._pool.remaining_lifetime(proxy)
 
+    def cooldown_remaining(self) -> float:
+        """代理源熔断剩余冷却秒数；未熔断、池不支持或返回非数值时返回 0。"""
+        getter = getattr(self._pool, "cooldown_remaining", None)
+        value = getter() if callable(getter) else 0.0
+        return float(value) if isinstance(value, (int, float)) else 0.0
+
+    def _remember_direct_ban(self, host: str) -> None:
+        """写入共享直连封禁短期记忆（有界 128 个 host）。"""
+        if self._direct_ban is None:
+            return
+        if len(self._direct_ban) >= 128 and host not in self._direct_ban:
+            oldest = next(iter(self._direct_ban), None)
+            if oldest is not None:
+                self._direct_ban.pop(oldest, None)
+        self._direct_ban[host] = time.monotonic() + _DIRECT_BAN_TTL_SEC
+
     def _on_direct(self, state: HostState, success: bool, banned: bool, soft: bool = False) -> None:
         if success:
             state.direct_fails = 0
+            if self._direct_ban is not None:
+                self._direct_ban.pop(state.host, None)
             return
         if soft and not banned:
             # 直连读超时是慢页/带宽抖动（非 403/429 封禁、非连接失败），不应据此把 host
@@ -1230,6 +1283,7 @@ class ProxyRouter:
             return
         state.direct_fails += 1
         if self.can_rotate and (banned or state.direct_fails >= self._settings.direct_fails):
+            self._remember_direct_ban(state.host)
             self._switch_to_proxy(state)
 
     def _on_proxy(
@@ -1253,6 +1307,8 @@ class ProxyRouter:
             state.generation += 1
             state.direct_fails = 0
             state.proxy_successes = 0
+            if self._direct_ban is not None:
+                self._direct_ban.pop(state.host, None)
         else:
             self._switch_to_proxy(state)
 
