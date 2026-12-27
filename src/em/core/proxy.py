@@ -39,6 +39,9 @@ _POOL_EMPTY_RETRY_SEC = 0.3
 # 预筛/黑名单判死导致的连败只短冷却 8s：源本身能交付 IP，整批不可用多因预筛假阴性或
 # 上游短时抖动；源空返回/异常的 60s 熔断与 1s 空返回负缓存保持不变
 _PREFILTER_DEAD_COOLDOWN_SEC = 8.0
+# 多源下主源“慢死”（预筛超阈值且整批无活 IP）的短降级窗口：比空返回的 60s 短，
+# 让付费备用源及时接住业务，窗口过后立即回探免费主源，不长期占用付费流量
+_PREFILTER_SLOW_FAILOVER_SEC = 15.0
 # auto 模式共享直连封禁记忆的有效期：期内新建客户端直接复用结论，过期再给直连恢复机会
 _DIRECT_BAN_TTL_SEC = 120.0
 ProxyMode = Literal["auto", "always", "never"]
@@ -319,11 +322,19 @@ class ProxyPool:
             return max(0.0, self._remaining_locked(proxy))
 
     def cooldown_remaining(self) -> float:
-        """各熔断源中最近的冷却剩余秒数（任一源恢复即可重试）；未熔断返回 0。"""
+        """距下一次可回源的冷却剩余秒数（熔断冷却或空返回负缓存）；无冷却返回 0。
+
+        多源熔断任一源恢复即可回源（取最小）；空返回负缓存是所有源的统一闸门，
+        因此与熔断剩余取较大值——保证重试醒来时两道闸门都已放行。
+        """
         now = time.monotonic()
         with self._lock:
-            values = [until - now for until in self._source_dead_until.values() if until > now]
-        return min(values) if values else 0.0
+            breaker_vals = [
+                until - now for until in self._source_dead_until.values() if until > now
+            ]
+            breaker_rem = min(breaker_vals) if breaker_vals else 0.0
+            empty_rem = max(0.0, self._empty_at + _EMPTY_REFILL_COOLDOWN_SEC - now)
+        return max(breaker_rem, empty_rem)
 
     def _remaining_locked(self, proxy: str) -> float:
         adopted = self._adopted_at.get(proxy)
@@ -710,9 +721,11 @@ class ProxyPool:
                 with self._lock:
                     now = time.monotonic()
                     # 熔断跳过回源不算"源空返回"：不写 _empty_at 负缓存，避免冷却刚结束
-                    # 后的第一次重试又被 1s 负缓存拦下而白耗一轮重试
-                    breaker_only = bool(self._apis) and all(
-                        now < self._source_dead_until.get(u, 0.0) for u in self._apis
+                    # 后的第一次重试又被 1s 负缓存拦下而白耗一轮重试（降级中的主源本就被跳过）
+                    primary_off = self._has_backup and now < self._primary_off_until
+                    active = [u for u in self._apis if not (primary_off and u == self._apis[0])]
+                    breaker_only = bool(active) and all(
+                        now < self._source_dead_until.get(u, 0.0) for u in active
                     )
                     if not breaker_only:
                         self._empty_at = now
@@ -722,6 +735,7 @@ class ProxyPool:
                 blacklist = set(self._failed_at)
                 degraded = time.monotonic() < self._prefilter_degraded_until
             fresh = [ip for ip in fetched if ip not in blacklist]
+            pre_sec = 0.0
             if fresh:
                 with self._lock:
                     req_lt = self.lifetime_requirement(min_lifetime)
@@ -764,7 +778,9 @@ class ProxyPool:
                     if self._prefilter_target is None
                     else self._prefilter_target - len(qualifying_known)
                 )
+                t_pre = time.monotonic()
                 probed, unprobed = self._prefilter(rest, source, lenient=degraded, need=need)
+                pre_sec = time.monotonic() - t_pre
                 alive = qualifying_known + probed
                 if alive:
                     with self._lock:
@@ -776,6 +792,10 @@ class ProxyPool:
                     return self._adopt(alive, source)
             # 本批不可用（整批黑名单/筛死）：计入连败，短退避后再拉下一轮。
             # 源能交付 IP 只是被筛死，熔断用短冷却（8s）而非源故障的 60s，减少误伤恢复窗口
+            if self._has_backup and source == self._apis[0] and pre_sec >= self._PRIMARY_SLOW_SEC:
+                # 主源“慢死”：短页预算内攒不够 2 连败熔断，不设降级会让每次重试/补漏都先撞主源死批
+                with self._lock:
+                    self._primary_off_until = time.monotonic() + _PREFILTER_SLOW_FAILOVER_SEC
             self._note_dead_batch(source, _PREFILTER_DEAD_COOLDOWN_SEC)
             if round_no < 2:
                 budget.pause(_REFILL_ROUND_BACKOFF_SEC)

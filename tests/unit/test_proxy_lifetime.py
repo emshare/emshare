@@ -219,7 +219,8 @@ def test_short_ttl_admits_bounded_request(clock, monkeypatch):
 
 
 def test_unavailable_pool_never_sends_direct(clock, monkeypatch):
-    client, _pool, _supplier, business = make_client(monkeypatch, [""])
+    # 客户端会在 1s 空返回负缓存后真实重拉回源（最多 1+max_retries 次），假源需覆盖这些回源应答
+    client, _pool, _supplier, business = make_client(monkeypatch, [""] * 20)
     with pytest.raises(ProxyUnavailableError):
         client.get_text("http://target.test", {}, {}, read_timeout=60)
     business.get.assert_not_called()
