@@ -574,3 +574,95 @@ def test_http_client_dual_source_slow_free_and_dead_backup_recovers_to_free(
     assert text == '{"rc":0,"data":{"total":2}}'
     assert counts["paid"] == 1  # 备用空返回 1 次后立即回免费主源，不在备用上连打 4~5 次
     assert now[0] - started < 12.0
+
+
+def test_multi_source_partial_breaker_cooldown_remaining_only_waits_negative_cache(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """多源只有主源熔断、备用未熔断时只需等负缓存剩余量，不陪主源等熔断。"""
+    now = _install_fake_clock(monkeypatch)
+    pool = ProxyPool(_dual_settings(mode="always"), MagicMock(spec=requests.Session))
+    pool._source_dead_until[_FREE2] = now[0] + 8.0
+    pool._empty_at = now[0]
+    rem = pool.cooldown_remaining()
+    assert 0.5 < rem <= 1.0
+
+    # 主源熔断即将在 0.4s 内过期（早于 1s 负缓存）：负缓存一过也能回源，仍只等负缓存
+    pool._source_dead_until[_FREE2] = now[0] + 0.4
+    assert pool.cooldown_remaining() <= 1.0
+
+
+def test_multi_source_all_breaker_cooldown_remaining_waits_earliest_breaker(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """多源所有源在负缓存到期后仍处熔断时，才取最近熔断剩余与负缓存剩余的较大值。"""
+    now = _install_fake_clock(monkeypatch)
+    pool = ProxyPool(_dual_settings(mode="always"), MagicMock(spec=requests.Session))
+    pool._source_dead_until[_FREE2] = now[0] + 8.0
+    pool._source_dead_until[_BACKUP2] = now[0] + 5.0
+    pool._empty_at = now[0]
+    rem = pool.cooldown_remaining()
+    assert 4.9 < rem <= 5.0
+
+    # 单源等价性：负缓存剩余大于熔断剩余时仍返回负缓存剩余；熔断更长时返回熔断剩余
+    single = ProxyPool(_settings_single(), MagicMock(spec=requests.Session))
+    single._source_dead_until[_API] = now[0] + 8.0
+    single._empty_at = now[0]
+    assert 7.9 < single.cooldown_remaining() <= 8.0
+    single._source_dead_until[_API] = now[0] + 0.5
+    assert 0.9 < single.cooldown_remaining() <= 1.0
+
+
+def _settings_single() -> ProxySettings:
+    return ProxySettings(api=_API, num=1, ttl_sec=60, mode="always")
+
+
+def test_http_client_partial_breaker_cooldown_waits_minimal_and_recovers_backup(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """回归 X1：主源 8s 熔断中、备用源前 3.2s 限频 3.2s 后恢复，5s 页预算内必须及时等负缓存救回。"""
+    now = _install_fake_clock(monkeypatch)
+    b_fetch_times: list[float] = []
+    biz_http_calls = 0
+    t_b_start = [None]
+    session = MagicMock(spec=requests.Session)
+
+    def fake_get(url: str, **kw: object) -> MagicMock:
+        nonlocal biz_http_calls
+        if url == _FREE2:
+            return MagicMock(text="1.1.1.1:8080")
+        if url == _BACKUP2:
+            b_fetch_times.append(now[0])
+            if t_b_start[0] is None:
+                t_b_start[0] = now[0]
+            if now[0] - t_b_start[0] < 3.2:
+                return MagicMock(text="IP资源不足")
+            return MagicMock(text="6.6.6.6:8080")
+        if kw.get("proxies"):
+            biz_http_calls += 1
+            return MagicMock(status_code=200, text='{"rc":0,"data":{"total":2}}')
+        raise requests.ConnectionError("direct should not be used")
+
+    session.get.side_effect = fake_get
+    ps = _dual_settings(mode="always", prefilter_sources=1, num=1)
+    pool = ProxyPool(
+        ps, session, prober=lambda ip: True, fallback_prober=lambda ip: True, prefilter_target=1
+    )
+    pool._source_dead_until[_FREE2] = now[0] + 8.0
+    pool._stats["source_breaker_trips"] = 1
+    client = HttpClient(
+        session,
+        ProxyRouter(pool, ps),
+        RetryPolicy(max_retries=4, backoff_sec=0.2, jitter_sec=0.0),
+        timeout_sec=3,
+        connect_timeout_sec=3,
+    )
+    started = now[0]
+    with budget.request_budget(started + 5.0):
+        text = client.get_text("https://pushguest.test/api", {}, {})
+    assert text == '{"rc":0,"data":{"total":2}}'
+    rel_times = [round(t - started, 3) for t in b_fetch_times]
+    assert len(rel_times) >= 3, f"B 在预算内尝试次数不足: {rel_times}"
+    assert 1.0 < rel_times[1] < 1.5, f"第二次 B 回源应紧接负缓存而非长睡 2.8s: {rel_times}"
+    assert rel_times[-1] > 3.2, f"恢复后 B 应已被成功请求: {rel_times}"
+    assert biz_http_calls == 1  # 业务请求只在拿到活 IP 后发一次并成功
