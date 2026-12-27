@@ -162,10 +162,11 @@ class ProxyPool:
     # 而连续 3 批全死的概率已很低；阈值 2 让它尽早停手，60s 冷却给源恢复时间
     _ALL_DEAD_LIMIT = 2
     _SOURCE_DEAD_COOLDOWN_SEC = 60.0
-    # 多源降级：主源（如免费源）空返回/异常/回源超慢（疑似限流）时改用备用源，
-    # 降级窗口内跳过主源避免每轮回源都先撞一次慢源，窗口过后自动试探恢复
+    # 多源降级：主源（如免费源）空返回/异常时备用源顶 60s；主源回源慢但已交付 IP 时只短降级 15s，
+    # 避免免费主源偶发慢 3~5s 就被关掉 60s 去烧付费备用；降级窗口内跳过主源，窗口后自动试探恢复
     _PRIMARY_SLOW_SEC = 3.0
     _PRIMARY_FAILOVER_SEC = 60.0
+    _PRIMARY_SLOW_DELIVER_FAILOVER_SEC = 15.0
     # 软失败（读超时）容忍次数：一次读超时既可能是出口坏了，也可能是单页慢，
     # 换 IP 对后者只是再付一次握手并把好出口黑掉一个 TTL，因此连续两次才淘汰
     _SOFT_FAIL_LIMIT = 2
@@ -597,71 +598,89 @@ class ProxyPool:
         return time.monotonic() < expire_at
 
     def _fetch_batch(self) -> tuple[list[str], str | None]:
-        """按源顺序回源取一批 IP：主源空返回/异常/超慢 → 降级备用源并设窗口。
+        """按源顺序回源取一批 IP：主源空返回/异常降 60s、慢但有交付短降 15s → 窗口内优先用备用。
 
-        降级窗口内跳过主源（每轮回源不再先撞一次慢源）；单源配置行为与旧版一致。
+        单源配置行为与旧版一致；降级窗口内跳过主源。若降级跳过主源后其余候选源也无交付，
+        立即解除主源降级并回探一次主源（不绕过主源熔断，也不重复再戳备用源）。
         回源调用计数、耗时与交付量在此累计（多源重试的时间全部计入 refill_sec）。
         返回值第二项是该批的源，供分源账本归因预筛淘汰与进池数。
         """
         if self._closed:
             return [], None
-        now = time.monotonic()
-        # 单源配置必须忽略降级窗口，否则窗口内 urls 为空、整段时间一个 IP 都拿不到
-        primary_off = self._has_backup and now < self._primary_off_until
         primary = self._apis[0] if self._apis else ""
-        with self._lock:
-            urls: list[str] = []
-            for url in self._apis:
-                if primary_off and url == primary:
-                    continue
-                if url in self._source_dead_until:
-                    if now < self._source_dead_until[url]:
-                        continue
-                    # 冷却到期：恢复该源，并给它一次全新的连败计数
-                    self._source_dead_until.pop(url, None)
-                    self._dead_streak.pop(url, None)
-                urls.append(url)
-        if not urls:
-            log.debug("所有代理源处于熔断冷却期，本轮不回源")
-            return [], None
-        for url in urls:
-            budget.remaining()
-            min_gap = self._settings.fetch_min_interval_sec
-            if min_gap > 0:
-                since_last = time.monotonic() - self._last_fetch_at.get(url, -float("inf"))
-                if since_last < min_gap:
-                    time.sleep(min_gap - since_last)
-            t0 = time.monotonic()
-            self._last_fetch_at[url] = t0
-            lines = fetch_proxies(self._settings, self._session, url)
-            ips = list(dict.fromkeys(lines))[: self._settings.num]
-            elapsed = time.monotonic() - t0
+        retried_primary = False
+        while True:
+            now = time.monotonic()
+            # 单源配置必须忽略降级窗口，否则窗口内 urls 为空、整段时间一个 IP 都拿不到
+            primary_off = self._has_backup and now < self._primary_off_until
             with self._lock:
-                self._stats["fetch_calls"] += 1
-                self._stats["refill_sec"] += elapsed
-                self._record_purchase(url, lines)
-            if ips:
-                self._batch_started_at = t0
-                if (
-                    url == primary
-                    and not primary_off
-                    and self._has_backup
-                    and elapsed > self._PRIMARY_SLOW_SEC
-                ):
+                urls: list[str] = []
+                for url in self._apis:
+                    if primary_off and url == primary:
+                        continue
+                    if url in self._source_dead_until:
+                        if now < self._source_dead_until[url]:
+                            continue
+                        # 冷却到期：恢复该源，并给它一次全新的连败计数
+                        self._source_dead_until.pop(url, None)
+                        self._dead_streak.pop(url, None)
+                    urls.append(url)
+            if retried_primary:
+                urls = [u for u in urls if u == primary]
+            for url in urls:
+                budget.remaining()
+                min_gap = self._settings.fetch_min_interval_sec
+                if min_gap > 0:
+                    since_last = time.monotonic() - self._last_fetch_at.get(url, -float("inf"))
+                    if since_last < min_gap:
+                        time.sleep(min_gap - since_last)
+                t0 = time.monotonic()
+                self._last_fetch_at[url] = t0
+                lines = fetch_proxies(self._settings, self._session, url)
+                ips = list(dict.fromkeys(lines))[: self._settings.num]
+                elapsed = time.monotonic() - t0
+                with self._lock:
+                    self._stats["fetch_calls"] += 1
+                    self._stats["refill_sec"] += elapsed
+                    self._record_purchase(url, lines)
+                if ips:
+                    self._batch_started_at = t0
+                    if (
+                        url == primary
+                        and not primary_off
+                        and self._has_backup
+                        and elapsed > self._PRIMARY_SLOW_SEC
+                    ):
+                        with self._lock:
+                            self._primary_off_until = (
+                                time.monotonic() + self._PRIMARY_SLOW_DELIVER_FAILOVER_SEC
+                            )
+                        log.warning(
+                            "主源回源 %.1fs 超过 %.0fs（慢响应但已交付），短降级备用源 %.0fs",
+                            elapsed,
+                            self._PRIMARY_SLOW_SEC,
+                            self._PRIMARY_SLOW_DELIVER_FAILOVER_SEC,
+                        )
+                    return ips, url
+                if url == primary and not primary_off and self._has_backup:
                     with self._lock:
                         self._primary_off_until = time.monotonic() + self._PRIMARY_FAILOVER_SEC
-                    log.warning(
-                        "主源回源 %.1fs 超过 %.0fs（疑似限流），降级备用源 %.0fs",
-                        elapsed,
-                        self._PRIMARY_SLOW_SEC,
-                        self._PRIMARY_FAILOVER_SEC,
-                    )
-                return ips, url
-            if url == primary and not primary_off and self._has_backup:
+                    log.warning("主源回源空返回/异常，降级备用源 %.0fs", self._PRIMARY_FAILOVER_SEC)
+            # 主源因降级窗口被跳过、但其余源无交付（空返回或均在熔断）：解除降级回探一次主源
+            if not retried_primary and primary_off:
                 with self._lock:
-                    self._primary_off_until = time.monotonic() + self._PRIMARY_FAILOVER_SEC
-                log.warning("主源回源空返回/异常，降级备用源 %.0fs", self._PRIMARY_FAILOVER_SEC)
-        return [], None
+                    now_end = time.monotonic()
+                    primary_in_breaker = (
+                        primary in self._source_dead_until
+                        and now_end < self._source_dead_until.get(primary, 0.0)
+                    )
+                    if not primary_in_breaker and now_end < self._primary_off_until:
+                        self._primary_off_until = -float("inf")
+                        retried_primary = True
+                        log.info("降级窗口内其余源无交付，解除主源降级并回探一次主源")
+                        continue
+            log.debug("本轮回源候选源均无交付或处于冷却期，本轮不回源")
+            return [], None
 
     def _record_purchase(self, url: str, lines: list[str]) -> None:
         """记录解析交付数（调用方持状态锁），不代表首次使用或实际扣费。"""
